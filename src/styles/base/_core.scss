@@ -286,6 +286,11 @@ code {
 .topbar-section-pill.is-mrezhata {
   border-color: rgba(239, 68, 68, 0.42);
 }
+.topbar-section-pill.is-mrezhata .topbar-emblem {
+  background: rgba(255, 255, 255, 0.96);
+  padding: 1px;
+  object-fit: contain;
+}
 .topbar-section-pill.is-mrezhata:hover,
 .topbar-section-pill.is-mrezhata.is-current {
   border-color: #f87171;
@@ -400,8 +405,11 @@ code {
   width: 68px;
   height: 68px;
   border-radius: 14px;
-  border: 1.5px solid rgba(239, 68, 68, 0.55);
-  box-shadow: 0 8px 22px rgba(3, 13, 22, 0.34);
+  object-fit: contain;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 12px rgba(15, 23, 42, 0.14));
 }
 .btn-cmd-center {
   width: 100%;
