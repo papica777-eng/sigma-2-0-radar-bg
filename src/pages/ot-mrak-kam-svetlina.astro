@@ -926,7 +926,7 @@ const extraJsonLd = JSON.stringify({
 >
   <!-- COUNTDOWN VAULT & HERO (JUDICIAL-FIRST NARRATIVE) -->
   <section
-    class="svetlina-vault is-unlocked has-bg-emblem is-svetlina"
+    class="svetlina-vault is-unlocked"
     id="svetlinaVault"
     data-unlock-at="2026-11-26T12:00:00+02:00"
     data-start-at="2026-11-26T00:45:00+02:00"
@@ -967,9 +967,18 @@ const extraJsonLd = JSON.stringify({
         </div>
       </div>
 
-      <!-- LIVE SVG ROTATING RADAR SCOPE IN VAULT -->
-      <div class="svetlina-radar-box" aria-hidden="true">
-        <svg class="svetlina-radar-svg" viewBox="0 0 240 240" role="img" aria-label="Съдебен радар на ЕИСС">
+      <!-- LIVE SVG ROTATING RADAR + CRISP SVETLINA EMBLEM IN VAULT -->
+      <div class="svetlina-radar-box" aria-hidden="true" style="position:relative;">
+        <img
+          src="sigma3/emblem-svetlina.svg?v=20261128h"
+          alt="От мрак към светлина — емблема на съдебния одит"
+          width="228"
+          height="228"
+          decoding="async"
+          class="section-hero-emblem is-on-dark-vault"
+          style="margin:0 auto 10px;"
+        />
+        <svg class="svetlina-radar-svg" viewBox="0 0 240 240" role="img" aria-label="Съдебен радар на ЕИСС" style="display:none;">
           <defs>
             <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22" />

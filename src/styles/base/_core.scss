@@ -257,13 +257,15 @@ code {
   transform: translateY(-1px);
 }
 .topbar-section-pill .topbar-emblem {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   flex-shrink: 0;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.96);
+  padding: 1px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 .topbar-section-pill.is-telk {
   border-color: rgba(16, 185, 129, 0.36);
@@ -285,11 +287,6 @@ code {
 }
 .topbar-section-pill.is-mrezhata {
   border-color: rgba(239, 68, 68, 0.42);
-}
-.topbar-section-pill.is-mrezhata .topbar-emblem {
-  background: rgba(255, 255, 255, 0.96);
-  padding: 1px;
-  object-fit: contain;
 }
 .topbar-section-pill.is-mrezhata:hover,
 .topbar-section-pill.is-mrezhata.is-current {
@@ -391,25 +388,74 @@ code {
   }
 }
 
-/* Homepage Banner Circular Medallions */
-.banner-emblem {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex-shrink: 0;
-  background: #030d16;
-  box-shadow: 0 4px 12px rgba(3, 13, 22, 0.26);
+/* Unified 2-Column Section Hero with Large Transparent Emblem (236x236px desktop, 112x112px mobile) */
+.section-hero-split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.75rem;
 }
-.banner-emblem.is-mrezhata-lg {
-  width: 68px;
-  height: 68px;
+.section-hero-copy {
+  min-width: 0;
+}
+.section-hero-emblem-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.section-hero-emblem {
+  width: 236px;
+  height: 236px;
+  object-fit: contain;
+  background: transparent;
+  border: none;
+  border-radius: 18px;
+  filter: drop-shadow(0 8px 22px rgba(15, 23, 42, 0.14));
+  display: block;
+}
+[data-theme="dark"] .section-hero-emblem,
+.section-hero-emblem.is-on-dark-vault {
+  background: rgba(248, 250, 252, 0.96);
+  padding: 10px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.42));
+}
+@media (max-width: 768px) {
+  .section-hero-split {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 1rem;
+  }
+  .section-hero-emblem-wrap {
+    order: -1;
+  }
+  .section-hero-emblem {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+/* Homepage Banner Emblems (Transparent Crisp Logos) */
+.banner-emblem {
+  width: 64px;
+  height: 64px;
   border-radius: 14px;
   object-fit: contain;
+  flex-shrink: 0;
   background: transparent;
   border: none;
   box-shadow: none;
   filter: drop-shadow(0 4px 12px rgba(15, 23, 42, 0.14));
+}
+.banner-emblem.is-on-dark-banner {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 4px;
+  border-radius: 14px;
+}
+.banner-emblem.is-mrezhata-lg {
+  width: 68px;
+  height: 68px;
 }
 .btn-cmd-center {
   width: 100%;

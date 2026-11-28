@@ -252,25 +252,39 @@ const jsonLd = JSON.stringify({
     </header>
 
     <main class="en-wrap">
-      <section class="svetlina-vault is-unlocked has-bg-emblem is-svetlina" style="margin-bottom:18px;">
-        <div class="svetlina-kicker">
-          <span class="svetlina-pulse" aria-hidden="true"></span>
-          <span>EXECUTIVE INSTITUTIONAL BRIEF · EPPO · EC DG JUST · GRECO · OCCRP</span>
-        </div>
+      <section class="svetlina-vault is-unlocked" style="margin-bottom:18px;">
+        <div class="section-hero-split">
+          <div class="section-hero-copy">
+            <div class="svetlina-kicker">
+              <span class="svetlina-pulse" aria-hidden="true"></span>
+              <span>EXECUTIVE INSTITUTIONAL BRIEF · EPPO · EC DG JUST · GRECO · OCCRP</span>
+            </div>
 
-        <h1 class="svetlina-title">
-          Statistical Audit of Judicial Case Allocation (EISS) &amp; EU-Funded Public Procurement in Bulgaria (2023–2026)
-        </h1>
+            <h1 class="svetlina-title">
+              Statistical Audit of Judicial Case Allocation (EISS) &amp; EU-Funded Public Procurement in Bulgaria (2023–2026)
+            </h1>
 
-        <p class="svetlina-sub">
-          Automated cross-registry verification over <strong>{fmtIntEn(totalCases)} unique court cases</strong> from the official Unified Judicial Portal (<code>ecase.justice.bg</code>, {courtsCount} courts, {judgesCount} judges), joined by company registration ID (EIK) against <strong>{fmtIntEn(macroTotals.contracts || 206907)} public procurement contracts ({fmtEurB(macroTotals.valueEur || 53224934606.37)})</strong> and official asset declarations.
-        </p>
+            <p class="svetlina-sub">
+              Automated cross-registry verification over <strong>{fmtIntEn(totalCases)} unique court cases</strong> from the official Unified Judicial Portal (<code>ecase.justice.bg</code>, {courtsCount} courts, {judgesCount} judges), joined by company registration ID (EIK) against <strong>{fmtIntEn(macroTotals.contracts || 206907)} public procurement contracts ({fmtEurB(macroTotals.valueEur || 53224934606.37)})</strong> and official asset declarations.
+            </p>
 
-        <div class="svetlina-published-banner">
-          <span class="published-badge">● CRYPTOGRAPHIC AUDIT ARCHIVE</span>
-          <span class="published-desc">
-            CC-BY 4.0 open institutional audit dataset · SHA-256 cryptographically verifiable locally in browser.
-          </span>
+            <div class="svetlina-published-banner">
+              <span class="published-badge">● CRYPTOGRAPHIC AUDIT ARCHIVE</span>
+              <span class="published-desc">
+                CC-BY 4.0 open institutional audit dataset · SHA-256 cryptographically verifiable locally in browser.
+              </span>
+            </div>
+          </div>
+          <div class="section-hero-emblem-wrap">
+            <img
+              src="/sigma3/emblem-svetlina.svg?v=20261128h"
+              alt="From Darkness to Light — Judicial Audit Emblem"
+              width="228"
+              height="228"
+              decoding="async"
+              class="section-hero-emblem is-on-dark-vault"
+            />
+          </div>
         </div>
 
         <div class="svetlina-meta-pills">
