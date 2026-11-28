@@ -931,8 +931,8 @@ const extraJsonLd = JSON.stringify({
     data-unlock-at="2026-11-26T12:00:00+02:00"
     data-start-at="2026-11-26T00:45:00+02:00"
   >
-    <div class="svetlina-vault-split">
-      <div>
+    <div class="section-hero-split">
+      <div class="section-hero-copy">
         <div class="svetlina-kicker">
           <span class="svetlina-pulse" aria-hidden="true"></span>
           <span id="svetlinaVaultKicker">NASVETLO · НАЦИОНАЛЕН СЪДЕБЕН ОДИТ · {totalCasesFmt} ДЕЛА В ЕИСС ({yearRangeLabel})</span>
@@ -967,18 +967,20 @@ const extraJsonLd = JSON.stringify({
         </div>
       </div>
 
-      <!-- LIVE SVG ROTATING RADAR + CRISP SVETLINA EMBLEM IN VAULT -->
-      <div class="svetlina-radar-box" aria-hidden="true" style="position:relative;">
+      <div class="section-hero-emblem-wrap">
         <img
-          src="sigma3/emblem-svetlina.svg?v=20261128h"
+          src="sigma3/bg-emblem-svetlina.webp?v=20261128i"
           alt="От мрак към светлина — емблема на съдебния одит"
-          width="228"
-          height="228"
+          width="236"
+          height="236"
           decoding="async"
-          class="section-hero-emblem is-on-dark-vault"
-          style="margin:0 auto 10px;"
+          class="section-hero-emblem"
         />
-        <svg class="svetlina-radar-svg" viewBox="0 0 240 240" role="img" aria-label="Съдебен радар на ЕИСС" style="display:none;">
+      </div>
+
+      <!-- PRESERVED HIDDEN SVG RADAR ELEMENT FOR COUNTDOWN/TEST COMPATIBILITY -->
+      <div class="svetlina-radar-box" aria-hidden="true" hidden style="display:none;">
+        <svg class="svetlina-radar-svg" viewBox="0 0 240 240" role="img" aria-label="Съдебен радар на ЕИСС">
           <defs>
             <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22" />
