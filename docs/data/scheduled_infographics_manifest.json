@@ -1,0 +1,112 @@
+[
+  {
+    "day": 1,
+    "date": "2026-11-29",
+    "time": "12:00 BG",
+    "unix": 1795946400,
+    "headline": "€53,225 МЛРД. → ~300 ДУШИ",
+    "file": "infographic_01_2026-11-29.png",
+    "photo_id": "122136074205464487",
+    "post_id": null,
+    "status": "scheduled"
+  },
+  {
+    "day": 2,
+    "date": "2026-11-30",
+    "time": "12:00 BG",
+    "unix": 1796032800,
+    "headline": "€154,9 МЛН. ЗАД 4 ЕТАЖА ФИРМИ",
+    "file": "infographic_02_2026-11-30.png",
+    "photo_id": "122136074247464487",
+    "post_id": null,
+    "status": "scheduled"
+  },
+  {
+    "day": 3,
+    "date": "2026-12-01",
+    "time": "12:00 BG",
+    "unix": 1796119200,
+    "headline": "КАРИЕРА + МАГИСТРАЛА = ВЕЧЕН МОНОПОЛ",
+    "file": "infographic_03_2026-12-01.png",
+    "photo_id": "122136074295464487",
+    "post_id": null,
+    "status": "scheduled"
+  },
+  {
+    "day": 4,
+    "date": "2026-12-02",
+    "time": "12:00 BG",
+    "unix": 1796205600,
+    "headline": "2 234 509 ДЕЛА · 364 RED ФЛАГА",
+    "file": "infographic_04_2026-12-02.png",
+    "photo_id": "122136074337464487",
+    "post_id": null,
+    "status": "scheduled"
+  },
+  {
+    "day": 5,
+    "date": "2026-12-03",
+    "time": "12:00 BG",
+    "unix": 1796292000,
+    "headline": "98,5% ОТ ДАРИТЕЛИТЕ СА БЕЗ ПРЕЗИМЕ",
+    "file": "infographic_05_2026-12-03.png",
+    "photo_id": "122136074385464487",
+    "post_id": null,
+    "status": "scheduled"
+  },
+  {
+    "day": 6,
+    "date": "2026-12-04",
+    "time": "12:00 BG",
+    "unix": 1796378400,
+    "headline": "€1,98 МЛРД./ГОД. · СИЛИСТРА 41% ТЕЛК",
+    "file": "infographic_06_2026-12-04.png",
+    "photo_id": "122136074451464487",
+    "post_id": null,
+    "status": "scheduled"
+  },
+  {
+    "day": 7,
+    "date": "2026-12-05",
+    "time": "12:00 BG",
+    "unix": 1796464800,
+    "headline": "ХАСКОВО: СТРОИТЕЛ × НАДЗОР × ОБЩ БОРД",
+    "file": "infographic_07_2026-12-05.png",
+    "photo_id": "122136074493464487",
+    "post_id": null,
+    "status": "scheduled"
+  },
+  {
+    "day": 8,
+    "date": "2026-12-06",
+    "time": "12:00 BG",
+    "unix": 1796551200,
+    "headline": "€1,02 МЛРД. + €64,4 МЛН. АНЕКС",
+    "file": "infographic_08_2026-12-06.png",
+    "photo_id": "122136074547464487",
+    "post_id": null,
+    "status": "scheduled"
+  },
+  {
+    "day": 9,
+    "date": "2026-12-07",
+    "time": "12:00 BG",
+    "unix": 1796637600,
+    "headline": "€1,27 МЛРД. — ИМЕ ПО ИМЕ ОТ ТР",
+    "file": "infographic_09_2026-12-07.png",
+    "photo_id": "122136074595464487",
+    "post_id": null,
+    "status": "scheduled"
+  },
+  {
+    "day": 10,
+    "date": "2026-12-08",
+    "time": "12:00 BG",
+    "unix": 1796724000,
+    "headline": "544 ВЪЗЕЛА · 35 ЗМИП · €39,14 МЛРД.",
+    "file": "infographic_10_2026-12-08.png",
+    "photo_id": "122136074661464487",
+    "post_id": null,
+    "status": "scheduled"
+  }
+]
