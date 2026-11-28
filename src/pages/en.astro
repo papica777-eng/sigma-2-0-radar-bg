@@ -167,11 +167,23 @@ const jsonLd = JSON.stringify({
         background: var(--surface, #ffffff);
       }
       .en-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
         font-weight: 800;
         font-size: 1.05rem;
         letter-spacing: -0.01em;
         color: var(--ink, #0f172a);
         text-decoration: none;
+      }
+      .en-brand-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+        background: #030d16;
+        border: 1.5px solid rgba(245, 158, 11, 0.55);
       }
       .en-nav {
         display: flex;
@@ -228,7 +240,10 @@ const jsonLd = JSON.stringify({
   </head>
   <body>
     <header class="en-topbar">
-      <a class="en-brand" href="/">NAsvetlo.website · Open Institutional Audit (Bulgaria)</a>
+      <a class="en-brand" href="/">
+        <img src="/logo-icon-76.webp" alt="" aria-hidden="true" width="36" height="36" decoding="async" class="en-brand-icon" />
+        <span>NAsvetlo.website · Open Institutional Audit (Bulgaria)</span>
+      </a>
       <nav class="en-nav" aria-label="Primary English Brief Navigation">
         <a class="subbar-link" href="/ot-mrak-kam-svetlina.html">BG Interactive Graph &amp; 869 Flags &rarr;</a>
         <a class="subbar-link" href="/">Main Procurement Portal</a>

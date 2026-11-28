@@ -306,7 +306,7 @@ code {
   font-weight: 700;
 }
 
-/* Atmospheric Section Emblem Background (matches AETERNA.PQC backdrop style without altering original hero layout) */
+/* Solid Official Section Emblem Seal in Hero (crisp, opaque, zero text overlap) */
 .has-bg-emblem {
   position: relative;
   overflow: hidden;
@@ -318,38 +318,71 @@ code {
 .has-bg-emblem::after {
   content: "";
   position: absolute;
-  top: 50%;
-  right: -28px;
-  transform: translateY(-50%);
-  width: 390px;
-  height: 390px;
+  top: 28px;
+  right: 28px;
+  width: 172px;
+  height: 172px;
+  border-radius: 50%;
+  background-color: #030d16;
   background-image: var(--bg-emblem);
-  background-size: contain;
+  background-size: 112%;
   background-repeat: no-repeat;
   background-position: center;
+  border: 2.5px solid var(--emblem-ring, rgba(217, 119, 6, 0.65));
+  box-shadow: 0 14px 36px rgba(3, 13, 22, 0.34), 0 0 0 6px rgba(3, 13, 22, 0.06);
   pointer-events: none;
-  z-index: 1;
-  opacity: 0.14;
-  filter: saturate(1.15);
+  z-index: 3;
+  opacity: 1;
 }
 [data-theme="dark"] .has-bg-emblem::after {
-  opacity: 0.34;
-  mix-blend-mode: screen;
-  filter: saturate(1.25) brightness(1.08);
+  opacity: 1;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.65), 0 0 28px var(--emblem-glow, rgba(245, 158, 11, 0.28));
 }
-.has-bg-emblem.is-mrezhata { --bg-emblem: url('bg-emblem-mrezhata.webp'); }
-.has-bg-emblem.is-svetlina { --bg-emblem: url('bg-emblem-svetlina.webp'); }
-.has-bg-emblem.is-telk { --bg-emblem: url('bg-emblem-telk.webp'); }
-.has-bg-emblem.is-razsledvaniya { --bg-emblem: url('bg-emblem-razsledvaniya.webp'); }
-@media (max-width: 780px) {
-  .has-bg-emblem::after {
-    width: 240px;
-    height: 240px;
-    right: -50px;
-    opacity: 0.1;
+.has-bg-emblem.is-mrezhata {
+  --bg-emblem: url('bg-emblem-mrezhata.webp');
+  --emblem-ring: rgba(239, 68, 68, 0.72);
+  --emblem-glow: rgba(239, 68, 68, 0.32);
+}
+.has-bg-emblem.is-svetlina {
+  --bg-emblem: url('bg-emblem-svetlina.webp');
+  --emblem-ring: rgba(245, 158, 11, 0.72);
+  --emblem-glow: rgba(245, 158, 11, 0.32);
+}
+.has-bg-emblem.is-telk {
+  --bg-emblem: url('bg-emblem-telk.webp');
+  --emblem-ring: rgba(20, 184, 166, 0.72);
+  --emblem-glow: rgba(20, 184, 166, 0.32);
+}
+.has-bg-emblem.is-razsledvaniya {
+  --bg-emblem: url('bg-emblem-razsledvaniya.webp');
+  --emblem-ring: rgba(56, 189, 248, 0.72);
+  --emblem-glow: rgba(56, 189, 248, 0.32);
+}
+@media (min-width: 901px) {
+  .has-bg-emblem > h1,
+  .has-bg-emblem > p,
+  .has-bg-emblem > .inv-kicker-row,
+  .has-bg-emblem > .telk-hero-kicker,
+  .has-bg-emblem > .mrezha-kicker,
+  .has-bg-emblem > .svetlina-kicker {
+    max-width: calc(100% - 216px);
   }
-  [data-theme="dark"] .has-bg-emblem::after {
-    opacity: 0.22;
+}
+@media (max-width: 900px) {
+  .has-bg-emblem::after {
+    width: 84px;
+    height: 84px;
+    top: 14px;
+    right: 14px;
+    border-width: 2px;
+    opacity: 0.96;
+  }
+  .has-bg-emblem > h1,
+  .has-bg-emblem > .inv-kicker-row,
+  .has-bg-emblem > .telk-hero-kicker,
+  .has-bg-emblem > .mrezha-kicker,
+  .has-bg-emblem > .svetlina-kicker {
+    padding-right: 96px;
   }
 }
 
