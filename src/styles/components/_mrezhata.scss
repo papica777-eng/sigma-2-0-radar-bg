@@ -14,9 +14,9 @@
 
 .mrezha-hero-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
   align-items: center;
-  gap: 2rem;
+  gap: 1.75rem;
   max-width: 1320px;
   margin: 0 auto 1.35rem;
   text-align: left;
@@ -33,13 +33,13 @@
 }
 
 .mrezha-hero-emblem {
-  width: 144px;
-  height: 144px;
-  border-radius: 16px;
+  width: 140px;
+  height: 140px;
+  border-radius: 18px;
   object-fit: cover;
   background: #030d16;
   border: 1px solid var(--border);
-  box-shadow: 0 12px 30px rgba(3, 13, 22, 0.24);
+  box-shadow: 0 12px 32px rgba(3, 13, 22, 0.24), 0 2px 8px rgba(3, 13, 22, 0.14);
   display: block;
 }
 
@@ -100,9 +100,9 @@
   }
 
   .mrezha-hero-emblem {
-    width: 84px;
-    height: 84px;
-    border-radius: 14px;
+    width: 90px;
+    height: 90px;
+    border-radius: 16px;
   }
 
   .mrezha-title,
