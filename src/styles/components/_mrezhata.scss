@@ -6,10 +6,41 @@
 // =============================================================================
 
 .mrezha-hero {
-  padding: 2.25rem 1.25rem 1.75rem;
+  padding: 2rem 1.25rem 1.75rem;
   border-bottom: 1px solid var(--border);
   text-align: center;
   background: radial-gradient(circle at 50% 0%, rgba(172, 27, 24, 0.06) 0%, transparent 68%);
+}
+
+.mrezha-hero-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2rem;
+  max-width: 1320px;
+  margin: 0 auto 1.35rem;
+  text-align: left;
+}
+
+.mrezha-hero-copy {
+  min-width: 0;
+}
+
+.mrezha-hero-emblem-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mrezha-hero-emblem {
+  width: 144px;
+  height: 144px;
+  border-radius: 16px;
+  object-fit: cover;
+  background: #030d16;
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 30px rgba(3, 13, 22, 0.24);
+  display: block;
 }
 
 .mrezha-kicker {
@@ -39,21 +70,46 @@
 
 .mrezha-title {
   font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 3.6vw, 2.65rem);
+  font-size: clamp(1.75rem, 3.4vw, 2.55rem);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.02em;
   color: var(--ink);
-  margin: 0 auto 0.75rem;
+  margin: 0 0 0.75rem;
   max-width: 960px;
 }
 
 .mrezha-subtitle {
-  font-size: clamp(0.92rem, 1.4vw, 1.05rem);
+  font-size: clamp(0.92rem, 1.35vw, 1.03rem);
   color: var(--ink-secondary);
-  max-width: 860px;
-  margin: 0 auto 1.5rem;
+  max-width: 880px;
+  margin: 0;
   line-height: 1.55;
+}
+
+@media (max-width: 768px) {
+  .mrezha-hero-top {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .mrezha-hero-emblem-wrap {
+    order: -1;
+  }
+
+  .mrezha-hero-emblem {
+    width: 84px;
+    height: 84px;
+    border-radius: 14px;
+  }
+
+  .mrezha-title,
+  .mrezha-subtitle {
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 
 // 6-Tile KPI Grid

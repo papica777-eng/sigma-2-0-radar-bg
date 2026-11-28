@@ -388,13 +388,20 @@ code {
 
 /* Homepage Banner Circular Medallions */
 .banner-emblem {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
   background: #030d16;
   box-shadow: 0 4px 12px rgba(3, 13, 22, 0.26);
+}
+.banner-emblem.is-mrezhata-lg {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(239, 68, 68, 0.55);
+  box-shadow: 0 8px 22px rgba(3, 13, 22, 0.34);
 }
 .btn-cmd-center {
   width: 100%;
