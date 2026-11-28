@@ -2111,3 +2111,159 @@
     }
   }
 }
+
+// =============================================================================
+// PIRAMIDATA — Multi-Tier Capital Matryoshka & Live TRRULNC Control Chains
+// =============================================================================
+
+.mrezha-piramida-section {
+  max-width: 1320px;
+  margin: 2.5rem auto;
+  padding: 2.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.piramida-case-shell {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.piramida-case-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+
+  @media (max-width: 820px) {
+    flex-direction: column;
+  }
+
+  h3 {
+    margin: 0.45rem 0 0.4rem;
+    font-size: 1.28rem;
+    color: var(--ink);
+  }
+}
+
+.piramida-case-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--crimson);
+  background: rgba(172, 27, 24, 0.08);
+  border: 1px solid rgba(172, 27, 24, 0.25);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.piramida-case-note {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.piramida-trace-btn {
+  flex-shrink: 0;
+  padding: 0.65rem 1.1rem;
+  font-weight: 700;
+  background: var(--crimson);
+  color: #fff;
+  border: 1px solid var(--crimson);
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.92;
+  }
+}
+
+.piramida-tiers {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.piramida-tier {
+  width: 100%;
+  padding: 0.9rem 1.15rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+
+  &.is-apex {
+    max-width: 560px;
+    border-color: #059669;
+    background: rgba(5, 150, 105, 0.07);
+  }
+
+  &.is-l4 {
+    max-width: 680px;
+    border-left: 4px solid var(--crimson);
+  }
+
+  &.is-l3 {
+    max-width: 800px;
+  }
+
+  &.is-l2 {
+    max-width: 920px;
+  }
+
+  &.is-base {
+    max-width: 100%;
+    border-color: var(--crimson);
+    background: rgba(172, 27, 24, 0.05);
+  }
+
+  .tier-step {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    margin-bottom: 0.2rem;
+  }
+
+  .tier-name {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--ink);
+
+    span {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-left: 0.4rem;
+    }
+  }
+
+  .tier-meta {
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    margin-top: 0.2rem;
+  }
+}
+
+.piramida-arrow {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--crimson);
+  line-height: 1;
+}
+
+.piramida-table-wrap {
+  margin-top: 1.75rem;
+}

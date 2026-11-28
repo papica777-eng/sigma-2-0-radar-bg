@@ -1,26 +1,34 @@
 {
-  "generatedAtUtc": "2026-11-28T19:20:58.386Z",
+  "generatedAtUtc": "2026-11-28T20:55:06.095Z",
   "methodologyVersion": "NAsvetlo-Network v3.0 (Full Capital & ZMIП UBO Ownership Chain, Brandes Betweenness & PageRank)",
   "summary": {
-    "totalNodes": 533,
-    "totalEdges": 592,
-    "totalInvestigatedResourceEur": 38525753818,
-    "totalUboControlledEur": 11893501781,
-    "totalCompanies": 204,
+    "totalNodes": 544,
+    "totalEdges": 603,
+    "totalInvestigatedResourceEur": 39136107199,
+    "totalUboControlledEur": 13245238997,
+    "totalCompanies": 209,
     "totalAuthorities": 98,
     "totalJudges": 67,
     "totalLawyers": 18,
     "totalOfficials": 63,
     "totalCases": 54,
-    "totalUbos": 29,
-    "criticalRiskNodesCount": 340,
+    "totalUbos": 35,
+    "criticalRiskNodesCount": 351,
     "bridgeNodesCount": 29,
     "connectedComponentsCount": 79,
-    "largestComponentSize": 235,
-    "avgDegree": 2.2,
-    "topBridgeLabel": "АГЕНЦИЯ \"ПЪТНА ИНФРАСТРУКТУРА\"",
-    "topBridgeId": "eik:000695089",
+    "largestComponentSize": 246,
+    "avgDegree": 2.19,
+    "topBridgeLabel": "МИНИСТЕРСТВО НА ЕНЕРГЕТИКАТА (КОНЦЕСИИ)",
+    "topBridgeId": "eik:176789460",
     "featuredPaths": [
+      {
+        "title": "ПИРАМИДАТА (4 етажа): МЕ Кариера Бинкос → Пътно поддържане-Сливен → 3 фирми → Веселин Георгиев",
+        "fromId": "eik:176789460",
+        "toId": "ubo:ВЕСЕЛИН_РАЙЧЕВ_ГЕОРГИЕВ",
+        "fromLabel": "МИНИСТЕРСТВО НА ЕНЕРГЕТИКАТА (КОНЦЕСИИ)",
+        "toLabel": "Веселин Райчев Георгиев",
+        "hops": 5
+      },
       {
         "title": "Хасково (EPPO): Даниел Гаргов → Еко Традекс ↔ Гарант-2000 (Строител × Надзор)",
         "fromId": "off:ДАНИЕЛ_РУМЕНОВ_ГАРГОВ",
@@ -60,24 +68,16 @@
         "fromLabel": "ХРИСТО АТАНАСОВ ЛАЗАРОВ",
         "toLabel": "Георги Стефанов Делчев",
         "hops": 3
-      },
-      {
-        "title": "Пловдив: ЗПК лице → Община → ВТД 574/2026 → Съдия САС",
-        "fromId": "off:ЙОРДАН_ВАСИЛЕВ_ВАСИЛЕВ",
-        "toId": "judge:БИСТРА_НИКОЛОВА",
-        "fromLabel": "ЙОРДАН ВАСИЛЕВ ВАСИЛЕВ",
-        "toLabel": "Бистра Николова",
-        "hops": 3
       }
     ],
-    "datasetSha256": "f68a566dea892bfc943696cf1b4bdafd37502df1eed298ddd16e6a17233d60b8"
+    "datasetSha256": "c700b40f7f757017a1c569e56def0f16f67a583b05f33dd3855a18ec6334d4cc"
   },
   "clusters": [
     {
       "id": "ROAD_SECTOR",
       "title": "Строително-инфраструктурен сектор & АПИ",
-      "nodesCount": 119,
-      "amountEur": 17997686703,
+      "nodesCount": 130,
+      "amountEur": 18608040084,
       "maxRisk": 92
     },
     {
@@ -127,7 +127,7 @@
       "pageRank": 100,
       "centralityScore": 100,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Слой 6Б: МЕ Концесии за кариери",
         "Вертикален монопол: Кариера + АПИ"
@@ -178,11 +178,11 @@
       "amountEur": 6172765294.4,
       "riskScore": 92,
       "degree": 21,
-      "betweenness": 100,
+      "betweenness": 99,
       "pageRank": 62,
       "centralityScore": 97,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "Държавен / публичен възложител",
@@ -244,9 +244,9 @@
       "degree": 21,
       "betweenness": 92,
       "pageRank": 60,
-      "centralityScore": 94,
+      "centralityScore": 93,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "ЕИСС концентрация (q < 0,01)",
@@ -317,11 +317,11 @@
       "amountEur": 1213438000,
       "riskScore": 92,
       "degree": 7,
-      "betweenness": 96,
+      "betweenness": 95,
       "pageRank": 24,
       "centralityScore": 75,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "Държавен / публичен възложител",
@@ -381,11 +381,11 @@
       "amountEur": 7852000,
       "riskScore": 92,
       "degree": 6,
-      "betweenness": 84,
+      "betweenness": 83,
       "pageRank": 20,
       "centralityScore": 68,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "Търговски субект",
@@ -455,11 +455,11 @@
       "amountEur": 25735677.15,
       "riskScore": 88,
       "degree": 8,
-      "betweenness": 76,
+      "betweenness": 75,
       "pageRank": 22,
       "centralityScore": 68,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "Участник в мега-консорциум",
@@ -524,7 +524,7 @@
       "pageRank": 29,
       "centralityScore": 67,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Слой 6А: Пост-ЗМИП ЕРИК",
         "Партийни дарители × ЗОП"
@@ -575,9 +575,9 @@
       "degree": 7,
       "betweenness": 74,
       "pageRank": 23,
-      "centralityScore": 67,
+      "centralityScore": 66,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "Държавен / публичен възложител",
@@ -639,7 +639,7 @@
       "pageRank": 23,
       "centralityScore": 65,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Голям изпълнител по ЗОП",
         "ЕИСС търговски спор",
@@ -721,7 +721,7 @@
       "pageRank": 17,
       "centralityScore": 64,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "Участник в мега-консорциум",
@@ -778,11 +778,11 @@
       "amountEur": 2710075.27,
       "riskScore": 70,
       "degree": 10,
-      "betweenness": 81,
+      "betweenness": 80,
       "pageRank": 29,
       "centralityScore": 64,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Публична институция",
         "Собствени поръчки (чл. 49 ЗПК)"
@@ -833,11 +833,11 @@
       "amountEur": 3663577,
       "riskScore": 96,
       "degree": 9,
-      "betweenness": 83,
+      "betweenness": 82,
       "pageRank": 25,
       "centralityScore": 63,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Публична институция",
         "Собствени поръчки (чл. 49 ЗПК)"
@@ -892,7 +892,7 @@
       "pageRank": 23,
       "centralityScore": 63,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Публична институция",
         "Собствени поръчки (чл. 49 ЗПК)"
@@ -944,11 +944,11 @@
       "amountEur": 298128000,
       "riskScore": 92,
       "degree": 4,
-      "betweenness": 80,
+      "betweenness": 79,
       "pageRank": 13,
       "centralityScore": 61,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "ЕИСС концентрация (q < 0,01)",
@@ -999,6 +999,132 @@
       }
     },
     {
+      "id": "eik:000024695",
+      "label": "ОБЩИНА БЛАГОЕВГРАД",
+      "type": "authority",
+      "cluster": "MUNICIPAL_AFFILIATION",
+      "allClusters": [
+        "MUNICIPAL_AFFILIATION"
+      ],
+      "subLabel": "Общини, Кметове и Общински съвети · €29.4 млн. свързаност",
+      "eik": "000024695",
+      "amountEur": 29442352.4,
+      "riskScore": 84,
+      "degree": 8,
+      "betweenness": 77,
+      "pageRank": 25,
+      "centralityScore": 60,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Публична институция",
+        "Собствени поръчки (чл. 49 ЗПК)"
+      ],
+      "financialLayer": {
+        "directContractsCount": 28,
+        "directContractsEur": 29442352.4,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "000024695",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": [
+          "Декларации по чл. 49 ЗПК"
+        ]
+      },
+      "details": {
+        "officialsCount": 7,
+        "companiesCount": 7,
+        "eik": "000024695"
+      }
+    },
+    {
+      "id": "judge:ЛЮБОМИР_ИЛИЕВ_ИГНАТОВ",
+      "label": "ЛЮБОМИР ИЛИЕВ ИГНАТОВ",
+      "type": "judge",
+      "cluster": "JUDICIAL_CONCENTRATION",
+      "allClusters": [
+        "JUDICIAL_CONCENTRATION"
+      ],
+      "subLabel": "Софийски районен съд",
+      "eik": "",
+      "amountEur": 0,
+      "riskScore": 94,
+      "degree": 5,
+      "betweenness": 92,
+      "pageRank": 15,
+      "centralityScore": 59,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "ЕИСС концентрация (FDR q < 0,01)",
+        "Кратност ×9.8",
+        "Кратност ×4.8",
+        "Ниво 4 · Съдия по мост ЕИСС × КПК"
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 0,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [
+          "Дело № 70830/2023",
+          "Дело № 67956/2023",
+          "Дело № 61322/2023",
+          "Дело № 60407/2023",
+          "Дело № 59834/2023",
+          "Дело № 74870/2024",
+          "Дело № 71931/2024",
+          "Дело № 71273/2024",
+          "Дело № 69387/2024",
+          "Дело № 68883/2024"
+        ],
+        "fdrQ001Count": 1,
+        "kzkVasActs": [],
+        "kpkTable9": [
+          "Декларация пред КПК"
+        ]
+      },
+      "details": {
+        "court": "Софийски районен съд",
+        "caseKind": "Гражданско дело",
+        "allocatedCases": 24,
+        "expectedCases": 4.99,
+        "ratio": 4.81,
+        "qValue": 3.241e-8
+      }
+    },
+    {
       "id": "eik:130008993",
       "label": "ДИРЕКЦИЯ ЗА НАЦИОНАЛЕН СТРОИТЕЛЕН КОНТРОЛ",
       "type": "authority",
@@ -1012,9 +1138,9 @@
       "amountEur": 242562104.84,
       "riskScore": 86,
       "degree": 8,
-      "betweenness": 44,
+      "betweenness": 43,
       "pageRank": 38,
-      "centralityScore": 60,
+      "centralityScore": 59,
       "componentId": 32,
       "componentSize": 11,
       "badges": [
@@ -1060,61 +1186,6 @@
       }
     },
     {
-      "id": "eik:000024695",
-      "label": "ОБЩИНА БЛАГОЕВГРАД",
-      "type": "authority",
-      "cluster": "MUNICIPAL_AFFILIATION",
-      "allClusters": [
-        "MUNICIPAL_AFFILIATION"
-      ],
-      "subLabel": "Общини, Кметове и Общински съвети · €29.4 млн. свързаност",
-      "eik": "000024695",
-      "amountEur": 29442352.4,
-      "riskScore": 84,
-      "degree": 8,
-      "betweenness": 78,
-      "pageRank": 25,
-      "centralityScore": 60,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Публична институция",
-        "Собствени поръчки (чл. 49 ЗПК)"
-      ],
-      "financialLayer": {
-        "directContractsCount": 28,
-        "directContractsEur": 29442352.4,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "000024695",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": [
-          "Декларации по чл. 49 ЗПК"
-        ]
-      },
-      "details": {
-        "officialsCount": 7,
-        "companiesCount": 7,
-        "eik": "000024695"
-      }
-    },
-    {
       "id": "eik:122072640",
       "label": "БЕКАСТРОЙ ЕАД",
       "type": "company",
@@ -1128,11 +1199,11 @@
       "amountEur": 7163629.7,
       "riskScore": 82,
       "degree": 3,
-      "betweenness": 83,
+      "betweenness": 82,
       "pageRank": 10,
-      "centralityScore": 60,
+      "centralityScore": 59,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "Свързана фирма по ТР",
@@ -1191,11 +1262,11 @@
       "amountEur": 89907783.37,
       "riskScore": 79,
       "degree": 5,
-      "betweenness": 94,
+      "betweenness": 93,
       "pageRank": 15,
-      "centralityScore": 60,
+      "centralityScore": 59,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мега-консорциум (ДЗЗД)",
         "Обем €89.9 млн."
@@ -1236,77 +1307,6 @@
       }
     },
     {
-      "id": "judge:ЛЮБОМИР_ИЛИЕВ_ИГНАТОВ",
-      "label": "ЛЮБОМИР ИЛИЕВ ИГНАТОВ",
-      "type": "judge",
-      "cluster": "JUDICIAL_CONCENTRATION",
-      "allClusters": [
-        "JUDICIAL_CONCENTRATION"
-      ],
-      "subLabel": "Софийски районен съд",
-      "eik": "",
-      "amountEur": 0,
-      "riskScore": 94,
-      "degree": 5,
-      "betweenness": 93,
-      "pageRank": 15,
-      "centralityScore": 59,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "ЕИСС концентрация (FDR q < 0,01)",
-        "Кратност ×9.8",
-        "Кратност ×4.8",
-        "Ниво 4 · Съдия по мост ЕИСС × КПК"
-      ],
-      "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 0,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [
-          "Дело № 70830/2023",
-          "Дело № 67956/2023",
-          "Дело № 61322/2023",
-          "Дело № 60407/2023",
-          "Дело № 59834/2023",
-          "Дело № 74870/2024",
-          "Дело № 71931/2024",
-          "Дело № 71273/2024",
-          "Дело № 69387/2024",
-          "Дело № 68883/2024"
-        ],
-        "fdrQ001Count": 1,
-        "kzkVasActs": [],
-        "kpkTable9": [
-          "Декларация пред КПК"
-        ]
-      },
-      "details": {
-        "court": "Софийски районен съд",
-        "caseKind": "Гражданско дело",
-        "allocatedCases": 24,
-        "expectedCases": 4.99,
-        "ratio": 4.81,
-        "qValue": 3.241e-8
-      }
-    },
-    {
       "id": "eik:112580619",
       "label": "ЕКО-ХИДРО-90 ООД",
       "type": "company",
@@ -1319,11 +1319,11 @@
       "amountEur": 54904006.39,
       "riskScore": 88,
       "degree": 6,
-      "betweenness": 84,
+      "betweenness": 83,
       "pageRank": 21,
       "centralityScore": 58,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Голям изпълнител по ЗОП",
         "ЕИСС търговски спор",
@@ -1387,11 +1387,11 @@
       "amountEur": 0,
       "riskScore": 94,
       "degree": 6,
-      "betweenness": 79,
+      "betweenness": 78,
       "pageRank": 18,
       "centralityScore": 56,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС концентрация (FDR q < 0,01)",
         "Кратност ×4.9",
@@ -1465,7 +1465,7 @@
       "pageRank": 16,
       "centralityScore": 56,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)",
@@ -1509,6 +1509,64 @@
       }
     },
     {
+      "id": "eik:000093442",
+      "label": "ОБЩИНА ВАРНА",
+      "type": "authority",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR",
+        "MUNICIPAL_AFFILIATION"
+      ],
+      "subLabel": "Възложител · ЕИК 000093442",
+      "eik": "000093442",
+      "amountEur": 411134613.86,
+      "riskScore": 78,
+      "degree": 3,
+      "betweenness": 73,
+      "pageRank": 11,
+      "centralityScore": 56,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Мулти-клъстерен мост",
+        "Държавен / публичен възложител",
+        "ЕИСС търговски спор",
+        "Публичен възложител",
+        "ОбС Варна"
+      ],
+      "financialLayer": {
+        "directContractsCount": 8,
+        "directContractsEur": 411134613.86,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "000093442",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [
+          "Окръжен съд - Варна ТД № 58/2026"
+        ],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "000093442",
+        "court": "Окръжен съд - Варна"
+      }
+    },
+    {
       "id": "off:ЛЮДМИЛ_ВЪЧКОВ_ЛАЗАРОВ",
       "label": "ЛЮДМИЛ ВЪЧКОВ ЛАЗАРОВ",
       "type": "official",
@@ -1524,9 +1582,9 @@
       "degree": 2,
       "betweenness": 81,
       "pageRank": 7,
-      "centralityScore": 56,
+      "centralityScore": 55,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "Ниво 4 · Декларация КПК × ЕИСС",
@@ -1570,64 +1628,6 @@
       }
     },
     {
-      "id": "eik:000093442",
-      "label": "ОБЩИНА ВАРНА",
-      "type": "authority",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR",
-        "MUNICIPAL_AFFILIATION"
-      ],
-      "subLabel": "Възложител · ЕИК 000093442",
-      "eik": "000093442",
-      "amountEur": 411134613.86,
-      "riskScore": 78,
-      "degree": 3,
-      "betweenness": 74,
-      "pageRank": 11,
-      "centralityScore": 56,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Мулти-клъстерен мост",
-        "Държавен / публичен възложител",
-        "ЕИСС търговски спор",
-        "Публичен възложител",
-        "ОбС Варна"
-      ],
-      "financialLayer": {
-        "directContractsCount": 8,
-        "directContractsEur": 411134613.86,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "000093442",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [
-          "Окръжен съд - Варна ТД № 58/2026"
-        ],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "eik": "000093442",
-        "court": "Окръжен съд - Варна"
-      }
-    },
-    {
       "id": "eik:000471504",
       "label": "ОБЩИНА ПЛОВДИВ",
       "type": "authority",
@@ -1640,9 +1640,9 @@
       "amountEur": 1003920.84,
       "riskScore": 96,
       "degree": 11,
-      "betweenness": 53,
+      "betweenness": 52,
       "pageRank": 33,
-      "centralityScore": 55,
+      "centralityScore": 54,
       "componentId": 17,
       "componentSize": 18,
       "badges": [
@@ -1688,75 +1688,6 @@
       }
     },
     {
-      "id": "eik:115816551",
-      "label": "ЗАПРЯНОВИ - 03 ООД",
-      "type": "company",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR"
-      ],
-      "subLabel": "ЗОП обем €110.4 млн.",
-      "eik": "115816551",
-      "amountEur": 110400000,
-      "riskScore": 88,
-      "degree": 5,
-      "betweenness": 76,
-      "pageRank": 19,
-      "centralityScore": 54,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Голям изпълнител по ЗОП",
-        "ЕИСС търговски спор",
-        "Концесия МЕ: Делчевото - 2, у-к \"Делчевото - 2 юг\"",
-        "Слой 6Б: Пост-ЗМИП ресурс"
-      ],
-      "financialLayer": {
-        "directContractsCount": 136,
-        "directContractsEur": 110350784.69,
-        "dzzdCount": 2,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "115816551",
-        "zmipOwners": [
-          "Вписани действителни собственици по ЗМИП в ТР",
-          "Вакрил Георгиев Запрянов",
-          "Георги Вакрилов Запрянов"
-        ],
-        "trRelatedEntities": [],
-        "sharedManagers": [
-          "Вакрил Георгиев Запрянов",
-          "Георги Вакрилов Запрянов"
-        ]
-      },
-      "intermediaryLayer": {
-        "lawFirms": [
-          "Адвокат: С.М.Ж",
-          "Адвокат: Е.Р.Б",
-          "Адвокат: Н.С.П"
-        ],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [
-          "Окръжен съд - Пловдив ТД № 65/2026"
-        ],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "eik": "115816551",
-        "wonEur": 110350784.69,
-        "quarryConcession": "Делчевото - 2, у-к \"Делчевото - 2 юг\" (Мрамори, 35 г.)",
-        "layer": "POST_ZMIP_LAYER_6B"
-      }
-    },
-    {
       "id": "off:ВЛАДИСЛАВ_ПАНЧЕВ_ПАНЕВ",
       "label": "Владислав Панчев Панев",
       "type": "official",
@@ -1774,7 +1705,7 @@
       "pageRank": 8,
       "centralityScore": 54,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "КПК Табл. 9 (2026)",
@@ -1837,7 +1768,7 @@
       "pageRank": 17,
       "centralityScore": 53,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мега-консорциум (ДЗЗД)",
         "Обем €337.7 млн."
@@ -1894,7 +1825,7 @@
       "pageRank": 13,
       "centralityScore": 53,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)",
@@ -1940,6 +1871,195 @@
       }
     },
     {
+      "id": "eik:115816551",
+      "label": "ЗАПРЯНОВИ - 03 ООД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "ЗОП обем €110.4 млн.",
+      "eik": "115816551",
+      "amountEur": 110400000,
+      "riskScore": 88,
+      "degree": 5,
+      "betweenness": 76,
+      "pageRank": 19,
+      "centralityScore": 53,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Голям изпълнител по ЗОП",
+        "ЕИСС търговски спор",
+        "Концесия МЕ: Делчевото - 2, у-к \"Делчевото - 2 юг\"",
+        "Слой 6Б: Пост-ЗМИП ресурс"
+      ],
+      "financialLayer": {
+        "directContractsCount": 136,
+        "directContractsEur": 110350784.69,
+        "dzzdCount": 2,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "115816551",
+        "zmipOwners": [
+          "Вписани действителни собственици по ЗМИП в ТР",
+          "Вакрил Георгиев Запрянов",
+          "Георги Вакрилов Запрянов"
+        ],
+        "trRelatedEntities": [],
+        "sharedManagers": [
+          "Вакрил Георгиев Запрянов",
+          "Георги Вакрилов Запрянов"
+        ]
+      },
+      "intermediaryLayer": {
+        "lawFirms": [
+          "Адвокат: С.М.Ж",
+          "Адвокат: Е.Р.Б",
+          "Адвокат: Н.С.П"
+        ],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [
+          "Окръжен съд - Пловдив ТД № 65/2026"
+        ],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "115816551",
+        "wonEur": 110350784.69,
+        "quarryConcession": "Делчевото - 2, у-к \"Делчевото - 2 юг\" (Мрамори, 35 г.)",
+        "layer": "POST_ZMIP_LAYER_6B"
+      }
+    },
+    {
+      "id": "eik:813029821",
+      "label": "ПЪТИЩА И МОСТОВЕ ЕООД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "ЗОП обем €19.5 млн.",
+      "eik": "813029821",
+      "amountEur": 65151219.769999996,
+      "riskScore": 88,
+      "degree": 4,
+      "betweenness": 81,
+      "pageRank": 14,
+      "centralityScore": 52,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Голям изпълнител по ЗОП",
+        "ЕИСС търговски спор",
+        "Концесия МЕ: Суворово - 2",
+        "Слой 6Б: Пост-ЗМИП ресурс"
+      ],
+      "financialLayer": {
+        "directContractsCount": 132,
+        "directContractsEur": 19501403.94,
+        "dzzdCount": 0,
+        "dzzdEur": 45649815.83,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "813029821",
+        "zmipOwners": [
+          "Вписани действителни собственици по ЗМИП в ТР"
+        ],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [
+          "Адвокат: Л.Х.К",
+          "Юрисконсулт: С.П.М",
+          "Адвокат: Л.М.Б"
+        ],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [
+          "Окръжен съд - Варна ТД № 58/2026"
+        ],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "813029821",
+        "wonEur": 19501403.94,
+        "quarryConcession": "Суворово - 2 (Варовици, 35 г.)",
+        "layer": "POST_ZMIP_LAYER_6B"
+      }
+    },
+    {
+      "id": "company:DZZD_ЕВРОПА_2022_ДЗЗД",
+      "label": "ЕВРОПА-2022 ДЗЗД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Мега-консорциум (ДЗЗД) · €170.6 млн.",
+      "eik": "",
+      "amountEur": 170592213.87,
+      "riskScore": 85,
+      "degree": 4,
+      "betweenness": 81,
+      "pageRank": 12,
+      "centralityScore": 52,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Мега-консорциум (ДЗЗД)",
+        "Обем €170.6 млн."
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 170592213.87,
+        "dzzdCount": 1,
+        "dzzdEur": 170592213.87,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [],
+        "trRelatedEntities": [
+          "ГБС - ИНФРАСТРУКТУРНО СТРОИТЕЛСТВО АД",
+          "ГЛАВБОЛГАРСТРОЙ ИНТЕРНЕШЪНАЛ АД",
+          "ОБОНАТО БИЛД ЕООД"
+        ],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "fullConsortium": "ЕВРОПА-2022 ДЗЗД; ГБС - ИНФРАСТРУКТУРНО СТРОИТЕЛСТВО АД; ГЛАВБОЛГАРСТРОЙ ИНТЕРНЕШЪНАЛ АД; ОБОНАТО БИЛД ЕООД",
+        "wonEur": 170592213.87
+      }
+    },
+    {
       "id": "company:DZZD_ДЗЗД_ХЕМУС_16320",
       "label": "ДЗЗД ХЕМУС-16320",
       "type": "company",
@@ -1954,9 +2074,9 @@
       "degree": 5,
       "betweenness": 73,
       "pageRank": 16,
-      "centralityScore": 52,
+      "centralityScore": 51,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мега-консорциум (ДЗЗД)",
         "Обем €448.2 млн."
@@ -1997,116 +2117,6 @@
       }
     },
     {
-      "id": "company:DZZD_ЕВРОПА_2022_ДЗЗД",
-      "label": "ЕВРОПА-2022 ДЗЗД",
-      "type": "company",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR"
-      ],
-      "subLabel": "Мега-консорциум (ДЗЗД) · €170.6 млн.",
-      "eik": "",
-      "amountEur": 170592213.87,
-      "riskScore": 85,
-      "degree": 4,
-      "betweenness": 82,
-      "pageRank": 12,
-      "centralityScore": 52,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Мега-консорциум (ДЗЗД)",
-        "Обем €170.6 млн."
-      ],
-      "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 170592213.87,
-        "dzzdCount": 1,
-        "dzzdEur": 170592213.87,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "",
-        "zmipOwners": [],
-        "trRelatedEntities": [
-          "ГБС - ИНФРАСТРУКТУРНО СТРОИТЕЛСТВО АД",
-          "ГЛАВБОЛГАРСТРОЙ ИНТЕРНЕШЪНАЛ АД",
-          "ОБОНАТО БИЛД ЕООД"
-        ],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "fullConsortium": "ЕВРОПА-2022 ДЗЗД; ГБС - ИНФРАСТРУКТУРНО СТРОИТЕЛСТВО АД; ГЛАВБОЛГАРСТРОЙ ИНТЕРНЕШЪНАЛ АД; ОБОНАТО БИЛД ЕООД",
-        "wonEur": 170592213.87
-      }
-    },
-    {
-      "id": "eik:115578467",
-      "label": "ЮПИТЕР 05 ООД (Заличен търговец)",
-      "type": "company",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR"
-      ],
-      "subLabel": "Заличен търговец в ТР след €52,4 млн. АПИ",
-      "eik": "115578467",
-      "amountEur": 52400000,
-      "riskScore": 91,
-      "degree": 2,
-      "betweenness": 94,
-      "pageRank": 7,
-      "centralityScore": 51,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Заличен търговец (ТРРЮЛНЦ)",
-        "Прехвърлена дейност"
-      ],
-      "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 52400000,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "115578467",
-        "zmipOwners": [],
-        "trRelatedEntities": [
-          "ЮПИТЕР 05 АД (208430365)"
-        ],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "eik": "115578467",
-        "deedStatus": "Заличен търговец"
-      }
-    },
-    {
       "id": "off:ДЖИПО_НИКОЛОВ_ДЖИПОВ",
       "label": "ДЖИПО НИКОЛОВ ДЖИПОВ",
       "type": "official",
@@ -2123,7 +2133,7 @@
       "pageRank": 10,
       "centralityScore": 51,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Декларирана фирма в ТР",
         "Слой 6А: ЕРИК Дарител",
@@ -2172,43 +2182,42 @@
       }
     },
     {
-      "id": "eik:208430365",
-      "label": "ЮПИТЕР 05 АД",
+      "id": "eik:115578467",
+      "label": "ЮПИТЕР 05 ООД (Заличен търговец)",
       "type": "company",
-      "cluster": "MUNICIPAL_AFFILIATION",
+      "cluster": "ROAD_SECTOR",
       "allClusters": [
-        "MUNICIPAL_AFFILIATION"
+        "ROAD_SECTOR"
       ],
-      "subLabel": "Учр. 2025-08-06 · 1-ви договор след 266 дни · €4.9 млн.",
-      "eik": "208430365",
-      "amountEur": 4922477.51,
-      "riskScore": 82,
+      "subLabel": "Заличен търговец в ТР след €52,4 млн. АПИ",
+      "eik": "115578467",
+      "amountEur": 52400000,
+      "riskScore": 91,
       "degree": 2,
       "betweenness": 94,
       "pageRank": 7,
-      "centralityScore": 51,
+      "centralityScore": 50,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
-        "1-ви договор: 266 дни",
-        "Новорегистрирано дружество"
+        "Заличен търговец (ТРРЮЛНЦ)",
+        "Прехвърлена дейност"
       ],
       "financialLayer": {
-        "directContractsCount": 4,
-        "directContractsEur": 4922477.51,
+        "directContractsCount": 0,
+        "directContractsEur": 52400000,
         "dzzdCount": 0,
         "dzzdEur": 0,
         "annex116Count": 0,
         "primaryUnps": []
       },
       "corporateLayer": {
-        "eik": "208430365",
+        "eik": "115578467",
         "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": [
-          "Ани Николаева Иванова",
-          "Мирослава Асенова Грозкова"
-        ]
+        "trRelatedEntities": [
+          "ЮПИТЕР 05 АД (208430365)"
+        ],
+        "sharedManagers": []
       },
       "intermediaryLayer": {
         "lawFirms": [],
@@ -2222,12 +2231,8 @@
         "kpkTable9": []
       },
       "details": {
-        "eik": "208430365",
-        "incorpDate": "2025-08-06",
-        "daysToFirstContract": 266,
-        "capitalEur": 25560,
-        "wonToCapitalRatio": 193,
-        "gfoCount": 0
+        "eik": "115578467",
+        "deedStatus": "Заличен търговец"
       }
     },
     {
@@ -2243,11 +2248,11 @@
       "amountEur": 91573356,
       "riskScore": 85,
       "degree": 2,
-      "betweenness": 93,
+      "betweenness": 92,
       "pageRank": 8,
       "centralityScore": 50,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум",
@@ -2292,6 +2297,68 @@
       }
     },
     {
+      "id": "eik:123682269",
+      "label": "ТРЕЙС ГРУП ХОЛД АД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "ЗОП €99.5 млн.",
+      "eik": "123682269",
+      "amountEur": 99452370.05,
+      "riskScore": 84,
+      "degree": 5,
+      "betweenness": 68,
+      "pageRank": 17,
+      "centralityScore": 50,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Участник в мега-консорциум",
+        "Корпоративен участник",
+        "Холдинг-майка (ТРРЮЛНЦ)",
+        "Капиталова верига",
+        "КПК Табл. 9",
+        "Дълбока връзка XML"
+      ],
+      "financialLayer": {
+        "directContractsCount": 38,
+        "directContractsEur": 99452370.05,
+        "dzzdCount": 1,
+        "dzzdEur": 123964199.45,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "123682269",
+        "zmipOwners": [],
+        "trRelatedEntities": [
+          "ТРЕЙС БГ ЕООД"
+        ],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": [
+          "КПК Табл. 9 · Иван Величков Минев"
+        ]
+      },
+      "details": {
+        "eik": "123682269",
+        "seatCity": "",
+        "role": "Холдинг-майка",
+        "declarationUrl": "https://register.cacbg.bg/2026/CDF1A93D-FE6B-49EA-9F64-8970ACA78BE1234928.xml"
+      }
+    },
+    {
       "id": "eik:201995489",
       "label": "АЛВЕ КОНСУЛТ ЕООД",
       "type": "company",
@@ -2304,11 +2371,11 @@
       "amountEur": 1665573.05,
       "riskScore": 84,
       "degree": 2,
-      "betweenness": 93,
+      "betweenness": 92,
       "pageRank": 7,
       "centralityScore": 50,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)",
@@ -2352,6 +2419,65 @@
       }
     },
     {
+      "id": "eik:208430365",
+      "label": "ЮПИТЕР 05 АД",
+      "type": "company",
+      "cluster": "MUNICIPAL_AFFILIATION",
+      "allClusters": [
+        "MUNICIPAL_AFFILIATION"
+      ],
+      "subLabel": "Учр. 2025-08-06 · 1-ви договор след 266 дни · €4.9 млн.",
+      "eik": "208430365",
+      "amountEur": 4922477.51,
+      "riskScore": 82,
+      "degree": 2,
+      "betweenness": 93,
+      "pageRank": 7,
+      "centralityScore": 50,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "1-ви договор: 266 дни",
+        "Новорегистрирано дружество"
+      ],
+      "financialLayer": {
+        "directContractsCount": 4,
+        "directContractsEur": 4922477.51,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "208430365",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": [
+          "Ани Николаева Иванова",
+          "Мирослава Асенова Грозкова"
+        ]
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "208430365",
+        "incorpDate": "2025-08-06",
+        "daysToFirstContract": 266,
+        "capitalEur": 25560,
+        "wonToCapitalRatio": 193,
+        "gfoCount": 0
+      }
+    },
+    {
       "id": "eik:106513772",
       "label": "АЕЦ КОЗЛОДУЙ ЕАД",
       "type": "authority",
@@ -2368,7 +2494,7 @@
       "pageRank": 19,
       "centralityScore": 50,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Възложител на правни услуги (J3)",
         "Енергиен / ВиК сектор",
@@ -2496,11 +2622,11 @@
       "amountEur": 0,
       "riskScore": 94,
       "degree": 4,
-      "betweenness": 74,
+      "betweenness": 73,
       "pageRank": 13,
       "centralityScore": 49,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС концентрация (FDR q < 0,01)",
         "Кратност ×5.4",
@@ -2564,11 +2690,11 @@
       "amountEur": 39944000,
       "riskScore": 92,
       "degree": 3,
-      "betweenness": 81,
+      "betweenness": 80,
       "pageRank": 10,
       "centralityScore": 49,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Чл. 49 ЗПК · Собствена институция",
         "Ниво 4 · Декларация КПК × ЕИСС",
@@ -2630,9 +2756,9 @@
       "degree": 4,
       "betweenness": 71,
       "pageRank": 15,
-      "centralityScore": 49,
+      "centralityScore": 48,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)"
@@ -2672,67 +2798,116 @@
       }
     },
     {
-      "id": "eik:813029821",
-      "label": "ПЪТИЩА И МОСТОВЕ ЕООД",
+      "id": "company:DZZD_ПП_СОФИЯ_2023",
+      "label": "ПП София 2023",
       "type": "company",
       "cluster": "ROAD_SECTOR",
       "allClusters": [
         "ROAD_SECTOR"
       ],
-      "subLabel": "ЗОП обем €19.5 млн.",
-      "eik": "813029821",
-      "amountEur": 65151219.769999996,
-      "riskScore": 88,
-      "degree": 3,
-      "betweenness": 79,
-      "pageRank": 11,
-      "centralityScore": 49,
+      "subLabel": "Мега-консорциум (ДЗЗД) · €197.9 млн.",
+      "eik": "",
+      "amountEur": 197938167.56,
+      "riskScore": 85,
+      "degree": 4,
+      "betweenness": 71,
+      "pageRank": 13,
+      "centralityScore": 48,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
-        "Голям изпълнител по ЗОП",
-        "ЕИСС търговски спор",
-        "Концесия МЕ: Суворово - 2",
-        "Слой 6Б: Пост-ЗМИП ресурс"
+        "Мега-консорциум (ДЗЗД)",
+        "Обем €197.9 млн."
       ],
       "financialLayer": {
-        "directContractsCount": 132,
-        "directContractsEur": 19501403.94,
-        "dzzdCount": 0,
-        "dzzdEur": 45649815.83,
+        "directContractsCount": 0,
+        "directContractsEur": 197938167.56,
+        "dzzdCount": 1,
+        "dzzdEur": 197938167.56,
         "annex116Count": 0,
         "primaryUnps": []
       },
       "corporateLayer": {
-        "eik": "813029821",
-        "zmipOwners": [
-          "Вписани действителни собственици по ЗМИП в ТР"
+        "eik": "",
+        "zmipOwners": [],
+        "trRelatedEntities": [
+          "ИНФРА ЕКСПЕРТ АД",
+          "НИВЕЛ СТРОЙ ЕООД",
+          "ОБОНАТО БИЛД ЕООД"
         ],
-        "trRelatedEntities": [],
         "sharedManagers": []
       },
       "intermediaryLayer": {
-        "lawFirms": [
-          "Адвокат: Л.Х.К",
-          "Юрисконсулт: С.П.М",
-          "Адвокат: Л.М.Б"
-        ],
+        "lawFirms": [],
         "legalProcurementEur": 0,
         "j3HubReferences": []
       },
       "judicialLayer": {
-        "eissCases": [
-          "Окръжен съд - Варна ТД № 58/2026"
-        ],
+        "eissCases": [],
         "fdrQ001Count": 0,
         "kzkVasActs": [],
         "kpkTable9": []
       },
       "details": {
-        "eik": "813029821",
-        "wonEur": 19501403.94,
-        "quarryConcession": "Суворово - 2 (Варовици, 35 г.)",
-        "layer": "POST_ZMIP_LAYER_6B"
+        "fullConsortium": "ПП София 2023; ИНФРА ЕКСПЕРТ АД; НИВЕЛ СТРОЙ ЕООД; ОБОНАТО БИЛД ЕООД",
+        "wonEur": 197938167.56
+      }
+    },
+    {
+      "id": "eik:121718407",
+      "label": "ДЗИ - ОБЩО ЗАСТРАХОВАНЕ ЕАД",
+      "type": "company",
+      "cluster": "JUDICIAL_CONCENTRATION",
+      "allClusters": [
+        "JUDICIAL_CONCENTRATION",
+        "MUNICIPAL_AFFILIATION"
+      ],
+      "subLabel": "Ниво 4 Мост · 3 ЕИСС флага · ЕИК 121718407",
+      "eik": "121718407",
+      "amountEur": 10816000,
+      "riskScore": 92,
+      "degree": 2,
+      "betweenness": 60,
+      "pageRank": 8,
+      "centralityScore": 47,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Мулти-клъстерен мост",
+        "Ниво 4 · Мост ЕИСС × КПК",
+        "Макс. ×9.8"
+      ],
+      "financialLayer": {
+        "directContractsCount": 231,
+        "directContractsEur": 10816000,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "121718407",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 3,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "121718407",
+        "courts": [
+          "Софийски районен съд",
+          "Софийски градски съд"
+        ]
       }
     },
     {
@@ -2749,9 +2924,9 @@
       "amountEur": 365000,
       "riskScore": 92,
       "degree": 6,
-      "betweenness": 32,
+      "betweenness": 31,
       "pageRank": 21,
-      "centralityScore": 48,
+      "centralityScore": 47,
       "componentId": 34,
       "componentSize": 7,
       "badges": [
@@ -2822,9 +2997,9 @@
       "degree": 4,
       "betweenness": 70,
       "pageRank": 13,
-      "centralityScore": 48,
+      "centralityScore": 47,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)"
@@ -2867,242 +3042,6 @@
       }
     },
     {
-      "id": "company:DZZD_ПП_СОФИЯ_2023",
-      "label": "ПП София 2023",
-      "type": "company",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR"
-      ],
-      "subLabel": "Мега-консорциум (ДЗЗД) · €197.9 млн.",
-      "eik": "",
-      "amountEur": 197938167.56,
-      "riskScore": 85,
-      "degree": 4,
-      "betweenness": 71,
-      "pageRank": 13,
-      "centralityScore": 48,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Мега-консорциум (ДЗЗД)",
-        "Обем €197.9 млн."
-      ],
-      "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 197938167.56,
-        "dzzdCount": 1,
-        "dzzdEur": 197938167.56,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "",
-        "zmipOwners": [],
-        "trRelatedEntities": [
-          "ИНФРА ЕКСПЕРТ АД",
-          "НИВЕЛ СТРОЙ ЕООД",
-          "ОБОНАТО БИЛД ЕООД"
-        ],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "fullConsortium": "ПП София 2023; ИНФРА ЕКСПЕРТ АД; НИВЕЛ СТРОЙ ЕООД; ОБОНАТО БИЛД ЕООД",
-        "wonEur": 197938167.56
-      }
-    },
-    {
-      "id": "off:СТЕФАН_ИВАНОВ_ЦАНКОВ",
-      "label": "СТЕФАН ИВАНОВ ЦАНКОВ",
-      "type": "official",
-      "cluster": "MUNICIPAL_AFFILIATION",
-      "allClusters": [
-        "MUNICIPAL_AFFILIATION"
-      ],
-      "subLabel": "Публично лице (ЗПК) · НАРОДНО СЪБРАНИЕ",
-      "eik": "",
-      "amountEur": 15092220.48,
-      "riskScore": 74,
-      "degree": 3,
-      "betweenness": 78,
-      "pageRank": 9,
-      "centralityScore": 48,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Декларирана фирма в ТР",
-        "Ниво 4 · Декларация КПК × ЕИСС"
-      ],
-      "financialLayer": {
-        "directContractsCount": 102,
-        "directContractsEur": 15092220.48,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "",
-        "zmipOwners": [],
-        "trRelatedEntities": [
-          "ДЕСТИНАЦИЯ БЪЛГАРИЯ ЕООД"
-        ],
-        "sharedManagers": [
-          "СТЕФАН ИВАНОВ ЦАНКОВ"
-        ]
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": [
-          "КПК Таблица 9 · СТЕФАН ИВАНОВ ЦАНКОВ"
-        ]
-      },
-      "details": {
-        "contractCount": 102,
-        "periodEur": 15092220.48,
-        "ownInstitution": false,
-        "institution": "Народно събрание"
-      }
-    },
-    {
-      "id": "eik:121718407",
-      "label": "ДЗИ - ОБЩО ЗАСТРАХОВАНЕ ЕАД",
-      "type": "company",
-      "cluster": "JUDICIAL_CONCENTRATION",
-      "allClusters": [
-        "JUDICIAL_CONCENTRATION",
-        "MUNICIPAL_AFFILIATION"
-      ],
-      "subLabel": "Ниво 4 Мост · 3 ЕИСС флага · ЕИК 121718407",
-      "eik": "121718407",
-      "amountEur": 10816000,
-      "riskScore": 92,
-      "degree": 2,
-      "betweenness": 60,
-      "pageRank": 8,
-      "centralityScore": 47,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Мулти-клъстерен мост",
-        "Ниво 4 · Мост ЕИСС × КПК",
-        "Макс. ×9.8"
-      ],
-      "financialLayer": {
-        "directContractsCount": 231,
-        "directContractsEur": 10816000,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "121718407",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 3,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "eik": "121718407",
-        "courts": [
-          "Софийски районен съд",
-          "Софийски градски съд"
-        ]
-      }
-    },
-    {
-      "id": "company:МИНОЛБИ_ЕООД",
-      "label": "МИНОЛБИ ЕООД",
-      "type": "company",
-      "cluster": "JUDICIAL_CONCENTRATION",
-      "allClusters": [
-        "JUDICIAL_CONCENTRATION"
-      ],
-      "subLabel": "Страна в Софийски районен съд (12 дела)",
-      "eik": "",
-      "amountEur": 0,
-      "riskScore": 86,
-      "degree": 4,
-      "betweenness": 67,
-      "pageRank": 13,
-      "centralityScore": 47,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "ЕИСС концентрация (q < 0,01)"
-      ],
-      "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 0,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [
-          "Дело № 51592/2025",
-          "Дело № 41690/2025",
-          "Дело № 39999/2025",
-          "Дело № 39208/2025",
-          "Дело № 37581/2025",
-          "Дело № 75198/2024",
-          "Дело № 69393/2024",
-          "Дело № 69211/2024",
-          "Дело № 68361/2024",
-          "Дело № 67625/2024"
-        ],
-        "fdrQ001Count": 1,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "eik": "",
-        "procurementEurM": 0,
-        "court": "Софийски районен съд"
-      }
-    },
-    {
       "id": "company:DZZD_ВИДИН_2023",
       "label": "ВИДИН 2023",
       "type": "company",
@@ -3115,11 +3054,11 @@
       "amountEur": 94071970.08,
       "riskScore": 79,
       "degree": 3,
-      "betweenness": 76,
+      "betweenness": 75,
       "pageRank": 11,
       "centralityScore": 47,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мега-консорциум (ДЗЗД)",
         "Обем €94.1 млн."
@@ -3170,11 +3109,11 @@
       "amountEur": 85905389.91,
       "riskScore": 79,
       "degree": 3,
-      "betweenness": 74,
+      "betweenness": 73,
       "pageRank": 12,
       "centralityScore": 47,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мега-консорциум (ДЗЗД)",
         "Обем €85.9 млн."
@@ -3213,6 +3152,66 @@
       }
     },
     {
+      "id": "off:СТЕФАН_ИВАНОВ_ЦАНКОВ",
+      "label": "СТЕФАН ИВАНОВ ЦАНКОВ",
+      "type": "official",
+      "cluster": "MUNICIPAL_AFFILIATION",
+      "allClusters": [
+        "MUNICIPAL_AFFILIATION"
+      ],
+      "subLabel": "Публично лице (ЗПК) · НАРОДНО СЪБРАНИЕ",
+      "eik": "",
+      "amountEur": 15092220.48,
+      "riskScore": 74,
+      "degree": 3,
+      "betweenness": 77,
+      "pageRank": 9,
+      "centralityScore": 47,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Декларирана фирма в ТР",
+        "Ниво 4 · Декларация КПК × ЕИСС"
+      ],
+      "financialLayer": {
+        "directContractsCount": 102,
+        "directContractsEur": 15092220.48,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [],
+        "trRelatedEntities": [
+          "ДЕСТИНАЦИЯ БЪЛГАРИЯ ЕООД"
+        ],
+        "sharedManagers": [
+          "СТЕФАН ИВАНОВ ЦАНКОВ"
+        ]
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": [
+          "КПК Таблица 9 · СТЕФАН ИВАНОВ ЦАНКОВ"
+        ]
+      },
+      "details": {
+        "contractCount": 102,
+        "periodEur": 15092220.48,
+        "ownInstitution": false,
+        "institution": "Народно събрание"
+      }
+    },
+    {
       "id": "off:ДИМИТЪР_КРУМОВ_АЛЕКСАНДРОВ",
       "label": "Димитър Крумов Александров",
       "type": "official",
@@ -3225,11 +3224,11 @@
       "amountEur": 2852975.55,
       "riskScore": 68,
       "degree": 3,
-      "betweenness": 77,
+      "betweenness": 76,
       "pageRank": 9,
       "centralityScore": 47,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Декларирана фирма в ТР"
       ],
@@ -3283,11 +3282,11 @@
       "amountEur": 2852975.55,
       "riskScore": 66,
       "degree": 3,
-      "betweenness": 77,
+      "betweenness": 76,
       "pageRank": 9,
       "centralityScore": 47,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -3329,43 +3328,38 @@
       }
     },
     {
-      "id": "company:DZZD_ХИЛ_ИНТЕРНЕШЪНАЛ_ГБС_3",
-      "label": "ХИЛ ИНТЕРНЕШЪНАЛ – ГБС 3",
+      "id": "company:МИНОЛБИ_ЕООД",
+      "label": "МИНОЛБИ ЕООД",
       "type": "company",
-      "cluster": "ENERGY_SECTOR",
+      "cluster": "JUDICIAL_CONCENTRATION",
       "allClusters": [
-        "ENERGY_SECTOR"
+        "JUDICIAL_CONCENTRATION"
       ],
-      "subLabel": "Мега-консорциум (ДЗЗД) · €188.3 млн.",
+      "subLabel": "Страна в Софийски районен съд (12 дела)",
       "eik": "",
-      "amountEur": 188268612.1,
-      "riskScore": 85,
+      "amountEur": 0,
+      "riskScore": 86,
       "degree": 4,
-      "betweenness": 65,
-      "pageRank": 12,
+      "betweenness": 67,
+      "pageRank": 13,
       "centralityScore": 46,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
-        "Мега-консорциум (ДЗЗД)",
-        "Обем €188.3 млн."
+        "ЕИСС концентрация (q < 0,01)"
       ],
       "financialLayer": {
         "directContractsCount": 0,
-        "directContractsEur": 188268612.1,
-        "dzzdCount": 1,
-        "dzzdEur": 188268612.1,
+        "directContractsEur": 0,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
         "annex116Count": 0,
         "primaryUnps": []
       },
       "corporateLayer": {
         "eik": "",
         "zmipOwners": [],
-        "trRelatedEntities": [
-          "ГБС Енерджи Сълюшънс ЕАД",
-          "ГЛАВБОЛГАРСТРОЙ АД",
-          "ГЛАВБОЛГАРСТРОЙ ИНТЕРНЕШЪНАЛ АД"
-        ],
+        "trRelatedEntities": [],
         "sharedManagers": []
       },
       "intermediaryLayer": {
@@ -3374,14 +3368,26 @@
         "j3HubReferences": []
       },
       "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
+        "eissCases": [
+          "Дело № 51592/2025",
+          "Дело № 41690/2025",
+          "Дело № 39999/2025",
+          "Дело № 39208/2025",
+          "Дело № 37581/2025",
+          "Дело № 75198/2024",
+          "Дело № 69393/2024",
+          "Дело № 69211/2024",
+          "Дело № 68361/2024",
+          "Дело № 67625/2024"
+        ],
+        "fdrQ001Count": 1,
         "kzkVasActs": [],
         "kpkTable9": []
       },
       "details": {
-        "fullConsortium": "ХИЛ Интернешънал Н.В.; ХИЛ ИНТЕРНЕШЪНАЛ – ГБС 3; ГБС Технолоджис Инк.; ГБС Енерджи Сълюшънс ЕАД; ГЛАВБОЛГАРСТРОЙ АД; ГЛАВБОЛГАРСТРОЙ ИНТЕРНЕШЪНАЛ АД",
-        "wonEur": 188268612.1
+        "eik": "",
+        "procurementEurM": 0,
+        "court": "Софийски районен съд"
       }
     },
     {
@@ -3397,11 +3403,11 @@
       "amountEur": 1414695239.24,
       "riskScore": 82,
       "degree": 5,
-      "betweenness": 61,
-      "pageRank": 14,
+      "betweenness": 60,
+      "pageRank": 15,
       "centralityScore": 46,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Възложител на правни услуги (J3)",
         "Енергиен / ВиК сектор",
@@ -3465,11 +3471,11 @@
       "amountEur": 75510780.59,
       "riskScore": 79,
       "degree": 4,
-      "betweenness": 68,
+      "betweenness": 67,
       "pageRank": 12,
       "centralityScore": 46,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мега-консорциум (ДЗЗД)",
         "Обем €75.5 млн."
@@ -3521,11 +3527,11 @@
       "amountEur": 0,
       "riskScore": 72,
       "degree": 3,
-      "betweenness": 74,
+      "betweenness": 73,
       "pageRank": 11,
       "centralityScore": 46,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС Търговско дело",
         "Ищец (Възложител)"
@@ -3583,10 +3589,10 @@
       "riskScore": 70,
       "degree": 4,
       "betweenness": 67,
-      "pageRank": 12,
+      "pageRank": 13,
       "centralityScore": 46,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Публична институция",
         "Собствени поръчки (чл. 49 ЗПК)"
@@ -3641,7 +3647,7 @@
       "pageRank": 12,
       "centralityScore": 45,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Скрити ДЗЗД (КПК × ЦАИС)",
         "ДЗЗД €61.5 млн.",
@@ -3711,7 +3717,7 @@
       "pageRank": 13,
       "centralityScore": 45,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Холдинг-майка (ТРРЮЛНЦ)",
         "Капиталова верига",
@@ -3760,6 +3766,62 @@
       }
     },
     {
+      "id": "company:DZZD_ХИЛ_ИНТЕРНЕШЪНАЛ_ГБС_3",
+      "label": "ХИЛ ИНТЕРНЕШЪНАЛ – ГБС 3",
+      "type": "company",
+      "cluster": "ENERGY_SECTOR",
+      "allClusters": [
+        "ENERGY_SECTOR"
+      ],
+      "subLabel": "Мега-консорциум (ДЗЗД) · €188.3 млн.",
+      "eik": "",
+      "amountEur": 188268612.1,
+      "riskScore": 85,
+      "degree": 4,
+      "betweenness": 65,
+      "pageRank": 12,
+      "centralityScore": 45,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Мега-консорциум (ДЗЗД)",
+        "Обем €188.3 млн."
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 188268612.1,
+        "dzzdCount": 1,
+        "dzzdEur": 188268612.1,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [],
+        "trRelatedEntities": [
+          "ГБС Енерджи Сълюшънс ЕАД",
+          "ГЛАВБОЛГАРСТРОЙ АД",
+          "ГЛАВБОЛГАРСТРОЙ ИНТЕРНЕШЪНАЛ АД"
+        ],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "fullConsortium": "ХИЛ Интернешънал Н.В.; ХИЛ ИНТЕРНЕШЪНАЛ – ГБС 3; ГБС Технолоджис Инк.; ГБС Енерджи Сълюшънс ЕАД; ГЛАВБОЛГАРСТРОЙ АД; ГЛАВБОЛГАРСТРОЙ ИНТЕРНЕШЪНАЛ АД",
+        "wonEur": 188268612.1
+      }
+    },
+    {
       "id": "eik:204342601",
       "label": "ИНФРА ЕКСПЕРТ АД",
       "type": "company",
@@ -3776,7 +3838,7 @@
       "pageRank": 13,
       "centralityScore": 44,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)"
@@ -3816,68 +3878,6 @@
       "details": {
         "eik": "204342601",
         "seatCity": "гр. София"
-      }
-    },
-    {
-      "id": "eik:123682269",
-      "label": "ТРЕЙС ГРУП ХОЛД АД",
-      "type": "company",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR"
-      ],
-      "subLabel": "ЗОП €99.5 млн.",
-      "eik": "123682269",
-      "amountEur": 99452370.05,
-      "riskScore": 84,
-      "degree": 4,
-      "betweenness": 62,
-      "pageRank": 13,
-      "centralityScore": 44,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Участник в мега-консорциум",
-        "Корпоративен участник",
-        "Холдинг-майка (ТРРЮЛНЦ)",
-        "Капиталова верига",
-        "КПК Табл. 9",
-        "Дълбока връзка XML"
-      ],
-      "financialLayer": {
-        "directContractsCount": 38,
-        "directContractsEur": 99452370.05,
-        "dzzdCount": 1,
-        "dzzdEur": 123964199.45,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "123682269",
-        "zmipOwners": [],
-        "trRelatedEntities": [
-          "ТРЕЙС БГ ЕООД"
-        ],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": [
-          "КПК Табл. 9 · Иван Величков Минев"
-        ]
-      },
-      "details": {
-        "eik": "123682269",
-        "seatCity": "",
-        "role": "Холдинг-майка",
-        "declarationUrl": "https://register.cacbg.bg/2026/CDF1A93D-FE6B-49EA-9F64-8970ACA78BE1234928.xml"
       }
     },
     {
@@ -3952,7 +3952,7 @@
       "pageRank": 12,
       "centralityScore": 44,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "1-ви договор: 26 дни",
         "ЗОП/капитал 1543×"
@@ -4013,7 +4013,7 @@
       "pageRank": 12,
       "centralityScore": 44,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС Търговско дело",
         "Ответник (Съден от изпълнител)"
@@ -4073,7 +4073,7 @@
       "pageRank": 13,
       "centralityScore": 44,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)"
@@ -4130,7 +4130,7 @@
       "pageRank": 13,
       "centralityScore": 44,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)"
@@ -4190,7 +4190,7 @@
       "pageRank": 11,
       "centralityScore": 43,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)",
@@ -4236,6 +4236,59 @@
       }
     },
     {
+      "id": "eik:119524605",
+      "label": "ПЪТНО ПОДДЪРЖАНЕ-СЛИВЕН ЕООД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Слой 6Б: Кариера „Бинкос“ (35 г.) · €154.9 млн. ЗОП/ДЗЗД",
+      "eik": "119524605",
+      "amountEur": 154862220.22,
+      "riskScore": 88,
+      "degree": 2,
+      "betweenness": 73,
+      "pageRank": 8,
+      "centralityScore": 43,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Концесия МЕ: Бинкос",
+        "Слой 6Б: Пост-ЗМИП ресурс"
+      ],
+      "financialLayer": {
+        "directContractsCount": 22,
+        "directContractsEur": 154862220.22,
+        "dzzdCount": 0,
+        "dzzdEur": 139205672.17,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "119524605",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "119524605",
+        "quarryConcession": "Бинкос (Доломитни варовици, 35 г.)",
+        "layer": "POST_ZMIP_LAYER_6B"
+      }
+    },
+    {
       "id": "eik:822148671",
       "label": "ПЪТИЩА АД",
       "type": "company",
@@ -4252,7 +4305,7 @@
       "pageRank": 11,
       "centralityScore": 43,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)",
@@ -4310,11 +4363,11 @@
       "amountEur": 232534905.19,
       "riskScore": 84,
       "degree": 2,
-      "betweenness": 74,
+      "betweenness": 73,
       "pageRank": 9,
       "centralityScore": 43,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "КПК Табл. 9",
         "Дълбока връзка XML",
@@ -4372,7 +4425,7 @@
       "pageRank": 9,
       "centralityScore": 42,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Чл. 49 ЗПК · Собствена институция"
       ],
@@ -4430,7 +4483,7 @@
       "pageRank": 9,
       "centralityScore": 42,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -4472,120 +4525,6 @@
       }
     },
     {
-      "id": "eik:000614938",
-      "label": "ОБЩИНА ЗЛАТОГРАД",
-      "type": "authority",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR",
-        "MUNICIPAL_AFFILIATION"
-      ],
-      "subLabel": "Възложител · ЕИК 000614938",
-      "eik": "000614938",
-      "amountEur": 18267546.91,
-      "riskScore": 87,
-      "degree": 4,
-      "betweenness": 27,
-      "pageRank": 18,
-      "centralityScore": 42,
-      "componentId": 8,
-      "componentSize": 6,
-      "badges": [
-        "Мулти-клъстерен мост",
-        "Държавен / публичен възложител",
-        "ЕИСС търговски спор",
-        "Engine 3 · Нарязване под праг",
-        "11 дог. / 2 дни",
-        "10 дог. / 0 дни"
-      ],
-      "financialLayer": {
-        "directContractsCount": 8,
-        "directContractsEur": 18267546.91,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "000614938",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [
-          "Окръжен съд - Смолян ТД № 17/2026"
-        ],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "eik": "000614938",
-        "court": "Окръжен съд - Смолян"
-      }
-    },
-    {
-      "id": "judge:СТОЮ_ХРИСТОВ_ЗГУРОВ",
-      "label": "Стою Христов Згуров",
-      "type": "judge",
-      "cluster": "JUDICIAL_CONCENTRATION",
-      "allClusters": [
-        "JUDICIAL_CONCENTRATION"
-      ],
-      "subLabel": "Софийски градски съд",
-      "eik": "",
-      "amountEur": 0,
-      "riskScore": 74,
-      "degree": 2,
-      "betweenness": 71,
-      "pageRank": 8,
-      "centralityScore": 42,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Съдия по търговско дело (ЕИСС)"
-      ],
-      "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 0,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [
-          "Софийски градски съд ТД № 562/2026",
-          "Софийски градски съд ТД № 89/2026"
-        ],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": [
-          "Декларация за имущество пред КПК"
-        ]
-      },
-      "details": {
-        "court": "Софийски градски съд"
-      }
-    },
-    {
       "id": "eik:207021725",
       "label": "ТРЕЙС БГ ЕООД",
       "type": "company",
@@ -4598,11 +4537,11 @@
       "amountEur": 139367968.64,
       "riskScore": 88,
       "degree": 3,
-      "betweenness": 61,
+      "betweenness": 64,
       "pageRank": 10,
-      "centralityScore": 41,
+      "centralityScore": 42,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Корпоративен участник",
@@ -4646,6 +4585,58 @@
       }
     },
     {
+      "id": "eik:838168533",
+      "label": "ИНМАТ КОЗАРЕВО ООД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "ПИРАМИДАТА Етаж 2 · 100% собственик на Пътно поддържане-Сливен",
+      "eik": "838168533",
+      "amountEur": 154862220,
+      "riskScore": 86,
+      "degree": 2,
+      "betweenness": 71,
+      "pageRank": 9,
+      "centralityScore": 42,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "ПИРАМИДАТА (ТРРЮЛНЦ)",
+        "Многоетажен контрол"
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 154862220,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "838168533",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "838168533",
+        "layer": "PIRAMIDATA"
+      }
+    },
+    {
       "id": "company:DZZD_ПОДДЪРЖАНЕ_2022",
       "label": "ПОДДЪРЖАНЕ 2022",
       "type": "company",
@@ -4658,11 +4649,11 @@
       "amountEur": 106833738.75,
       "riskScore": 85,
       "degree": 3,
-      "betweenness": 61,
-      "pageRank": 9,
-      "centralityScore": 41,
+      "betweenness": 63,
+      "pageRank": 10,
+      "centralityScore": 42,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мега-консорциум (ДЗЗД)",
         "Обем €106.8 млн."
@@ -4701,6 +4692,120 @@
       }
     },
     {
+      "id": "eik:000614938",
+      "label": "ОБЩИНА ЗЛАТОГРАД",
+      "type": "authority",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR",
+        "MUNICIPAL_AFFILIATION"
+      ],
+      "subLabel": "Възложител · ЕИК 000614938",
+      "eik": "000614938",
+      "amountEur": 18267546.91,
+      "riskScore": 87,
+      "degree": 4,
+      "betweenness": 26,
+      "pageRank": 18,
+      "centralityScore": 41,
+      "componentId": 8,
+      "componentSize": 6,
+      "badges": [
+        "Мулти-клъстерен мост",
+        "Държавен / публичен възложител",
+        "ЕИСС търговски спор",
+        "Engine 3 · Нарязване под праг",
+        "11 дог. / 2 дни",
+        "10 дог. / 0 дни"
+      ],
+      "financialLayer": {
+        "directContractsCount": 8,
+        "directContractsEur": 18267546.91,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "000614938",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [
+          "Окръжен съд - Смолян ТД № 17/2026"
+        ],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "000614938",
+        "court": "Окръжен съд - Смолян"
+      }
+    },
+    {
+      "id": "company:DZZD_ТРП_БУРГАС_2023",
+      "label": "ТРП БУРГАС 2023",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Мега-консорциум (ДЗЗД) · €124.0 млн.",
+      "eik": "",
+      "amountEur": 123964199.45,
+      "riskScore": 85,
+      "degree": 3,
+      "betweenness": 62,
+      "pageRank": 10,
+      "centralityScore": 41,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Мега-консорциум (ДЗЗД)",
+        "Обем €124.0 млн."
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 123964199.45,
+        "dzzdCount": 1,
+        "dzzdEur": 123964199.45,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [],
+        "trRelatedEntities": [
+          "ТРЕЙС ГРУП ХОЛД АД",
+          "ПЪТСТРОЙ ВДХ ЕАД"
+        ],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "fullConsortium": "ТРЕЙС ГРУП ХОЛД АД; ТРП БУРГАС 2023; ПЪТСТРОЙ ВДХ ЕАД",
+        "wonEur": 123964199.45
+      }
+    },
+    {
       "id": "eik:130834663",
       "label": "ГРАДИВ ООД",
       "type": "company",
@@ -4717,7 +4822,7 @@
       "pageRank": 12,
       "centralityScore": 41,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Голям изпълнител по ЗОП",
         "ЕИСС търговски спор"
@@ -4774,7 +4879,7 @@
       "amountEur": 11008668.95,
       "riskScore": 84,
       "degree": 7,
-      "betweenness": 35,
+      "betweenness": 34,
       "pageRank": 22,
       "centralityScore": 41,
       "componentId": 20,
@@ -4833,7 +4938,7 @@
       "pageRank": 11,
       "centralityScore": 41,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС Търговско дело",
         "Ответник (Съден от изпълнител)"
@@ -4892,7 +4997,7 @@
       "pageRank": 11,
       "centralityScore": 41,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС Търговско дело",
         "Ответник (Съден от изпълнител)"
@@ -4951,7 +5056,7 @@
       "pageRank": 12,
       "centralityScore": 41,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС Търговско дело",
         "Ищец (Възложител)"
@@ -5007,10 +5112,10 @@
       "riskScore": 82,
       "degree": 3,
       "betweenness": 60,
-      "pageRank": 11,
+      "pageRank": 12,
       "centralityScore": 41,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС Търговско дело",
         "Ответник (Съден от изпълнител)"
@@ -5071,7 +5176,7 @@
       "pageRank": 12,
       "centralityScore": 41,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС Търговско дело",
         "Ответник (Съден от изпълнител)"
@@ -5116,42 +5221,38 @@
       }
     },
     {
-      "id": "company:DZZD_СТОРГОЗИЯ_2023",
-      "label": "СТОРГОЗИЯ 2023",
-      "type": "company",
-      "cluster": "ROAD_SECTOR",
+      "id": "judge:СТОЮ_ХРИСТОВ_ЗГУРОВ",
+      "label": "Стою Христов Згуров",
+      "type": "judge",
+      "cluster": "JUDICIAL_CONCENTRATION",
       "allClusters": [
-        "ROAD_SECTOR"
+        "JUDICIAL_CONCENTRATION"
       ],
-      "subLabel": "Мега-консорциум (ДЗЗД) · €81.3 млн.",
+      "subLabel": "Софийски градски съд",
       "eik": "",
-      "amountEur": 81260628.45,
-      "riskScore": 79,
-      "degree": 3,
-      "betweenness": 61,
-      "pageRank": 9,
+      "amountEur": 0,
+      "riskScore": 74,
+      "degree": 2,
+      "betweenness": 71,
+      "pageRank": 8,
       "centralityScore": 41,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
-        "Мега-консорциум (ДЗЗД)",
-        "Обем €81.3 млн."
+        "Съдия по търговско дело (ЕИСС)"
       ],
       "financialLayer": {
         "directContractsCount": 0,
-        "directContractsEur": 81260628.45,
-        "dzzdCount": 1,
-        "dzzdEur": 81260628.45,
+        "directContractsEur": 0,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
         "annex116Count": 0,
         "primaryUnps": []
       },
       "corporateLayer": {
         "eik": "",
         "zmipOwners": [],
-        "trRelatedEntities": [
-          "ВИАСТРОЙ ЕАД",
-          "ПЪТИНЖЕНЕРИНГ АД"
-        ],
+        "trRelatedEntities": [],
         "sharedManagers": []
       },
       "intermediaryLayer": {
@@ -5160,14 +5261,18 @@
         "j3HubReferences": []
       },
       "judicialLayer": {
-        "eissCases": [],
+        "eissCases": [
+          "Софийски градски съд ТД № 562/2026",
+          "Софийски градски съд ТД № 89/2026"
+        ],
         "fdrQ001Count": 0,
         "kzkVasActs": [],
-        "kpkTable9": []
+        "kpkTable9": [
+          "Декларация за имущество пред КПК"
+        ]
       },
       "details": {
-        "fullConsortium": "ВИАСТРОЙ АД; СТОРГОЗИЯ 2023; ПЪТИНЖЕНЕРИНГ АД",
-        "wonEur": 81260628.45
+        "court": "Софийски градски съд"
       }
     },
     {
@@ -5187,7 +5292,7 @@
       "pageRank": 10,
       "centralityScore": 40,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ИВСС Списък неподали декларация (чл. 175а ЗСВ)",
         "ЕИСС концентрация (FDR q < 0,01)",
@@ -5255,7 +5360,7 @@
       "pageRank": 10,
       "centralityScore": 40,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)",
@@ -5302,42 +5407,39 @@
       }
     },
     {
-      "id": "company:DZZD_ТРП_БУРГАС_2023",
-      "label": "ТРП БУРГАС 2023",
+      "id": "eik:108001767",
+      "label": "ПЪТСТРОЙИНЖЕНЕРИНГ АД",
       "type": "company",
       "cluster": "ROAD_SECTOR",
       "allClusters": [
         "ROAD_SECTOR"
       ],
-      "subLabel": "Мега-консорциум (ДЗЗД) · €124.0 млн.",
-      "eik": "",
-      "amountEur": 123964199.45,
-      "riskScore": 85,
-      "degree": 3,
-      "betweenness": 59,
-      "pageRank": 9,
+      "subLabel": "Слой 6Б: Кариера „Воденицата 4“ (25 г.) · €80.6 млн. ЗОП/ДЗЗД",
+      "eik": "108001767",
+      "amountEur": 80566721.61,
+      "riskScore": 88,
+      "degree": 2,
+      "betweenness": 67,
+      "pageRank": 8,
       "centralityScore": 40,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
-        "Мега-консорциум (ДЗЗД)",
-        "Обем €124.0 млн."
+        "Концесия МЕ: Воденицата 4",
+        "Слой 6Б: Пост-ЗМИП ресурс"
       ],
       "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 123964199.45,
-        "dzzdCount": 1,
-        "dzzdEur": 123964199.45,
+        "directContractsCount": 9,
+        "directContractsEur": 80566721.61,
+        "dzzdCount": 0,
+        "dzzdEur": 79383805.14,
         "annex116Count": 0,
         "primaryUnps": []
       },
       "corporateLayer": {
-        "eik": "",
+        "eik": "108001767",
         "zmipOwners": [],
-        "trRelatedEntities": [
-          "ТРЕЙС ГРУП ХОЛД АД",
-          "ПЪТСТРОЙ ВДХ ЕАД"
-        ],
+        "trRelatedEntities": [],
         "sharedManagers": []
       },
       "intermediaryLayer": {
@@ -5352,8 +5454,61 @@
         "kpkTable9": []
       },
       "details": {
-        "fullConsortium": "ТРЕЙС ГРУП ХОЛД АД; ТРП БУРГАС 2023; ПЪТСТРОЙ ВДХ ЕАД",
-        "wonEur": 123964199.45
+        "eik": "108001767",
+        "quarryConcession": "Воденицата 4 (Гнайси, 25 г.)",
+        "layer": "POST_ZMIP_LAYER_6B"
+      }
+    },
+    {
+      "id": "eik:128053084",
+      "label": "СТРОИТЕЛНА КОМПАНИЯ ПЪТ СТРОЙ ИНВЕСТ ЕООД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "ПИРАМИДАТА Етаж 3 · 80% собственик на Инмат Козарево ООД",
+      "eik": "128053084",
+      "amountEur": 154862220,
+      "riskScore": 86,
+      "degree": 2,
+      "betweenness": 67,
+      "pageRank": 10,
+      "centralityScore": 40,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "ПИРАМИДАТА (ТРРЮЛНЦ)",
+        "Многоетажен контрол"
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 154862220,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "128053084",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "128053084",
+        "layer": "PIRAMIDATA"
       }
     },
     {
@@ -5369,11 +5524,11 @@
       "amountEur": 0,
       "riskScore": 82,
       "degree": 3,
-      "betweenness": 59,
+      "betweenness": 58,
       "pageRank": 9,
       "centralityScore": 40,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС Търговско дело",
         "Ответник (Съден от изпълнител)"
@@ -5417,6 +5572,61 @@
       }
     },
     {
+      "id": "company:DZZD_СТОРГОЗИЯ_2023",
+      "label": "СТОРГОЗИЯ 2023",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Мега-консорциум (ДЗЗД) · €81.3 млн.",
+      "eik": "",
+      "amountEur": 81260628.45,
+      "riskScore": 79,
+      "degree": 3,
+      "betweenness": 60,
+      "pageRank": 9,
+      "centralityScore": 40,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Мега-консорциум (ДЗЗД)",
+        "Обем €81.3 млн."
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 81260628.45,
+        "dzzdCount": 1,
+        "dzzdEur": 81260628.45,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [],
+        "trRelatedEntities": [
+          "ВИАСТРОЙ ЕАД",
+          "ПЪТИНЖЕНЕРИНГ АД"
+        ],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "fullConsortium": "ВИАСТРОЙ АД; СТОРГОЗИЯ 2023; ПЪТИНЖЕНЕРИНГ АД",
+        "wonEur": 81260628.45
+      }
+    },
+    {
       "id": "authority:ГЛАВЕН_АРХИТЕКТ_НА_СТОЛИЧНА_ОБЩИНА",
       "label": "ГЛАВЕН АРХИТЕКТ НА СТОЛИЧНА ОБЩИНА",
       "type": "authority",
@@ -5430,7 +5640,7 @@
       "amountEur": 0,
       "riskScore": 86,
       "degree": 4,
-      "betweenness": 22,
+      "betweenness": 21,
       "pageRank": 15,
       "centralityScore": 39,
       "componentId": 41,
@@ -5498,7 +5708,7 @@
       "pageRank": 9,
       "centralityScore": 39,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мега-консорциум (ДЗЗД)",
         "Обем €157.8 млн."
@@ -5553,7 +5763,7 @@
       "pageRank": 9,
       "centralityScore": 39,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мега-консорциум (ДЗЗД)",
         "Обем €113.1 млн."
@@ -5608,7 +5818,7 @@
       "pageRank": 9,
       "centralityScore": 39,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мега-консорциум (ДЗЗД)",
         "Обем €93.8 млн."
@@ -5659,7 +5869,7 @@
       "amountEur": 0,
       "riskScore": 72,
       "degree": 4,
-      "betweenness": 49,
+      "betweenness": 48,
       "pageRank": 14,
       "centralityScore": 39,
       "componentId": 17,
@@ -5708,37 +5918,37 @@
       }
     },
     {
-      "id": "off:РАДОСЛАВ_САБИНОВ_РЕВАНСКИ",
-      "label": "Радослав Сабинов Ревански",
-      "type": "official",
-      "cluster": "MUNICIPAL_AFFILIATION",
+      "id": "eik:200080596",
+      "label": "РИАЛ ТЕХ ООД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
       "allClusters": [
-        "MUNICIPAL_AFFILIATION"
+        "ROAD_SECTOR"
       ],
-      "subLabel": "ЕРИК Дарител (51 129 лв.) · ДПС – Ново начало (НС 2024)",
-      "eik": "",
-      "amountEur": 35211446.95,
-      "riskScore": 90,
+      "subLabel": "ПИРАМИДАТА Етаж 4 · Общ адрес-отпечатък ул. Владайска 43, София",
+      "eik": "200080596",
+      "amountEur": 154862220,
+      "riskScore": 86,
       "degree": 2,
       "betweenness": 60,
-      "pageRank": 9,
+      "pageRank": 11,
       "centralityScore": 38,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
-        "Слой 6А: ЕРИК Дарител",
-        "Дарение 51 129 лв."
+        "ПИРАМИДАТА (ТРРЮЛНЦ)",
+        "Многоетажен контрол"
       ],
       "financialLayer": {
         "directContractsCount": 0,
-        "directContractsEur": 35211446.95,
+        "directContractsEur": 154862220,
         "dzzdCount": 0,
         "dzzdEur": 0,
         "annex116Count": 0,
         "primaryUnps": []
       },
       "corporateLayer": {
-        "eik": "",
+        "eik": "200080596",
         "zmipOwners": [],
         "trRelatedEntities": [],
         "sharedManagers": []
@@ -5752,15 +5962,63 @@
         "eissCases": [],
         "fdrQ001Count": 0,
         "kzkVasActs": [],
-        "kpkTable9": [
-          "ЕРИК Сметна палата · ДПС – Ново начало (НС 2024)"
-        ]
+        "kpkTable9": []
       },
       "details": {
-        "donationBgn": 51129,
-        "party": "ДПС – Ново начало (НС 2024)",
-        "note": "Кмет & Зам.-предс. ДПС · Дарение 51 129 лв. при годишна заплата 60 560 лв. (КПК 2026)",
-        "layer": "POST_ZMIP_LAYER_6A"
+        "eik": "200080596",
+        "layer": "PIRAMIDATA"
+      }
+    },
+    {
+      "id": "eik:204070457",
+      "label": "ПСП СТРОЙ АД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Холдинг-майка · 99,615% от Пътстройинженеринг АД (Кърджали)",
+      "eik": "204070457",
+      "amountEur": 80566721,
+      "riskScore": 86,
+      "degree": 2,
+      "betweenness": 60,
+      "pageRank": 10,
+      "centralityScore": 38,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "ПИРАМИДАТА (ТРРЮЛНЦ)",
+        "Многоетажен контрол"
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 80566721,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "204070457",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "204070457",
+        "layer": "PIRAMIDATA"
       }
     },
     {
@@ -5780,7 +6038,7 @@
       "pageRank": 9,
       "centralityScore": 38,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Съвместни ДЗЗД (4 договора)",
         "Мост ПИМК ↔ Нивел Строй"
@@ -5816,173 +6074,6 @@
       "details": {}
     },
     {
-      "id": "off:ПЕТЯ_НИКОЛОВА_КИРИЛОВА",
-      "label": "ПЕТЯ НИКОЛОВА КИРИЛОВА",
-      "type": "official",
-      "cluster": "MUNICIPAL_AFFILIATION",
-      "allClusters": [
-        "MUNICIPAL_AFFILIATION"
-      ],
-      "subLabel": "Публично лице (ЗПК) · Областна администрация - Търговище",
-      "eik": "",
-      "amountEur": 36307093.49,
-      "riskScore": 85,
-      "degree": 2,
-      "betweenness": 60,
-      "pageRank": 9,
-      "centralityScore": 38,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Ниво 4 · Декларация КПК × ЕИСС",
-        "Скрити ДЗЗД (КПК × ЦАИС)",
-        "ДЗЗД €36.3 млн."
-      ],
-      "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 11789028.39,
-        "dzzdCount": 2,
-        "dzzdEur": 36307093.49,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": [
-          "КПК Таблица 9 · ПЕТЯ НИКОЛОВА КИРИЛОВА",
-          "КПК / СИГМА 2.0 · Областна администрация - Търговище"
-        ]
-      },
-      "details": {
-        "institution": "Областна администрация - Търговище",
-        "hiddenConsortiumEur": 36307093.49
-      }
-    },
-    {
-      "id": "ubo:САШО_ГЕОРГИЕВ_ДОНЧЕВ",
-      "label": "Сашо Георгиев Дончев",
-      "type": "ubo",
-      "cluster": "ENERGY_SECTOR",
-      "allClusters": [
-        "ENERGY_SECTOR"
-      ],
-      "subLabel": "Партиен дарител (150 000 лв.) · ИК Андрей Гюров и Георги Кандев (Президентски 2026)",
-      "eik": "",
-      "amountEur": 6340000,
-      "riskScore": 85,
-      "degree": 2,
-      "betweenness": 60,
-      "pageRank": 9,
-      "centralityScore": 38,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Слой 6А: ЕРИК Дарител",
-        "Дарение 150 000 лв."
-      ],
-      "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 0,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "",
-        "zmipOwners": [
-          "Сашо Георгиев Дончев"
-        ],
-        "trRelatedEntities": [
-          "АПСЕНЧЪР ООД"
-        ],
-        "sharedManagers": [
-          "Сашо Георгиев Дончев"
-        ]
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "registry": "ТРРЮЛНЦ / ЗМИП чл. 63",
-        "note": "Дарение 150 000 лв. (ЕРИК 2026) · Свързаност по ТР"
-      }
-    },
-    {
-      "id": "eik:126658138",
-      "label": "ЕВРОПЪТ 2005 ООД",
-      "type": "company",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR"
-      ],
-      "subLabel": "Слой 6Б: Кариера „Янаклъка“ (35 г.) · €43.6 млн. ЗОП/ДЗЗД",
-      "eik": "126658138",
-      "amountEur": 43587678.45,
-      "riskScore": 82,
-      "degree": 2,
-      "betweenness": 60,
-      "pageRank": 9,
-      "centralityScore": 38,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Концесия МЕ: Янаклъка",
-        "Слой 6Б: Пост-ЗМИП ресурс"
-      ],
-      "financialLayer": {
-        "directContractsCount": 137,
-        "directContractsEur": 43587678.45,
-        "dzzdCount": 0,
-        "dzzdEur": 565009.93,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "126658138",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "eik": "126658138",
-        "quarryConcession": "Янаклъка (Доломитни мрамори, 35 г.)",
-        "layer": "POST_ZMIP_LAYER_6B"
-      }
-    },
-    {
       "id": "off:БОРИСЛАВ_ЛЮБЕНОВ_ВЕЛИКОВ",
       "label": "Борислав Любенов Великов",
       "type": "official",
@@ -5999,7 +6090,7 @@
       "pageRank": 8,
       "centralityScore": 38,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Слой 6А: ЕРИК Дарител",
         "Дарение 1023 лв."
@@ -6039,62 +6130,6 @@
       }
     },
     {
-      "id": "off:ИВАНКА_ПЕТРОВА_КУСЕВА",
-      "label": "Иванка Петрова Кусева",
-      "type": "official",
-      "cluster": "MUNICIPAL_AFFILIATION",
-      "allClusters": [
-        "MUNICIPAL_AFFILIATION"
-      ],
-      "subLabel": "ЕРИК Дарител (6410 лв.) · ИК Минчо Афузов – Сливен (Местни 2023, GEO-потвърдено)",
-      "eik": "",
-      "amountEur": 9420000,
-      "riskScore": 82,
-      "degree": 2,
-      "betweenness": 60,
-      "pageRank": 9,
-      "centralityScore": 38,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Слой 6А: ЕРИК Дарител",
-        "Дарение 6410 лв."
-      ],
-      "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 9420000,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": [
-          "ЕРИК Сметна палата · ИК Минчо Афузов – Сливен (Местни 2023, GEO-потвърдено)"
-        ]
-      },
-      "details": {
-        "donationBgn": 6410,
-        "party": "ИК Минчо Афузов – Сливен (Местни 2023, GEO-потвърдено)",
-        "note": "Дарение 6 410 лв. (ЕРИК 2023) ↔ €9,42 млн. ЗОП",
-        "layer": "POST_ZMIP_LAYER_6A"
-      }
-    },
-    {
       "id": "eik:831928535",
       "label": "ПСТ Груп ЕАД",
       "type": "company",
@@ -6111,7 +6146,7 @@
       "pageRank": 9,
       "centralityScore": 38,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Корпоративен участник"
@@ -6169,7 +6204,7 @@
       "pageRank": 9,
       "centralityScore": 38,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)"
@@ -6209,63 +6244,6 @@
       }
     },
     {
-      "id": "eik:130227663",
-      "label": "ПЪТПРОЕКТ 2000 ООД",
-      "type": "company",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR"
-      ],
-      "subLabel": "гр. София · ЗОП €0.9 млн.",
-      "eik": "130227663",
-      "amountEur": 900739.49,
-      "riskScore": 74,
-      "degree": 2,
-      "betweenness": 60,
-      "pageRank": 9,
-      "centralityScore": 38,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Участник в мега-консорциум",
-        "Разкрит UBO (ЗМИП)"
-      ],
-      "financialLayer": {
-        "directContractsCount": 9,
-        "directContractsEur": 900739.49,
-        "dzzdCount": 1,
-        "dzzdEur": 337670228.93,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "130227663",
-        "zmipOwners": [
-          "Цветан Венциславов Колев"
-        ],
-        "trRelatedEntities": [],
-        "sharedManagers": [
-          "Цветан Венциславов Колев",
-          "Николай Иванов Терзиев"
-        ]
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "eik": "130227663",
-        "seatCity": "гр. София"
-      }
-    },
-    {
       "id": "company:DZZD_ДЗЗД_ЖП_МЕДКОВЕЦ_СРАЦИМИР",
       "label": "ДЗЗД ЖП Медковец-Срацимир",
       "type": "company",
@@ -6282,7 +6260,7 @@
       "pageRank": 8,
       "centralityScore": 37,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мега-консорциум (ДЗЗД)",
         "Обем €305.5 млн."
@@ -6320,6 +6298,443 @@
       }
     },
     {
+      "id": "off:РАДОСЛАВ_САБИНОВ_РЕВАНСКИ",
+      "label": "Радослав Сабинов Ревански",
+      "type": "official",
+      "cluster": "MUNICIPAL_AFFILIATION",
+      "allClusters": [
+        "MUNICIPAL_AFFILIATION"
+      ],
+      "subLabel": "ЕРИК Дарител (51 129 лв.) · ДПС – Ново начало (НС 2024)",
+      "eik": "",
+      "amountEur": 35211446.95,
+      "riskScore": 90,
+      "degree": 2,
+      "betweenness": 60,
+      "pageRank": 9,
+      "centralityScore": 37,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Слой 6А: ЕРИК Дарител",
+        "Дарение 51 129 лв."
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 35211446.95,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": [
+          "ЕРИК Сметна палата · ДПС – Ново начало (НС 2024)"
+        ]
+      },
+      "details": {
+        "donationBgn": 51129,
+        "party": "ДПС – Ново начало (НС 2024)",
+        "note": "Кмет & Зам.-предс. ДПС · Дарение 51 129 лв. при годишна заплата 60 560 лв. (КПК 2026)",
+        "layer": "POST_ZMIP_LAYER_6A"
+      }
+    },
+    {
+      "id": "eik:124000579",
+      "label": "ПЪТНО СТРОИТЕЛСТВО АД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Слой 6Б: Кариера „Кубрат“ (35 г.) · €79.8 млн. ЗОП/ДЗЗД",
+      "eik": "124000579",
+      "amountEur": 79810871.52,
+      "riskScore": 88,
+      "degree": 2,
+      "betweenness": 60,
+      "pageRank": 9,
+      "centralityScore": 37,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Концесия МЕ: Кубрат",
+        "Слой 6Б: Пост-ЗМИП ресурс"
+      ],
+      "financialLayer": {
+        "directContractsCount": 252,
+        "directContractsEur": 79810871.52,
+        "dzzdCount": 0,
+        "dzzdEur": 45306804.94,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "124000579",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "124000579",
+        "quarryConcession": "Кубрат (Варовици, 35 г.)",
+        "layer": "POST_ZMIP_LAYER_6B"
+      }
+    },
+    {
+      "id": "eik:103280334",
+      "label": "ПЪТИЩА И ПЪТНИ СЪОРЪЖЕНИЯ АД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Холдинг-майка · 100% от Пътища и мостове ЕООД (Варна)",
+      "eik": "103280334",
+      "amountEur": 65200000,
+      "riskScore": 86,
+      "degree": 2,
+      "betweenness": 60,
+      "pageRank": 9,
+      "centralityScore": 37,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "ПИРАМИДАТА (ТРРЮЛНЦ)",
+        "Многоетажен контрол"
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 65200000,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "103280334",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "103280334",
+        "layer": "PIRAMIDATA"
+      }
+    },
+    {
+      "id": "off:ПЕТЯ_НИКОЛОВА_КИРИЛОВА",
+      "label": "ПЕТЯ НИКОЛОВА КИРИЛОВА",
+      "type": "official",
+      "cluster": "MUNICIPAL_AFFILIATION",
+      "allClusters": [
+        "MUNICIPAL_AFFILIATION"
+      ],
+      "subLabel": "Публично лице (ЗПК) · Областна администрация - Търговище",
+      "eik": "",
+      "amountEur": 36307093.49,
+      "riskScore": 85,
+      "degree": 2,
+      "betweenness": 60,
+      "pageRank": 9,
+      "centralityScore": 37,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Ниво 4 · Декларация КПК × ЕИСС",
+        "Скрити ДЗЗД (КПК × ЦАИС)",
+        "ДЗЗД €36.3 млн."
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 11789028.39,
+        "dzzdCount": 2,
+        "dzzdEur": 36307093.49,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": [
+          "КПК Таблица 9 · ПЕТЯ НИКОЛОВА КИРИЛОВА",
+          "КПК / СИГМА 2.0 · Областна администрация - Търговище"
+        ]
+      },
+      "details": {
+        "institution": "Областна администрация - Търговище",
+        "hiddenConsortiumEur": 36307093.49
+      }
+    },
+    {
+      "id": "ubo:САШО_ГЕОРГИЕВ_ДОНЧЕВ",
+      "label": "Сашо Георгиев Дончев",
+      "type": "ubo",
+      "cluster": "ENERGY_SECTOR",
+      "allClusters": [
+        "ENERGY_SECTOR"
+      ],
+      "subLabel": "Партиен дарител (150 000 лв.) · ИК Андрей Гюров и Георги Кандев (Президентски 2026)",
+      "eik": "",
+      "amountEur": 6340000,
+      "riskScore": 85,
+      "degree": 2,
+      "betweenness": 60,
+      "pageRank": 9,
+      "centralityScore": 37,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Слой 6А: ЕРИК Дарител",
+        "Дарение 150 000 лв."
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 0,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [
+          "Сашо Георгиев Дончев"
+        ],
+        "trRelatedEntities": [
+          "АПСЕНЧЪР ООД"
+        ],
+        "sharedManagers": [
+          "Сашо Георгиев Дончев"
+        ]
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "registry": "ТРРЮЛНЦ / ЗМИП чл. 63",
+        "note": "Дарение 150 000 лв. (ЕРИК 2026) · Свързаност по ТР"
+      }
+    },
+    {
+      "id": "eik:831040520",
+      "label": "ИСА 2000 ЕООД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Слой 6Б: Кариера „Аламура“ (10 г. + 15 г.) · €46.2 млн. ЗОП/ДЗЗД",
+      "eik": "831040520",
+      "amountEur": 46236744.92,
+      "riskScore": 82,
+      "degree": 2,
+      "betweenness": 60,
+      "pageRank": 9,
+      "centralityScore": 37,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Концесия МЕ: Аламура",
+        "Слой 6Б: Пост-ЗМИП ресурс"
+      ],
+      "financialLayer": {
+        "directContractsCount": 68,
+        "directContractsEur": 46236744.92,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "831040520",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "831040520",
+        "quarryConcession": "Аламура (Варовици и долерити, 10 г. + 15 г.)",
+        "layer": "POST_ZMIP_LAYER_6B"
+      }
+    },
+    {
+      "id": "eik:126658138",
+      "label": "ЕВРОПЪТ 2005 ООД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Слой 6Б: Кариера „Янаклъка“ (35 г.) · €43.6 млн. ЗОП/ДЗЗД",
+      "eik": "126658138",
+      "amountEur": 43587678.45,
+      "riskScore": 82,
+      "degree": 2,
+      "betweenness": 60,
+      "pageRank": 9,
+      "centralityScore": 37,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Концесия МЕ: Янаклъка",
+        "Слой 6Б: Пост-ЗМИП ресурс"
+      ],
+      "financialLayer": {
+        "directContractsCount": 137,
+        "directContractsEur": 43587678.45,
+        "dzzdCount": 0,
+        "dzzdEur": 565009.93,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "126658138",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "126658138",
+        "quarryConcession": "Янаклъка (Доломитни мрамори, 35 г.)",
+        "layer": "POST_ZMIP_LAYER_6B"
+      }
+    },
+    {
+      "id": "off:ИВАНКА_ПЕТРОВА_КУСЕВА",
+      "label": "Иванка Петрова Кусева",
+      "type": "official",
+      "cluster": "MUNICIPAL_AFFILIATION",
+      "allClusters": [
+        "MUNICIPAL_AFFILIATION"
+      ],
+      "subLabel": "ЕРИК Дарител (6410 лв.) · ИК Минчо Афузов – Сливен (Местни 2023, GEO-потвърдено)",
+      "eik": "",
+      "amountEur": 9420000,
+      "riskScore": 82,
+      "degree": 2,
+      "betweenness": 60,
+      "pageRank": 9,
+      "centralityScore": 37,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Слой 6А: ЕРИК Дарител",
+        "Дарение 6410 лв."
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 9420000,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [],
+        "trRelatedEntities": [],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": [
+          "ЕРИК Сметна палата · ИК Минчо Афузов – Сливен (Местни 2023, GEO-потвърдено)"
+        ]
+      },
+      "details": {
+        "donationBgn": 6410,
+        "party": "ИК Минчо Афузов – Сливен (Местни 2023, GEO-потвърдено)",
+        "note": "Дарение 6 410 лв. (ЕРИК 2023) ↔ €9,42 млн. ЗОП",
+        "layer": "POST_ZMIP_LAYER_6A"
+      }
+    },
+    {
       "id": "eik:130608148",
       "label": "ТРАНСКОНСУЛТ-22 ЕООД",
       "type": "company",
@@ -6336,7 +6751,7 @@
       "pageRank": 8,
       "centralityScore": 37,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Корпоративен участник"
@@ -6377,6 +6792,63 @@
       }
     },
     {
+      "id": "eik:130227663",
+      "label": "ПЪТПРОЕКТ 2000 ООД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "гр. София · ЗОП €0.9 млн.",
+      "eik": "130227663",
+      "amountEur": 900739.49,
+      "riskScore": 74,
+      "degree": 2,
+      "betweenness": 60,
+      "pageRank": 9,
+      "centralityScore": 37,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Участник в мега-консорциум",
+        "Разкрит UBO (ЗМИП)"
+      ],
+      "financialLayer": {
+        "directContractsCount": 9,
+        "directContractsEur": 900739.49,
+        "dzzdCount": 1,
+        "dzzdEur": 337670228.93,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "130227663",
+        "zmipOwners": [
+          "Цветан Венциславов Колев"
+        ],
+        "trRelatedEntities": [],
+        "sharedManagers": [
+          "Цветан Венциславов Колев",
+          "Николай Иванов Терзиев"
+        ]
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "130227663",
+        "seatCity": "гр. София"
+      }
+    },
+    {
       "id": "eik:110052320",
       "label": "ВИАСТРОЙ ЕАД",
       "type": "company",
@@ -6389,11 +6861,11 @@
       "amountEur": 102892754.57,
       "riskScore": 88,
       "degree": 3,
-      "betweenness": 49,
+      "betweenness": 48,
       "pageRank": 9,
       "centralityScore": 36,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Разкрит UBO (ЗМИП)"
@@ -6450,7 +6922,7 @@
       "amountEur": 0,
       "riskScore": 72,
       "degree": 4,
-      "betweenness": 41,
+      "betweenness": 40,
       "pageRank": 14,
       "centralityScore": 36,
       "componentId": 17,
@@ -6511,10 +6983,10 @@
       "riskScore": 90,
       "degree": 2,
       "betweenness": 30,
-      "pageRank": 6,
+      "pageRank": 7,
       "centralityScore": 35,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "Действителен собственик (ЗМИП чл. 63)",
@@ -6578,10 +7050,10 @@
       "riskScore": 90,
       "degree": 2,
       "betweenness": 30,
-      "pageRank": 6,
+      "pageRank": 7,
       "centralityScore": 35,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "Действителен собственик (ЗМИП чл. 63)",
@@ -6643,11 +7115,11 @@
       "amountEur": 12715309.97,
       "riskScore": 88,
       "degree": 2,
-      "betweenness": 54,
+      "betweenness": 53,
       "pageRank": 8,
       "centralityScore": 35,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Скрити ДЗЗД консорциуми",
         "Свързано с публично лице (КПК)",
@@ -6702,11 +7174,11 @@
       "amountEur": 12715309.97,
       "riskScore": 86,
       "degree": 2,
-      "betweenness": 54,
+      "betweenness": 53,
       "pageRank": 8,
       "centralityScore": 35,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Скрити ДЗЗД консорциуми",
         "Свързано с публично лице (КПК)",
@@ -6762,7 +7234,7 @@
       "amountEur": 24104000,
       "riskScore": 92,
       "degree": 2,
-      "betweenness": 27,
+      "betweenness": 26,
       "pageRank": 10,
       "centralityScore": 34,
       "componentId": 15,
@@ -6818,11 +7290,11 @@
       "amountEur": 29039661.16,
       "riskScore": 84,
       "degree": 2,
-      "betweenness": 53,
+      "betweenness": 52,
       "pageRank": 8,
       "centralityScore": 34,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Здравен сектор / ТЕЛК",
         "Фискален обем НЗОК/НОИ",
@@ -6874,11 +7346,11 @@
       "amountEur": 0,
       "riskScore": 82,
       "degree": 3,
-      "betweenness": 43,
+      "betweenness": 44,
       "pageRank": 9,
       "centralityScore": 34,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС Търговско дело",
         "Ответник (Съден от изпълнител)"
@@ -6923,60 +7395,6 @@
       }
     },
     {
-      "id": "company:DZZD_ДЗЗД_РОУД_ПРОДЖЕКТ",
-      "label": "ДЗЗД \"РОУД ПРОДЖЕКТ\"",
-      "type": "company",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR"
-      ],
-      "subLabel": "Мега-консорциум (ДЗЗД) · €78.9 млн.",
-      "eik": "",
-      "amountEur": 78857543.86,
-      "riskScore": 79,
-      "degree": 2,
-      "betweenness": 52,
-      "pageRank": 7,
-      "centralityScore": 34,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Мега-консорциум (ДЗЗД)",
-        "Обем €78.9 млн."
-      ],
-      "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 78857543.86,
-        "dzzdCount": 1,
-        "dzzdEur": 78857543.86,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "",
-        "zmipOwners": [],
-        "trRelatedEntities": [
-          "ХИДРОСТРОЙ АД"
-        ],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "fullConsortium": "ДЗЗД \"РОУД ПРОДЖЕКТ\"; ХИДРОСТРОЙ АД; ТРАНССТРОЙ - ВАРНА АД",
-        "wonEur": 78857543.86
-      }
-    },
-    {
       "id": "judge:АНДРЕЙ_КРАСИМИРОВ_ГЕОРГИЕВ",
       "label": "АНДРЕЙ КРАСИМИРОВ ГЕОРГИЕВ",
       "type": "judge",
@@ -6993,7 +7411,7 @@
       "pageRank": 7,
       "centralityScore": 33,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ИВСС НП № 16/2018 (чл. 175а ЗСВ)",
         "Ниво 4 · Съдия по мост ЕИСС × КПК"
@@ -7164,7 +7582,7 @@
       "pageRank": 8,
       "centralityScore": 33,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Здравен сектор / ТЕЛК",
         "Фискален обем НЗОК/НОИ"
@@ -7197,6 +7615,60 @@
       "details": {
         "note": "ТЕЛК епицентър Кърджали (+38% ръст)",
         "eik": "108501669"
+      }
+    },
+    {
+      "id": "company:DZZD_ДЗЗД_РОУД_ПРОДЖЕКТ",
+      "label": "ДЗЗД \"РОУД ПРОДЖЕКТ\"",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Мега-консорциум (ДЗЗД) · €78.9 млн.",
+      "eik": "",
+      "amountEur": 78857543.86,
+      "riskScore": 79,
+      "degree": 2,
+      "betweenness": 51,
+      "pageRank": 7,
+      "centralityScore": 33,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Мега-консорциум (ДЗЗД)",
+        "Обем €78.9 млн."
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 78857543.86,
+        "dzzdCount": 1,
+        "dzzdEur": 78857543.86,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [],
+        "trRelatedEntities": [
+          "ХИДРОСТРОЙ АД"
+        ],
+        "sharedManagers": []
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "fullConsortium": "ДЗЗД \"РОУД ПРОДЖЕКТ\"; ХИДРОСТРОЙ АД; ТРАНССТРОЙ - ВАРНА АД",
+        "wonEur": 78857543.86
       }
     },
     {
@@ -7381,11 +7853,11 @@
       "amountEur": 101823794.12,
       "riskScore": 85,
       "degree": 2,
-      "betweenness": 47,
+      "betweenness": 46,
       "pageRank": 7,
       "centralityScore": 31,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мега-консорциум (ДЗЗД)",
         "Обем €101.8 млн."
@@ -7435,11 +7907,11 @@
       "amountEur": 4033249.45,
       "riskScore": 74,
       "degree": 3,
-      "betweenness": 36,
-      "pageRank": 9,
+      "betweenness": 37,
+      "pageRank": 10,
       "centralityScore": 31,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Корпоративен участник"
@@ -7494,11 +7966,11 @@
       "amountEur": 912621215.01,
       "riskScore": 92,
       "degree": 2,
-      "betweenness": 43,
+      "betweenness": 44,
       "pageRank": 6,
       "centralityScore": 30,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Скрити ДЗЗД (КПК × ЦАИС)",
         "ДЗЗД €912.6 млн.",
@@ -7594,64 +8066,6 @@
       }
     },
     {
-      "id": "eik:206063194",
-      "label": "ИГ Холдинг ЕООД",
-      "type": "company",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR"
-      ],
-      "subLabel": "Холдинг-майка · ЕИК 206063194",
-      "eik": "206063194",
-      "amountEur": 153347828.57,
-      "riskScore": 84,
-      "degree": 2,
-      "betweenness": 42,
-      "pageRank": 7,
-      "centralityScore": 30,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Холдинг-майка (ТРРЮЛНЦ)",
-        "Капиталова верига"
-      ],
-      "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 153347828.57,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "206063194",
-        "zmipOwners": [
-          "Григор Цветков Иванов"
-        ],
-        "trRelatedEntities": [
-          "ПЪТИНЖЕНЕРИНГСТРОЙ-Т ЕАД"
-        ],
-        "sharedManagers": [
-          "Валентин Георгиев Манов"
-        ]
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "eik": "206063194",
-        "role": "Холдинг-майка"
-      }
-    },
-    {
       "id": "authority:IVSS_BG",
       "label": "ИНСПЕКТОРАТ КЪМ ВСС (ИВСС)",
       "type": "authority",
@@ -7664,11 +8078,11 @@
       "amountEur": 0,
       "riskScore": 80,
       "degree": 2,
-      "betweenness": 43,
+      "betweenness": 42,
       "pageRank": 7,
       "centralityScore": 30,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ИВСС чл. 175а ЗСВ",
         "Списъци НП и неподали в срок"
@@ -7834,7 +8248,7 @@
       "amountEur": 0,
       "riskScore": 72,
       "degree": 3,
-      "betweenness": 32,
+      "betweenness": 31,
       "pageRank": 12,
       "centralityScore": 30,
       "componentId": 15,
@@ -7894,7 +8308,7 @@
       "amountEur": 87577896.9,
       "riskScore": 95,
       "degree": 5,
-      "betweenness": 19,
+      "betweenness": 18,
       "pageRank": 12,
       "centralityScore": 29,
       "componentId": 19,
@@ -7964,7 +8378,7 @@
       "amountEur": 768824.53,
       "riskScore": 94,
       "degree": 5,
-      "betweenness": 19,
+      "betweenness": 18,
       "pageRank": 12,
       "centralityScore": 29,
       "componentId": 19,
@@ -8199,6 +8613,64 @@
       }
     },
     {
+      "id": "eik:206063194",
+      "label": "ИГ Холдинг ЕООД",
+      "type": "company",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Холдинг-майка · ЕИК 206063194",
+      "eik": "206063194",
+      "amountEur": 153347828.57,
+      "riskScore": 84,
+      "degree": 2,
+      "betweenness": 42,
+      "pageRank": 7,
+      "centralityScore": 29,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Холдинг-майка (ТРРЮЛНЦ)",
+        "Капиталова верига"
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 153347828.57,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "206063194",
+        "zmipOwners": [
+          "Григор Цветков Иванов"
+        ],
+        "trRelatedEntities": [
+          "ПЪТИНЖЕНЕРИНГСТРОЙ-Т ЕАД"
+        ],
+        "sharedManagers": [
+          "Валентин Георгиев Манов"
+        ]
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "eik": "206063194",
+        "role": "Холдинг-майка"
+      }
+    },
+    {
       "id": "eik:202924485",
       "label": "ОБОНАТО БИЛД ЕООД",
       "type": "company",
@@ -8215,7 +8687,7 @@
       "pageRank": 7,
       "centralityScore": 29,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Корпоративен участник"
@@ -8263,7 +8735,7 @@
       "amountEur": 2671932.82,
       "riskScore": 70,
       "degree": 4,
-      "betweenness": 22,
+      "betweenness": 21,
       "pageRank": 15,
       "centralityScore": 29,
       "componentId": 21,
@@ -8318,7 +8790,7 @@
       "amountEur": 2280392.19,
       "riskScore": 70,
       "degree": 4,
-      "betweenness": 22,
+      "betweenness": 21,
       "pageRank": 15,
       "centralityScore": 29,
       "componentId": 22,
@@ -8375,7 +8847,7 @@
       "degree": 2,
       "betweenness": 36,
       "pageRank": 7,
-      "centralityScore": 28,
+      "centralityScore": 27,
       "componentId": 17,
       "componentSize": 18,
       "badges": [
@@ -8430,7 +8902,7 @@
       "degree": 2,
       "betweenness": 36,
       "pageRank": 7,
-      "centralityScore": 28,
+      "centralityScore": 27,
       "componentId": 17,
       "componentSize": 18,
       "badges": [
@@ -8934,7 +9406,7 @@
       "amountEur": 0,
       "riskScore": 72,
       "degree": 3,
-      "betweenness": 22,
+      "betweenness": 21,
       "pageRank": 14,
       "centralityScore": 26,
       "componentId": 8,
@@ -9564,7 +10036,7 @@
       "amountEur": 1133197.44,
       "riskScore": 68,
       "degree": 4,
-      "betweenness": 14,
+      "betweenness": 13,
       "pageRank": 12,
       "centralityScore": 25,
       "componentId": 17,
@@ -9609,70 +10081,6 @@
         "contractCount": 6,
         "periodEur": 1133197.44,
         "ownInstitution": false
-      }
-    },
-    {
-      "id": "ubo:ГРИГОР_ЦВЕТКОВ_ИВАНОВ",
-      "label": "Григор Цветков Иванов",
-      "type": "ubo",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR"
-      ],
-      "subLabel": "Действителен собственик · ИГ Холдинг ЕООД",
-      "eik": "",
-      "amountEur": 1749722679,
-      "riskScore": 90,
-      "degree": 3,
-      "betweenness": 18,
-      "pageRank": 9,
-      "centralityScore": 24,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Действителен собственик (ЗМИП чл. 63)",
-        "Холдингова верига",
-        "Мега-консорциум"
-      ],
-      "financialLayer": {
-        "directContractsCount": 0,
-        "directContractsEur": 1220301883,
-        "dzzdCount": 2,
-        "dzzdEur": 529420796,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "",
-        "zmipOwners": [
-          "Григор Цветков Иванов"
-        ],
-        "trRelatedEntities": [
-          "ИГ Холдинг ЕООД",
-          "ПЪТИНЖЕНЕРИНГСТРОЙ-Т ЕАД",
-          "ВИАСТРОЙ ЕАД",
-          "ПЪТИНЖЕНЕРИНГ АД",
-          "СТОРГОЗИЯ 2023",
-          "ДЗЗД ХЕМУС-16320"
-        ],
-        "sharedManagers": [
-          "Григор Цветков Иванов"
-        ]
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "registry": "ТРРЮЛНЦ / ЗМИП чл. 63",
-        "note": "Вписан действителен собственик/съдружник на ПЪТИНЖЕНЕРИНГ АД (ЕИК 202920330)"
       }
     },
     {
@@ -9915,6 +10323,70 @@
       }
     },
     {
+      "id": "ubo:ГРИГОР_ЦВЕТКОВ_ИВАНОВ",
+      "label": "Григор Цветков Иванов",
+      "type": "ubo",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Действителен собственик · ИГ Холдинг ЕООД",
+      "eik": "",
+      "amountEur": 1749722679,
+      "riskScore": 90,
+      "degree": 3,
+      "betweenness": 17,
+      "pageRank": 9,
+      "centralityScore": 23,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "Действителен собственик (ЗМИП чл. 63)",
+        "Холдингова верига",
+        "Мега-консорциум"
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 1220301883,
+        "dzzdCount": 2,
+        "dzzdEur": 529420796,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [
+          "Григор Цветков Иванов"
+        ],
+        "trRelatedEntities": [
+          "ИГ Холдинг ЕООД",
+          "ПЪТИНЖЕНЕРИНГСТРОЙ-Т ЕАД",
+          "ВИАСТРОЙ ЕАД",
+          "ПЪТИНЖЕНЕРИНГ АД",
+          "СТОРГОЗИЯ 2023",
+          "ДЗЗД ХЕМУС-16320"
+        ],
+        "sharedManagers": [
+          "Григор Цветков Иванов"
+        ]
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "registry": "ТРРЮЛНЦ / ЗМИП чл. 63",
+        "note": "Вписан действителен собственик/съдружник на ПЪТИНЖЕНЕРИНГ АД (ЕИК 202920330)"
+      }
+    },
+    {
       "id": "eik:020767877",
       "label": "РАСТЕР-ЮГ ООД",
       "type": "company",
@@ -9932,7 +10404,7 @@
       "pageRank": 7,
       "centralityScore": 23,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Мулти-клъстерен мост",
         "Свързана фирма по ТР",
@@ -10401,7 +10873,7 @@
       "pageRank": 9,
       "centralityScore": 19,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС концентрация (FDR q < 0,01)",
         "Кратност ×5.1",
@@ -10581,10 +11053,10 @@
       "riskScore": 92,
       "degree": 3,
       "betweenness": 7,
-      "pageRank": 9,
+      "pageRank": 10,
       "centralityScore": 19,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Чл. 49 ЗПК · Собствена институция"
       ],
@@ -11351,10 +11823,10 @@
       "riskScore": 68,
       "degree": 3,
       "betweenness": 7,
-      "pageRank": 9,
+      "pageRank": 10,
       "centralityScore": 19,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Декларирана фирма в ТР"
       ],
@@ -11413,7 +11885,7 @@
       "pageRank": 9,
       "centralityScore": 19,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Декларирана фирма в ТР"
       ],
@@ -11609,7 +12081,7 @@
       "pageRank": 8,
       "centralityScore": 16,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Публичен възложител",
         "УНП 00797-2023-0006"
@@ -11660,7 +12132,7 @@
       "pageRank": 7,
       "centralityScore": 16,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Съдия по търговско дело (ЕИСС)"
       ],
@@ -13214,7 +13686,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС концентрация (FDR q < 0,01)",
         "Кратност ×6.9"
@@ -13342,7 +13814,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС концентрация (FDR q < 0,01)",
         "Кратност ×7.3",
@@ -13407,7 +13879,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС концентрация (FDR q < 0,01)",
         "Кратност ×3.8"
@@ -13599,7 +14071,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС концентрация (FDR q < 0,01)",
         "Кратност ×5.6"
@@ -13779,7 +14251,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Чл. 49 ЗПК · Собствена институция"
       ],
@@ -13953,7 +14425,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Чл. 49 ЗПК · Собствена институция"
       ],
@@ -14359,7 +14831,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -14417,7 +14889,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -14475,7 +14947,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -14649,7 +15121,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -14823,7 +15295,7 @@
       "pageRank": 8,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Голям изпълнител по ЗОП",
         "ЕИСС търговски спор"
@@ -14882,7 +15354,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Декларирана фирма в ТР",
         "Слой 6Б: КПК × МЕ Концесия",
@@ -15004,7 +15476,7 @@
       "pageRank": 6,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×4.9"
@@ -15120,7 +15592,7 @@
       "pageRank": 6,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×9.8"
@@ -15178,7 +15650,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×6.9"
@@ -15291,10 +15763,10 @@
       "riskScore": 86,
       "degree": 2,
       "betweenness": 0,
-      "pageRank": 6,
+      "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×5.1"
@@ -15352,7 +15824,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×7.3"
@@ -15410,7 +15882,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×3.8"
@@ -15468,7 +15940,7 @@
       "pageRank": 6,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×4.8"
@@ -15526,7 +15998,7 @@
       "pageRank": 6,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×6.7"
@@ -15584,7 +16056,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×5.0"
@@ -15642,7 +16114,7 @@
       "pageRank": 6,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×7.5"
@@ -15697,10 +16169,10 @@
       "riskScore": 86,
       "degree": 2,
       "betweenness": 0,
-      "pageRank": 6,
+      "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×9.1"
@@ -15758,7 +16230,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×5.4"
@@ -15816,7 +16288,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×7.3"
@@ -15990,7 +16462,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ЕИСС RED (FDR q < 0,01)",
         "×5.6"
@@ -16048,7 +16520,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП",
@@ -16109,7 +16581,7 @@
       "pageRank": 8,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Държавен / публичен възложител",
         "ЕИСС търговски спор"
@@ -16163,7 +16635,7 @@
       "pageRank": 8,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Държавен / публичен възложител",
         "ЕИСС търговски спор"
@@ -16217,7 +16689,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Държавен / публичен възложител",
         "ЕИСС търговски спор"
@@ -16446,7 +16918,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Декларирана фирма в ТР"
       ],
@@ -16504,7 +16976,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Декларирана фирма в ТР"
       ],
@@ -16620,7 +17092,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Декларирана фирма в ТР"
       ],
@@ -16678,7 +17150,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Декларирана фирма в ТР"
       ],
@@ -16794,7 +17266,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Декларирана фирма в ТР"
       ],
@@ -17200,7 +17672,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Декларирана фирма в ТР"
       ],
@@ -17316,7 +17788,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Декларирана фирма в ТР"
       ],
@@ -17374,7 +17846,7 @@
       "pageRank": 6,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -17432,7 +17904,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -17490,7 +17962,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -17780,7 +18252,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -17838,7 +18310,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -17954,7 +18426,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -18012,7 +18484,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -18070,7 +18542,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -18360,7 +18832,7 @@
       "pageRank": 6,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -18418,7 +18890,7 @@
       "pageRank": 6,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -18592,7 +19064,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -18708,7 +19180,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Свързана фирма по ТР",
         "Изпълнител по ЗОП"
@@ -18766,7 +19238,7 @@
       "pageRank": 7,
       "centralityScore": 13,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Държавен / публичен възложител",
         "ЕИСС търговски спор"
@@ -19075,6 +19547,66 @@
         "eik": "130997265",
         "mvrStatus": "Отнет",
         "unp": "05024-2020-0006"
+      }
+    },
+    {
+      "id": "ubo:ВЕСЕЛИН_РАЙЧЕВ_ГЕОРГИЕВ",
+      "label": "Веселин Райчев Георгиев",
+      "type": "ubo",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "ПИРАМИДАТА Връх (88% в Риал Тех ООД) → 4-етажна верига до кариера Бинкос",
+      "eik": "",
+      "amountEur": 464586660,
+      "riskScore": 90,
+      "degree": 1,
+      "betweenness": 0,
+      "pageRank": 6,
+      "centralityScore": 9,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "ПИРАМИДАТА · 4-етажна верига",
+        "ПИРАМИДАТА (ТРРЮЛНЦ)"
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 464586660,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [
+          "Веселин Райчев Георгиев"
+        ],
+        "trRelatedEntities": [
+          "РИАЛ ТЕХ ООД",
+          "СТРОИТЕЛНА КОМПАНИЯ ПЪТ СТРОЙ ИНВЕСТ ЕООД",
+          "ИНМАТ КОЗАРЕВО ООД"
+        ],
+        "sharedManagers": [
+          "Веселин Райчев Георгиев"
+        ]
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "registry": "ТРРЮЛНЦ / ЗМИП чл. 63",
+        "note": "88% дял (€13 464) в Риал Тех ООД (Етаж 4 над Пътно поддържане-Сливен)"
       }
     },
     {
@@ -26267,7 +26799,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "ТР: В несъстоятелност",
         "Феникс-верига (Module 5)"
@@ -26321,7 +26853,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Анекс чл. 116 (+50%)",
         "Увеличение +€64.4M"
@@ -26375,7 +26907,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Анекс чл. 116 (+50%)",
         "Увеличение +€50.3M"
@@ -26429,7 +26961,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -26490,7 +27022,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -26550,7 +27082,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -26609,7 +27141,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -26670,7 +27202,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -26731,7 +27263,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -26778,6 +27310,67 @@
       }
     },
     {
+      "id": "ubo:НИКОЛАЙ_ГАНЧЕВ_МИХАЙЛОВ",
+      "label": "Николай Ганчев Михайлов",
+      "type": "ubo",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Краен собственик (чл. 63 ЗМИП) · Трейс Груп Холд АД → Трейс БГ (кариера Винарово)",
+      "eik": "",
+      "amountEur": 469618277,
+      "riskScore": 90,
+      "degree": 1,
+      "betweenness": 0,
+      "pageRank": 4,
+      "centralityScore": 8,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "ЗМИП чл. 63 · Трейс Груп",
+        "ПИРАМИДАТА (ТРРЮЛНЦ)"
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 238820339,
+        "dzzdCount": 2,
+        "dzzdEur": 230797938,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [
+          "Николай Ганчев Михайлов"
+        ],
+        "trRelatedEntities": [
+          "ТРЕЙС ГРУП ХОЛД АД",
+          "ТРЕЙС БГ ЕООД",
+          "ТРП БУРГАС 2023",
+          "ПОДДЪРЖАНЕ 2022"
+        ],
+        "sharedManagers": [
+          "Николай Ганчев Михайлов"
+        ]
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "registry": "ТРРЮЛНЦ / ЗМИП чл. 63",
+        "note": "Действителен собственик по § 2, ал. 1, т. 1 ДР на ЗМИП в Трейс Груп Холд АД"
+      }
+    },
+    {
       "id": "ubo:ВИКТОР_ГЕОРГИЕВ_ВЕЛЕВ",
       "label": "Виктор Георгиев Велев",
       "type": "ubo",
@@ -26794,7 +27387,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -26853,7 +27446,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -26912,7 +27505,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -26971,7 +27564,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -27014,6 +27607,124 @@
       }
     },
     {
+      "id": "ubo:ПЕТЪР_СТЕФАНОВ_ПЕШЕВ",
+      "label": "Петър Стефанов Пешев",
+      "type": "ubo",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Краен собственик (чл. 63 ЗМИП) · 60% в ПСП Строй АД → Пътстройинженеринг АД",
+      "eik": "",
+      "amountEur": 161133443,
+      "riskScore": 90,
+      "degree": 1,
+      "betweenness": 0,
+      "pageRank": 6,
+      "centralityScore": 8,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "ЗМИП чл. 63 · ПСП Строй",
+        "ПИРАМИДАТА (ТРРЮЛНЦ)"
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 161133443,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [
+          "Петър Стефанов Пешев"
+        ],
+        "trRelatedEntities": [
+          "ПСП СТРОЙ АД",
+          "ПЪТСТРОЙИНЖЕНЕРИНГ АД"
+        ],
+        "sharedManagers": [
+          "Петър Стефанов Пешев"
+        ]
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "registry": "ТРРЮЛНЦ / ЗМИП чл. 63",
+        "note": "60% акции в ПСП Строй АД (99,615% от Пътстройинженеринг АД, кариера Воденицата 4)"
+      }
+    },
+    {
+      "id": "ubo:РОСЕН_ИВАНОВ_КОЛЕЛИЕВ",
+      "label": "Росен Иванов Колелиев",
+      "type": "ubo",
+      "cluster": "ROAD_SECTOR",
+      "allClusters": [
+        "ROAD_SECTOR"
+      ],
+      "subLabel": "Краен собственик (чл. 63 ЗМИП) · Пътища и пътни съоръжения АД → Пътища и мостове",
+      "eik": "",
+      "amountEur": 130351220,
+      "riskScore": 90,
+      "degree": 1,
+      "betweenness": 0,
+      "pageRank": 5,
+      "centralityScore": 8,
+      "componentId": 4,
+      "componentSize": 246,
+      "badges": [
+        "ЗМИП чл. 63 · Кариера Суворово-2",
+        "ПИРАМИДАТА (ТРРЮЛНЦ)"
+      ],
+      "financialLayer": {
+        "directContractsCount": 0,
+        "directContractsEur": 130351220,
+        "dzzdCount": 0,
+        "dzzdEur": 0,
+        "annex116Count": 0,
+        "primaryUnps": []
+      },
+      "corporateLayer": {
+        "eik": "",
+        "zmipOwners": [
+          "Росен Иванов Колелиев"
+        ],
+        "trRelatedEntities": [
+          "ПЪТИЩА И ПЪТНИ СЪОРЪЖЕНИЯ АД",
+          "ПЪТИЩА И МОСТОВЕ ЕООД"
+        ],
+        "sharedManagers": [
+          "Росен Иванов Колелиев"
+        ]
+      },
+      "intermediaryLayer": {
+        "lawFirms": [],
+        "legalProcurementEur": 0,
+        "j3HubReferences": []
+      },
+      "judicialLayer": {
+        "eissCases": [],
+        "fdrQ001Count": 0,
+        "kzkVasActs": [],
+        "kpkTable9": []
+      },
+      "details": {
+        "registry": "ТРРЮЛНЦ / ЗМИП чл. 63",
+        "note": "Мажоритарен пакет акции в Пътища и пътни съоръжения АД (Варна)"
+      }
+    },
+    {
       "id": "ubo:СТОЯН_КРЪСТЕВ_ЦОНЕВ",
       "label": "Стоян Кръстев Цонев",
       "type": "ubo",
@@ -27030,7 +27741,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -27089,7 +27800,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -27148,7 +27859,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Собственик (ТРРЮЛНЦ Live)",
         "Крос-регистрова верига"
@@ -27206,7 +27917,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Собственик (ТРРЮЛНЦ Live)",
         "Крос-регистрова верига"
@@ -27316,7 +28027,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Ниво 4 · Съдия по мост ЕИСС × КПК"
       ],
@@ -27368,7 +28079,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Ниво 4 · Съдия по мост ЕИСС × КПК"
       ],
@@ -27420,7 +28131,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Ниво 4 · Съдия по мост ЕИСС × КПК"
       ],
@@ -27472,7 +28183,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Ниво 4 · Съдия по мост ЕИСС × КПК"
       ],
@@ -27524,7 +28235,7 @@
       "pageRank": 6,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Енергиен / ВиК сектор",
         "Договори по ЗОП"
@@ -27567,40 +28278,46 @@
       }
     },
     {
-      "id": "eik:119524605",
-      "label": "ПЪТНО ПОДДЪРЖАНЕ-СЛИВЕН ЕООД",
-      "type": "company",
+      "id": "ubo:ВАЛЕНТИН_ВИКТОРОВ_ЗЕЛЕНЧЕНКО",
+      "label": "Валентин Викторов Зеленченко",
+      "type": "ubo",
       "cluster": "ROAD_SECTOR",
       "allClusters": [
         "ROAD_SECTOR"
       ],
-      "subLabel": "Слой 6Б: Кариера „Бинкос“ (35 г.) · €154.9 млн. ЗОП/ДЗЗД",
-      "eik": "119524605",
-      "amountEur": 154862220.22,
+      "subLabel": "Краен собственик (чл. 63 ЗМИП) · Пътно строителство АД (кариера Кубрат)",
+      "eik": "",
+      "amountEur": 79810872,
       "riskScore": 88,
       "degree": 1,
       "betweenness": 0,
-      "pageRank": 4,
+      "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
-        "Концесия МЕ: Бинкос",
-        "Слой 6Б: Пост-ЗМИП ресурс"
+        "ЗМИП чл. 63 · Кариера Кубрат",
+        "ПИРАМИДАТА (ТРРЮЛНЦ)"
       ],
       "financialLayer": {
-        "directContractsCount": 22,
-        "directContractsEur": 154862220.22,
+        "directContractsCount": 0,
+        "directContractsEur": 79810872,
         "dzzdCount": 0,
-        "dzzdEur": 139205672.17,
+        "dzzdEur": 0,
         "annex116Count": 0,
         "primaryUnps": []
       },
       "corporateLayer": {
-        "eik": "119524605",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
+        "eik": "",
+        "zmipOwners": [
+          "Валентин Викторов Зеленченко"
+        ],
+        "trRelatedEntities": [
+          "ПЪТНО СТРОИТЕЛСТВО АД"
+        ],
+        "sharedManagers": [
+          "Валентин Викторов Зеленченко"
+        ]
       },
       "intermediaryLayer": {
         "lawFirms": [],
@@ -27614,46 +28331,51 @@
         "kpkTable9": []
       },
       "details": {
-        "eik": "119524605",
-        "quarryConcession": "Бинкос (Доломитни варовици, 35 г.)",
-        "layer": "POST_ZMIP_LAYER_6B"
+        "registry": "ТРРЮЛНЦ / ЗМИП чл. 63",
+        "note": "Действителен собственик по § 2, ал. 1, т. 1 ДР на ЗМИП в Пътно строителство АД"
       }
     },
     {
-      "id": "eik:108001767",
-      "label": "ПЪТСТРОЙИНЖЕНЕРИНГ АД",
-      "type": "company",
+      "id": "ubo:ЮЛИЯН_СЕДЕФОВ_ИНДЖОВ",
+      "label": "Юлиян Седефов Инджов",
+      "type": "ubo",
       "cluster": "ROAD_SECTOR",
       "allClusters": [
         "ROAD_SECTOR"
       ],
-      "subLabel": "Слой 6Б: Кариера „Воденицата 4“ (25 г.) · €80.6 млн. ЗОП/ДЗЗД",
-      "eik": "108001767",
-      "amountEur": 80566721.61,
+      "subLabel": "Едноличен собственик (ТРРЮЛНЦ) · ИСА 2000 ЕООД (кариера Аламура)",
+      "eik": "",
+      "amountEur": 46236745,
       "riskScore": 88,
       "degree": 1,
       "betweenness": 0,
-      "pageRank": 4,
+      "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
-        "Концесия МЕ: Воденицата 4",
-        "Слой 6Б: Пост-ЗМИП ресурс"
+        "ЗМИП / ТР · ИСА 2000",
+        "ПИРАМИДАТА (ТРРЮЛНЦ)"
       ],
       "financialLayer": {
-        "directContractsCount": 9,
-        "directContractsEur": 80566721.61,
+        "directContractsCount": 0,
+        "directContractsEur": 46236745,
         "dzzdCount": 0,
-        "dzzdEur": 79383805.14,
+        "dzzdEur": 0,
         "annex116Count": 0,
         "primaryUnps": []
       },
       "corporateLayer": {
-        "eik": "108001767",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
+        "eik": "",
+        "zmipOwners": [
+          "Юлиян Седефов Инджов"
+        ],
+        "trRelatedEntities": [
+          "ИСА 2000 ЕООД"
+        ],
+        "sharedManagers": [
+          "Юлиян Седефов Инджов"
+        ]
       },
       "intermediaryLayer": {
         "lawFirms": [],
@@ -27667,62 +28389,8 @@
         "kpkTable9": []
       },
       "details": {
-        "eik": "108001767",
-        "quarryConcession": "Воденицата 4 (Гнайси, 25 г.)",
-        "layer": "POST_ZMIP_LAYER_6B"
-      }
-    },
-    {
-      "id": "eik:124000579",
-      "label": "ПЪТНО СТРОИТЕЛСТВО АД",
-      "type": "company",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR"
-      ],
-      "subLabel": "Слой 6Б: Кариера „Кубрат“ (35 г.) · €79.8 млн. ЗОП/ДЗЗД",
-      "eik": "124000579",
-      "amountEur": 79810871.52,
-      "riskScore": 88,
-      "degree": 1,
-      "betweenness": 0,
-      "pageRank": 4,
-      "centralityScore": 8,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Концесия МЕ: Кубрат",
-        "Слой 6Б: Пост-ЗМИП ресурс"
-      ],
-      "financialLayer": {
-        "directContractsCount": 252,
-        "directContractsEur": 79810871.52,
-        "dzzdCount": 0,
-        "dzzdEur": 45306804.94,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "124000579",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "eik": "124000579",
-        "quarryConcession": "Кубрат (Варовици, 35 г.)",
-        "layer": "POST_ZMIP_LAYER_6B"
+        "registry": "ТРРЮЛНЦ / ЗМИП чл. 63",
+        "note": "100% едноличен собственик и управител на ИСА 2000 ЕООД"
       }
     },
     {
@@ -27742,7 +28410,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Слой 6Б: КПК × МЕ Концесия",
         "Кариера Янаклъка"
@@ -27797,7 +28465,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "€53,45 млн. общо (ЗОП + ДЗЗД)",
         "4 съвместни ДЗЗД с Нивел Строй",
@@ -27854,7 +28522,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Правни услуги (CPV 791)",
         "Пряко възлагане (0 оферти)"
@@ -28016,7 +28684,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Действителен собственик (ЗМИП чл. 63)",
         "Мега-консорциум"
@@ -28075,7 +28743,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Собственик (ТРРЮЛНЦ Live)",
         "Крос-регистрова верига"
@@ -28133,7 +28801,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Собственик (ТРРЮЛНЦ Live)",
         "Крос-регистрова верига"
@@ -28191,7 +28859,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Слой 6А: Партиен дарител (ЕРИК)"
       ],
@@ -28244,7 +28912,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Холдинг-майка (ТРРЮЛНЦ)",
         "Капиталова верига"
@@ -28298,7 +28966,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Слой 6А: Партиен дарител (ЕРИК)"
       ],
@@ -28351,7 +29019,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Слой 6А: Партиен дарител (ЕРИК)"
       ],
@@ -28563,7 +29231,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Холдинг-майка (ТРРЮЛНЦ)",
         "Капиталова верига"
@@ -28670,7 +29338,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Холдинг-майка (ТРРЮЛНЦ)",
         "Engine 2 Верига"
@@ -28707,59 +29375,6 @@
       }
     },
     {
-      "id": "eik:831040520",
-      "label": "ИСА 2000 ЕООД",
-      "type": "company",
-      "cluster": "ROAD_SECTOR",
-      "allClusters": [
-        "ROAD_SECTOR"
-      ],
-      "subLabel": "Слой 6Б: Кариера „Аламура“ (10 г. + 15 г.) · €46.2 млн. ЗОП/ДЗЗД",
-      "eik": "831040520",
-      "amountEur": 46236744.92,
-      "riskScore": 82,
-      "degree": 1,
-      "betweenness": 0,
-      "pageRank": 4,
-      "centralityScore": 8,
-      "componentId": 4,
-      "componentSize": 235,
-      "badges": [
-        "Концесия МЕ: Аламура",
-        "Слой 6Б: Пост-ЗМИП ресурс"
-      ],
-      "financialLayer": {
-        "directContractsCount": 68,
-        "directContractsEur": 46236744.92,
-        "dzzdCount": 0,
-        "dzzdEur": 0,
-        "annex116Count": 0,
-        "primaryUnps": []
-      },
-      "corporateLayer": {
-        "eik": "831040520",
-        "zmipOwners": [],
-        "trRelatedEntities": [],
-        "sharedManagers": []
-      },
-      "intermediaryLayer": {
-        "lawFirms": [],
-        "legalProcurementEur": 0,
-        "j3HubReferences": []
-      },
-      "judicialLayer": {
-        "eissCases": [],
-        "fdrQ001Count": 0,
-        "kzkVasActs": [],
-        "kpkTable9": []
-      },
-      "details": {
-        "eik": "831040520",
-        "quarryConcession": "Аламура (Варовици и долерити, 10 г. + 15 г.)",
-        "layer": "POST_ZMIP_LAYER_6B"
-      }
-    },
-    {
       "id": "eik:130463628",
       "label": "ЩРАБАГ ЕАД",
       "type": "company",
@@ -28776,7 +29391,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Пери-2, у-ци \"Запад\" и \"Изток\"",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -28829,7 +29444,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Ханово",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -28882,7 +29497,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Дълбоки дол, у-ци \"Мишовец\" и \"Синия бряг\"",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -28935,7 +29550,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Ошане",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -28988,7 +29603,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Еневи могили",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -29041,7 +29656,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Собственик (ТРРЮЛНЦ Live)",
         "Крос-регистрова верига"
@@ -29100,7 +29715,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Пещерата",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -29153,7 +29768,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Градец-2",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -29206,7 +29821,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Искър - запад",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -29259,7 +29874,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Куртово Конаре",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -29312,7 +29927,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Дългия рид, участък \"Източен\" и участък \"Западен\"",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -29365,7 +29980,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Чириковец",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -29418,7 +30033,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Банево",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -29471,7 +30086,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Концесия МЕ: Ламбурлука",
         "Слой 6Б: Пост-ЗМИП ресурс"
@@ -29524,7 +30139,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Ключов национален възложител",
         "Мега-консорциуми ЗОП"
@@ -29575,7 +30190,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Скрити ДЗЗД консорциуми",
         "Свързано с публично лице (КПК)"
@@ -29628,7 +30243,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Ниво 4 · Декларация КПК × ЕИСС"
       ],
@@ -29680,7 +30295,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "КПК Табл. 9 (2026)",
         "Народно събрание"
@@ -29735,7 +30350,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Ниво 4 · Декларация КПК × ЕИСС"
       ],
@@ -29787,7 +30402,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Ниво 4 · Декларация КПК × ЕИСС"
       ],
@@ -29839,7 +30454,7 @@
       "pageRank": 4,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Участник в мега-консорциум",
         "Корпоративен участник"
@@ -29945,7 +30560,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Съдия по търговско дело (ЕИСС)"
       ],
@@ -30053,7 +30668,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Съдия по търговско дело (ЕИСС)"
       ],
@@ -30107,7 +30722,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Съдия по търговско дело (ЕИСС)"
       ],
@@ -30215,7 +30830,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Съдия по търговско дело (ЕИСС)"
       ],
@@ -30269,7 +30884,7 @@
       "pageRank": 5,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Съдия по търговско дело (ЕИСС)"
       ],
@@ -30381,7 +30996,7 @@
       "pageRank": 6,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Правни услуги (CPV 791)",
         "1 оферти"
@@ -30449,7 +31064,7 @@
       "pageRank": 6,
       "centralityScore": 8,
       "componentId": 4,
-      "componentSize": 235,
+      "componentSize": 246,
       "badges": [
         "Правни услуги (CPV 791)",
         "1 оферти"
@@ -36391,6 +37006,116 @@
       "amountEur": 6052240.61,
       "evidence": "МЕ Регистър подземни богатства · Подписана 07.01.2021 г.",
       "url": "https://data.egov.bg/organisation/dataset/63bb3f23-0df0-478d-b163-690f1b301742"
+    },
+    {
+      "source": "eik:838168533",
+      "target": "eik:119524605",
+      "kind": "holding_control",
+      "label": "Етаж 2 → Етаж 1 (100% собственик в ТР)",
+      "primaryId": "ТРРЮЛНЦ CR_F_23_L · 119524605",
+      "amountEur": 154862220,
+      "evidence": "Инмат Козарево ООД е 100% едноличен собственик на Пътно поддържане-Сливен ЕООД",
+      "url": ""
+    },
+    {
+      "source": "eik:128053084",
+      "target": "eik:838168533",
+      "kind": "holding_control",
+      "label": "Етаж 3 → Етаж 2 (80% дял · €10 470)",
+      "primaryId": "ТРРЮЛНЦ CR_F_19_L · 838168533",
+      "amountEur": 154862220,
+      "evidence": "СК Път Строй Инвест ЕООД държи 80% от Инмат Козарево ООД",
+      "url": ""
+    },
+    {
+      "source": "eik:200080596",
+      "target": "eik:128053084",
+      "kind": "holding_control",
+      "label": "Етаж 4 → Етаж 3 (100% собственик · Общ адрес)",
+      "primaryId": "ТРРЮЛНЦ CR_F_23_L · 128053084",
+      "amountEur": 154862220,
+      "evidence": "Риал Тех ООД е 100% собственик; същото седалище като Етаж 1",
+      "url": ""
+    },
+    {
+      "source": "eik:204070457",
+      "target": "eik:108001767",
+      "kind": "holding_control",
+      "label": "Холдинг-майка (99,615% от акциите)",
+      "primaryId": "ТРРЮЛНЦ CR_F_550_L · 108001767",
+      "amountEur": 80566721,
+      "evidence": "ПСП Строй АД притежава 99,615% от Пътстройинженеринг АД",
+      "url": ""
+    },
+    {
+      "source": "eik:103280334",
+      "target": "eik:813029821",
+      "kind": "holding_control",
+      "label": "Едноличен собственик (100%)",
+      "primaryId": "ТРРЮЛНЦ CR_F_23_L · 813029821",
+      "amountEur": 65200000,
+      "evidence": "Пътища и пътни съоръжения АД е 100% собственик на Пътища и мостове ЕООД",
+      "url": ""
+    },
+    {
+      "source": "ubo:ВЕСЕЛИН_РАЙЧЕВ_ГЕОРГИЕВ",
+      "target": "eik:200080596",
+      "kind": "beneficial_owner",
+      "label": "Действителен собственик (чл. 63 ЗМИП / ТР)",
+      "primaryId": "ТРРЮЛНЦ CR_F_550_L · 200080596",
+      "amountEur": 154862220,
+      "evidence": "88% дял (€13 464) в Риал Тех ООД (Етаж 4 над Пътно поддържане-Сливен)",
+      "url": ""
+    },
+    {
+      "source": "ubo:НИКОЛАЙ_ГАНЧЕВ_МИХАЙЛОВ",
+      "target": "eik:123682269",
+      "kind": "beneficial_owner",
+      "label": "Действителен собственик (чл. 63 ЗМИП / ТР)",
+      "primaryId": "ТРРЮЛНЦ CR_F_550_L · 123682269",
+      "amountEur": 139370000,
+      "evidence": "Действителен собственик по § 2, ал. 1, т. 1 ДР на ЗМИП в Трейс Груп Холд АД",
+      "url": ""
+    },
+    {
+      "source": "ubo:ПЕТЪР_СТЕФАНОВ_ПЕШЕВ",
+      "target": "eik:204070457",
+      "kind": "beneficial_owner",
+      "label": "Действителен собственик (чл. 63 ЗМИП / ТР)",
+      "primaryId": "ТРРЮЛНЦ CR_F_550_L · 204070457",
+      "amountEur": 80566721,
+      "evidence": "60% акции в ПСП Строй АД (99,615% от Пътстройинженеринг АД, кариера Воденицата 4)",
+      "url": ""
+    },
+    {
+      "source": "ubo:ВАЛЕНТИН_ВИКТОРОВ_ЗЕЛЕНЧЕНКО",
+      "target": "eik:124000579",
+      "kind": "beneficial_owner",
+      "label": "Действителен собственик (чл. 63 ЗМИП / ТР)",
+      "primaryId": "ТРРЮЛНЦ CR_F_550_L · 124000579",
+      "amountEur": 79810871,
+      "evidence": "Действителен собственик по § 2, ал. 1, т. 1 ДР на ЗМИП в Пътно строителство АД",
+      "url": ""
+    },
+    {
+      "source": "ubo:РОСЕН_ИВАНОВ_КОЛЕЛИЕВ",
+      "target": "eik:103280334",
+      "kind": "beneficial_owner",
+      "label": "Действителен собственик (чл. 63 ЗМИП / ТР)",
+      "primaryId": "ТРРЮЛНЦ CR_F_550_L · 103280334",
+      "amountEur": 65200000,
+      "evidence": "Мажоритарен пакет акции в Пътища и пътни съоръжения АД (Варна)",
+      "url": ""
+    },
+    {
+      "source": "ubo:ЮЛИЯН_СЕДЕФОВ_ИНДЖОВ",
+      "target": "eik:831040520",
+      "kind": "beneficial_owner",
+      "label": "Действителен собственик (чл. 63 ЗМИП / ТР)",
+      "primaryId": "ТРРЮЛНЦ CR_F_550_L · 831040520",
+      "amountEur": 46236745,
+      "evidence": "100% едноличен собственик и управител на ИСА 2000 ЕООД",
+      "url": ""
     },
     {
       "source": "eik:114674768",
