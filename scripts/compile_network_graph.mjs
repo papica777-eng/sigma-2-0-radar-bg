@@ -1873,6 +1873,21 @@ const VERIFIED_DONOR_BRIDGES = [
   },
 ];
 
+// 6D.1 Central ERIK Political Finance Hub (Bulgarian National Audit Office — Сметна палата ЕРИК)
+const erikHubId = addNode({
+  id: 'eik:121011347',
+  label: 'СМЕТНА ПАЛАТА (РЕГИСТЪР ЕРИК)',
+  type: 'authority',
+  cluster: 'MUNICIPAL_AFFILIATION',
+  subLabel: 'Слой 6А (Пост-ЗМИП) · Единен регистър по Изборния кодекс · Дарители × КПК × ЗОП',
+  eik: '121011347',
+  amountEur: 332800000,
+  riskScore: 86,
+  badges: ['Слой 6А: Пост-ЗМИП ЕРИК', 'Партийни дарители × ЗОП'],
+  corporateLayer: { eik: '121011347' },
+  details: { eik: '121011347', layer: 'POST_ZMIP_LAYER_6A' },
+});
+
 for (const db of VERIFIED_DONOR_BRIDGES) {
   const personId = db.type === 'ubo'
     ? ensureUboNode(
@@ -1881,7 +1896,7 @@ for (const db of VERIFIED_DONOR_BRIDGES) {
         `Партиен дарител (${db.donationBgn.toLocaleString('bg-BG')} лв.) · ${db.party}`,
         db.targetEur,
         85,
-        ['ЕРИК Дарител (Сметна палата)', `Дарение ${db.donationBgn.toLocaleString('bg-BG')} лв.`],
+        ['Слой 6А: ЕРИК Дарител', `Дарение ${db.donationBgn.toLocaleString('bg-BG')} лв.`],
         [db.targetName],
         db.relNote
       )
@@ -1893,9 +1908,9 @@ for (const db of VERIFIED_DONOR_BRIDGES) {
         subLabel: `ЕРИК Дарител (${db.donationBgn.toLocaleString('bg-BG')} лв.) · ${db.party}`,
         amountEur: db.targetEur,
         riskScore: db.donationBgn >= 50000 ? 90 : 82,
-        badges: ['ЕРИК Дарител (Сметна палата)', `Дарение ${db.donationBgn.toLocaleString('bg-BG')} лв.`],
+        badges: ['Слой 6А: ЕРИК Дарител', `Дарение ${db.donationBgn.toLocaleString('bg-BG')} лв.`],
         judicialLayer: { kpkTable9: [`ЕРИК Сметна палата · ${db.party}`] },
-        details: { donationBgn: db.donationBgn, party: db.party, note: db.relNote },
+        details: { donationBgn: db.donationBgn, party: db.party, note: db.relNote, layer: 'POST_ZMIP_LAYER_6A' },
       });
 
   const targetId = addNode({
@@ -1907,10 +1922,10 @@ for (const db of VERIFIED_DONOR_BRIDGES) {
     eik: db.targetEik,
     amountEur: db.targetEur,
     riskScore: 84,
-    badges: ['Връзка с партиен дарител (ЕРИК)'],
+    badges: ['Слой 6А: Партиен дарител (ЕРИК)'],
     financialLayer: { directContractsEur: db.targetEur },
     corporateLayer: { eik: db.targetEik, trRelatedEntities: [db.name] },
-    details: { eik: db.targetEik },
+    details: { eik: db.targetEik, layer: 'POST_ZMIP_LAYER_6A' },
   });
 
   if (personId && targetId) {
@@ -1921,6 +1936,17 @@ for (const db of VERIFIED_DONOR_BRIDGES) {
       label: `ЕРИК дарител (${db.donationBgn.toLocaleString('bg-BG')} лв. → ${db.party.split('(')[0].trim()})`,
       primaryId: `ЕРИК Сметна палата · ЕИК ${db.targetEik}`,
       amountEur: db.targetEur,
+      evidence: db.relNote,
+    });
+  }
+  if (personId && erikHubId) {
+    addEdge({
+      source: personId,
+      target: erikHubId,
+      kind: 'political_donor',
+      label: `Дарение ${db.donationBgn.toLocaleString('bg-BG')} лв. → ${db.party.split('(')[0].trim()}`,
+      primaryId: `ЕРИК Сметна палата · ${db.name}`,
+      amountEur: Math.round(db.donationBgn / 1.95583),
       evidence: db.relNote,
     });
   }
@@ -2111,41 +2137,87 @@ for (const ih of VERIFIED_IVSS_JUDGE_HITS) {
   }
 }
 
-// 6G.2 Ministry of Energy (ME) Quarry & Mineral Concessions x Mega-Builders already in Graph
+// 6G.2 Layer 6B (Post-ZMIP): Ministry of Energy (ME) Quarry & Mineral Concessions x ALL Top 30 ZOP Mega-Builders
 const meConcessions = invModules.meConcessions?.topFindings || [];
-const meInGraph = meConcessions.filter((c) => nodesMap.has(`eik:${c.eik}`));
-if (meInGraph.length > 0) {
+if (meConcessions.length > 0) {
   const meAuthId = addNode({
     id: 'eik:176789460',
     label: 'МИНИСТЕРСТВО НА ЕНЕРГЕТИКАТА (КОНЦЕСИИ)',
     type: 'authority',
     cluster: 'ROAD_SECTOR',
-    subLabel: `Регистър подземни богатства · ${meInGraph.length} концесионери в графа (€1,20 млрд. ЗОП + €3,64 млрд. ДЗЗД)`,
+    subLabel: `Слой 6Б (Пост-ЗМИП) · ${meConcessions.length} концесионери на кариери в графа (€1,20 млрд. ЗОП + €3,64 млрд. ДЗЗД)`,
     eik: '176789460',
     amountEur: 1200000000,
-    riskScore: 84,
-    badges: ['МЕ Концесии за кариери', 'Вертикален монопол: Кариера + АПИ'],
+    riskScore: 86,
+    badges: ['Слой 6Б: МЕ Концесии за кариери', 'Вертикален монопол: Кариера + АПИ'],
     corporateLayer: { eik: '176789460' },
-    details: { eik: '176789460', datasetUrl: invModules.meConcessions?.datasetUrl || '' },
+    details: { eik: '176789460', datasetUrl: invModules.meConcessions?.datasetUrl || '', layer: 'POST_ZMIP_LAYER_6B' },
   });
-  for (const mc of meInGraph) {
-    const compNode = nodesMap.get(`eik:${mc.eik}`);
-    if (!compNode || !meAuthId) continue;
+  for (const mc of meConcessions) {
+    const mcEik = String(mc.eik || '').trim();
+    if (!mcEik || !meAuthId) continue;
     const dep = cleanText(mc.deposit || '');
     const minType = cleanText(mc.mineralType || mc.mineralGroup || '');
     const term = cleanText(mc.term || '');
-    compNode.badges = uniqArr([`Концесия МЕ: ${dep}`, ...(compNode.badges || [])], 8);
-    compNode.details = { ...(compNode.details || {}), quarryConcession: `${dep} (${minType}, ${term})` };
-    addEdge({
-      source: `eik:${mc.eik}`,
-      target: meAuthId,
-      kind: 'state_concession',
-      label: `Кариера „${dep}“ · ${minType} (${term})`,
-      primaryId: `МЕ Концесия · ЕИК ${mc.eik} · ${dep}`,
-      amountEur: Number(mc.wonEur || 0) + Number(mc.consortiumEur || 0),
-      evidence: `МЕ Регистър подземни богатства · Подписана ${cleanText(mc.signedDate || '')}`,
-      url: invModules.meConcessions?.datasetUrl || '',
+    const wonEur = Number(mc.wonEur || 0);
+    const consEur = Number(mc.consortiumEur || 0);
+    const totalMcEur = wonEur + consEur;
+
+    const compId = addNode({
+      id: `eik:${mcEik}`,
+      label: cleanText(mc.name),
+      type: 'company',
+      cluster: 'ROAD_SECTOR',
+      subLabel: `Слой 6Б: Кариера „${dep}“ (${term}) · €${(totalMcEur / 1e6).toFixed(1)} млн. ЗОП/ДЗЗД`,
+      eik: mcEik,
+      amountEur: totalMcEur,
+      riskScore: totalMcEur >= 5e7 ? 88 : 82,
+      badges: [`Концесия МЕ: ${dep}`, 'Слой 6Б: Пост-ЗМИП ресурс'],
+      financialLayer: { directContractsCount: mc.contracts || 0, directContractsEur: wonEur, dzzdEur: consEur },
+      corporateLayer: { eik: mcEik },
+      details: { eik: mcEik, quarryConcession: `${dep} (${minType}, ${term})`, layer: 'POST_ZMIP_LAYER_6B' },
     });
+
+    if (compId) {
+      addEdge({
+        source: compId,
+        target: meAuthId,
+        kind: 'state_concession',
+        label: `Кариера „${dep}“ · ${minType} (${term})`,
+        primaryId: `МЕ Концесия · ЕИК ${mcEik} · ${dep}`,
+        amountEur: totalMcEur,
+        evidence: `МЕ Регистър подземни богатства · Подписана ${cleanText(mc.signedDate || '')}`,
+        url: invModules.meConcessions?.datasetUrl || '',
+      });
+
+      for (const offNameRaw of mc.linkedOfficials || []) {
+        const offName = cleanPersonName(offNameRaw);
+        if (!offName || EXCLUDED_NAMES_RE.test(offName)) continue;
+        const oId = addNode({
+          id: canonicalEntityId('official', offName, ''),
+          label: offName,
+          type: 'official',
+          cluster: 'MUNICIPAL_AFFILIATION',
+          subLabel: `Публично лице (ЗПК) ↔ Концесионер на кариера „${dep}“`,
+          amountEur: totalMcEur,
+          riskScore: 88,
+          badges: ['Слой 6Б: КПК × МЕ Концесия', `Кариера ${dep}`],
+          judicialLayer: { kpkTable9: [`КПК × МЕ Концесия · ${cleanText(mc.name)}`] },
+          details: { linkedCompany: cleanText(mc.name), quarryConcession: dep, layer: 'POST_ZMIP_LAYER_6B' },
+        });
+        if (oId) {
+          addEdge({
+            source: oId,
+            target: compId,
+            kind: 'owns_share',
+            label: `КПК свързаност ↔ Концесионер „${dep}“`,
+            primaryId: `КПК × МЕ Концесия · ЕИК ${mcEik}`,
+            amountEur: totalMcEur,
+            evidence: `КПК Декларация × МЕ Регистър подземни богатства (${dep})`,
+          });
+        }
+      }
+    }
   }
 }
 
@@ -2870,11 +2942,11 @@ function findShortestPath(startId, endId) {
 const featuredPaths = [];
 const candidatePairs = [
   { title: 'Хасково (EPPO): Даниел Гаргов → Еко Традекс ↔ Гарант-2000 (Строител × Надзор)', from: 'off:ДАНИЕЛ_РУМЕНОВ_ГАРГОВ', to: 'eik:126182689' },
-  { title: 'Пътна верига (ЗМИП): АПИ → ДЗЗД Хемус → ИГ Холдинг → Григор Иванов', from: 'eik:000695089', to: 'ubo:ГРИГОР_ЦВЕТКОВ_ИВАНОВ' },
+  { title: 'Слой 6А (Пост-ЗМИП ЕРИК): Сашо Дончев → Сметна палата ЕРИК → Радослав Ревански → Община Белица', from: 'ubo:САШО_ГЕОРГИЕВ_ДОНЧЕВ', to: 'eik:000024688' },
+  { title: 'Слой 6Б (Пост-ЗМИП Концесии): АПИ → Пътинженеринг → Григор Иванов / МЕ Кариери', from: 'eik:000695089', to: 'eik:176789460' },
   { title: 'ГБС & Газ (ЗМИП): Булгартрансгаз → Чирен ДЗЗД → ГБС → Камен Пешов', from: 'eik:175203478', to: 'ubo:КАМЕН_СИМЕОНОВ_ПЕШОВ' },
   { title: 'Белово (Пълна верига): ЗПК лице → Община → Еко-Хидро-90 → Георги Делчев', from: 'off:ХРИСТО_АТАНАСОВ_ЛАЗАРОВ', to: 'ubo:ГЕОРГИ_СТЕФАНОВ_ДЕЛЧЕВ' },
   { title: 'Пловдив: ЗПК лице → Община → ВТД 574/2026 → Съдия САС', from: 'off:ЙОРДАН_ВАСИЛЕВ_ВАСИЛЕВ', to: 'judge:БИСТРА_НИКОЛОВА' },
-  { title: 'Топлофикация София → КМС ЕАД (26 дни) → ЕТК Груп', from: 'eik:831609046', to: 'eik:200306230' },
 ];
 for (const cp of candidatePairs) {
   const pathIds = findShortestPath(cp.from, cp.to);
