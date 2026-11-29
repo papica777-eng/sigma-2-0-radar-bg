@@ -371,5 +371,23 @@ const jsonLd = JSON.stringify({
     <script is:inline src="sigma3/judicial6.js?v=20261123c"></script>
   </>
 )}
+<script is:inline>
+  (function () {
+    try {
+      var h = window.location.hostname;
+      if (h === '127.0.0.1' || h === 'localhost') return;
+      var payload = JSON.stringify({
+        page: window.location.pathname + window.location.hash,
+        ref: document.referrer || 'direct'
+      });
+      fetch('https://nasvetlo-telemetry.anchialo-v2.workers.dev', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
 </body>
 </html>
