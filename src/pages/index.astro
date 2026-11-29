@@ -30,11 +30,12 @@ const netUbosFmt = Number(netSum.totalUbos || 0).toLocaleString('bg-BG');
 const netEurBn = (Number(netSum.totalInvestigatedResourceEur || 15384500000) / 1e9).toFixed(2).replace('.', ',');
 
 const eissU = (eissAuditRaw as any).universe || {};
-const eissCasesFmt = Number(eissU.casesUnique || 1695046).toLocaleString('bg-BG');
-const eissJudgesFmt = Number(eissU.judges || 2998).toLocaleString('bg-BG');
-const eissRedTotal = Number(eissU.redFlagsTotal || 610);
-const eissUnexpTotal = Number(eissU.unexplainedRedTotal || 91);
-const eissYears: number[] = Array.isArray(eissU.years) && eissU.years.length ? eissU.years : [2024, 2025, 2026];
+const eissCasesFmt = Number(eissU.casesUnique || 3288453).toLocaleString('bg-BG');
+const eissCourtsFmt = Number(eissU.courts || 182).toLocaleString('bg-BG');
+const eissJudgesFmt = Number(eissU.judges || 4567).toLocaleString('bg-BG');
+const eissRedTotal = Number(eissU.redFlagsTotal || 1460);
+const eissUnexpTotal = Number(eissU.unexplainedRedTotal || 310);
+const eissYears: number[] = Array.isArray(eissU.years) && eissU.years.length ? eissU.years : [2021, 2022, 2023, 2024, 2025, 2026];
 const eissYearSpan = eissYears.length >= 2 ? `${eissYears[0]}–${eissYears[eissYears.length - 1]}` : String(eissYears[0] || '2026');
 
 const dynamicAsOf = [
@@ -47,12 +48,12 @@ const dynamicAsOf = [
 ].filter(Boolean).sort().pop() || '2026-11-26';
 ---
 <BaseLayout asOf={dynamicAsOf}>
-  <a class="svetlina-banner" href="ot-mrak-kam-svetlina.html" title="Отвори „От мрак към светлина“ — съдебен радар на 180 съдилища и Ниво 1–5 одит">
+  <a class="svetlina-banner" href="ot-mrak-kam-svetlina.html" title={`Отвори „От мрак към светлина“ — съдебен радар на ${eissCourtsFmt} съдилища и Ниво 1–5 одит`}>
     <img src="sigma3/bg-emblem-svetlina.webp?v=20261128i" alt="От мрак към светлина" width="68" height="68" decoding="async" class="banner-emblem is-mrezhata-lg" />
     <span class="svetlina-banner__tag">НОВО · НИВО 1–5 · {eissYearSpan}</span>
     <div class="svetlina-banner__body">
       <div class="svetlina-banner__title">От мрак към светлина — Национален съдебен и прокурорски радар ({eissCasesFmt} дела)</div>
-      <div class="svetlina-banner__sub">Пълен алгоритмичен одит на <strong>{eissCasesFmt} дела</strong> в <strong>180 съдилища</strong> (28 области · {eissJudgesFmt} съдии): <strong>{eissUnexpTotal} необяснени RED</strong> от {eissRedTotal} общо, адвокати &rarr; съдии, многогодишни повторения и мост към ЗОП/КПК</div>
+      <div class="svetlina-banner__sub">Пълен алгоритмичен одит на <strong>{eissCasesFmt} дела</strong> в <strong>{eissCourtsFmt} съдилища</strong> (28 области · {eissJudgesFmt} съдии): <strong>{eissUnexpTotal} необяснени RED</strong> от {eissRedTotal} общо, адвокати &rarr; съдии, многогодишни повторения и мост към ЗОП/КПК</div>
     </div>
     <span class="svetlina-banner__cta btn btn-dark">Отвори одита &rarr;</span>
   </a>

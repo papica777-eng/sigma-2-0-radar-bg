@@ -37,14 +37,14 @@ const fmtQ = (q: unknown) => {
   return num < 0.0001 ? num.toExponential(2) : num.toFixed(4);
 };
 
-const totalCases = Number(u.casesUnique || 2234509);
-const casesWithJudge = Number(u.casesWithJudge || 2232269);
-const courtsCount = Number(u.courts || 180);
-const judgesCount = Number(u.judges || 3244);
-const testsRun = Number(u.testsRun || 62166);
-const redTotal = Number(u.redFlagsTotal || 869);
-const amberTotal = Number(u.amberFlagsTotal || 1071);
-const unexplainedCount = Number(u.unexplainedRedTotal || 154);
+const totalCases = Number(u.casesUnique || 3288453);
+const casesWithJudge = Number(u.casesWithJudge || 3266212);
+const courtsCount = Number(u.courts || 182);
+const judgesCount = Number(u.judges || 4567);
+const testsRun = Number(u.testsRun || 91295);
+const redTotal = Number(u.redFlagsTotal || 1460);
+const amberTotal = Number(u.amberFlagsTotal || 1779);
+const unexplainedCount = Number(u.unexplainedRedTotal || 310);
 
 const priorityRedFlags = ((eissAudit as any)?.redFlags || [])
   .filter(
@@ -129,10 +129,10 @@ const jsonLd = JSON.stringify({
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NaSvetlo · Bulgaria 4-Year Judicial Allocation &amp; EU Procurement Audit (2023–2026) — Executive Brief</title>
+    <title>NaSvetlo · Bulgaria 6-Year Judicial Allocation &amp; EU Procurement Audit (2021–2026) — Executive Brief</title>
     <meta
       name="description"
-      content={`Statistical audit of ${fmtIntEn(totalCases)} Bulgarian court cases (2023–2026) across ${courtsCount} courts and ${judgesCount} judges: ${redTotal} BH-FDR anomalies (${unexplainedCount} unexplained), cross-linked with CAIS-EOP public procurement (${fmtEurB(macroTotals.valueEur || 53224934606.37)}) and EPPO EU-fund risks.`}
+      content={`Statistical audit of ${fmtIntEn(totalCases)} Bulgarian court cases (2021–2026) across ${courtsCount} courts and ${judgesCount} judges: ${redTotal} BH-FDR anomalies (${unexplainedCount} unexplained), cross-linked with CAIS-EOP public procurement (${fmtEurB(macroTotals.valueEur || 53224934606.37)}) and EPPO EU-fund risks.`}
     />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://nasvetlo.website/en/" />
@@ -140,7 +140,7 @@ const jsonLd = JSON.stringify({
     <link rel="alternate" hreflang="bg" href="https://nasvetlo.website/ot-mrak-kam-svetlina.html" />
     <link rel="alternate" hreflang="x-default" href="https://nasvetlo.website/ot-mrak-kam-svetlina.html" />
     <meta property="og:type" content="article" />
-    <meta property="og:title" content="NaSvetlo — Bulgaria Judicial Allocation &amp; EU Procurement Audit (2023–2026)" />
+    <meta property="og:title" content="NaSvetlo — Bulgaria Judicial Allocation &amp; EU Procurement Audit (2021–2026)" />
     <meta
       property="og:description"
       content={`${fmtIntEn(totalCases)} court cases · ${unexplainedCount} unexplained FDR priority anomalies · ${fmtIntEn(m6.eppoHighRiskCount || 302)} EPPO-relevant high-risk EU contracts (${fmtEurB(m6.eppoHighRiskEur || 1583261952.55)}). CERN Zenodo DOI: ${ZENODO_DOI}.`}
@@ -150,7 +150,7 @@ const jsonLd = JSON.stringify({
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="NaSvetlo — Bulgaria Judicial Allocation &amp; EU Procurement Audit (2023–2026)" />
+    <meta name="twitter:title" content="NaSvetlo — Bulgaria Judicial Allocation &amp; EU Procurement Audit (2021–2026)" />
     <meta name="twitter:description" content={`${fmtIntEn(totalCases)} court cases · ${unexplainedCount} unexplained FDR priority anomalies · ${fmtIntEn(m6.eppoHighRiskCount || 302)} EPPO EU contracts.`} />
     <meta name="twitter:image" content="https://nasvetlo.website/sigma3/og-en-eppo.png" />
     <link rel="stylesheet" href="/sigma3/styles.css?v=20261127c" />
@@ -245,7 +245,7 @@ const jsonLd = JSON.stringify({
         <span>NAsvetlo.website · Open Institutional Audit (Bulgaria)</span>
       </a>
       <nav class="en-nav" aria-label="Primary English Brief Navigation">
-        <a class="subbar-link" href="/ot-mrak-kam-svetlina.html">BG Interactive Graph &amp; 869 Flags &rarr;</a>
+        <a class="subbar-link" href="/ot-mrak-kam-svetlina.html">BG Interactive Graph &amp; {redTotal} Flags &rarr;</a>
         <a class="subbar-link" href="/">Main Procurement Portal</a>
         <button type="button" class="subbar-link-btn" id="enThemeToggle">Dark Mode</button>
       </nav>
@@ -261,7 +261,7 @@ const jsonLd = JSON.stringify({
             </div>
 
             <h1 class="svetlina-title">
-              Statistical Audit of Judicial Case Allocation (EISS) &amp; EU-Funded Public Procurement in Bulgaria (2023–2026)
+              Statistical Audit of Judicial Case Allocation (EISS) &amp; EU-Funded Public Procurement in Bulgaria (2021–2026)
             </h1>
 
             <p class="svetlina-sub">
@@ -288,7 +288,7 @@ const jsonLd = JSON.stringify({
         </div>
 
         <div class="svetlina-meta-pills">
-          <span>EISS / EPEP: {fmtIntEn(totalCases)} cases (2023–2026)</span>
+          <span>EISS / EPEP: {fmtIntEn(totalCases)} cases (2021–2026)</span>
           <span>Judge Attribution Rate: {((casesWithJudge / totalCases) * 100).toFixed(2)}% ({fmtIntEn(casesWithJudge)})</span>
           <span>Exact One-Sided Binomial Tests: {fmtIntEn(testsRun)} (BH FDR q &lt; 0.01)</span>
           <span>GDPR Strict Filter: 0 personal EGN IDs · Legal entities &amp; public bodies only</span>
@@ -520,7 +520,7 @@ const jsonLd = JSON.stringify({
       <!-- TABLE 4: LEVEL 5 MULTI-YEAR PERSISTENCE -->
       <section class="svetlina-section" aria-label="Multi-Year Persistence">
         <div class="svetlina-section-head">
-          <h2>4. Level 5 Multi-Year Persistent Anomalies ({multiYearUnexplained.length} Unexplained of {multiYearAll.length} Pairs Across 2023–2026)</h2>
+          <h2>4. Level 5 Multi-Year Persistent Anomalies ({multiYearUnexplained.length} Unexplained of {multiYearAll.length} Pairs Across 2021–2026)</h2>
         </div>
         <div class="table-wrap svetlina-compact-scroll" style="max-height:360px;">
           <table>
@@ -609,7 +609,7 @@ const jsonLd = JSON.stringify({
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
             <a class="subbar-link" href="/reports/NASVETLO_EPPO_DG_JUST_EXECUTIVE_BRIEF_2026_EN.pdf" download>Download Executive Brief PDF (A4)</a>
-            <a class="subbar-link" href="/data/nasvetlo_eiss_audit.json" download>Download Full EISS Audit JSON (3.7 MB)</a>
+            <a class="subbar-link" href="/data/nasvetlo_eiss_audit.json" download>Download Full EISS Audit JSON (5.9 MB)</a>
             <a class="subbar-link" href="/data/sigma3_judicial_6.json" download>Download 6-Module Procurement Radar JSON</a>
             <a class="subbar-link" href="/data/SIGMA_2_0_ALL_OFFICIALS_571.csv" download>Download 571 Officials Registry CSV</a>
             <a class="subbar-link" href="/ot-mrak-kam-svetlina.html">Open Interactive Force Graph &amp; Signal Generator (BG) &rarr;</a>

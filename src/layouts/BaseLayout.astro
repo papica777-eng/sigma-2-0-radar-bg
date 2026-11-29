@@ -39,6 +39,14 @@ const {
   ogImage = 'https://nasvetlo.website/sigma3/og-card.png',
 } = Astro.props;
 
+const eissU = (eissAuditRaw as any).universe || {};
+const eissCasesFmt = Number(eissU.casesUnique || 3288453).toLocaleString('bg-BG');
+const eissCourtsFmt = Number(eissU.courts || 182).toLocaleString('bg-BG');
+const eissJudgesFmt = Number(eissU.judges || 4567).toLocaleString('bg-BG');
+const eissRedFmt = Number(eissU.redFlagsTotal || 1460).toLocaleString('bg-BG');
+const eissYears: number[] = Array.isArray(eissU.years) && eissU.years.length ? eissU.years : [2021, 2022, 2023, 2024, 2025, 2026];
+const eissYearSpan = eissYears.length >= 2 ? `${eissYears[0]}–${eissYears[eissYears.length - 1]}` : String(eissYears[0] || '2026');
+
 const canonicalUrl = `https://nasvetlo.website${canonicalPath === '/' ? '/' : canonicalPath}`;
 
 const jsonLd = JSON.stringify({
@@ -139,7 +147,7 @@ const jsonLd = JSON.stringify({
           '@type': 'DataDownload',
           encodingFormat: 'application/json',
           contentUrl: 'https://nasvetlo.website/data/nasvetlo_eiss_audit.json',
-          name: 'NAsvetlo · От мрак към светлина — Алгоритмичен одит на 2 234 509 дела в ЕПЕП/ЕИСС (2023–2026, 180 съдилища, 3 244 съдии, 869 RED флага)',
+          name: `NAsvetlo · От мрак към светлина — Алгоритмичен одит на ${eissCasesFmt} дела в ЕПЕП/ЕИСС (${eissYearSpan}, ${eissCourtsFmt} съдилища, ${eissJudgesFmt} съдии, ${eissRedFmt} RED флага)`,
         },
         {
           '@type': 'DataDownload',
@@ -196,7 +204,7 @@ const jsonLd = JSON.stringify({
   <meta property="og:image" content={ogImage} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="NAsvetlo · От мрак към светлина — Национален граждански и съдебен одит на 2 234 509 дела в ЕИСС и €53,22 млрд. по ЗОП" />
+  <meta property="og:image:alt" content={`NAsvetlo · От мрак към светлина — Национален граждански и съдебен одит на ${eissCasesFmt} дела в ЕИСС и €53,22 млрд. по ЗОП`} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
@@ -241,7 +249,7 @@ const jsonLd = JSON.stringify({
             <img src="sigma3/emblem-telk-sm.webp?v=20261128i" alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
             <span>ТЕЛК Скенер</span>
           </a>
-          <a href="ot-mrak-kam-svetlina.html" class={`topbar-section-pill is-svetlina${canonicalPath === '/ot-mrak-kam-svetlina.html' ? ' is-current' : ''}`} title="От мрак към светлина — Съдебен одит на 2 234 509 дела в ЕИСС">
+          <a href="ot-mrak-kam-svetlina.html" class={`topbar-section-pill is-svetlina${canonicalPath === '/ot-mrak-kam-svetlina.html' ? ' is-current' : ''}`} title={`От мрак към светлина — Съдебен одит на ${eissCasesFmt} дела в ЕИСС`}>
             <img src="sigma3/emblem-svetlina-sm.webp?v=20261128i" alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
             <span>От мрак към светлина</span>
           </a>
@@ -278,7 +286,7 @@ const jsonLd = JSON.stringify({
             <img src="sigma3/emblem-telk-sm.webp?v=20261128i" alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
             <span>ТЕЛК Скенер</span>
           </a>
-          <a href="ot-mrak-kam-svetlina.html" class="topbar-section-pill topbar-btn-svetlina is-svetlina" title="От мрак към светлина — алгоритмичен одит на 2 234 509 дела в ЕИСС и 28-областен съдебен радар">
+          <a href="ot-mrak-kam-svetlina.html" class="topbar-section-pill topbar-btn-svetlina is-svetlina" title={`От мрак към светлина — алгоритмичен одит на ${eissCasesFmt} дела в ЕИСС и 28-областен съдебен радар`}>
             <img src="sigma3/emblem-svetlina-sm.webp?v=20261128i" alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
             <span>От мрак към светлина</span>
           </a>

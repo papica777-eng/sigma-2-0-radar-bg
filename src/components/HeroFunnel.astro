@@ -1,7 +1,12 @@
 ---
 import j6Raw from '../../docs/data/sigma3_judicial_6.json';
 import edpRaw from '../../docs/data/nasvetlo_fiscal_edp.json';
+import eissAuditRaw from '../../docs/data/nasvetlo_eiss_audit.json';
 import HeroEmblem from './HeroEmblem.astro';
+
+const eissU = (eissAuditRaw as any).universe || {};
+const eissRedFmt = Number(eissU.redFlagsTotal || 1460).toLocaleString('bg-BG');
+const eissUnexpFmt = Number(eissU.unexplainedRedTotal || 310).toLocaleString('bg-BG');
 
 interface Props {
   asOf?: string;
@@ -55,7 +60,7 @@ const b9_25B = (b9_25 / 1000).toFixed(2).replace('.', ',');
           <button class="city-chip chip-accent" data-jump-tab="atlas">Карта 28 области</button>
           <button class="city-chip chip-accent" data-jump-tab="forensics7">8 Кримин. радара</button>
           <button class="city-chip chip-accent" data-jump-tab="judicial6">Съдебен радар (АДФИ/КЗК)</button>
-          <a class="city-chip chip-accent" href="ot-mrak-kam-svetlina.html" style="text-decoration:none;border-color:var(--ochre-border);background:var(--ochre-bg);color:var(--ochre);font-weight:700;">От мрак към светлина (869 RED · 154 необяснени) &#8599;</a>
+          <a class="city-chip chip-accent" href="ot-mrak-kam-svetlina.html" style="text-decoration:none;border-color:var(--ochre-border);background:var(--ochre-bg);color:var(--ochre);font-weight:700;">От мрак към светлина ({eissRedFmt} RED · {eissUnexpFmt} необяснени) &#8599;</a>
         </div>
       </div>
     </div>

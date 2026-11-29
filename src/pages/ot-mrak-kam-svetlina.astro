@@ -803,7 +803,7 @@ const graphPayloadJson = JSON.stringify({
   datasetSha256:
     datasetSha256 || 'a30faab18bbfa551a3fc8a2389c2f8661115f9b85137e35b5eb0ad41b7a912ca',
   fileSha256: RAW_FILE_SHA256,
-  runtimePayloadUrl: 'data/svetlina_runtime_payload.json?v=20261127c',
+  runtimePayloadUrl: 'data/svetlina_runtime_payload.json?v=20261129a',
   universeMeta: {
     casesFmt: totalCasesFmt,
     judgesFmt: totalJudgesFmt,
@@ -837,7 +837,7 @@ const extraJsonLd = JSON.stringify({
         {
           '@type': 'ListItem',
           position: 2,
-          name: 'От мрак към светлина — Съдебен одит (2023–2026)',
+          name: `От мрак към светлина — Съдебен одит (${yearRangeLabel})`,
           item: 'https://nasvetlo.website/ot-mrak-kam-svetlina.html',
         },
       ],
@@ -885,10 +885,10 @@ const extraJsonLd = JSON.stringify({
         },
         {
           '@type': 'Question',
-          name: 'Защо от 869 червени флага (RED) точно 154 са необяснени (Приоритет ИВСС)?',
+          name: `Защо от ${allRedFlagsList.length} червени флага (RED) точно ${unexplainedRedTotal} са необяснени (Приоритет ИВСС)?`,
           acceptedAnswer: {
             '@type': 'Answer',
-            text: `Алгоритъмът Ниво 1 отсява 715 от общо ${allRedFlagsList.length} статистически аномалии (FDR q < 0,01), които имат законни или структурни обяснения: дежурен съдия и чл. 15 ЗСРС (301 флага), специализация по НАП/ДАБ/НОИ (220), заповедни производства по чл. 410/417 ГПК (132) и пакетно завеждане в 1–2 дни (62). Останалите ${unexplainedRedTotal} флага са разпределени през множество месеци по търговски и граждански спорове без процесуално обяснение.`,
+            text: `Алгоритъмът Ниво 1 отсява ${allRedFlagsList.length - unexplainedRedTotal} от общо ${allRedFlagsList.length} статистически аномалии (FDR q < 0,01), които имат законни или структурни обяснения (дежурства по чл. 15 ЗСРС, специализация по НАП/ДАБ/НОИ, заповедни производства по чл. 410/417 ГПК и пакетно завеждане). Останалите ${unexplainedRedTotal} флага са разпределени през множество месеци по търговски и граждански спорове без процесуално обяснение.`,
           },
         },
         {
@@ -1127,7 +1127,7 @@ const extraJsonLd = JSON.stringify({
     <section class="svetlina-map-panel" data-svet-chart="map" aria-label="Радар карта на съдилищата по 28 области в България">
       <div class="svet-map-header">
         <div>
-          <h2 class="svet-map-title" id="svetJudMapTitle">Радар карта на съдилищата в България — RED флагове по 28 области (180 съдилища)</h2>
+          <h2 class="svet-map-title" id="svetJudMapTitle">Радар карта на съдилищата в България — RED флагове по 28 области ({totalCourtsFmt} съдилища)</h2>
           <p class="svet-map-sub">
             Кликнете върху област, за да видите всички нейни съдилища, статистическите концентрации и да проследите веригата от съдии, прокурорски/силови ЧНД, адвокати, фирми и политици в дясното меню.
           </p>
@@ -1192,7 +1192,7 @@ const extraJsonLd = JSON.stringify({
             <select id="svetGraphPresetSelect" class="select-ctrl" style="width:100%;">
               <option value="conflict_full">Пълен крос-регистърен граф (ЕИСС × ЗОП × Политици · Ниво 4)</option>
               <option value="judge_hubs">31 Мулти-флагови съдийски хъба (Ниво 3 · &ge;2 необяснени RED)</option>
-              <option value="multi_year">Многогодишни повторения 2023–2026 (Ниво 5 · 9 необяснени + Топ)</option>
+              <option value="multi_year">Многогодишни повторения {yearRangeLabel} (Ниво 5 · {multiYearUnexplainedTotal} необяснени + Топ)</option>
               <option value="lawyers_j3">Адвокати &rarr; Съдии (Ниво 3) &amp; Кантори (Модул J3)</option>
               <option value="unexplained_top">Топ 50 Необяснени RED флагове (Приоритет ИВСС)</option>
               <option value="zsrs_security">Прокуратура, ДАНС &amp; МВР &rarr; Съдилища (ЗСРС / чл. 251г ЗЕС)</option>
@@ -2181,9 +2181,9 @@ const extraJsonLd = JSON.stringify({
         </div>
 
         <div class="glossary-card">
-          <div class="glossary-term">Ниво 1: 154 Необяснени <span class="glossary-badge">Приоритет ИВСС</span></div>
+          <div class="glossary-term">Ниво 1: {unexplainedRedTotal} Необяснени <span class="glossary-badge">Приоритет ИВСС</span></div>
           <div class="glossary-desc">
-            <strong>Ядрото на одитния сигнал.</strong> От общо 869 статистически RED флага, одитният алгоритъм отсява 715 със законни или структурни обяснения (СРС, дежурства, бързи заповеди по чл. 410 ГПК, пакетно подаване). Останалите <strong>154 флага</strong> са разпределени през множество месеци по търговски и граждански спорове, нямат процесуално обяснение и съставляват прекия фокус за институционална проверка от ИВСС.
+            <strong>Ядрото на одитния сигнал.</strong> От общо {allRedFlagsList.length} статистически RED флага, одитният алгоритъм отсява {allRedFlagsList.length - unexplainedRedTotal} със законни или структурни обяснения (СРС, дежурства, бързи заповеди по чл. 410 ГПК, пакетно подаване). Останалите <strong>{unexplainedRedTotal} флага</strong> са разпределени през множество месеци по търговски и граждански спорове, нямат процесуално обяснение и съставляват прекия фокус за институционална проверка от ИВСС.
           </div>
         </div>
       </div>
