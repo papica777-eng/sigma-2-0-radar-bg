@@ -555,29 +555,29 @@ const graphPayloadJson = JSON.stringify({
         <span class="kicker-dot" aria-hidden="true"></span>
         <span>СЛОЙ 6В · ПИРАМИДАТА · МНОГОЕТАЖНИ КАПИТАЛОВИ ВЕРИГИ · ТРРЮЛНЦ НА ЖИВО</span>
       </div>
-      <h2>ПИРАМИДАТА: Как се стига до крайния контрол зад 4 фирмени етажа</h2>
+      <h2>ПИРАМИДАТА: 5 нива на контрол (4 фирмени етажа + физическо лице на върха)</h2>
       <p>
         Когато публичен ресурс и 25–35 годишни държавни концесии се държат през верига от дъщерни дружества,
-        разкриването на крайния бенефициент изисква изкачване етаж по етаж през ТРРЮЛНЦ (<code>CR_F_23_L</code>, <code>CR_F_19_L</code>, <code>CR_F_550_L</code>)
-        и засичане на общия мрежов отпечатък (едно и също седалище, управители и холдингови мостове).
+        разкриването на крайния бенефициент изисква изкачване ниво по ниво през ТРРЮЛНЦ (<code>CR_F_23_L</code>, <code>CR_F_19_L</code>, <code>CR_F_31_L</code>, <code>CR_F_550_L</code>),
+        изчисляване на <strong>ефективния краен дял (%)</strong> по веригата и засичане на общия мрежов отпечатък (едно и също седалище, управители и холдингови мостове).
       </p>
     </div>
 
-    <!-- Visual 4-Tier Matryoshka Case Study -->
+    <!-- Visual 5-Level (4 Corporate Tiers + UBO) Matryoshka Case Study -->
     <div class="piramida-case-shell">
       <div class="piramida-case-head">
         <div>
-          <span class="piramida-case-tag">РАЗПЛЕТЕНА 4-ЕТАЖНА МАТРЕШКА · €154,86 МЛН. ЗОП/ДЗЗД + 35-Г. КАРИЕРА „БИНКОС“</span>
-          <h3>Пътно поддържане-Сливен ЕООД &rarr; 3 междинни фирми &rarr; Краен собственик</h3>
+          <span class="piramida-case-tag">5 НИВА НА СОБСТВЕНОСТ (4 ФИРМЕНИ ЕТАЖА + 1 ФЛ НА ВЪРХА) · €154,86 МЛН. ЗОП/ДЗЗД + КОНЦЕСИЯ „БИНКОС“</span>
+          <h3>Пътно поддържане-Сливен ЕООД (Етаж 1) &rarr; 3 междинни фирми &rarr; Краен собственик (Ниво 5)</h3>
           <p class="piramida-case-note">
-            <strong>Мрежов отпечатък (Общ адрес):</strong> Етаж 1 (<em>Пътно поддържане-Сливен ЕООД</em>) и Етаж 4 (<em>Риал Тех ООД</em>)
+            <strong>Мрежов отпечатък (Общ адрес в ТРРЮЛНЦ):</strong> Етаж 1 (<em>Пътно поддържане-Сливен ЕООД</em>), Етаж 2 (<em>Инмат Козарево ООД</em>) и Етаж 4 (<em>Риал Тех ООД</em>)
             споделят идентично седалище в гр. София, р-н Красно село, <strong>ул. „Владайска“ № 43, ОФИС СГРАДА, ет. 1</strong>.
           </p>
         </div>
         <div class="piramida-head-actions">
           <div class="piramida-case-selector" role="group" aria-label="Избор на разследвана пирамида">
             <button type="button" class="piramida-select-btn is-active" data-chain="sliven">
-              Пътно-Сливен (4 етажа)
+              Пътно-Сливен (5 нива / 4 фирми)
             </button>
             <button type="button" class="piramida-select-btn" data-chain="trace">
               Трейс Груп (Холдинг)
@@ -643,44 +643,62 @@ const graphPayloadJson = JSON.stringify({
             <div class="col-val" id="piramidaDetailRep">Златина Минчева Димова</div>
           </div>
           <div class="detail-col">
-            <span class="col-lbl">Публичен ресурс / ЗОП:</span>
-            <div class="col-val" id="piramidaDetailVolume">€154,86 млн. консолидиран обем</div>
+            <span class="col-lbl" id="piramidaDetailVolumeLbl">Консолидиран обем на групата (чрез дъщерни дружества):</span>
+            <div class="col-val" id="piramidaDetailVolume">€154,86 млн. консолидиран обем на групата (чрез Етаж 1 — без директни ЗОП договори на Риал Тех ООД)</div>
           </div>
         </div>
       </div>
 
       <!-- Fallback / Static Tier Breakdown for accessibility and print -->
       <details class="piramida-static-accordion">
-        <summary>Покажи текстово описание на етажите (за печат и екранни четци)</summary>
+        <summary>Покажи текстово описание на 5-те нива на собственост (4 фирмени етажа + 1 ФЛ на върха)</summary>
         <div class="piramida-tiers">
           <div class="piramida-tier is-apex">
-            <div class="tier-step">ВРЪХ · КРАЕН СОБСТВЕНИК</div>
-            <div class="tier-name">ВЕСЕЛИН РАЙЧЕВ ГЕОРГИЕВ</div>
-            <div class="tier-meta">88% дял (€13 464) в Риал Тех ООД · + 12% „Маскар“ ЕООД (ЕИК 201462392)</div>
+            <div class="tier-step">НИВО 5 (ВРЪХ) · ФИЗИЧЕСКО ЛИЦЕ / КРАЕН СОБСТВЕНИК · 70,4% ЕФЕКТИВЕН ДЯЛ В ОСНОВАТА</div>
+            <div class="tier-name">ВЕСЕЛИН РАЙЧЕВ ГЕОРГИЕВ <span>70,4% ефективен дял (88% &times; 100% &times; 80% &times; 100%)</span></div>
+            <div class="tier-meta">
+              Притежава 88,0% (€13 464 от общ капитал €15 300) в „Риал Тех“ ООД (Етаж 4).
+              Останалите 12,0% (€1 836) в „Риал Тех“ ООД са на <strong>„Маскар“ ЕООД</strong> (ЕИК 201462392, 100% едноличен собственик в ТРРЮЛНЦ: <strong>Емил Райчев Георгиев</strong> &rarr; <strong>9,6% ефективен дял</strong> в основата).
+              Сбор на крайните ФЛ в Етаж 1: 70,4% (Веселин Р. Георгиев) + 9,6% (Емил Р. Георгиев през „Маскар“ ЕООД) + 20,0% (Нина Д. Георгиева на Етаж 2) = <strong>100,0%</strong>.
+            </div>
           </div>
           <div class="piramida-arrow" aria-hidden="true">&uarr;</div>
           <div class="piramida-tier is-l4">
-            <div class="tier-step">ЕТАЖ 4 · 100% СОБСТВЕНИК НА ЕТАЖ 3</div>
+            <div class="tier-step">НИВО 4 (ФИРМЕН ЕТАЖ 4) · 100% СОБСТВЕНИК НА ЕТАЖ 3</div>
             <div class="tier-name">РИАЛ ТЕХ ООД <span>ЕИК 200080596</span></div>
-            <div class="tier-meta">Управител: Златина Минчева Димова · Адрес: София, ул. „Владайска“ № 43, ет. 1</div>
+            <div class="tier-meta">
+              Управител: Златина Минчева Димова · Адрес: София, ул. „Владайска“ № 43, ет. 1 ·
+              Капитал в ТРРЮЛНЦ: €15 300 (88% Веселин Р. Георгиев / €13 464; 12% „Маскар“ ЕООД / €1 836) ·
+              Консолидиран обем на групата (чрез Етаж 1): €154,86 млн.
+            </div>
           </div>
           <div class="piramida-arrow" aria-hidden="true">&uarr;</div>
           <div class="piramida-tier is-l3">
-            <div class="tier-step">ЕТАЖ 3 · 80% СОБСТВЕНИК НА ЕТАЖ 2</div>
+            <div class="tier-step">НИВО 3 (ФИРМЕН ЕТАЖ 3) · 80% СОБСТВЕНИК НА ЕТАЖ 2</div>
             <div class="tier-name">СК „ПЪТ СТРОЙ ИНВЕСТ“ ЕООД <span>ЕИК 128053084</span></div>
-            <div class="tier-meta">Управител: Донка Танева Ганчева · Дял €10 470 в Инмат Козарево ООД</div>
+            <div class="tier-meta">
+              Управител: Донка Танева Ганчева · Седалище: гр. Ямбол, бул. „Европа“ № 24 ·
+              Дял <strong>€10 470 от общ капитал €13 090 (79,98% &approx; 80%)</strong> в „Инмат Козарево“ ООД (превалутиран в ТРРЮЛНЦ от 25 600 лв. по Закона за еврото 2026)
+            </div>
           </div>
           <div class="piramida-arrow" aria-hidden="true">&uarr;</div>
           <div class="piramida-tier is-l2">
-            <div class="tier-step">ЕТАЖ 2 · 100% СОБСТВЕНИК НА ЕТАЖ 1</div>
+            <div class="tier-step">НИВО 2 (ФИРМЕН ЕТАЖ 2) · 100% ЕДНОЛИЧЕН СОБСТВЕНИК НА ЕТАЖ 1</div>
             <div class="tier-name">ИНМАТ КОЗАРЕВО ООД <span>ЕИК 838168533</span></div>
-            <div class="tier-meta">Управител: Николай Стоянов Енчев · Съдружник (20%): Нина Димова Георгиева</div>
+            <div class="tier-meta">
+              Управител: Николай Стоянов Енчев · Адрес: София, ул. „Владайска“ № 43, ет. 1 ·
+              Притежава <strong>100% от Етаж 1</strong>. Съдружници в <em>самото</em> „Инмат Козарево“ ООД (общ капитал €13 090): СК „Път Строй Инвест“ ЕООД (80% / €10 470) и миноритарен съдружник Нина Димова Георгиева (20% / €2 620).
+            </div>
           </div>
           <div class="piramida-arrow" aria-hidden="true">&uarr;</div>
           <div class="piramida-tier is-base">
-            <div class="tier-step">ОСНОВА (ЕТАЖ 1) · ИЗПЪЛНИТЕЛ ПО ЗОП &amp; МЕ КОНЦЕСИОНЕР</div>
+            <div class="tier-step">НИВО 1 (ФИРМЕН ЕТАЖ 1 · ОСНОВА) · ДИРЕКТЕН ИЗПЪЛНИТЕЛ ПО ЗОП &amp; МЕ КОНЦЕСИОНЕР</div>
             <div class="tier-name">ПЪТНО ПОДДЪРЖАНЕ-СЛИВЕН ЕООД <span>ЕИК 119524605</span></div>
-            <div class="tier-meta">Управител: Господин Добрев Господинов · Кариера „Бинкос“ (35 г.) · €154,86 млн. ЗОП/ДЗЗД · Адрес: София, ул. „Владайска“ № 43, ет. 1</div>
+            <div class="tier-meta">
+              Управител: Господин Добрев Господинов · Директни ЗОП/ДЗЗД договори: €154,86 млн. ·
+              Държавен актив (концесия към Етаж 1, не е отделен фирмен етаж): Кариера „Бинкос“ (35 г., МЕ) ·
+              Адрес: София, ул. „Владайска“ № 43, ет. 1
+            </div>
           </div>
         </div>
       </details>
@@ -710,8 +728,8 @@ const graphPayloadJson = JSON.stringify({
             <td><strong>ПЪТНО ПОДДЪРЖАНЕ-СЛИВЕН ЕООД</strong></td>
             <td><code>119524605</code></td>
             <td>Кариера „Бинкос“ (35 г.) &middot; <strong>€154,9 млн.</strong></td>
-            <td>Инмат Козарево &rarr; Път Строй Инвест &rarr; Риал Тех</td>
-            <td><strong>Веселин Райчев Георгиев</strong> (88% на Етаж 4)</td>
+            <td>Инмат Козарево (100%) &rarr; Път Строй Инвест (80%) &rarr; Риал Тех (100%)</td>
+            <td><strong>Веселин Райчев Георгиев</strong> (70,4% ефективен дял = 88% &times; 80%; + 9,6% Емил Р. Георгиев през „Маскар“ ЕООД)</td>
           </tr>
           <tr>
             <td><strong>ТРЕЙС БГ ЕООД</strong></td>
@@ -866,5 +884,5 @@ const graphPayloadJson = JSON.stringify({
   <script id="mrezhataGraphPayload" type="application/json" set:html={graphPayloadJson}></script>
 
   <!-- Interactive Pyramid Canvas Engine -->
-  <script is:inline src="sigma3/piramida_engine.js?v=20261129a"></script>
+  <script is:inline src="sigma3/piramida_engine.js?v=20261129b"></script>
 </BaseLayout>

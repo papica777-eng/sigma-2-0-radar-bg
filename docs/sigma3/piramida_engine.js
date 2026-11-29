@@ -28,13 +28,14 @@
   var dControl = document.getElementById('piramidaDetailControl');
   var dAddress = document.getElementById('piramidaDetailAddress');
   var dRep = document.getElementById('piramidaDetailRep');
+  var dVolumeLbl = document.getElementById('piramidaDetailVolumeLbl');
   var dVolume = document.getElementById('piramidaDetailVolume');
   var closeDetailBtn = document.getElementById('piramidaCloseDetail');
 
   // Multi-tier Case Study Datasets (Live TRRULNC & ME Registries)
   var PYRAMID_CASES = {
     sliven: {
-      name: 'Пътно поддържане-Сливен (4-етажна матрешка)',
+      name: 'Пътно поддържане-Сливен (5 нива: 4 фирмени етажа + 1 ФЛ)',
       concessionFrom: 'eik:176789460',
       uboTo: 'ubo:ВЕСЕЛИН_РАЙЧЕВ_ГЕОРГИЕВ',
       nodes: [
@@ -42,87 +43,93 @@
           id: 'ubo:veselin',
           label: 'ВЕСЕЛИН РАЙЧЕВ ГЕОРГИЕВ',
           tier: 'apex',
-          tierLabel: 'ВРЪХ · КРАЕН СОБСТВЕНИК',
-          badge: 'UBO (ЗМИП ЧЛ. 63)',
-          eik: 'ФЛ (Скрит през 4 фирми)',
-          control: '88% мажоритарен дял (€13 464) в Риал Тех ООД + 12% през „Маскар“ ЕООД',
+          tierLabel: 'НИВО 5 (ВРЪХ) · ФЛ / 70,4% ЕФЕКТИВЕН ДЯЛ',
+          badge: 'НИВО 5 · UBO (70,4% ЕФ. ДЯЛ)',
+          eik: 'ФЛ (зад 4 фирмени етажа)',
+          control: 'Ефективен дял в основата: 70,4% (88% × 100% × 80% × 100%). Държи 88,0% (€13 464 от €15 300) в „Риал Тех“ ООД; останалите 12,0% (€1 836) са на „Маскар“ ЕООД (ЕИК 201462392, 100% собств. Емил Райчев Георгиев → 9,6% еф. дял) + 20,0% Нина Д. Георгиева в Етаж 2 = 100,0%',
           address: 'гр. София, ул. „Владайска“ № 43, ОФИС СГРАДА, ет. 1',
-          rep: 'Действителен собственик по ЗМИП',
-          volume: '€154,86 млн. ЗОП/ДЗЗД + 35-г. държавна концесия',
+          rep: 'Действителен собственик по чл. 63 ЗМИП (мажоритарен краен контрол)',
+          volume: '€154,86 млн. консолидиран обем на групата (чрез Етаж 1) + 35-г. концесия „Бинкос“',
+          shortVolume: '70,4% еф. дял · €154,86M (група)',
           level: 0,
         },
         {
           id: 'hold:rial',
           label: 'РИАЛ ТЕХ ООД',
           tier: 'holding',
-          tierLabel: 'ЕТАЖ 4 · ХОЛДИНГ',
+          tierLabel: 'НИВО 4 (ЕТАЖ 4) · ХОЛДИНГ-МАЙКА',
           badge: 'ЕТАЖ 4 · ТРРЮЛНЦ',
           eik: '200080596',
-          control: '100% едноличен собственик на СК „Път Строй Инвест“ ЕООД (CR_F_23_L)',
-          address: 'гр. София, р-н Красно село, ул. „Владайска“ № 43, ет. 1',
+          control: '100% едноличен собственик на СК „Път Строй Инвест“ ЕООД (CR_F_23_L). Собственост в самото „Риал Тех“ ООД (капитал €15 300): Веселин Р. Георгиев (88% / €13 464) и „Маскар“ ЕООД, ЕИК 201462392 (12% / €1 836, собств. Емил Р. Георгиев)',
+          address: 'гр. София, р-н Красно село, ул. „Владайска“ № 43, ет. 1 (Общ адрес с Етаж 1 и 2)',
           rep: 'Златина Минчева Димова (Управител)',
-          volume: 'Холдингов контрол над инфраструктурни консорциуми',
+          volume: '€154,86 млн. консолидиран обем на групата (чрез дъщерни дружества; без директни ЗОП на Риал Тех ООД)',
+          shortVolume: 'Консолидиран (чрез дъщерни)',
           level: 1,
         },
         {
           id: 'hold:sk_pat',
           label: 'СК „ПЪТ СТРОЙ ИНВЕСТ“ ЕООД',
           tier: 'holding',
-          tierLabel: 'ЕТАЖ 3 · МЕЖДИННО ДРУЖЕСТВО',
+          tierLabel: 'НИВО 3 (ЕТАЖ 3) · МЕЖДИННО ДРУЖЕСТВО',
           badge: 'ЕТАЖ 3 · ТРРЮЛНЦ',
           eik: '128053084',
-          control: '80% дял (€10 470) в Инмат Козарево ООД (CR_F_19_L)',
-          address: 'гр. Сливен / гр. София',
+          control: '80% (точно 79,98%) дял в Етаж 2 „Инмат Козарево“ ООД: €10 470 от общ капитал €13 090 (превалутиран в ТРРЮЛНЦ от 25 600 лв. по Закона за еврото 2026; CR_F_19_L)',
+          address: 'гр. Ямбол, бул. „Европа“ № 24',
           rep: 'Донка Танева Ганчева (Управител)',
-          volume: 'Финансов мост към пътноподдържащи активи',
+          volume: '€154,86 млн. консолидиран обем на групата (чрез дъщерни дружества)',
+          shortVolume: '80% в Етаж 2 · €10 470 / €13 090',
           level: 2,
         },
         {
           id: 'hold:inmat',
           label: 'ИНМАТ КОЗАРЕВО ООД',
           tier: 'holding',
-          tierLabel: 'ЕТАЖ 2 · ДЪЩЕРНА ФИРМА',
+          tierLabel: 'НИВО 2 (ЕТАЖ 2) · ДЪЩЕРНА ФИРМА',
           badge: 'ЕТАЖ 2 · ТРРЮЛНЦ',
           eik: '838168533',
-          control: '100% едноличен собственик на Пътно поддържане-Сливен ЕООД (CR_F_23_L)',
-          address: 'с. Козарево, общ. Твърдица / гр. Сливен',
+          control: '100% едноличен собственик на Етаж 1 (Пътно поддържане-Сливен ЕООД, CR_F_23_L). Съдружници в самото „Инмат Козарево“ ООД (капитал €13 090): СК „Път Строй Инвест“ ЕООД (80% / €10 470) и миноритарен съдружник Нина Димова Георгиева (20% / €2 620)',
+          address: 'гр. София, р-н Красно село, ул. „Владайска“ № 43, ет. 1 (Общ адрес с Етаж 1 и 4)',
           rep: 'Николай Стоянов Енчев (Управител)',
-          volume: 'Преки права и контрол върху оперативния концесионер',
+          volume: '€154,86 млн. консолидиран обем на групата (чрез дъщерното Етаж 1)',
+          shortVolume: '100% в Етаж 1 · 20% Нина Георгиева тук',
           level: 3,
         },
         {
           id: 'base:sliven',
           label: 'ПЪТНО ПОДДЪРЖАНЕ-СЛИВЕН ЕООД',
           tier: 'base',
-          tierLabel: 'ОСНОВА · ЗОП ИЗПЪЛНИТЕЛ',
-          badge: 'ОСНОВА · ЕТАЖ 1',
+          tierLabel: 'НИВО 1 (ЕТАЖ 1) · ДИРЕКТЕН ЗОП ИЗПЪЛНИТЕЛ',
+          badge: 'ЕТАЖ 1 · ОСНОВА',
           eik: '119524605',
-          control: 'Едноличен титуляр по ЗОП договори и 35-годишен концесионен договор',
-          address: 'гр. София, ул. „Владайска“ № 43, ет. 1 (Идентичен адрес с Етаж 4!)',
+          control: 'Едноличен пряк титуляр по ЗОП договори и 35-годишен концесионен договор (100% собственост на Етаж 2 „Инмат Козарево“ ООД)',
+          address: 'гр. София, ул. „Владайска“ № 43, ет. 1 (Идентичен адрес с Етаж 2 и Етаж 4!)',
           rep: 'Господин Добрев Господинов (Управител)',
-          volume: '€154,86 млн. ЗОП/ДЗЗД държавни поръчки',
+          volume: '€154,86 млн. директни ЗОП/ДЗЗД държавни поръчки',
+          shortVolume: '€154,86 млн. директни ЗОП',
           level: 4,
         },
         {
           id: 'conc:binkos',
           label: 'КАРИЕРА „БИНКОС“ (35 ГОДИНИ)',
           tier: 'concession',
-          tierLabel: 'ДЪРЖАВЕН РЕСУРС · МЕ',
-          badge: 'МЕ КОНЦЕСИЯ',
+          tierLabel: 'АКТИВ КЪМ ЕТАЖ 1 · ДЪРЖАВНА КОНЦЕСИЯ (МЕ)',
+          badge: 'МЕ КОНЦЕСИЯ (АКТИВ)',
           eik: 'Акт № 26 / 15.04.2008 г.',
-          control: 'Ексклузивен добив на строителни материали (андезити) за АМ „Тракия“',
+          control: 'Държавен концесионен актив към Етаж 1 (не е отделен фирмен етаж): ексклузивен добив на строителни материали (андезити) за АМ „Тракия“',
           address: 'с. Бинкос, община Сливен',
           rep: 'Министерство на енергетиката (Концедент)',
           volume: '35 години концесионен срок (публично-частно партньорство)',
+          shortVolume: '35 г. концесия МЕ',
           level: 5,
         },
       ],
       edges: [
-        { source: 'ubo:veselin', target: 'hold:rial', share: '88% собственост', note: 'Чл. 63 ЗМИП декларация' },
+        { source: 'ubo:veselin', target: 'hold:rial', share: '88% (70,4% еф. дял) · +12% Маскар', note: 'Чл. 63 ЗМИП + CR_F_19_L' },
         { source: 'hold:rial', target: 'hold:sk_pat', share: '100% капитал', note: 'CR_F_23_L Едноличен собственик' },
-        { source: 'hold:sk_pat', target: 'hold:inmat', share: '80% дялове', note: 'CR_F_19_L Мажоритарен съдружник' },
-        { source: 'hold:inmat', target: 'base:sliven', share: '100% капитал', note: 'CR_F_23_L Собственик на капитала' },
-        { source: 'base:sliven', target: 'conc:binkos', share: 'Концесионер', note: '35 г. договор с МЕ' },
+        { source: 'hold:sk_pat', target: 'hold:inmat', share: '80% (€10 470 / €13 090) · +20% Н. Георгиева', note: 'CR_F_19_L Мажоритарен съдружник' },
+        { source: 'hold:inmat', target: 'base:sliven', share: '100% капитал на Етаж 1', note: 'CR_F_23_L Собственик на капитала' },
+        { source: 'base:sliven', target: 'conc:binkos', share: 'Концесионен актив (МЕ)', note: '35 г. договор с МЕ' },
       ],
     },
     trace: {
@@ -462,7 +469,7 @@
       n.x = centerX;
       n.y = startY + idx * levelSpacing;
       // Width tapers like a pyramid: top node narrowest, bottom widest
-      n.w = Math.min(width - 40, Math.max(280, 320 + idx * 70));
+      n.w = Math.min(width - 40, Math.max(360, 420 + idx * 65));
       n.h = 48;
     });
   }
@@ -599,31 +606,38 @@
       roundRectPartial(ctx, nx, ny, 5, n.h, 6, true, false, false, true);
       ctx.fill();
 
+      // EIK Badge (Right side)
+      ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = isDark ? '#9ca3af' : '#6b7280';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      var eikText = truncate(ctx, n.eik, Math.max(100, n.w * 0.36));
+      var eikW = ctx.measureText(eikText).width;
+      ctx.fillText(eikText, nx + n.w - 12, ny + 7);
+
       // Tier Step Pill (Upper corner)
       ctx.font = '700 9px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.fillStyle = colors.fill;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(n.tierLabel, nx + 14, ny + 7);
-
-      // Node Label
-      ctx.font = '700 12.5px system-ui, -apple-system, sans-serif';
-      ctx.fillStyle = isDark ? '#f0f0f3' : '#111827';
-      var maxLabelWidth = n.w - 140;
-      var displayLabel = truncate(ctx, n.label, maxLabelWidth);
-      ctx.fillText(displayLabel, nx + 14, ny + 23);
-
-      // EIK Badge (Right side)
-      ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillStyle = isDark ? '#9ca3af' : '#6b7280';
-      ctx.textAlign = 'right';
-      ctx.fillText(n.eik, nx + n.w - 12, ny + 10);
+      ctx.fillText(truncate(ctx, n.tierLabel, Math.max(110, n.w - eikW - 36)), nx + 14, ny + 7);
 
       // Value / Contracts (Right bottom)
       ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.fillStyle = colors.fill;
-      var volShort = n.volume.split('·')[0].split('+')[0].trim();
-      ctx.fillText(volShort, nx + n.w - 12, ny + 26);
+      ctx.textAlign = 'right';
+      var volShort = n.shortVolume || n.volume.split('·')[0].split('+')[0].trim();
+      var volText = truncate(ctx, volShort, Math.max(120, n.w * 0.44));
+      var volW = ctx.measureText(volText).width;
+      ctx.fillText(volText, nx + n.w - 12, ny + 25);
+
+      // Node Label
+      ctx.font = '700 12.5px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = isDark ? '#f0f0f3' : '#111827';
+      ctx.textAlign = 'left';
+      var maxLabelWidth = Math.max(120, n.w - volW - 36);
+      var displayLabel = truncate(ctx, n.label, maxLabelWidth);
+      ctx.fillText(displayLabel, nx + 14, ny + 23);
 
       ctx.restore();
     });
@@ -702,6 +716,15 @@
       if (dControl) dControl.textContent = n.control;
       if (dAddress) dAddress.textContent = n.address;
       if (dRep) dRep.textContent = n.rep;
+      if (dVolumeLbl) {
+        if (n.tier === 'base') {
+          dVolumeLbl.textContent = 'Директни ЗОП / ДЗЗД договори (титуляр):';
+        } else if (n.tier === 'concession') {
+          dVolumeLbl.textContent = 'Държавен концесионен актив (МЕ):';
+        } else {
+          dVolumeLbl.textContent = 'Консолидиран обем на групата (чрез дъщерни дружества):';
+        }
+      }
       if (dVolume) dVolume.textContent = n.volume;
     }
     render();
