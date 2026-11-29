@@ -10,3 +10,7 @@ dist/
 
 rust-verifier/target/
 .cache_eiss_universe/
+scripts/
+*.env
+.env
+
