@@ -85,14 +85,14 @@ const jsonLd = JSON.stringify({
   '@graph': [
     {
       '@type': 'Dataset',
-      name: 'NaSvetlo.website — Bulgaria EISS/EPEP 4-Year Judicial Allocation & Public Procurement Audit (2023–2026)',
-      description: `Independent GDPR-compliant statistical audit of ${fmtIntEn(totalCases)} Bulgarian court case allocations across ${courtsCount} courts and ${judgesCount} judges (2023–2026), identifying ${redTotal} Benjamini-Hochberg FDR RED anomalies (${unexplainedCount} unexplained priority cases) cross-referenced with ${fmtIntEn(macroTotals.contracts || 206907)} CAIS-EOP public contracts (${fmtEurB(macroTotals.valueEur || 53224934606.37)}) and EU-funded EPPO risk cohorts.`,
+      name: 'NaSvetlo.website — Bulgaria EISS/EPEP 6-Year Judicial Allocation & Public Procurement Audit (2021–2026)',
+      description: `Independent GDPR-compliant statistical audit of ${fmtIntEn(totalCases)} Bulgarian court case allocations across ${courtsCount} courts and ${judgesCount} judges (2021–2026), identifying ${redTotal} Benjamini-Hochberg FDR RED anomalies (${unexplainedCount} unexplained priority cases) cross-referenced with ${fmtIntEn(macroTotals.contracts || 206907)} CAIS-EOP public contracts (${fmtEurB(macroTotals.valueEur || 53224934606.37)}) and EU-funded EPPO risk cohorts.`,
       url: 'https://nasvetlo.website/en/',
       sameAs: ZENODO_URL,
       identifier: `https://doi.org/${ZENODO_DOI}`,
       license: 'https://creativecommons.org/licenses/by/4.0/',
       inLanguage: 'en',
-      temporalCoverage: '2023-01-01/2026-11-26',
+      temporalCoverage: '2021-01-01/2026-11-29',
       spatialCoverage: {
         '@type': 'Place',
         name: 'Bulgaria',
@@ -318,7 +318,7 @@ const jsonLd = JSON.stringify({
           <div class="kpi-sub">{fmtEurB(m6.eppoHighRiskEur || 1583261952.55)} high-risk cohort</div>
         </div>
         <div class="svetlina-kpi-card">
-          <div class="kpi-num">{fmtIntEn(m6.zmipBeneficialOwnerGaps || 30)}</div>
+          <div class="kpi-num">{fmtIntEn(Number(m6.zmipBeneficialOwnerGaps) || 30)}</div>
           <div class="kpi-lbl">AML / ZMIP Beneficial Owner Gaps</div>
           <div class="kpi-sub">€2.99B total in top non-disclosed contractors</div>
         </div>
@@ -332,7 +332,7 @@ const jsonLd = JSON.stringify({
       <!-- EU & EPPO CROSS-REGISTRY RISK OVERVIEW -->
       <section class="en-callout-grid" aria-label="Procurement and Systemic Findings">
         <article class="en-callout">
-          <h3>1. Tier 1–5 Causal Filtering (Why 154 Stand Out)</h3>
+          <h3>1. Tier 1–5 Causal Filtering (Why {fmtIntEn(unexplainedCount)} Stand Out)</h3>
           <p>
             Raw EISS randomness tests identify <strong>{fmtIntEn(redTotal)} RED</strong> pairs ({fmtIntEn(amberTotal)} AMBER). Automated statutory triage rules out
             <strong>{fmtIntEn(u?.tierCounts?.STATUTORY_ZSRS_DUTY || 301)}</strong> special-intelligence / duty-roster allocations,
