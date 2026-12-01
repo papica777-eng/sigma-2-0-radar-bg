@@ -1,6 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import fullRaw from '../../data/obshtini_265_full.json';
+import firmiIdxRaw from '../../../docs/data/nasvetlo_firmi_index.json';
+
+const top500Eiks = new Set<string>(
+  ((firmiIdxRaw as any).companies || []).map((x: any) => String(x.eik || ''))
+);
 
 export function getStaticPaths() {
   const munis: any[] = (fullRaw as any).municipalities || [];
@@ -25,7 +30,7 @@ const fmtEur = (v: number) => {
 const fmtInt = (v: number) => Number(v || 0).toLocaleString('bg-BG');
 
 const pageUrl = `https://nasvetlo.website/obshtina/${muni.slug}.html`;
-const shareText = `${muni.name}: ${fmtEur(muni.spentEur)} по ЗОП, от които ${muni.singleOfferValuePct}% (${fmtEur(muni.singleOfferEur)}) с 1 единствена оферта. Провери фирмите-фаворити на NAsvetlo:`;
+const shareText = `${muni.name}: ${fmtEur(muni.spentEur)} по ЗОП, от които ${muni.singleOfferValuePct}% (${fmtEur(muni.singleOfferEur)}) с 1 единствена оферта. Виж водещите изпълнители и договорите в NAsvetlo:`;
 const fbShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`;
 const viberShareUrl = `viber://forward?text=${encodeURIComponent(shareText + ' ' + pageUrl)}`;
 const signalUrl = `../adfi-prokuratura.html?muni=${encodeURIComponent(muni.name)}&eik=${encodeURIComponent(muni.eik)}#signal`;
@@ -46,7 +51,7 @@ const breadcrumbLd = JSON.stringify({
 
 <BaseLayout
   title={`${muni.name} (ЕИК ${muni.eik}) — ${fmtEur(muni.spentEur)} обществени поръчки, ${muni.singleOfferValuePct}% с 1 оферта | NAsvetlo`}
-  description={`Пълен граждански одит на ${muni.name} (област ${muni.region}, ЕИК ${muni.eik}): ${fmtEur(muni.spentEur)} по ${fmtInt(muni.contracts)} договора в ЦАИС ЕОП, ${muni.singleOfferValuePct}% (${fmtEur(muni.singleOfferEur)}) без конкуренция (1 оферта), Топ 8 фирми-фаворити, ДЗЗД и доклади на АДФИ.`}
+  description={`Пълен граждански одит на ${muni.name} (област ${muni.region}, ЕИК ${muni.eik}): ${fmtEur(muni.spentEur)} по ${fmtInt(muni.contracts)} договора в ЦАИС ЕОП, ${muni.singleOfferValuePct}% (${fmtEur(muni.singleOfferEur)}) с 1 оферта, Топ 8 изпълнители по обем средства, ДЗЗД и доклади на АДФИ.`}
   asOf={asOf}
   subpage={true}
   assetPrefix="../"
@@ -70,12 +75,12 @@ const breadcrumbLd = JSON.stringify({
       <span class="adfi-badge is-std">РАНГ #{muni.rankBySpend} ОТ 265 ОБЩИНИ</span>
       <span class={`obs-risk-pill ${riskCls}`}>ИНДЕКС НА РИСК: {muni.municipalRiskScore}/100</span>
       {muni.adfiProsecutorCount > 0 && (
-        <span class="adfi-badge is-pros">⚠️ АДФИ → ПРОКУРАТУРА ({muni.adfiProsecutorCount})</span>
+        <span class="adfi-badge is-pros">АДФИ → ПРОКУРАТУРА ({muni.adfiProsecutorCount})</span>
       )}
       <span class="mono" style="font-size:0.75rem;color:var(--ink-muted);">ЕИК: {muni.eik} · Област {muni.region}</span>
     </div>
 
-    <h1 class="obs-hero-title">{muni.name} — Обществени поръчки и фирми-фаворити</h1>
+    <h1 class="obs-hero-title">{muni.name} — Обществени поръчки и водещи изпълнители</h1>
     <p class="obs-hero-sub">
       Независим одит на <strong>{fmtInt(muni.contracts)} договора</strong> за <strong>{fmtEur(muni.spentEur)}</strong> в ЦАИС ЕОП ({muni.settlement || muni.region}). От тях <strong>{muni.singleOfferValuePct}% ({fmtEur(muni.singleOfferEur)})</strong> са възложени с <strong>1 единствена оферта</strong>, а Топ 3 изпълнители концентрират <strong>{muni.top3SharePct}%</strong> от бюджета.
     </p>
@@ -83,8 +88,8 @@ const breadcrumbLd = JSON.stringify({
     <div class="obs-share-strip">
       <a href={fbShareUrl} target="_blank" rel="noopener noreferrer" class="obs-share-btn is-fb">Сподели във Facebook</a>
       <a href={viberShareUrl} class="obs-share-btn is-viber">Прати във Viber</a>
-      <button type="button" id="obsCopyLinkBtn" class="obs-share-btn">🔗 Копирай линк</button>
-      <a href={signalUrl} class="obs-share-btn is-signal">🛡️ Подай анонимен сигнал за {muni.name}</a>
+      <button type="button" id="obsCopyLinkBtn" class="obs-share-btn">Копирай линк</button>
+      <a href={signalUrl} class="obs-share-btn is-signal">Подай анонимен сигнал за {muni.name}</a>
     </div>
   </section>
 
@@ -114,7 +119,7 @@ const breadcrumbLd = JSON.stringify({
   {muni.singleOfferEur > 50000 && (
     <section class="obs-equiv-banner" aria-label="Граждански еквивалент на надценката при липса на конкуренция">
       <div style="font-weight:700;font-size:0.92rem;color:var(--ink);">
-        ⚖️ Какво можеше да се купи в {muni.name} вместо ценовата премия без конкуренция?
+        Какво можеше да се купи в {muni.name} вместо ценовата премия без конкуренция?
       </div>
       <div style="font-size:0.79rem;color:var(--ink-muted);margin-top:3px;">
         По одитния бенчмарк на ОИСР / Европейската комисия (средно <strong>15%</strong> ценова премия при процедури с 1 оферта) оценената загуба от липса на конкуренция върху {fmtEur(muni.singleOfferEur)} е <strong>{fmtEur(muni.civicEquiv.estPremiumEur)}</strong>:
@@ -180,7 +185,7 @@ const breadcrumbLd = JSON.stringify({
   <div class="obs-two-col">
     <section class="adfi-panel" style="margin-bottom:0;">
       <h2 style="margin:0 0 10px;font-family:'Newsreader',Georgia,serif;font-size:1.22rem;">
-        Топ 8 фирми-фаворити и ДЗЗД в {muni.name}
+        Топ 8 изпълнители по обем средства в {muni.name}
       </h2>
       <div class="adfi-table-wrap">
         <table class="adfi-table">
@@ -197,17 +202,31 @@ const breadcrumbLd = JSON.stringify({
               <tr>
                 <td>
                   <div style="font-weight:600;">
-                    {c.name}
-                    {c.isDzzd && <span class="adfi-badge is-sig" style="margin-left:5px;">ДЗЗД</span>}
+                    {c.eik && top500Eiks.has(String(c.eik))
+                      ? <a href={`../firma/${c.eik}.html`} style="color:var(--ink);text-decoration:underline;">{c.name} ↗</a>
+                      : c.name}
+                    {c.isBank && (
+                      <span class="adfi-badge is-std" style="margin-left:5px;">Финансова институция / Кредит</span>
+                    )}
+                    {c.isDzzd && !/\bДЗЗД\b/i.test(String(c.name || '')) && (
+                      <span class="adfi-badge is-sig" style="margin-left:5px;">ДЗЗД</span>
+                    )}
+                    {c.isDzzd && /\bДЗЗД\b/i.test(String(c.name || '')) && (
+                      <span class="adfi-badge is-sig" style="margin-left:5px;">Консорциум</span>
+                    )}
                   </div>
-                  {c.eik && <div class="mono" style="font-size:0.73rem;color:var(--ink-muted);">ЕИК: {c.eik}</div>}
+                  <div class="mono" style="font-size:0.73rem;color:var(--ink-muted);">
+                    {c.eik ? `ЕИК: ${c.eik}` : 'ЕИК: не е посочен в ЦАИС (ДЗЗД / обединение)'}
+                  </div>
                 </td>
                 <td class="mono"><strong>{fmtEur(c.eur)}</strong></td>
                 <td class="mono">{c.sharePct}%</td>
                 <td class="mono">
                   {c.contracts}
-                  {c.singleOfferCount > 0 && (
+                  {c.singleOfferCount > 0 ? (
                     <span style="color:#b91c1c;font-weight:700;"> ({c.singleOfferCount} с 1 оф.)</span>
+                  ) : (
+                    <span style="color:var(--ink-muted);"> (0 с 1 оф.)</span>
                   )}
                 </td>
               </tr>
@@ -280,7 +299,7 @@ const breadcrumbLd = JSON.stringify({
                 {ct.bids === 1
                   ? <span class="adfi-badge is-pros">1 ОФЕРТА</span>
                   : <span class="adfi-badge is-std">{ct.bids ? `${ct.bids} оферти` : 'н.д.'}</span>}
-                {ct.euFunded && <div style="margin-top:4px;"><span class="adfi-badge is-sig">🇪🇺 ЕС / EPPO</span></div>}
+                {ct.euFunded && <div style="margin-top:4px;"><span class="adfi-badge is-sig">ЕС / EPPO</span></div>}
               </td>
               <td class="mono" style="white-space:nowrap;"><strong>{fmtEur(ct.eur)}</strong></td>
               <td>

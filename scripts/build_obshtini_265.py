@@ -80,6 +80,37 @@ def pretty_muni_name(raw_name: str) -> str:
     return " ".join(titled)
 
 
+def _clean_settlement(raw: str) -> str:
+    s = re.sub(r"\s+", " ", (raw or "").strip())
+    s = re.sub(r"\b(гр|с)\.\s*", r"\1. ", s, flags=re.I)
+    return s.strip()
+
+
+def _truncate_words(text: str, max_len: int = 185) -> str:
+    s = re.sub(r"\s+", " ", (text or "").strip())
+    if len(s) <= max_len:
+        return s
+    cut = s[:max_len].rsplit(" ", 1)[0].rstrip(" ,;:-–—„“\"'")
+    return (cut or s[:max_len].rstrip()) + "…"
+
+
+def _clean_contractor_name(raw: str) -> str:
+    s = re.sub(r"\s+", " ", (raw or "").strip())
+    # Deduplicate repeated legal forms like "ДЗЗД ДЗЗД"
+    s = re.sub(r"\b(ДЗЗД)(\s+\1)+\b", r"\1", s, flags=re.I)
+    return s or "Неизвестен изпълнител"
+
+
+BANK_RE = re.compile(
+    r"БАНК|УНИКРЕДИТ|ДСК\b|\bОББ\b|\bПИБ\b|\bЦКБ\b|\bБАКБ\b|\bББР\b|ЮРОБАНК|ПРОКРЕДИТ|ИНВЕСТБАНК|АЛИАНЦ|ФОНД\s+ФЛАГ|ФОНД\s+ЗА\s+ОРГАНИТЕ\s+НА\s+МЕСТНОТО",
+    re.I,
+)
+
+
+def _is_bank_or_credit(name: str) -> bool:
+    return bool(BANK_RE.search(name or ""))
+
+
 def main() -> int:
     if not AUTH_INDEX_PATH.exists():
         print(f"[ERR] Missing {AUTH_INDEX_PATH}", file=sys.stderr)
@@ -107,7 +138,7 @@ def main() -> int:
             "eik": eik,
             "rawName": name,
             "name": pretty_muni_name(name),
-            "settlement": str(row[idx["settlement"]] or "").strip(),
+            "settlement": _clean_settlement(str(row[idx["settlement"]] or "")),
             "region": str(row[idx["region"]] or "").strip(),
             "indexSpentEur": round(float(row[idx["spentEur"]] or 0.0), 2),
             "indexContracts": int(row[idx["contracts"]] or 0),
@@ -206,7 +237,7 @@ def main() -> int:
 
             # Contractor aggregation
             ceik = (row.get("contractor_eik") or "").strip()
-            cname = (row.get("contractor") or "").strip() or "Неизвестен изпълнител"
+            cname = _clean_contractor_name(row.get("contractor") or "")
             ckey = ceik if ceik else cname.upper()[:64]
             cdict = per_muni_contractors[aeik]
             if ckey not in cdict:
@@ -214,6 +245,7 @@ def main() -> int:
                     "eik": ceik,
                     "name": cname,
                     "isDzzd": is_dzzd,
+                    "isBank": _is_bank_or_credit(cname),
                     "eur": 0.0,
                     "contracts": 0,
                     "singleOfferCount": 0,
@@ -231,15 +263,15 @@ def main() -> int:
             # Keep candidate top contracts (trim periodically to stay memory-lean)
             c_item = {
                 "unp": (row.get("unp") or "").strip(),
-                "subject": (row.get("subject") or "").strip()[:190],
-                "contractor": cname[:110],
+                "subject": _truncate_words(row.get("subject") or "", 185),
+                "contractor": _truncate_words(cname, 110),
                 "contractorEik": ceik,
                 "eur": round(val, 2),
                 "date": signed_at,
                 "bids": bids,
                 "euFunded": eu,
                 "isDzzd": is_dzzd,
-                "procedure": proc[:80],
+                "procedure": _truncate_words(proc, 80),
             }
             if bids == 1:
                 lst = per_muni_top_single[aeik]
@@ -296,6 +328,7 @@ def main() -> int:
                 "eik": c["eik"],
                 "name": c["name"],
                 "isDzzd": c["isDzzd"],
+                "isBank": bool(c.get("isBank")),
                 "eur": round(c["eur"], 2),
                 "sharePct": round((c["eur"] / spent * 100.0), 1) if spent > 0 else 0.0,
                 "contracts": c["contracts"],

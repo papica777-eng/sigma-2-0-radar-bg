@@ -1,53 +1,235 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>NAsvetlo · От мрак към светлина — Граждански съдебен и финансов одит</title>
+    <title>NAsvetlo · Алерти: АДФИ → Прокуратура, 265 Общини &amp; 1-Оферта ЗОП</title>
     <link>https://nasvetlo.website/</link>
-    <description>Независима гражданска платформа върху отворените данни (CC-BY 4.0) на МИДТ / СИГМА 2.0, ЕПЕП/ЕИСС (2 234 509 дела), ЦАИС ЕОП (€53,22 млрд.), КПК, АДФИ, КЗК, НОИ и EPPO.</description>
+    <description>Автоматизиран граждански алерт фийд на NAsvetlo: доклади на АДФИ към Прокуратурата (чл. 5, ал. 1, т. 5 ЗДФИ), договори с 1 оферта над €500K, 265 общини и Топ 500 фирми по ЗОП.</description>
     <language>bg-BG</language>
-    <lastBuildDate>Sat, 28 Nov 2026 03:15:00 +0200</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 15:45:24 +0200</lastBuildDate>
     <atom:link href="https://nasvetlo.website/feed.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>МРЕЖАТА v3.0 — Пълна верига на капитала (512 възела, 29 ЗМИП собственици, 558 връзки, €33,81 млрд.)</title>
-      <link>https://nasvetlo.website/mrezhata.html</link>
-      <guid isPermaLink="true">https://nasvetlo.website/mrezhata.html</guid>
-      <pubDate>Sat, 28 Nov 2026 03:15:00 +0200</pubDate>
-      <description>Интерактивен форензик граф с Brandes централност, PageRank и Rust/Wasm SHA-256 верификация: 512 възела, 29 действителни собственици (ЗМИП чл. 63), 558 връзки, 199-възлово ядро, МЕ кариерни концесии × АПИ, ЕРИК партийни дарители × ЗОП, ИВСС санкции върху ЕИСС съдии, ДНСК изтекли лицензи, МВР ЗЧОД отнети лицензи и Феникс-вериги.</description>
+      <title>NAsvetlo · Топ 500 фирми по ЗОП + Политическа свързаност (КПК / ЗМИП / ДЗЗД)</title>
+      <link>https://nasvetlo.website/firmi.html</link>
+      <guid isPermaLink="false">https://nasvetlo.website/firmi.html#2026-12-01</guid>
+      <category>Регистър ЕИК</category>
+      <pubDate>Tue, 01 Dec 2026 09:00:00 +0200</pubDate>
+      <description>500 самостоятелни криминалистични досиета на водещите изпълнители по ЗОП в България: €30,00 млрд, директни договори + €11,85 млрд, скрити ДЗЗД, кръстосани с 571 свързани длъжностни лица (КПК), действителни собственици (ЗМИП) и 1-клик ЗДОИ/EPPO генератор.</description>
     </item>
     <item>
-      <title>English Executive Brief (EPPO / EC / OCCRP) + CERN Zenodo DOI 10.5281/zenodo.24580253 &amp; 1-Click АПК Signal Generator</title>
-      <link>https://nasvetlo.website/en/</link>
-      <guid isPermaLink="true">https://nasvetlo.website/en/</guid>
-      <pubDate>Fri, 27 Nov 2026 09:15:00 +0200</pubDate>
-      <description>4-year EISS/EPEP judicial allocation dataset (2,234,509 cases, 869 RED / 154 unexplained) deposited immutably on CERN Zenodo (DOI 10.5281/zenodo.24580253, CC-BY 4.0), accompanied by the English EPPO/DG JUST briefing page at /en/ and interactive 1-click ИВСС/АДФИ/EPPO signal generator.</description>
+      <title>NAsvetlo · Касичката на Моята Община — 265 общински досиета в 28 области</title>
+      <link>https://nasvetlo.website/obshtini.html</link>
+      <guid isPermaLink="false">https://nasvetlo.website/obshtini.html#2026-12-01</guid>
+      <category>265 Общини</category>
+      <pubDate>Tue, 01 Dec 2026 09:00:00 +0200</pubDate>
+      <description>Пълен граждански одит на всички 265 български общини (60 470 договора за €12,44 млрд,, от които 31.8% с 1 оферта). Топ 8 изпълнители по обем средства, граждански еквивалент и 1-клик ЗДОИ/EPPO сигнали.</description>
     </item>
     <item>
-      <title>От мрак към светлина — Одит на 2 234 509 дела в ЕИСС (869 RED / 154 необяснени) + Интерактивен мрежов граф</title>
-      <link>https://nasvetlo.website/ot-mrak-kam-svetlina.html</link>
-      <guid isPermaLink="true">https://nasvetlo.website/ot-mrak-kam-svetlina.html</guid>
-      <pubDate>Thu, 26 Nov 2026 20:00:00 +0200</pubDate>
-      <description>Статистически одит по Benjamini–Hochberg FDR (q &lt; 0,01) върху 2 234 509 дела в 180 съдилища и 3 244 съдии (2023–2026): 869 RED флага (154 необяснени приоритетни за ИВСС), 31 съдийски хъба, 7 адвокатски концентрации, 121 многогодишни повторения (9 необяснени), 28-областен радар и интерактивен мрежов граф с търсене на най-кратък път (BFS).</description>
+      <title>NAsvetlo · Радар „АДФИ → Прокуратура“ + Анонимна кутия за сигнали (Zero-IP)</title>
+      <link>https://nasvetlo.website/adfi-prokuratura.html</link>
+      <guid isPermaLink="false">https://nasvetlo.website/adfi-prokuratura.html#2026-12-01</guid>
+      <category>АДФИ Прокуратура</category>
+      <pubDate>Tue, 01 Dec 2026 09:00:00 +0200</pubDate>
+      <description>Жив радар на 290 доклада на АДФИ по чл. 5, ал. 1, т. 5 ЗДФИ (€12,15 млрд, ЗОП ресурс), таймер на прокурорското мълчание и защитена Zero-IP кутия за вътрешни сигнали с SHA-256 разписка.</description>
     </item>
     <item>
-      <title>NAsvetlo — Национален одит на €53,22 млрд. обществени поръчки в България (206 907 договора)</title>
-      <link>https://nasvetlo.website/</link>
-      <guid isPermaLink="true">https://nasvetlo.website/</guid>
-      <pubDate>Thu, 26 Nov 2026 16:55:00 +0200</pubDate>
-      <description>Кръстосан граждански радар на 206 907 договора в ЦАИС ЕОП, 4 344 възложители, 17 428 фирми, 571 свързани длъжностни лица, +€1,92 млрд. скрити ДЗЗД, 9-възлов мрежов граф, Фискален рентген (Евростат EDP) и Закон на Бенфорд.</description>
+      <title>[АДФИ → Прокуратура] Община Исперих (актуализиран, съгласно чл. 17 от ЗДФИ) (ДИД7-РЗ-15-[1])</title>
+      <link>https://nasvetlo.website/obshtina/isperih.html</link>
+      <guid isPermaLink="false">adfi:ДИД7-РЗ-15-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Tue, 01 Dec 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД7-РЗ-15-[1] от 01.12.2026 г. по чл. 5, ал. 1, т. 5 от ЗДФИ · ЗОП бюджет: €27,92 млн,. Официален PDF: https://adfi.minfin.bg/upload/6729/%D0%94%D0%98%D0%947-%D0%A0%D0%97-15-%5B1%5D.pdf</description>
     </item>
     <item>
-      <title>Кръстосани разследвания по държавни регистри &amp; Индекс на институционалната прозрачност</title>
-      <link>https://nasvetlo.website/razsledvaniya.html</link>
-      <guid isPermaLink="true">https://nasvetlo.website/razsledvaniya.html</guid>
-      <pubDate>Wed, 25 Nov 2026 12:00:00 +0200</pubDate>
-      <description>Пресичане на 11 български държавни регистъра с обществените поръчки и Индекс на прозрачността на 50 ключови администрации.</description>
+      <title>[АДФИ → Прокуратура] АЕЦ Козлодуй ЕАД (ДИД3-ВР-19-[1])</title>
+      <link>https://nasvetlo.website/adfi-prokuratura.html</link>
+      <guid isPermaLink="false">adfi:ДИД3-ВР-19-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Mon, 30 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД3-ВР-19-[1] от 30.11.2026 г. по чл.5, ал.1, т.5 от ЗДФИ · ЗОП бюджет: €1,37 млрд,. Официален PDF: https://adfi.minfin.bg/upload/6724/%D0%94%D0%98%D0%943-%D0%92%D0%A0-19-%5B1%5D.pdf</description>
     </item>
     <item>
-      <title>ТЕЛК Скенер (Демо) &amp; 28-областен форензик радар върху данните на НОИ и НСИ</title>
-      <link>https://nasvetlo.website/telk-skener.html</link>
-      <guid isPermaLink="true">https://nasvetlo.website/telk-skener.html</guid>
-      <pubDate>Wed, 25 Nov 2026 12:00:00 +0200</pubDate>
-      <description>28-областен анализ на инвалидните пенсии (НОИ 2023–2025 × НСИ) и архитектура на софтуерния модул за автоматизиран одит по ССЕВ (CC-BY 4.0 / EUPL-1.2).</description>
+      <title>[АДФИ → Прокуратура] Столична община - Район "Илинден" (ДИД2-СФ-43-[5])</title>
+      <link>https://nasvetlo.website/adfi-prokuratura.html</link>
+      <guid isPermaLink="false">adfi:ДИД2-СФ-43-[5]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Mon, 30 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД2-СФ-43-[5] от 30.11.2026 г. по чл. 5, ал. 1, т. 5 от ЗДФИ. Официален PDF: https://adfi.minfin.bg/upload/6723/%D0%94%D0%98%D0%942-%D0%A1%D0%A4-43-%5B5%5D.pdf</description>
+    </item>
+    <item>
+      <title>[АДФИ → Прокуратура] "Общинско горско предприятие Ихтиман", гр. Ихтиман (ДИД4-СО-20-[1])</title>
+      <link>https://nasvetlo.website/adfi-prokuratura.html</link>
+      <guid isPermaLink="false">adfi:ДИД4-СО-20-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Mon, 30 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД4-СО-20-[1] от 30.11.2026 г. по чл. 5, ал. 1, т. 5 от ЗДФИ · ЗОП бюджет: €36 746. Официален PDF: https://adfi.minfin.bg/upload/6722/%D0%94%D0%98%D0%944-%D0%A1%D0%9E-20-%5B1%5D.pdf</description>
+    </item>
+    <item>
+      <title>[АДФИ → Прокуратура] Община Сандански (актуализиран, съгласно чл. 17 от ЗДФИ) (ДИД4-БЛ-22-[1])</title>
+      <link>https://nasvetlo.website/obshtina/sandanski.html</link>
+      <guid isPermaLink="false">adfi:ДИД4-БЛ-22-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Thu, 26 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД4-БЛ-22-[1] от 26.11.2026 г. по чл.5, ал.1, т.5 от ЗДФИ · ЗОП бюджет: €84,22 млн,. Официален PDF: https://adfi.minfin.bg/upload/6715/%D0%94%D0%98%D0%944-%D0%91%D0%9B-22-%5B1%5D.pdf</description>
+    </item>
+    <item>
+      <title>[АДФИ → Прокуратура] Министерство на отбраната (ДИД2-СФ-42-[1])</title>
+      <link>https://nasvetlo.website/adfi-prokuratura.html</link>
+      <guid isPermaLink="false">adfi:ДИД2-СФ-42-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Mon, 23 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД2-СФ-42-[1] от 23.11.2026 г. по чл. 5, ал. 1, т. 5 от ЗДФИ · ЗОП бюджет: €274,90 млн,. Официален PDF: https://adfi.minfin.bg/upload/6700/%D0%94%D0%98%D0%942-%D0%A1%D0%A4-42-%5B1%5D.pdf</description>
+    </item>
+    <item>
+      <title>[АДФИ → Прокуратура] Община Исперих (актуализиран, съгласно чл. 17 от ЗДФИ) (ДИД7-РЗ-15-[1])</title>
+      <link>https://nasvetlo.website/obshtina/isperih.html</link>
+      <guid isPermaLink="false">adfi:ДИД7-РЗ-15-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Fri, 20 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД7-РЗ-15-[1] от 20.11.2026 г. по чл. 5, ал. 1, т. 5 от ЗДФИ · ЗОП бюджет: €27,92 млн,. Официален PDF: https://adfi.minfin.bg/upload/6688/%D0%94%D0%98%D0%947-%D0%A0%D0%97-15-%5B1%5D.pdf</description>
+    </item>
+    <item>
+      <title>[АДФИ → Прокуратура] Община Сунгурларе (ДИД6-БС-40-[1])</title>
+      <link>https://nasvetlo.website/obshtina/sungurlare.html</link>
+      <guid isPermaLink="false">adfi:ДИД6-БС-40-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Thu, 19 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД6-БС-40-[1] от 19.11.2026 г. по чл.5, ал.1, т.5 от ЗДФИ · ЗОП бюджет: €27,05 млн,. Официален PDF: https://adfi.minfin.bg/upload/6686/%D0%94%D0%98%D0%946-%D0%91%D0%A1-40-%5B1%5D.pdf</description>
+    </item>
+    <item>
+      <title>[АДФИ → Прокуратура] Център за развитие на човешките ресурси (актуализиран, съгласно чл. 17 от ЗДФИ) (ДИД2-СФ-35-[2])</title>
+      <link>https://nasvetlo.website/adfi-prokuratura.html</link>
+      <guid isPermaLink="false">adfi:ДИД2-СФ-35-[2]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Thu, 19 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД2-СФ-35-[2] от 19.11.2026 г. по чл. 5, ал. 1, т. 5 от ЗДФИ · ЗОП бюджет: €2,30 млн,. Официален PDF: https://adfi.minfin.bg/upload/6685/%D0%94%D0%98%D0%942-%D0%A1%D0%A4-35-%5B2%5D.pdf</description>
+    </item>
+    <item>
+      <title>[АДФИ → Прокуратура] Община Плевен (ДИД3-ПЛ-36-[1])</title>
+      <link>https://nasvetlo.website/obshtina/pleven.html</link>
+      <guid isPermaLink="false">adfi:ДИД3-ПЛ-36-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Fri, 13 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД3-ПЛ-36-[1] от 13.11.2026 г. по чл. 5, ал. 1, т. 5 от ЗДФИ · ЗОП бюджет: €190,57 млн,. Официален PDF: https://adfi.minfin.bg/upload/6673/%D0%94%D0%98%D0%943-%D0%9F%D0%9B-36-%5B1%5D.pdf</description>
+    </item>
+    <item>
+      <title>[АДФИ → Прокуратура] Община Ихтиман (ДИД4-СО-23-[1])</title>
+      <link>https://nasvetlo.website/obshtina/ihtiman.html</link>
+      <guid isPermaLink="false">adfi:ДИД4-СО-23-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Thu, 12 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД4-СО-23-[1] от 12.11.2026 г. по чл. 5, ал. 1, т. 5 от ЗДФИ · ЗОП бюджет: €51,47 млн,. Официален PDF: https://adfi.minfin.bg/upload/6671/%D0%94%D0%98%D0%944-%D0%A1%D0%9E-23-%5B1%5D.pdf</description>
+    </item>
+    <item>
+      <title>[АДФИ → Прокуратура] Община Малко Търново (ДИД6-БС-41-[1])</title>
+      <link>https://nasvetlo.website/obshtina/malko-tarnovo.html</link>
+      <guid isPermaLink="false">adfi:ДИД6-БС-41-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Wed, 11 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД6-БС-41-[1] от 11.11.2026 г. по чл. 5, ал. 1, т. 5 от ЗДФИ · ЗОП бюджет: €30,30 млн,. Официален PDF: https://adfi.minfin.bg/upload/6664/%D0%94%D0%98%D0%946-%D0%91%D0%A1-41-%5B1%5D.pdf</description>
+    </item>
+    <item>
+      <title>[АДФИ → Прокуратура] Община Сандански (актуализиран, съгласно чл. 17 от ЗДФИ) (ДИД4-БЛ-22-[1])</title>
+      <link>https://nasvetlo.website/obshtina/sandanski.html</link>
+      <guid isPermaLink="false">adfi:ДИД4-БЛ-22-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Tue, 10 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД4-БЛ-22-[1] от 10.11.2026 г. по чл.5, ал.1, т.5 от ЗДФИ · ЗОП бюджет: €84,22 млн,. Официален PDF: https://adfi.minfin.bg/upload/6654/%D0%94%D0%98%D0%944-%D0%91%D0%9B-22-%5B1%5D.pdf</description>
+    </item>
+    <item>
+      <title>[АДФИ → Прокуратура] Община Несебър (ДИД6-БС-42-[1])</title>
+      <link>https://nasvetlo.website/obshtina/nesebar.html</link>
+      <guid isPermaLink="false">adfi:ДИД6-БС-42-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Mon, 09 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД6-БС-42-[1] от 09.11.2026 г. по чл. 5, ал. 1, т. 5 от ЗДФИ · ЗОП бюджет: €82,00 млн,. Официален PDF: https://adfi.minfin.bg/upload/6649/%D0%94%D0%98%D0%946-%D0%91%D0%A1-42-%5B1%5D.pdf</description>
+    </item>
+    <item>
+      <title>[АДФИ → Прокуратура] Столична община – район „Триадица“, гр. София (актуализиран, съгласно чл. 17 от ЗДФИ) (ДИД1-СФ-56-[1])</title>
+      <link>https://nasvetlo.website/adfi-prokuratura.html</link>
+      <guid isPermaLink="false">adfi:ДИД1-СФ-56-[1]</guid>
+      <category>АДФИ → Прокуратура</category>
+      <pubDate>Fri, 06 Nov 2026 09:00:00 +0200</pubDate>
+      <description>Официален доклад на АДФИ ДИД1-СФ-56-[1] от 06.11.2026 г. по чл. 5, ал. 1, т. 5 от ЗДФИ. Официален PDF: https://adfi.minfin.bg/upload/6644/%D0%94%D0%98%D0%941-%D0%A1%D0%A4-56-%5B1%5D.pdf</description>
+    </item>
+    <item>
+      <title>[1 ОФЕРТА · €6,42 млн,] АДЕН ГРУП ООД ← АЕЦ КОЗЛОДУЙ ЕАД</title>
+      <link>https://nasvetlo.website/firma/201639907.html</link>
+      <guid isPermaLink="false">zop-1bid:00353-2026-0126:201639907</guid>
+      <category>1 Оферта &gt; €500K</category>
+      <pubDate>Fri, 13 Nov 2026 09:00:00 +0200</pubDate>
+      <description>УИН 00353-2026-0126 (2026-11-13): Техническо обслужване и ремонт на Програмно технически комплекс управляващи системи за безопасност ПТК УСБ на 5 и 6 ЕБ, на „АЕЦ Козлодуй” ЕАД. Изпълнител: АДЕН ГРУП ООД (ЕИК 201639907). Възложител: АЕЦ КОЗЛОДУЙ ЕАД. Стойност: €6,42 млн, с 1 единствена оферта.</description>
+    </item>
+    <item>
+      <title>[1 ОФЕРТА · €6,39 млн,] И.Б.Л. - БЪЛГАРИЯ ЕАД ← АЕЦ КОЗЛОДУЙ ЕАД</title>
+      <link>https://nasvetlo.website/firma/202990599.html</link>
+      <guid isPermaLink="false">zop-1bid:00353-2026-0035:202990599</guid>
+      <category>1 Оферта &gt; €500K</category>
+      <pubDate>Fri, 06 Nov 2026 09:00:00 +0200</pubDate>
+      <description>УИН 00353-2026-0035 (2026-11-06): Доставка на специфични резервни части за арматура, производство на фирма „STAHL-ARMATUREN PERSTA“ GmbH. Изпълнител: И.Б.Л. - БЪЛГАРИЯ ЕАД (ЕИК 202990599). Възложител: АЕЦ КОЗЛОДУЙ ЕАД. Стойност: €6,39 млн, с 1 единствена оферта.</description>
+    </item>
+    <item>
+      <title>[1 ОФЕРТА · €835 880] РАЙКОМЕРС КОНСТРУКШЪН ЕАД ← ОБЩИНА ЛЕТНИЦА</title>
+      <link>https://nasvetlo.website/firma/131458468.html</link>
+      <guid isPermaLink="false">zop-1bid:00823-2026-0009:131458468</guid>
+      <category>1 Оферта &gt; €500K</category>
+      <pubDate>Fri, 06 Nov 2026 09:00:00 +0200</pubDate>
+      <description>УИН 00823-2026-0009 (2026-11-06): «Реконструкция на вътрешна водопроводна мрежа на гр. Летница, Втора част – етапно строителство». Изпълнител: РАЙКОМЕРС КОНСТРУКШЪН ЕАД (ЕИК 131458468). Възложител: ОБЩИНА ЛЕТНИЦА. Стойност: €835 880 с 1 единствена оферта.</description>
+    </item>
+    <item>
+      <title>[1 ОФЕРТА · €860 000] Банка ДСК АД ← ОБЩИНА ВАРНА</title>
+      <link>https://nasvetlo.website/firma/121830616.html</link>
+      <guid isPermaLink="false">zop-1bid:00081-2026-0123:121830616</guid>
+      <category>1 Оферта &gt; €500K</category>
+      <pubDate>Wed, 04 Nov 2026 09:00:00 +0200</pubDate>
+      <description>УИН 00081-2026-0123 (2026-11-04): „Осигуряване на услуга по приемане и обработка на плащания с безконтактни банкови карти и мобилни портфейли за закупуване на електронни превозни документи в обществения градски…. Изпълнител: Банка ДСК АД (ЕИК 121830616). Възложител: ОБЩИНА ВАРНА. Стойност: €860 000 с 1 единствена оферта.</description>
+    </item>
+    <item>
+      <title>[1 ОФЕРТА · €1,50 млн,] БУЛМАР МЛ ООД ← Многопрофилна болница за активно лечение " Лозенец" ЕАД</title>
+      <link>https://nasvetlo.website/firma/131148628.html</link>
+      <guid isPermaLink="false">zop-1bid:05947-2026-0032:131148628</guid>
+      <category>1 Оферта &gt; €500K</category>
+      <pubDate>Mon, 02 Nov 2026 09:00:00 +0200</pubDate>
+      <description>УИН 05947-2026-0032 (2026-11-02): Периодична доставка на консумативи и реактиви за лабораториите в МБАЛ Лозенец ЕАД, ОП2: Консумативи и реактиви за Alinity ci-апарат за изследване на хормони, метаболизъм…. Изпълнител: БУЛМАР МЛ ООД (ЕИК 131148628). Възложител: Многопрофилна болница за активно лечение " Лозенец" ЕАД. Стойност: €1,50 млн, с 1 единствена оферта.</description>
+    </item>
+    <item>
+      <title>[1 ОФЕРТА · €650 085] [ЕС/EPPO] ИНФРА ЕКСПЕРТ АД ← ОБЩИНА СТРАЛДЖА</title>
+      <link>https://nasvetlo.website/firma/204342601.html</link>
+      <guid isPermaLink="false">zop-1bid:00065-2026-0009:204342601</guid>
+      <category>1 Оферта &gt; €500K</category>
+      <pubDate>Mon, 02 Nov 2026 09:00:00 +0200</pubDate>
+      <description>УИН 00065-2026-0009 (2026-11-02): „Реконструкция и рехабилитация на улица „Мараш“ с. Зимница“ финансиран по Интервенция „II.Г.6 - Инвестиции в основни услуги и дребни по мащаби инфраструктура в селските райони“ от…. Изпълнител: ИНФРА ЕКСПЕРТ АД (ЕИК 204342601). Възложител: ОБЩИНА СТРАЛДЖА. Стойност: €650 085 с 1 единствена оферта.</description>
+    </item>
+    <item>
+      <title>[1 ОФЕРТА · €599 373] КОМУНАЛ СЕРВИЗ ООД ← ОБЩИНА БРАЦИГОВО</title>
+      <link>https://nasvetlo.website/firma/203959610.html</link>
+      <guid isPermaLink="false">zop-1bid:00765-2026-0015:203959610</guid>
+      <category>1 Оферта &gt; €500K</category>
+      <pubDate>Fri, 30 Oct 2026 09:00:00 +0200</pubDate>
+      <description>УИН 00765-2026-0015 (2026-10-30): „Събиране и транспортиране на битови отпадъци на територията на община Брацигово“. Изпълнител: КОМУНАЛ СЕРВИЗ ООД (ЕИК 203959610). Възложител: ОБЩИНА БРАЦИГОВО. Стойност: €599 373 с 1 единствена оферта.</description>
+    </item>
+    <item>
+      <title>[1 ОФЕРТА · €1,58 млн,] ЕГИДА-СОФИЯ ЕАД ← СТОЛИЧЕН ЕЛЕКТРОТРАНСПОРТ ЕАД</title>
+      <link>https://nasvetlo.website/firma/121660480.html</link>
+      <guid isPermaLink="false">zop-1bid:T616482:121660480</guid>
+      <category>1 Оферта &gt; €500K</category>
+      <pubDate>Thu, 29 Oct 2026 09:00:00 +0200</pubDate>
+      <description>УИН T616482 (2026-10-29): “Извършване на денонощна въоръжена физическа охрана на обекти на “Столичен електротранспорт” ЕАД”. Изпълнител: ЕГИДА-СОФИЯ ЕАД (ЕИК 121660480). Възложител: СТОЛИЧЕН ЕЛЕКТРОТРАНСПОРТ ЕАД. Стойност: €1,58 млн, с 1 единствена оферта.</description>
+    </item>
+    <item>
+      <title>[1 ОФЕРТА · €572 160] ЛОМИНИ ООД ← Главна дирекция "Гранична полиция" /ГДГП/ към Министерство на вътрешните работи /МВР/</title>
+      <link>https://nasvetlo.website/firma/040211279.html</link>
+      <guid isPermaLink="false">zop-1bid:02849-2026-0029:040211279</guid>
+      <category>1 Оферта &gt; €500K</category>
+      <pubDate>Thu, 29 Oct 2026 09:00:00 +0200</pubDate>
+      <description>УИН 02849-2026-0029 (2026-10-29): „Поддръжка на три броя мобилни рентгенови устройства ZBV“. Изпълнител: ЛОМИНИ ООД (ЕИК 040211279). Възложител: Главна дирекция "Гранична полиция" /ГДГП/ към Министерство на вътрешните работи /МВР/. Стойност: €572 160 с 1 единствена оферта.</description>
+    </item>
+    <item>
+      <title>[1 ОФЕРТА · €5,04 млн,] ЕМ ДЖИ СТРОЙ ГРУП ЕООД ← ОБЩИНА ЕТРОПОЛЕ</title>
+      <link>https://nasvetlo.website/firma/204510636.html</link>
+      <guid isPermaLink="false">zop-1bid:00099-2026-0024:204510636</guid>
+      <category>1 Оферта &gt; €500K</category>
+      <pubDate>Wed, 28 Oct 2026 09:00:00 +0200</pubDate>
+      <description>УИН 00099-2026-0024 (2026-10-28): Инженеринг (проектиране, строителство и авторски надзор) на обект: „Реконструкция и модернизация на ПСПВ (Пречиствателна станция за питейни води в ПИ 27632.140.152 за хидротехнически…. Изпълнител: ЕМ ДЖИ СТРОЙ ГРУП ЕООД (ЕИК 204510636). Възложител: ОБЩИНА ЕТРОПОЛЕ. Стойност: €5,04 млн, с 1 единствена оферта.</description>
     </item>
   </channel>
 </rss>

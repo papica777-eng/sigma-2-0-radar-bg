@@ -32,8 +32,8 @@ const single50Count = munis.filter((m) => Number(m.singleOfferValuePct) >= 50).l
 ---
 
 <BaseLayout
-  title="NAsvetlo — Касичката на Моята Община: Всички 265 общини в България (ЗОП, 1 оферта, фирми-фаворити)"
-  description={`Провери своята община в NAsvetlo: всички ${fmtInt(sum.totalMunicipalities)} български общини в 28 области (${fmtEur(sum.totalSpentEur)} по ЗОП, ${fmtEur(sum.totalSingleOfferEur)} с 1 оферта, Топ фирми-фаворити, ДЗЗД и доклади на АДФИ към Прокуратурата).`}
+  title="NAsvetlo — Касичката на Моята Община: Всички 265 общини в България (ЗОП, 1 оферта, водещи изпълнители)"
+  description={`Провери своята община в NAsvetlo: всички ${fmtInt(sum.totalMunicipalities)} български общини в 28 области (${fmtEur(sum.totalSpentEur)} по ЗОП, ${fmtEur(sum.totalSingleOfferEur)} с 1 оферта, Топ изпълнители по обем средства, ДЗЗД и доклади на АДФИ към Прокуратурата).`}
   asOf={asOf}
   subpage={true}
   canonicalPath="/obshtini.html"
@@ -43,7 +43,7 @@ const single50Count = munis.filter((m) => Number(m.singleOfferValuePct) >= 50).l
   <section class="obs-hero" id="top">
     <div class="adfi-kicker-row">
       <span class="adfi-live-pill" style="color:#1e3a8a;background:rgba(30,58,138,0.1);border-color:rgba(30,58,138,0.32);">
-        <span>🏛️ КАСИЧКАТА НА МОЯТА ОБЩИНА · ВСИЧКИ 265 ОБЩИНИ × 28 ОБЛАСТИ</span>
+        <span>КАСИЧКАТА НА МОЯТА ОБЩИНА · ВСИЧКИ 265 ОБЩИНИ × 28 ОБЛАСТИ</span>
       </span>
       <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
         ЦАИС ЕОП ({fmtInt(sum.totalContracts)} договора) × АДФИ Прокуратура · Актуално: {asOf}
@@ -52,7 +52,7 @@ const single50Count = munis.filter((m) => Number(m.singleOfferValuePct) >= 50).l
 
     <h1 class="obs-hero-title">Къде отиват парите във Вашата община?</h1>
     <p class="obs-hero-sub">
-      Пълен граждански рентген на всички <strong>{fmtInt(sum.totalMunicipalities)} общини в България</strong>. Изберете своя град, за да видите <strong>Топ 8 фирмите-фаворити</strong>, дела на поръчките <strong>с 1 оферта без конкуренция</strong>, европейските средства, ДЗЗД консорциумите и докладите на АДФИ към Прокуратурата — плюс 1-клик ЗДОИ генератор за всеки договор.
+      Пълен граждански рентген на всички <strong>{fmtInt(sum.totalMunicipalities)} общини в България</strong>. Изберете своя град, за да видите <strong>Топ 8 изпълнители по обем средства</strong>, дела на поръчките <strong>с 1 оферта без конкуренция</strong>, европейските средства, ДЗЗД консорциумите и докладите на АДФИ към Прокуратурата — плюс 1-клик ЗДОИ генератор за всеки договор.
     </p>
 
     <div class="obs-picker-box">
@@ -193,8 +193,8 @@ const single50Count = munis.filter((m) => Number(m.singleOfferValuePct) >= 50).l
           <h3>Област {rg} ({(byRegion[rg] || []).length})</h3>
           <div class="obs-region-links">
             {(byRegion[rg] || []).map((m) => (
-              <a href={`obshtina/${m.slug}.html`}>
-                {m.name.replace(/^Община\s+/i, '')}{m.adfiProsecutorCount > 0 ? ' 🔴' : ''}
+              <a href={`obshtina/${m.slug}.html`} title={m.adfiProsecutorCount > 0 ? 'Засечен доклад на АДФИ към Прокуратурата' : undefined}>
+                {m.name.replace(/^Община\s+/i, '')}{m.adfiProsecutorCount > 0 && <span class="mono" style="color:#b91c1c;font-weight:700;font-size:0.68rem;"> [АДФИ]</span>}
               </a>
             ))}
           </div>

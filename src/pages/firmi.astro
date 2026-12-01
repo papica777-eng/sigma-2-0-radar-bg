@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import firmiRaw from '../../docs/data/nasvetlo_firmi_index.json';
+
+const data = firmiRaw as any;
+const sum = data.summary || {};
+const companies: any[] = Array.isArray(data.companies) ? data.companies : [];
+const asOf = String(data.asOfDate || '2026-12-01');
+
+const fmtEur = (v: number) => {
+  const n = Number(v || 0);
+  if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + ' млрд. €';
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace('.', ',') + ' млн. €';
+  return Math.round(n).toLocaleString('bg-BG') + ' €';
+};
+const fmtInt = (v: number) => Number(v || 0).toLocaleString('bg-BG');
+
+const top30 = companies.slice(0, 30);
+const single50Count = companies.filter((c) => Number(c.singleOfferPct) >= 50).length;
+---
+
+<BaseLayout
+  title="NAsvetlo — Топ 500 фирми по ЗОП: Единно ЕИК досие, ЗМИП собственици, ДЗЗД и КПК свързаност"
+  description={`Търси по ЕИК, име на фирма, действителен собственик (ЗМИП) или политик (КПК): Топ 500 изпълнители по обществени поръчки в България (${fmtEur(sum.totalDirectEur)} директно + ${fmtEur(sum.totalDzzdEur)} скрити ДЗЗД, ${sum.singleOfferSharePct}% с 1 оферта).`}
+  asOf={asOf}
+  subpage={true}
+  canonicalPath="/firmi.html"
+  subpageScript="sigma3/firmi_index.js?v=20261201a"
+  subpageSyncHref="data/nasvetlo_firmi_index.json"
+>
+  <section class="obs-hero" id="top">
+    <div class="adfi-kicker-row">
+      <span class="adfi-live-pill">
+        <span>ТОП 500 ФИРМИ ПО ЗОП · ЕИК × ДЗЗД × ЗМИП × КПК × АДФИ</span>
+      </span>
+      <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
+        Общ отпечатък: {fmtEur(Number(sum.totalDirectEur || 0) + Number(sum.totalDzzdEur || 0))} · SHA-256: {String(data.sha256 || '').slice(0, 14)}…
+      </span>
+    </div>
+
+    <h1 class="obs-hero-title">Единно досие по ЕИК, собственик (ЗМИП) и политическа свързаност</h1>
+    <p class="obs-hero-sub">
+      Търсете по <strong>9-цифрен ЕИК</strong>, наименование на компания, <strong>действителен собственик (чл. 63 ЗМИП)</strong> или <strong>свързано длъжностно лице (КПК / ЕРИК)</strong>. Всяка от 500-те фирми има самостоятелна страница-досие с директни ЗОП договори, скрит ДЗЗД множител, 1-оферта %, връзки към 265-те общини и <strong>1-клик Печат / PDF за медии и депутати</strong>.
+    </p>
+
+    <div class="obs-picker-box">
+      <input
+        type="search"
+        id="firmiSearchInput"
+        class="obs-picker-input"
+        placeholder="Въведи ЕИК (напр. 131147421), име на фирма (ЕСКО, Главболгарстрой, Трейс), ЗМИП собственик или политик..."
+        aria-label="Търси фирма по ЕИК, име, ЗМИП собственик или политик"
+      />
+      <button type="button" id="firmiQuickJumpBtn" class="btn topbar-btn-inv" style="padding:9px 16px;">
+        Отвори досието →
+      </button>
+    </div>
+  </section>
+
+  <section class="adfi-kpi-strip" aria-label="Обобщени показатели на Топ 500 фирми">
+    <div class="adfi-kpi-card is-navy">
+      <div class="adfi-kpi-num">{fmtEur(sum.totalDirectEur)}</div>
+      <div class="adfi-kpi-lbl">Директни договори (Топ 500)</div>
+      <div class="adfi-kpi-sub">Над 56% от целия ЗОП пазар в България</div>
+    </div>
+    <div class="adfi-kpi-card is-amber">
+      <div class="adfi-kpi-num">+{fmtEur(sum.totalDzzdEur)}</div>
+      <div class="adfi-kpi-lbl">Скрити обеми чрез ДЗЗД ({sum.withDzzdMultiplierCount} хъба)</div>
+      <div class="adfi-kpi-sub">Консорциуми, укриващи реалната концентрация</div>
+    </div>
+    <div class="adfi-kpi-card is-crimson">
+      <div class="adfi-kpi-num">{fmtEur(sum.totalSingleOfferEur)}</div>
+      <div class="adfi-kpi-lbl">С 1 единствена оферта ({sum.singleOfferSharePct}%)</div>
+      <div class="adfi-kpi-sub">{single50Count} фирми с ≥50% приходи без конкуренция</div>
+    </div>
+    <div class="adfi-kpi-card is-emerald">
+      <div class="adfi-kpi-num">{sum.withPoliticalOrDonorLinkCount} КПК / {sum.withVerifiedUboCount} ЗМИП</div>
+      <div class="adfi-kpi-lbl">Политическа свързаност &amp; Реални собственици</div>
+      <div class="adfi-kpi-sub">Кръстосани с КПК, Сметна палата ЕРИК и ТРРЮЛНЦ</div>
+    </div>
+  </section>
+
+  <section class="adfi-panel">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <h2 style="margin:0;font-family:'Newsreader',Georgia,serif;font-size:1.3rem;">
+        Класация на Топ 500 компании по общ публичен ресурс (ЗОП + ДЗЗД)
+      </h2>
+      <span id="firmiVisibleCount" class="mono" style="font-size:0.78rem;color:var(--ink-muted);">
+        Показани 30 от {fmtInt(companies.length)} фирми
+      </span>
+    </div>
+
+    <div class="adfi-toolbar">
+      <div class="adfi-filter-pills" role="group" aria-label="Филтър по профил">
+        <button type="button" class="adfi-pill-btn is-active" data-firmi-mode="all">Всички 500</button>
+        <button type="button" class="adfi-pill-btn" data-firmi-mode="political">КПК / Политици / Дарители ({sum.withPoliticalOrDonorLinkCount})</button>
+        <button type="button" class="adfi-pill-btn" data-firmi-mode="dzzd">С ДЗЗД множител ({sum.withDzzdMultiplierCount})</button>
+        <button type="button" class="adfi-pill-btn" data-firmi-mode="ubo">Проверен ЗМИП ({sum.withVerifiedUboCount})</button>
+        <button type="button" class="adfi-pill-btn" data-firmi-mode="single50">≥50% с 1 оферта ({single50Count})</button>
+      </div>
+
+      <div class="adfi-controls-right">
+        <select id="firmiSortSelect" class="adfi-select" aria-label="Сортиране на фирмите">
+          <option value="total">Сортирай: Общ ресурс (ЗОП + ДЗЗД)</option>
+          <option value="direct">Сортирай: Само директни ЗОП</option>
+          <option value="dzzd">Сортирай: Най-големи ДЗЗД обеми</option>
+          <option value="singlePct">Сортирай: Най-висок % с 1 оферта</option>
+          <option value="risk">Сортирай: Най-висок индекс на риск</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="adfi-table-wrap">
+      <table class="adfi-table">
+        <thead>
+          <tr>
+            <th>Ранг</th>
+            <th>Фирма / ЕИК / Собственост &amp; Политически връзки</th>
+            <th>Директни ЗОП</th>
+            <th>Скрити ДЗЗД</th>
+            <th>1 оферта (%)</th>
+            <th>Риск</th>
+            <th>Досие</th>
+          </tr>
+        </thead>
+        <tbody id="firmiTableBody">
+          {top30.map((r) => (
+            <tr class={r.hasPoliticalLink || r.hasAdfi ? 'is-prosecutor-row' : ''}>
+              <td class="mono">#{r.rank}</td>
+              <td>
+                <a href={`firma/${r.eik}.html`} style="font-weight:700;color:var(--ink);text-decoration:none;">{r.name}</a>
+                {r.hasAdfi && <span class="adfi-badge is-pros" style="margin-left:5px;">АДФИ ПРОК.</span>}
+                {r.hasPoliticalLink && <span class="adfi-badge is-pros" style="margin-left:5px;">КПК / ПОЛИТИК</span>}
+                {r.dzzdEur > 0 && <span class="adfi-badge is-sig" style="margin-left:5px;">ДЗЗД</span>}
+                <div class="mono" style="font-size:0.73rem;color:var(--ink-muted);">ЕИК: {r.eik} · Топ възложител: {r.topAuthority || '—'}</div>
+                {r.ubos && r.ubos.length > 0 && <div style="font-size:0.73rem;">ЗМИП: <strong>{r.ubos[0]}</strong></div>}
+                {r.politicalLabel && <div style="font-size:0.73rem;color:#991b1b;">Свързано лице: <strong>{r.politicalLabel}</strong></div>}
+              </td>
+              <td class="mono">
+                <strong>{fmtEur(r.directEur)}</strong>
+                <div style="font-size:0.72rem;color:var(--ink-muted);">{fmtInt(r.contracts)} дог.</div>
+              </td>
+              <td class="mono">
+                {r.dzzdEur > 0 ? (
+                  <>
+                    <strong style="color:#9a3412;">+{fmtEur(r.dzzdEur)}</strong>
+                    {r.shadowMultiplier > 0 && <div style="font-size:0.72rem;color:var(--ink-muted);">×{r.shadowMultiplier} сянка</div>}
+                  </>
+                ) : (
+                  <span style="color:var(--ink-muted);">—</span>
+                )}
+              </td>
+              <td class="mono">
+                <span style={r.singleOfferPct >= 50 ? 'color:#b91c1c;font-weight:700;' : 'font-weight:600;'}>{r.singleOfferPct}%</span>
+                <div style="font-size:0.72rem;color:var(--ink-muted);">{fmtEur(r.singleOfferEur)}</div>
+              </td>
+              <td>
+                <span class={`obs-risk-pill ${r.riskScore >= 65 ? 'is-crit' : r.riskScore >= 45 ? 'is-high' : r.riskScore >= 25 ? 'is-med' : 'is-low'}`}>
+                  {r.riskScore}/100
+                </span>
+              </td>
+              <td>
+                <a class="adfi-mini-btn is-primary" href={`firma/${r.eik}.html`}>Досие →</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="text-align:center;margin-top:14px;">
+      <button type="button" id="firmiLoadMoreBtn" class="btn topbar-btn">Покажи още фирми &darr;</button>
+    </div>
+  </section>
+
+  <!-- CRAWLABLE QUICK INDEX OF ALL 500 EIK PAGES FOR SEARCH ENGINES -->
+  <section class="adfi-panel" aria-label="Пълен ЕИК указател на Топ 500 фирми">
+    <h2 style="margin:0 0 8px;font-family:'Newsreader',Georgia,serif;font-size:1.18rem;">
+      Пълен директен ЕИК указател (Топ 500 изпълнители по ЗОП)
+    </h2>
+    <div style="display:flex;flex-wrap:wrap;gap:6px 10px;font-size:0.76rem;">
+      {companies.map((c) => (
+        <a href={`firma/${c.eik}.html`} style="color:var(--ink);text-decoration:none;">
+          <span class="mono" style="color:var(--ink-muted);">{c.eik}</span> {c.name}{(c.hasPoliticalLink || c.hasAdfi) && <span class="mono" style="color:#b91c1c;font-weight:700;font-size:0.68rem;"> [КПК/АДФИ]</span>}
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

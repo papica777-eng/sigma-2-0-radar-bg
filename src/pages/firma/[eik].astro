@@ -1,0 +1,339 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import fullRaw from '../../data/firmi_500_full.json';
+
+export function getStaticPaths() {
+  const companies: any[] = (fullRaw as any).companies || [];
+  return companies.map((c) => ({
+    params: { eik: c.eik },
+    props: {
+      comp: c,
+      asOf: String((fullRaw as any).asOfDate || '2026-12-01'),
+      sha256: String((fullRaw as any).sha256 || ''),
+    },
+  }));
+}
+
+const { comp, asOf, sha256 } = Astro.props as { comp: any; asOf: string; sha256: string };
+
+const fmtEur = (v: number) => {
+  const n = Number(v || 0);
+  if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + ' млрд. €';
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace('.', ',') + ' млн. €';
+  return Math.round(n).toLocaleString('bg-BG') + ' €';
+};
+const fmtInt = (v: number) => Number(v || 0).toLocaleString('bg-BG');
+
+const pageUrl = `https://nasvetlo.website/firma/${comp.eik}.html`;
+const shareText = `${comp.name} (ЕИК ${comp.eik}): ${fmtEur(comp.totalFootprintEur)} обществен ресурс (${fmtEur(comp.directEur)} директно + ${fmtEur(comp.dzzdEur)} ДЗЗД), ${comp.singleOfferPct}% с 1 оферта. Виж пълното досие в NAsvetlo:`;
+const fbShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`;
+const viberShareUrl = `viber://forward?text=${encodeURIComponent(shareText + ' ' + pageUrl)}`;
+const signalUrl = `../adfi-prokuratura.html?muni=${encodeURIComponent(comp.name)}&eik=${encodeURIComponent(comp.eik)}#signal`;
+const trUrl = `https://portal.registryagency.bg/CR/Reports/ActiveConditionTabResult?uic=${encodeURIComponent(comp.eik)}`;
+
+const maxYearEur = Math.max(1, ...(comp.yearlySpend || []).map((y: any) => Number(y.eur || 0)));
+const riskCls = comp.riskScore >= 65 ? 'is-crit' : comp.riskScore >= 45 ? 'is-high' : comp.riskScore >= 25 ? 'is-med' : 'is-low';
+
+const breadcrumbLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'NAsvetlo', item: 'https://nasvetlo.website/' },
+    { '@type': 'ListItem', position: 2, name: 'Топ 500 Фирми', item: 'https://nasvetlo.website/firmi.html' },
+    { '@type': 'ListItem', position: 3, name: `${comp.name} (${comp.eik})`, item: pageUrl },
+  ],
+});
+---
+
+<BaseLayout
+  title={`${comp.name} (ЕИК ${comp.eik}) — ${fmtEur(comp.totalFootprintEur)} обществени поръчки, ДЗЗД и досие | NAsvetlo`}
+  description={`Криминалистично досие на ${comp.name} (ЕИК ${comp.eik}): ${fmtEur(comp.directEur)} директни ЗОП договори (${fmtInt(comp.contracts)} договора), ${fmtEur(comp.dzzdEur)} чрез ДЗЗД консорциуми, ${comp.singleOfferPct}% с 1 оферта, ЗМИП собственици и КПК свързаност.`}
+  asOf={asOf}
+  subpage={true}
+  assetPrefix="../"
+  canonicalPath={`/firma/${comp.eik}.html`}
+  subpageScript="sigma3/obshtina_dossier.js?v=20261201a"
+  subpageSyncHref="data/nasvetlo_firmi_index.json"
+  extraJsonLd={breadcrumbLd}
+>
+  <section class="obs-hero" id="top">
+    <nav class="obs-breadcrumb" aria-label="Навигация">
+      <a href="../">NAsvetlo</a>
+      <span>/</span>
+      <a href="../firmi.html">Топ 500 Фирми</a>
+      <span>/</span>
+      <strong>ЕИК {comp.eik}</strong>
+    </nav>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-bottom:8px;">
+      <span class="adfi-badge is-std">РАНГ #{comp.rank} ОТ 500 ФИРМИ</span>
+      <span class={`obs-risk-pill ${riskCls}`}>ИНДЕКС НА РИСК: {comp.riskScore}/100</span>
+      {comp.adfiSpotlight && <span class="adfi-badge is-pros">АДФИ → ПРОКУРАТУРА</span>}
+      {comp.hasPoliticalLink && <span class="adfi-badge is-pros">ПОЛИТИЧЕСКА / КПК СВЪРЗАНОСТ</span>}
+      {comp.dzzdEur > 0 && <span class="adfi-badge is-sig">ДЗЗД ХЪБ (×{comp.shadowMultiplier})</span>}
+      <span class="mono" style="font-size:0.75rem;color:var(--ink-muted);">ЕИК: {comp.eik}</span>
+    </div>
+
+    <h1 class="obs-hero-title">{comp.name}</h1>
+    <p class="obs-hero-sub">
+      Общ публичен ресурс в ЦАИС ЕОП: <strong>{fmtEur(comp.totalFootprintEur)}</strong> ({fmtEur(comp.directEur)} по <strong>{fmtInt(comp.contracts)}</strong> директни договора от {fmtInt(comp.authoritiesCount)} възложители{comp.dzzdEur > 0 ? ` + ${fmtEur(comp.dzzdEur)} чрез ДЗЗД консорциуми` : ''}). Делът на директните договори с <strong>1 единствена оферта</strong> е <strong>{comp.singleOfferPct}%</strong> ({fmtEur(comp.singleOfferEur)}).
+    </p>
+
+    <div class="obs-share-strip">
+      <button type="button" class="obs-share-btn" onclick="window.print()" style="border-color:#1e3a8a;color:#1e3a8a;">Печат / PDF Досие (Медии &amp; Депутати)</button>
+      <a href={trUrl} target="_blank" rel="noopener noreferrer" class="obs-share-btn">Търговски регистър ↗</a>
+      <a href={fbShareUrl} target="_blank" rel="noopener noreferrer" class="obs-share-btn is-fb">Facebook</a>
+      <a href={viberShareUrl} class="obs-share-btn is-viber">Viber</a>
+      <button type="button" id="obsCopyLinkBtn" class="obs-share-btn">Копирай линк</button>
+      <a href={signalUrl} class="obs-share-btn is-signal">Анонимен сигнал</a>
+    </div>
+  </section>
+
+  <section class="adfi-kpi-strip" aria-label={`Финансови показатели на ${comp.name}`}>
+    <div class="adfi-kpi-card is-navy">
+      <div class="adfi-kpi-num">{fmtEur(comp.directEur)}</div>
+      <div class="adfi-kpi-lbl">Директни ЗОП договори (#{comp.rank}/500)</div>
+      <div class="adfi-kpi-sub">{fmtInt(comp.contracts)} договора · {fmtInt(comp.authoritiesCount)} възложители</div>
+    </div>
+    <div class="adfi-kpi-card is-amber">
+      <div class="adfi-kpi-num">{comp.dzzdEur > 0 ? `+${fmtEur(comp.dzzdEur)}` : '0 €'}</div>
+      <div class="adfi-kpi-lbl">Скрити обеми чрез ДЗЗД</div>
+      <div class="adfi-kpi-sub">{comp.dzzdCount > 0 ? `${comp.dzzdCount} консорциума · множител ×${comp.shadowMultiplier}` : 'Без засечен ДЗЗД мултипликатор'}</div>
+    </div>
+    <div class="adfi-kpi-card is-crimson">
+      <div class="adfi-kpi-num">{comp.singleOfferPct}% ({fmtEur(comp.singleOfferEur)})</div>
+      <div class="adfi-kpi-lbl">С 1 единствена оферта</div>
+      <div class="adfi-kpi-sub">{fmtInt(comp.singleOfferCount)} договора без конкуренция</div>
+    </div>
+    <div class="adfi-kpi-card is-emerald">
+      <div class="adfi-kpi-num">{fmtEur(comp.euFundedEur)}</div>
+      <div class="adfi-kpi-lbl">Евросредства ({comp.euFundedPct}%)</div>
+      <div class="adfi-kpi-sub">Зависимост от №1 възложител: {comp.top1AuthoritySharePct}%</div>
+    </div>
+  </section>
+
+  {(comp.adfiSpotlight || (comp.ubos && comp.ubos.length > 0) || (comp.officials && comp.officials.length > 0) || (comp.donors && comp.donors.length > 0)) && (
+    <section class="adfi-spotlight" aria-label="Собственост, политически връзки и АДФИ сигнали">
+      <div class="adfi-spotlight-head">
+        <div>
+          <span class="adfi-badge is-pros">КРЪСТОСАНИ ДЪРЖАВНИ РЕГИСТРИ (ЗМИП × КПК × ЕРИК × АДФИ)</span>
+          <h2 class="adfi-spotlight-title" style="margin-top:6px;">
+            Собственост, политическа свързаност и институционални флагове
+          </h2>
+        </div>
+        <a href="../mrezhata.html" class="adfi-mini-btn is-primary">Отвори в МРЕЖАТА ↗</a>
+      </div>
+
+      {comp.adfiSpotlight && (
+        <div class="adfi-entity-box" style="border-left:4px solid #b91c1c;margin-bottom:10px;">
+          <strong>Засечена в доклад на АДФИ към Прокуратурата ({comp.adfiSpotlight.adfiCode})</strong> — {comp.adfiSpotlight.prosecutorCase}<br />
+          <span>{comp.adfiSpotlight.note}</span>{' '}
+          <a href={comp.adfiSpotlight.adfiPdf} target="_blank" rel="noopener noreferrer" style="font-weight:700;color:#b91c1c;">Отвори официален PDF на АДФИ ↗</a>
+        </div>
+      )}
+
+      {comp.ubos && comp.ubos.length > 0 && (
+        <div class="adfi-entity-box" style="margin-bottom:10px;">
+          <strong>Действителни собственици (чл. 63 ЗМИП / ТРРЮЛНЦ):</strong>{' '}
+          {comp.ubos.join(' · ')}
+        </div>
+      )}
+
+      {comp.donors && comp.donors.length > 0 && (
+        <div class="adfi-entity-box" style="margin-bottom:10px;">
+          <strong>Връзка с партийни дарители (Сметна палата — ЕРИК):</strong>{' '}
+          {comp.donors.join(' · ')}
+        </div>
+      )}
+
+      {comp.officials && comp.officials.length > 0 && (
+        <div class="adfi-table-wrap" style="margin-top:10px;">
+          <table class="adfi-table">
+            <thead>
+              <tr>
+                <th>Свързано длъжностно лице (КПК / СИГМА)</th>
+                <th>Институция / Кръг</th>
+                <th>Роля в компанията</th>
+                <th>Декларация</th>
+              </tr>
+            </thead>
+            <tbody>
+              {comp.officials.map((of: any) => (
+                <tr class="is-prosecutor-row">
+                  <td>
+                    <strong>{of.name}</strong>
+                    {of.ownInstitution && <span class="adfi-badge is-pros" style="margin-left:5px;">СОБСТВЕНА ИНСТИТУЦИЯ</span>}
+                  </td>
+                  <td>
+                    <div>{of.institution}</div>
+                    <div style="font-size:0.73rem;color:var(--ink-muted);">{of.circle}</div>
+                  </td>
+                  <td style="font-size:0.78rem;">{(of.roles || []).join(', ') || 'свързано лице'}</td>
+                  <td>
+                    {of.kpkUrl
+                      ? <a class="adfi-mini-btn" href={of.kpkUrl} target="_blank" rel="noopener noreferrer">КПК XML ↗</a>
+                      : <span style="color:var(--ink-muted);">—</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )}
+
+  <div class="obs-two-col">
+    <section class="adfi-panel" style="margin-bottom:0;">
+      <h2 style="margin:0 0 10px;font-family:'Newsreader',Georgia,serif;font-size:1.22rem;">
+        Топ 8 публични възложители (кои институции плащат на {comp.name})
+      </h2>
+      <div class="adfi-table-wrap">
+        <table class="adfi-table">
+          <thead>
+            <tr>
+              <th>Възложител / ЕИК</th>
+              <th>Сума (€)</th>
+              <th>Дял</th>
+              <th>Дог. (1 оферта)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(comp.topAuthorities || []).map((a: any) => (
+              <tr>
+                <td>
+                  <div style="font-weight:600;">
+                    {a.muniSlug
+                      ? <a href={`../obshtina/${a.muniSlug}.html`} style="color:var(--ink);text-decoration:underline;">{a.name} ↗</a>
+                      : a.name}
+                  </div>
+                  {a.eik && <div class="mono" style="font-size:0.73rem;color:var(--ink-muted);">ЕИК: {a.eik}</div>}
+                </td>
+                <td class="mono"><strong>{fmtEur(a.eur)}</strong></td>
+                <td class="mono">{a.sharePct}%</td>
+                <td class="mono">
+                  {a.contracts}
+                  {a.singleOfferCount > 0 ? (
+                    <span style="color:#b91c1c;font-weight:700;"> ({a.singleOfferCount} с 1 оф.)</span>
+                  ) : (
+                    <span style="color:var(--ink-muted);"> (0 с 1 оф.)</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="adfi-panel" style="margin-bottom:0;">
+      <h2 style="margin:0 0 8px;font-family:'Newsreader',Georgia,serif;font-size:1.22rem;">
+        Директни ЗОП приходи по години
+      </h2>
+      <div class="obs-bars">
+        {(comp.yearlySpend || []).map((ys: any) => {
+          const pct = Math.max(4, Math.round((Number(ys.eur || 0) / maxYearEur) * 100));
+          return (
+            <div class="obs-bar-row">
+              <strong>{ys.year}</strong>
+              <div class="obs-bar-track">
+                <div class="obs-bar-fill" style={`width:${pct}%;`}></div>
+              </div>
+              <span style="text-align:right;">{fmtEur(ys.eur)}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:0.76rem;color:var(--ink-muted);">
+        Криптографски печат (SHA-256): <code class="mono">{sha256.slice(0, 18)}…</code><br />
+        Първични източници: ЦАИС ЕОП (CC-BY 4.0) · ТРРЮЛНЦ · КПК · АДФИ.
+      </div>
+    </section>
+  </div>
+
+  <section class="adfi-panel">
+    <h2 style="margin:0 0 6px;font-family:'Newsreader',Georgia,serif;font-size:1.24rem;">
+      Най-големи договори с 1 оферта / ключови договори (с 1-клик ЗДОИ &amp; EPPO сигнал)
+    </h2>
+    <div class="adfi-table-wrap">
+      <table class="adfi-table">
+        <thead>
+          <tr>
+            <th>УИН / Дата</th>
+            <th>Предмет и Възложител</th>
+            <th>Оферти / ЕС</th>
+            <th>Стойност (€)</th>
+            <th>Действие</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(comp.featuredContracts || []).map((ct: any) => (
+            <tr class={ct.bids === 1 ? 'is-prosecutor-row' : ''}>
+              <td class="mono" style="white-space:nowrap;">
+                <strong>{ct.unp || '—'}</strong>
+                <div style="font-size:0.73rem;color:var(--ink-muted);">{ct.date || '—'}</div>
+              </td>
+              <td>
+                <div style="font-weight:600;margin-bottom:3px;">{ct.subject || 'Обществена поръчка'}</div>
+                <div style="font-size:0.77rem;color:var(--ink-muted);">
+                  Възложител:{' '}
+                  {ct.muniSlug
+                    ? <a href={`../obshtina/${ct.muniSlug}.html`} style="font-weight:700;color:var(--ink);">{ct.authority} ↗</a>
+                    : <strong>{ct.authority}</strong>}
+                  {ct.authorityEik ? ` (ЕИК ${ct.authorityEik})` : ''}
+                </div>
+              </td>
+              <td style="white-space:nowrap;">
+                {ct.bids === 1
+                  ? <span class="adfi-badge is-pros">1 ОФЕРТА</span>
+                  : <span class="adfi-badge is-std">{ct.bids ? `${ct.bids} оферти` : 'н.д.'}</span>}
+                {ct.euFunded && <div style="margin-top:4px;"><span class="adfi-badge is-sig">ЕС / EPPO</span></div>}
+              </td>
+              <td class="mono" style="white-space:nowrap;"><strong>{fmtEur(ct.eur)}</strong></td>
+              <td>
+                <button
+                  type="button"
+                  class="adfi-mini-btn is-primary"
+                  data-contract-zdoi="1"
+                  data-muni={ct.authority}
+                  data-muni-eik={ct.authorityEik}
+                  data-unp={ct.unp}
+                  data-contractor={comp.name}
+                  data-contractor-eik={comp.eik}
+                  data-eur-fmt={fmtEur(ct.eur)}
+                  data-date={ct.date}
+                  data-bids={ct.bids != null ? String(ct.bids) : 'н.д.'}
+                  data-eu={ct.euFunded ? '1' : '0'}
+                  data-subject={ct.subject}
+                >
+                  ЗДОИ / Сигнал
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 1-CLICK CONTRACT ZDOI / EPPO MODAL -->
+  <div id="obsZdoiModal" class="adfi-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="obsModalTitle">
+    <div class="adfi-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+        <h3 id="obsModalTitle" style="margin:0;font-family:'Newsreader',Georgia,serif;font-size:1.18rem;">
+          Готово заявление по ЗДОИ и сигнал
+        </h3>
+        <button type="button" id="obsCloseModalBtn" class="adfi-mini-btn">✕ Затвори</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:0.82rem;color:var(--ink-muted);">
+        Подайте документа безплатно през <a href="https://edelivery.egov.bg" target="_blank" rel="noopener noreferrer"><strong>ССЕВ (edelivery.egov.bg)</strong></a> до възложителя и АДФИ (или EPPO при евросредства).
+      </p>
+      <pre id="obsModalPre" class="adfi-modal-pre"></pre>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:flex-end;">
+        <a href="https://edelivery.egov.bg" target="_blank" rel="noopener noreferrer" class="adfi-mini-btn">Отвори ССЕВ ↗</a>
+        <button type="button" id="obsDownloadZdoiBtn" class="adfi-mini-btn">Свали .TXT &darr;</button>
+        <button type="button" id="obsCopyZdoiBtn" class="adfi-mini-btn is-primary">Копирай текста</button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

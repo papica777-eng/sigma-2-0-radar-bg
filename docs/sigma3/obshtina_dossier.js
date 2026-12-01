@@ -61,8 +61,8 @@
       copyLinkBtn.addEventListener('click', function () {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(window.location.href).then(function () {
-            copyLinkBtn.textContent = '✓ Линкът е копиран!';
-            setTimeout(function () { copyLinkBtn.textContent = '🔗 Копирай линк'; }, 2200);
+            copyLinkBtn.textContent = 'Линкът е копиран';
+            setTimeout(function () { copyLinkBtn.textContent = 'Копирай линк'; }, 2200);
           });
         }
       });
