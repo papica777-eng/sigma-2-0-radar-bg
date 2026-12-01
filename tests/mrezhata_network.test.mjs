@@ -192,6 +192,12 @@ describe('Forensic Network Graph v2.0 (Мрежата)', () => {
     assert.ok(engine.includes('computeRadialTargets') && engine.includes('computeStratifiedTargets') && engine.includes('computeMatrixTargets'));
     assert.ok(engine.includes('runShortestPath') && engine.includes('nasvetlo_verifier.wasm'));
 
+    // SEO & Crawlability Guardrails: externalized graph payload (<250 KB HTML) & no non-reciprocal hreflang="en"
+    const htmlBytes = fs.statSync(htmlPath).size;
+    assert.ok(htmlBytes < 250000, `Expected lean mrezhata.html < 250 KB for fast indexing, got ${htmlBytes} bytes`);
+    assert.ok(html.includes('data-src="data/nasvetlo_network_graph.json'), 'mrezhata.html must externalize graph JSON via data-src');
+    assert.ok(!html.includes('hreflang="en"'), 'mrezhata.html must not emit non-reciprocal hreflang="en"');
+
     // Zero deprecated terminology or broken CSS vars
     assert.ok(!html.includes('КПКОНПИ'), 'HTML must NOT contain old КПКОНПИ');
     assert.ok(!html.includes('ЗПКОНПИ'), 'HTML must NOT contain old ЗПКОНПИ');

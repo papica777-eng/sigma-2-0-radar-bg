@@ -4,28 +4,29 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const EXPECTED_FILE_SHA256 = 'b6a49ec4644042f43657c10d413e5d055cb3f1e04b57fa3595565999fdec2bc3';
+const EXPECTED_FILE_SHA256 = '2fd3ed8aa460dcdb68fe659fc67df30234b05151016abe53b9a65ff6c90b12ac';
 
 const FORBIDDEN_REFS = [/20\.Д-72/i, /94-00-322/i, /Вх\.\s*№/i];
 const EXCLUDED_NAMES = [/Велкова-Желева/i, /Росица Велкова/i, /Занева-Димитрова/i, /Поля Занева/i];
 
-test('Track 1: ot-mrak-kam-svetlina.html is optimized under 1.2 MB and external runtime payload is complete & GDPR-clean', () => {
+test('Track 1: ot-mrak-kam-svetlina.html is optimized under 550 KB and external runtime payload is complete & GDPR-clean', () => {
   const htmlPath = path.join(root, 'docs', 'ot-mrak-kam-svetlina.html');
   const payloadPath = path.join(root, 'docs', 'data', 'svetlina_runtime_payload.json');
   const htmlBytes = fs.statSync(htmlPath).size;
-  assert.ok(htmlBytes < 1200000, `Expected slimmed HTML < 1,200,000 bytes, got ${htmlBytes}`);
+  assert.ok(htmlBytes < 550000, `Expected slimmed HTML < 550,000 bytes, got ${htmlBytes}`);
 
   const html = fs.readFileSync(htmlPath, 'utf8');
   assert.match(html, /id="svetWasmVerifierCard"/);
   assert.match(html, /nasvetlo_verifier\.js\?v=20261127c/);
   assert.match(html, /og-svetlina-bg\.png/);
   assert.match(html, /id="svetLoadAllRedBtn"/);
+  assert.match(html, /hreflang="en" href="https:\/\/nasvetlo\.website\/en\/"/);
 
   assert.ok(fs.existsSync(payloadPath), 'docs/data/svetlina_runtime_payload.json must exist');
   const rawPayload = fs.readFileSync(payloadPath, 'utf8');
   const payload = JSON.parse(rawPayload);
-  assert.equal(payload.signalFlags.length, 869, 'Expected all 869 signalFlags in runtime payload');
-  assert.equal(payload.extraRedRows.length, 489, 'Expected 489 extraRedRows (869 - 380 SSR)');
+  assert.equal(payload.signalFlags.length, 1460, 'Expected all 1460 signalFlags in runtime payload');
+  assert.equal(payload.extraRedRows.length, 1410, 'Expected 1410 extraRedRows (1460 - 50 SSR)');
   assert.equal(payload.judicialMap.oblasts.length, 28, 'Expected all 28 NUTS-3 oblasts in judicialMap');
 
   const payloadNoMoney = rawPayload.replace(/"procEur":\d+/g, '"procEur":0');

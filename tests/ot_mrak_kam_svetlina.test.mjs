@@ -47,7 +47,7 @@ test('ot-mrak-kam-svetlina.html has countdown gate, 28-oblast judicial map, 6 ju
   assert.match(html, /Ниво 5 · Многогодишна устойчивост/);
   assert.match(html, /SHA-256 \(\d+ RED snapshot\): [a-f0-9]{64}/);
   const redRowCount = (html.match(/data-nuts3="BG\d{3}"/g) || []).length;
-  assert.ok(redRowCount >= 360, `Expected >= 360 RED flag rows in full register, got ${redRowCount}`);
+  assert.ok(redRowCount >= 45 && redRowCount <= 120, `Expected 45..120 lean SSR RED flag rows in initial HTML, got ${redRowCount}`);
   assert.match(html, /data-svet-open-record="sec-0"/);
   assert.match(html, /презумпцията за невиновност/);
   assert.doesNotMatch(html, /Велкова-Желева/i);

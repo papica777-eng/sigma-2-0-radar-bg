@@ -54,14 +54,7 @@ const CLUSTER_INFO: Record<string, { kicker: string; title: string; desc: string
   },
 };
 
-const graphPayloadJson = JSON.stringify({
-  generatedAtUtc: net.generatedAtUtc,
-  methodologyVersion: net.methodologyVersion,
-  summary: s,
-  clusters,
-  nodes,
-  edges,
-});
+const graphDataUrl = 'data/nasvetlo_network_graph.json?v=20261201a';
 ---
 
 <BaseLayout
@@ -70,7 +63,7 @@ const graphPayloadJson = JSON.stringify({
   asOf={asOf}
   subpage={true}
   canonicalPath="/mrezhata.html"
-  subpageScript="sigma3/mrezhata_engine.js?v=20261128d"
+  subpageScript="sigma3/mrezhata_engine.js?v=20261201a"
   subpageSyncHref="data/nasvetlo_network_graph.json"
   ogImage="https://nasvetlo.website/sigma3/og-mrezhata.jpg"
 >
@@ -880,8 +873,8 @@ const graphPayloadJson = JSON.stringify({
     </div>
   </div>
 
-  <!-- Embedded Zero-Latency Canonical Graph Payload -->
-  <script id="mrezhataGraphPayload" type="application/json" set:html={graphPayloadJson}></script>
+  <!-- Externalized Canonical Graph Payload Descriptor (keeps initial HTML lean for instant FCP & search indexing) -->
+  <script id="mrezhataGraphPayload" type="application/json" data-src={graphDataUrl}>{}</script>
 
   <!-- Interactive Pyramid Canvas Engine -->
   <script is:inline src="sigma3/piramida_engine.js?v=20261129b"></script>

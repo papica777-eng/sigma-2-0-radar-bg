@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://nasvetlo.website/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -13,7 +13,7 @@
   </url>
   <url>
     <loc>https://nasvetlo.website/mrezhata.html</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -23,22 +23,22 @@
   </url>
   <url>
     <loc>https://nasvetlo.website/ot-mrak-kam-svetlina.html</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://nasvetlo.website/sigma3/og-svetlina-bg.png</image:loc>
-      <image:title>NAsvetlo · От мрак към светлина — Одит на 2 234 509 дела в ЕИСС и интерактивен мрежов граф</image:title>
+      <image:title>NAsvetlo · От мрак към светлина — Одит на 3 288 453 дела в ЕИСС и интерактивен мрежов граф</image:title>
     </image:image>
   </url>
   <url>
     <loc>https://nasvetlo.website/en/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
     <image:image>
       <image:loc>https://nasvetlo.website/sigma3/og-en-eppo.png</image:loc>
-      <image:title>NaSvetlo — Bulgaria 4-Year Judicial Allocation &amp; EU Procurement Audit (2023–2026)</image:title>
+      <image:title>NaSvetlo — Bulgaria 6-Year Judicial Allocation &amp; EU Procurement Audit (2021–2026)</image:title>
     </image:image>
   </url>
   <url>

@@ -750,8 +750,8 @@ const signalFlags = allRedFlagsList.map((rf: any) => ({
   basis: rf.basis || '',
 }));
 
-const ssrIdxSet = new Set(allRedFlagsList.slice(0, 370).map((r: any) => r.idx));
-for (const zr of allRedFlagsList.filter((r: any) => r.tier === 'STATUTORY_ZSRS_DUTY').slice(0, 10)) {
+const ssrIdxSet = new Set(allRedFlagsList.slice(0, 45).map((r: any) => r.idx));
+for (const zr of allRedFlagsList.filter((r: any) => r.tier === 'STATUTORY_ZSRS_DUTY').slice(0, 5)) {
   ssrIdxSet.add(zr.idx);
 }
 const ssrRedFlagsList = allRedFlagsList.filter((r: any) => ssrIdxSet.has(r.idx));
@@ -803,7 +803,7 @@ const graphPayloadJson = JSON.stringify({
   datasetSha256:
     datasetSha256 || 'a30faab18bbfa551a3fc8a2389c2f8661115f9b85137e35b5eb0ad41b7a912ca',
   fileSha256: RAW_FILE_SHA256,
-  runtimePayloadUrl: 'data/svetlina_runtime_payload.json?v=20261129a',
+  runtimePayloadUrl: 'data/svetlina_runtime_payload.json?v=20261201a',
   universeMeta: {
     casesFmt: totalCasesFmt,
     judgesFmt: totalJudgesFmt,
@@ -923,6 +923,7 @@ const extraJsonLd = JSON.stringify({
   subpageSyncHref="data/nasvetlo_eiss_audit.json"
   extraJsonLd={extraJsonLd}
   ogImage="https://nasvetlo.website/sigma3/og-svetlina-bg.png"
+  enAlternateUrl="https://nasvetlo.website/en/"
 >
   <!-- COUNTDOWN VAULT & HERO (JUDICIAL-FIRST NARRATIVE) -->
   <section

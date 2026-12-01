@@ -265,13 +265,38 @@
     var container = document.getElementById('canvasContainer');
     if (!payloadEl || !canvas || !container) return;
 
-    var rawData;
+    var inlineData = null;
     try {
-      rawData = JSON.parse(payloadEl.textContent || '{}');
+      var parsed = JSON.parse(payloadEl.textContent || '{}');
+      if (parsed && Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
+        inlineData = parsed;
+      }
     } catch (e) {
+      inlineData = null;
+    }
+
+    if (inlineData) {
+      initGraph(inlineData, canvas, container);
       return;
     }
 
+    var dataUrl = payloadEl.getAttribute('data-src') || 'data/nasvetlo_network_graph.json';
+    fetch(dataUrl)
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+      })
+      .then(function (fetchedData) {
+        if (fetchedData && Array.isArray(fetchedData.nodes)) {
+          initGraph(fetchedData, canvas, container);
+        }
+      })
+      .catch(function (err) {
+        if (window.console && console.error) console.error('NAsvetlo mrezhata load error:', err);
+      });
+  }
+
+  function initGraph(rawData, canvas, container) {
     var summary = rawData.summary || {};
     var rawNodes = rawData.nodes || [];
     var rawEdges = rawData.edges || [];
