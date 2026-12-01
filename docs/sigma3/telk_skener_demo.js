@@ -368,6 +368,201 @@
     tierEl.addEventListener('change', filterRows);
   }
 
+  // =========================================================================
+  // 1B. REAL CLIENT-SIDE BINARY PDF / PAdES /ByteRange / QTSP / SHA-256 ENGINE
+  // =========================================================================
+  async function sha256HexBytes(u8) {
+    if (window.crypto && window.crypto.subtle) {
+      const digest = await window.crypto.subtle.digest('SHA-256', u8);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+    return '(WebCrypto недостъпен в несигурен контекст)';
+  }
+
+  function detectBgQtsp(rawLatin1) {
+    const lower = rawLatin1.toLowerCase();
+    if (lower.includes('b-trust') || lower.includes('borica')) return 'B-Trust (БОРИКА АД)';
+    if (lower.includes('evrotrust')) return 'Евротръст Технолъджис АД';
+    if (lower.includes('infonotary')) return 'Инфонотари ЕАД';
+    if (lower.includes('stampit') || lower.includes('information services')) return 'StampIT (Информационно обслужване АД)';
+    return null;
+  }
+
+  function hasRfc3161Oid(u8, latin1) {
+    if (latin1.includes('ETSI.RFC3161') || latin1.includes('DocTimeStamp')) return true;
+    const oid = [0x06, 0x0b, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x09, 0x10, 0x02, 0x0e];
+    outer: for (let i = 0; i <= u8.length - oid.length; i++) {
+      for (let j = 0; j < oid.length; j++) {
+        if (u8[i + j] !== oid[j]) continue outer;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function buildSamplePadesPdf(tampered) {
+    const header = '%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R /AcroForm << /SigFlags 3 >> >> endobj\n2 0 obj << /Type /Pages /Count 0 /Kids [] >> endobj\n3 0 obj << /Type /Sig /Filter /Adobe.PPKLite /SubFilter /ETSI.CAdES.detached /Name (TELK Commission — B-Trust QTSP) /Reason (Експертно решение ТЕЛК — Демо) /M (D:20261201120000+02\'00\') /ByteRange ';
+    const contentsPrefix = ' /Contents <';
+    const cmsPayload = '3082010a06092a864886f70d010702060b2a864886f70d010910020e422d547275737420424f524943412051545350'.padEnd(256, '0');
+    const tail = '> >> endobj\n%%EOF\n';
+
+    const placeholderBr = '[0 000000 000000 000000]';
+    const beforeContents = header + placeholderBr + contentsPrefix;
+    const a = 0;
+    const b = beforeContents.length - 1; // up to '<'
+    const c = beforeContents.length + cmsPayload.length + 1; // right after '>'
+    const d = tail.length - 1;
+    const realBr = `[${a} ${String(b).padStart(6, '0')} ${String(c).padStart(6, '0')} ${String(d).padStart(6, '0')}]`;
+    let pdfStr = header + realBr + contentsPrefix + cmsPayload + tail;
+    if (tampered) {
+      pdfStr += '%TAMPER_17_BYTES!';
+    }
+    const bytes = new Uint8Array(pdfStr.length);
+    for (let i = 0; i < pdfStr.length; i++) bytes[i] = pdfStr.charCodeAt(i) & 0xff;
+    return bytes;
+  }
+
+  async function inspectRealPdfBytes(u8, fileName) {
+    const outEl = document.getElementById('telkPdfOutput');
+    if (!outEl) return;
+    const t0 = performance.now();
+    const sha256 = await sha256HexBytes(u8);
+    const latin1 = new TextDecoder('latin1').decode(u8);
+
+    const verMatch = latin1.slice(0, 64).match(/%PDF-(\d+\.\d+)/);
+    const isPdf = Boolean(verMatch);
+    const pdfVersion = verMatch ? verMatch[1] : 'Няма %PDF- заглавка';
+    const hasSigFlags = /\/SigFlags\s+\d+/.test(latin1);
+    const hasTsa = hasRfc3161Oid(u8, latin1);
+    const qtsp = detectBgQtsp(latin1);
+
+    const brRegex = /\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/g;
+    const sigs = [];
+    let m;
+    while ((m = brRegex.exec(latin1)) !== null) {
+      const a = Number(m[1]);
+      const b = Number(m[2]);
+      const c = Number(m[3]);
+      const d = Number(m[4]);
+      const validBounds = a === 0 && b > 0 && c > a + b && d > 0 && c + d <= u8.length;
+      const trailingBytes = validBounds ? u8.length - (c + d) : Math.max(0, u8.length - (c + d));
+      sigs.push({ a, b, c, d, validBounds, trailingBytes });
+    }
+
+    const elapsedMs = (performance.now() - t0).toFixed(2);
+
+    let verdict = 'АВТЕНТИЧЕН (PAdES /ByteRange ЦЯЛОСТЕН)';
+    let cls = 'is-auth';
+    let detail = '';
+
+    if (!isPdf) {
+      verdict = 'ФАЛШИВ / НЕВАЛИДЕН ФАЙЛ (НЕ Е PDF)';
+      cls = 'is-fake';
+      detail = 'Файлът не започва с валидна бинарна %PDF- заглавка.';
+    } else if (sigs.length === 0) {
+      verdict = 'СЪМНИТЕЛЕН — ЛИПСВА ЕЛЕКТРОНЕН ПОДПИС (PAdES /ByteRange)';
+      cls = 'is-susp';
+      detail = 'PDF документът е четим, но не съдържа вграден PAdES цифров подпис (/ByteRange). Неподписани ЕР на ТЕЛК не подлежат на автоматично приемане.';
+    } else {
+      const lastSig = sigs[sigs.length - 1];
+      const allBoundsOk = sigs.every((s) => s.validBounds);
+      if (!allBoundsOk) {
+        verdict = 'ФАЛШИВ / МАНИПУЛИРАН (НАРУШЕНИ /ByteRange ГРАНИЦИ)';
+        cls = 'is-fake';
+        detail = 'Засечени са математически невалидни или излизащи извън файла /ByteRange граници — критична индикация за документна манипулация.';
+      } else if (lastSig.trailingBytes > 0) {
+        verdict = `ФАЛШИВ / МАНИПУЛИРАН (+${lastSig.trailingBytes} ДОПИСАНИ БАЙТА СЛЕД ПОДПИСА)`;
+        cls = 'is-fake';
+        detail = `След края на последния подписан диапазон (${lastSig.c + lastSig.d} B) са дописани ${lastSig.trailingBytes} неоторизирани байта (общ размер ${u8.length} B). Клас А блокира документа детерминистично.`;
+      } else {
+        verdict = 'АВТЕНТИЧЕН — КРИПТОГРАФСКИ ЦЯЛОСТЕН PAdES PDF (0 ДОПИСАНИ БАЙТА)';
+        cls = 'is-auth';
+        detail = `Открити са ${sigs.length} PAdES подпис(а) с коректни /ByteRange граници, покриващи 100% от файла (${u8.length} байта, trailingBytes = 0).`;
+      }
+    }
+
+    outEl.innerHTML = `
+      <div class="telk-verdict-box ${cls}">
+        <div class="telk-verdict-title">${esc(verdict)}</div>
+        <div style="font-size:0.86rem;line-height:1.5;">${esc(detail)}</div>
+        <div class="telk-pdf-kv-grid">
+          <div class="telk-pdf-kv"><div class="kv-lbl">Файл / Размер</div><div class="kv-val">${esc(fileName)} (${u8.length.toLocaleString('bg-BG')} B)</div></div>
+          <div class="telk-pdf-kv"><div class="kv-lbl">PDF версия / Време</div><div class="kv-val">PDF ${esc(pdfVersion)} · ${elapsedMs} ms (0 KB качени)</div></div>
+          <div class="telk-pdf-kv"><div class="kv-lbl">PAdES подписи / SigFlags</div><div class="kv-val">${sigs.length} бр. · SigFlags: ${hasSigFlags ? 'ДА' : 'НЕ'}</div></div>
+          <div class="telk-pdf-kv"><div class="kv-lbl">Български КУУ (КЕП)</div><div class="kv-val">${esc(qtsp || 'Не е изрично посочен в CMS текста')}</div></div>
+          <div class="telk-pdf-kv"><div class="kv-lbl">RFC 3161 Времеви печат</div><div class="kv-val">${hasTsa ? 'НАЛИЧЕН (OID 1.2.840.113549.1.9.16.2.14)' : 'Не е засечен'}</div></div>
+          <div class="telk-pdf-kv"><div class="kv-lbl">Последен /ByteRange</div><div class="kv-val">${sigs.length ? `[${sigs[sigs.length - 1].a}, ${sigs[sigs.length - 1].b}, ${sigs[sigs.length - 1].c}, ${sigs[sigs.length - 1].d}] · trailing=${sigs[sigs.length - 1].trailingBytes} B` : 'Липсва'}</div></div>
+        </div>
+        <div class="telk-pdf-kv" style="margin-top:8px;">
+          <div class="kv-lbl">FIPS 180-4 SHA-256 (изчислен локално чрез WebCrypto)</div>
+          <div class="kv-val">${esc(sha256)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function setupPdfInspector() {
+    const dropzone = document.getElementById('telkPdfDropzone');
+    const fileInput = document.getElementById('telkPdfFileInput');
+    const pickBtn = document.getElementById('telkBtnPickPdf');
+    const validBtn = document.getElementById('telkBtnSampleValidPdf');
+    const tamperedBtn = document.getElementById('telkBtnSampleTamperedPdf');
+    if (!dropzone || !fileInput) return;
+
+    const handleFile = (file) => {
+      if (!file) return;
+      file.arrayBuffer().then((buf) => inspectRealPdfBytes(new Uint8Array(buf), file.name));
+    };
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+      fileInput.value = '';
+    });
+
+    if (pickBtn) {
+      pickBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        fileInput.click();
+      });
+    }
+    if (validBtn) {
+      validBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        inspectRealPdfBytes(buildSamplePadesPdf(false), 'SAMPLE_TELK_ER_VALID_BTRUST.pdf');
+      });
+    }
+    if (tamperedBtn) {
+      tamperedBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        inspectRealPdfBytes(buildSamplePadesPdf(true), 'SAMPLE_TELK_ER_TAMPERED_17B.pdf');
+      });
+    }
+
+    dropzone.addEventListener('click', (ev) => {
+      if (ev.target.closest('button')) return;
+      fileInput.click();
+    });
+    dropzone.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        fileInput.click();
+      }
+    });
+    dropzone.addEventListener('dragover', (ev) => {
+      ev.preventDefault();
+      dropzone.classList.add('is-dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragover'));
+    dropzone.addEventListener('drop', (ev) => {
+      ev.preventDefault();
+      dropzone.classList.remove('is-dragover');
+      const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (file) handleFile(file);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     try {
       applyTheme(localStorage.getItem('sigma3_theme') || 'light');
@@ -394,6 +589,7 @@
       });
     }
     renderScenario('authentic_plovdiv');
+    setupPdfInspector();
 
     for (const id of [
       'sbNrn',

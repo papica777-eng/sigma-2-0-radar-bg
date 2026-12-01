@@ -337,3 +337,71 @@
     border-left-color: var(--crimson);
   }
 }
+
+.telk-pdf-dropzone {
+  border: 2px dashed rgba(15, 118, 110, 0.42);
+  border-radius: 12px;
+  padding: 20px 18px;
+  text-align: center;
+  background: rgba(15, 118, 110, 0.04);
+  transition: border-color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible,
+  &.is-dragover {
+    border-color: var(--teal);
+    background: rgba(15, 118, 110, 0.1);
+    outline: none;
+  }
+}
+
+.telk-pdf-dropzone-title {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.telk-pdf-dropzone-sub {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  margin-bottom: 12px;
+}
+
+.telk-pdf-sample-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.telk-pdf-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.telk-pdf-kv {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  font-size: 0.79rem;
+
+  .kv-lbl {
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .kv-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    color: var(--ink);
+    word-break: break-all;
+    margin-top: 2px;
+  }
+}

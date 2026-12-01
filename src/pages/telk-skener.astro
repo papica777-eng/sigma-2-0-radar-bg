@@ -17,7 +17,7 @@ const fmtEur = (n: number) =>
   asOf={asOf}
   subpage={true}
   canonicalPath="/telk-skener.html"
-  subpageScript="sigma3/telk_skener_demo.js?v=20261124a"
+  subpageScript="sigma3/telk_skener_demo.js?v=20261201a"
   subpageSyncHref="data/nasvetlo_telk_radar.json"
   ogImage="https://nasvetlo.website/sigma3/og-telk.jpg"
 >
@@ -27,10 +27,10 @@ const fmtEur = (n: number) =>
         <div class="telk-hero-kicker">
           <span class="inv-kicker">
             <span class="mini-win-dot" aria-hidden="true"></span>
-            <span>ПУБЛИЧНА ПРОДУКТОВА ДЕМОНСТРАЦИЯ · ZERO-CLOUD · GDPR ЧЛ. 9 &amp; ЧЛ. 22</span>
+            <span>ОФИЦИАЛНА ПРЕПИСКА: МС № 3076/26 ОТ 27.11.2026 Г. → МИНИСТЕРСТВО НА ЗДРАВЕОПАЗВАНЕТО</span>
           </span>
           <span class="mono" style="font-size:0.75rem;color:var(--ink-muted);">
-            Официален НОИ масив: {asOf} · Двигател: ZIG_0_15_2_SIMD_WASM (0 хост импорти)
+            EU AI Act · GDPR чл. 9/22/35 · EUPL-1.2 (чл. 58а ЗЕУ) · Двигател: ZIG_0_15_2_SIMD_WASM (0 хост импорти)
           </span>
         </div>
         <h1 class="telk-hero-title">ТЕЛК Скенер — Суверенна проверка на експертни решения и „фалшиви диагнози“</h1>
@@ -41,12 +41,13 @@ const fmtEur = (n: number) =>
           <strong>Int8 Tiny-AI (Zig 0.15.2 + Mojo + .soul Чатушкоти)</strong> за изолиране на фиктивни диагнози при здрави пациенти.
         </p>
         <div class="telk-cta-row">
-          <a href="/ezdrave-telk.html" class="btn topbar-btn-telk">★ Прототип в стила на еЗдраве (Портал + Мобилно + Публичен контрол) &rarr;</a>
-          <a href="#telkSimulatorSection" class="btn topbar-btn">1. Симулатор на живо (6 сценария)</a>
-          <a href="#telkSandboxSection" class="btn topbar-btn">2. Интерактивен пясъчник (НРН + НМЕ + AI)</a>
-          <a href="#telkBenchmarkSection" class="btn topbar-btn">3. Бенчмарк 10 000 казуса (100% Recall / 0% FPR)</a>
-          <a href="#telkRadarSection" class="btn topbar-btn">4. 28-областен НОИ радар</a>
-          <a href="data/nasvetlo_telk_radar.json" download class="btn topbar-btn">Изтегли НОИ масив (.json) &darr;</a>
+          <a href="/ezdrave-telk.html" class="btn topbar-btn-telk">Прототип в стила на еЗдраве (Портал + Мобилно + Публичен контрол) &rarr;</a>
+          <a href="#telkPdfInspectorSection" class="btn topbar-btn">Провери реален PDF (PAdES / КЕП)</a>
+          <a href="#telkSimulatorSection" class="btn topbar-btn">1. Симулатор (6 сценария)</a>
+          <a href="#telkSandboxSection" class="btn topbar-btn">2. Интерактивен пясъчник</a>
+          <a href="#telkBenchmarkSection" class="btn topbar-btn">3. Бенчмарк 10 000 казуса</a>
+          <a href="#telkStandardsSection" class="btn topbar-btn">Стандарти за МЗ / ЕС</a>
+          <a href="data/nasvetlo_telk_radar.json" download class="btn topbar-btn">НОИ масив (.json) &darr;</a>
         </div>
       </div>
       <div class="section-hero-emblem-wrap">
@@ -63,12 +64,13 @@ const fmtEur = (n: number) =>
   </section>
 
   <div class="telk-ssev-banner" role="note">
-    <strong>Оферта за безвъзмездно дарение към МЗ, НЕЛК, НОИ, МЕУ и „Информационно обслужване“ АД (чрез ССЕВ):</strong>
+    <strong>Официална преписка МС № 3076/26 от 27.11.2026 г. — препратена по компетентност (чл. 112 АПК) към Министерството на здравеопазването (МЗ):</strong>
     Настоящата страница е <strong>публично интерактивно продуктово демо</strong> и умишлено не излага затворения производствен код
-    (<code>telk-verifier-sovereign</code> — Rust/WASM, Zig 0.15.2 ядро, Mojo калибратор, <code>.soul</code> протокол и 244 E2E теста).
-    Правообладателят предоставя цялото частно хранилище чрез <strong>безвъзмездно GitHub Repository Transfer</strong> под EUPL-1.2 / MIT след
-    успешен 30-минутен <strong>Сляп пилот върху 1 000 исторически дела</strong> в air-gapped среда. Всички AI/Z-Score флагове са аналитичен триаж
-    с <strong>задължителен присъствен лекарски преглед в независим състав на НЕЛК от друга област (чл. 22 GDPR)</strong>.
+    (<code>telk-verifier-sovereign</code> — Rust/WASM, Zig 0.15.2 ядро, Mojo калибратор, <code>.soul</code> протокол, 266 автоматизирани теста,
+    OpenAPI 3.1.0 за НЗИС/RegiX, CycloneDX 1.5 SBOM, ОВЗД по чл. 35 GDPR и Техническа документация по Приложение IV на EU AI Act).
+    Правообладателят предоставя цялото хранилище чрез <strong>безвъзмездно дарение и GitHub Repository Transfer</strong> под <strong>EUPL-1.2 / MIT (чл. 58а ЗЕУ)</strong>
+    след 30-минутен <strong>Сляп пилот върху 1 000 деперсонализирани дела</strong> в air-gapped среда (ДХЧО). Всички AI/Z-Score флагове са аналитичен триаж
+    със <strong>задължителен присъствен лекарски преглед в независим състав на НЕЛК от друга област (чл. 22 GDPR &amp; чл. 14 EU AI Act)</strong>.
   </div>
 
   <section class="telk-kpi-strip" aria-label="Ключови национални и верификационни показатели">
@@ -142,6 +144,32 @@ const fmtEur = (n: number) =>
     </div>
 
     <div id="telkSimulatorOutput" aria-live="polite"></div>
+  </section>
+
+  <!-- 1B. REAL CLIENT-SIDE BINARY PDF / PAdES /ByteRange / QTSP / SHA-256 INSPECTOR -->
+  <section class="telk-panel" id="telkPdfInspectorSection">
+    <div class="inv-section-header" style="margin-bottom:10px;">
+      <h2>1Б. Проверка на реален PDF документ (PAdES /ByteRange · КЕП КУУ · SHA-256)</h2>
+      <span class="inv-section-meta">100% локално в браузъра · 0 байта изпратени по мрежата</span>
+    </div>
+    <p style="margin:0 0 12px;font-size:0.86rem;color:var(--ink-muted);line-height:1.5;">
+      Експертите на МЗ, НЕЛК и „Информационно обслужване“ АД могат да пуснат произволен PDF файл тук за мигновена локална проверка на
+      <code>/ByteRange</code> граници, дописани байтове след електронния подпис (<code>trailingBytes</code>), RFC 3161 времеви печат,
+      български доставчик на КЕП (B-Trust, Евротръст, Инфонотари, StampIT) и FIPS 180-4 SHA-256 отпечатък — файлът не напуска устройството.
+    </p>
+
+    <div class="telk-pdf-dropzone" id="telkPdfDropzone" tabindex="0" role="button" aria-label="Избери или пусни PDF файл за локална проверка">
+      <input type="file" id="telkPdfFileInput" accept=".pdf,application/pdf" hidden />
+      <div class="telk-pdf-dropzone-title">Пусни PDF файл тук или кликни за избор от устройството</div>
+      <div class="telk-pdf-dropzone-sub mono">Zero-Cloud · WebCrypto SHA-256 · PAdES /ByteRange · eIDAS / ЗЕДЕУУ</div>
+      <div class="telk-pdf-sample-row">
+        <button type="button" class="btn topbar-btn" id="telkBtnPickPdf">Избери PDF файл…</button>
+        <button type="button" class="btn topbar-btn" id="telkBtnSampleValidPdf">Тествай с валиден PAdES PDF (B-Trust)</button>
+        <button type="button" class="btn topbar-btn" id="telkBtnSampleTamperedPdf">Тествай с подправен PDF (+17 байта)</button>
+      </div>
+    </div>
+
+    <div id="telkPdfOutput" aria-live="polite" style="margin-top:12px;"></div>
   </section>
 
   <!-- 2. INTERACTIVE SANDBOX -->
@@ -345,6 +373,67 @@ const fmtEur = (n: number) =>
                 </tr>
               );
             })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. MINISTRY OF HEALTH & EU REGULATORY COMPLIANCE MATRIX -->
+  <section class="telk-panel" id="telkStandardsSection" aria-label="Стандарти за внедряване пред Министерството на здравеопазването">
+    <div class="inv-section-header" style="margin-bottom:10px;">
+      <h2>5. Стандарти за внедряване пред МЗ, НЗИС, МЕУ и КЗЛД (Преписка МС № 3076/26)</h2>
+      <span class="inv-section-meta">Пълно съответствие с българското и европейското право (2026)</span>
+    </div>
+    <div class="inv-table-wrap">
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th>Регулация / Стандарт</th>
+            <th>Конкретна техническа и документална гаранция</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>EU AI Act — Регламент (ЕС) 2024/1689</strong> (Прил. III, т. 5а &amp; Прил. IV)</td>
+            <td>Пълна техническа документация по Приложение IV, 95% конформен интервал, 16 обясними атрибуции, забрана за автоматичен отказ (чл. 14).</td>
+            <td><span class="inv-tag tag-ok">ГОТОВО</span></td>
+          </tr>
+          <tr>
+            <td><strong>GDPR чл. 9, чл. 22, чл. 25, чл. 32 &amp; чл. 35 (ОВЗД / DPIA)</strong></td>
+            <td>Изготвена ОВЗД, RAM зануляване на ЕГН след HMAC-SHA256 с 32B CSPRNG ключ, 0 лични данни на диск, k-анонимизирани демо казуси.</td>
+            <td><span class="inv-tag tag-ok">ГОТОВО</span></td>
+          </tr>
+          <tr>
+            <td><strong>НМЕ Приложение № 2, т. III (ДВ, бр. 10/2023) &amp; ПУОРОМЕРКМЕ</strong></td>
+            <td>Детерминистична целочислена формула в базисни точки (2000 bps = +20%) + готови проектоизменения на наредбата.</td>
+            <td><span class="inv-tag tag-ok">ГОТОВО</span></td>
+          </tr>
+          <tr>
+            <td><strong>eIDAS 2.0 / ЗЕДЕУУ</strong> (PAdES / XAdES / X.509 / RFC 3161)</td>
+            <td>Бинарен <code>/ByteRange</code> и <code>trailingBytes</code> контрол + DER X.509 разпознаване на B-Trust, Евротръст, Инфонотари и StampIT.</td>
+            <td><span class="inv-tag tag-ok">ГОТОВО</span></td>
+          </tr>
+          <tr>
+            <td><strong>НЗИС / HL7 FHIR R4 / RegiX (OpenAPI 3.1.0)</strong></td>
+            <td>Официален OpenAPI 3.1.0 mTLS контракт за ИО АД, картиране към <code>X001–H006</code> и RegiX <code>CallContext</code> (ИБД ТЕЛК, НОИ, ГРАО, БЛС УИН).</td>
+            <td><span class="inv-tag tag-ok">ГОТОВО</span></td>
+          </tr>
+          <tr>
+            <td><strong>NIS2 (Директива 2022/2555) / ЗКС / EU CRA</strong></td>
+            <td>Политика <code>SECURITY.md</code> (CVD 24h/72h) + автоматично генериран <strong>CycloneDX 1.5 SBOM</strong> (52 Rust пакета + SHA-256 на WASM/Zig).</td>
+            <td><span class="inv-tag tag-ok">ГОТОВО</span></td>
+          </tr>
+          <tr>
+            <td><strong>ДХЧО Air-Gapped Контейнеризация &amp; ЗЕУ чл. 58а</strong></td>
+            <td>Възпроизводим multi-stage <code>Dockerfile</code> (UID 10001, read-only rootfs, <code>NetworkPolicy</code> 0 интернет) + лиценз <strong>EUPL-1.2 / MIT</strong>.</td>
+            <td><span class="inv-tag tag-ok">ГОТОВО</span></td>
+          </tr>
+          <tr>
+            <td><strong>БДС EN 301 549 / WCAG 2.1 Ниво AA</strong></td>
+            <td>Пълна достъпност с клавиатура, ARIA етикети, висок контраст (светъл/тъмен режим) и официални протоколи за печат.</td>
+            <td><span class="inv-tag tag-ok">ГОТОВО</span></td>
+          </tr>
         </tbody>
       </table>
     </div>

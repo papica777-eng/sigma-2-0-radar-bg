@@ -51,7 +51,7 @@ for (const slug of ['pomorie', 'sofiya-stolichna', 'burgas', 'isperih']) {
   const p = path.join(obsDir, `${slug}.html`);
   assert.ok(fs.existsSync(p), `Missing docs/obshtina/${slug}.html`);
   const html = fs.readFileSync(p, 'utf8');
-  assert.ok(html.includes('../sigma3/styles.css?v=20261201c'), `${slug}: missing ../ stylesheet prefix`);
+  assert.match(html, /\.\.\/sigma3\/styles\.css\?v=2026\d+[a-z]/, `${slug}: missing ../ stylesheet prefix`);
   assert.ok(html.includes('../sigma3/obshtina_dossier.js'), `${slug}: missing ../ dossier JS prefix`);
   assert.ok(html.includes('../adfi-prokuratura.html?muni='), `${slug}: missing prefilled signal link`);
   assert.ok(html.includes('BreadcrumbList'), `${slug}: missing BreadcrumbList JSON-LD`);
