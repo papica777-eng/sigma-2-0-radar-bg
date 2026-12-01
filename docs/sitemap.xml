@@ -845,4 +845,10 @@
   <url><loc>https://nasvetlo.website/firma/206321538.html</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.70</priority></url>
   <url><loc>https://nasvetlo.website/firma/202596960.html</loc><lastmod>2026-12-01</lastmod><changefreq>weekly</changefreq><priority>0.70</priority></url>
   <!-- FIRMI_500_END -->
+  <url>
+    <loc>https://nasvetlo.website/dariteli-vlast.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
 </urlset>

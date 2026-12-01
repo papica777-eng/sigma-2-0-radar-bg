@@ -16,6 +16,7 @@ const ALL_URLS = [
   'https://nasvetlo.website/adfi-prokuratura.html',
   'https://nasvetlo.website/obshtini.html',
   'https://nasvetlo.website/firmi.html',
+  'https://nasvetlo.website/dariteli-vlast.html',
   'https://nasvetlo.website/en/',
   'https://nasvetlo.website/razsledvaniya.html',
   'https://nasvetlo.website/telk-skener.html',

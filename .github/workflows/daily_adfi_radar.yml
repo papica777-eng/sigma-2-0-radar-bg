@@ -1,0 +1,68 @@
+name: Daily ADFI Prosecutor Radar & RSS Sync
+
+on:
+  schedule:
+    # Mon-Fri at 06:30 UTC (08:30 EET / 09:30 EEST Bulgaria)
+    - cron: '30 6 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-adfi-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Fetch live ADFI Prosecutor reports
+        run: python scripts/sync_adfi_prosecutor_radar.py
+
+      - name: Check if ADFI dataset changed
+        id: diff
+        run: |
+          if git diff --quiet docs/data/nasvetlo_adfi_prosecutor.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Regenerate RSS feed
+        if: steps.diff.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: python scripts/sync_rss_and_alerts.py
+
+      - name: Install dependencies & build static site
+        if: steps.diff.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          npm ci
+          npm run build
+          node tests/test_adfi_and_signal_worker.mjs
+          node tests/test_obshtini_265.mjs
+          node tests/test_firmi_500_and_rss.mjs
+
+      - name: Commit and push updated ADFI Radar
+        if: steps.diff.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "nasvetlo-bot"
+          git config user.email "bot@nasvetlo.website"
+          git add docs/data/nasvetlo_adfi_prosecutor.json docs/adfi-prokuratura.html docs/feed.xml docs/index.html docs/obshtini.html docs/firmi.html docs/dariteli-vlast.html
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(adfi-radar): automated live ADFI Prosecutor & RSS sync"
+            git push
+          fi
+
+      - name: Ping IndexNow
+        if: steps.diff.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: npm run radar:ping
