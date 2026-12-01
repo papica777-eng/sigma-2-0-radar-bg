@@ -14,11 +14,30 @@ assert.equal(idx.municipalities.length, 265, 'Must have all 265 Bulgarian munici
 assert.equal(idx.regions.length, 28, 'Must cover all 28 regions');
 assert.match(idx.sha256, /^[0-9a-f]{64}$/);
 
-// 2. Verify hub page docs/obshtini.html
-const hubHtml = fs.readFileSync(path.join(ROOT, 'docs', 'obshtini.html'), 'utf8');
+// 2. Verify hub page docs/obshtini.html + 265-municipality interactive SVG map
+const hubPath = path.join(ROOT, 'docs', 'obshtini.html');
+const hubHtml = fs.readFileSync(hubPath, 'utf8');
+assert.ok(fs.statSync(hubPath).size < 110000, 'Hub obshtini.html must stay lean (<110 KB) for fast Google indexing');
 assert.ok(hubHtml.includes('obshtini_index.js'), 'Hub must load obshtini_index.js');
+assert.ok(hubHtml.includes('id="obsMapSection"'), 'Hub must include interactive map section');
+assert.ok(hubHtml.includes('id="obsMapSvgHost"'), 'Hub must include SVG map container');
+assert.ok(hubHtml.includes('id="obsMapInspector"'), 'Hub must include map side inspector');
 assert.ok(hubHtml.includes('obshtina/pomorie.html'), 'Hub must link to Pomorie');
 assert.ok(hubHtml.includes('obshtina/sofiya-stolichna.html'), 'Hub must link to Sofia');
+
+// 2b. Verify bg_municipalities_265_map.json exact 265/265 bijection & 28 oblasts
+const mapPath = path.join(ROOT, 'docs', 'data', 'bg_municipalities_265_map.json');
+assert.ok(fs.existsSync(mapPath), 'bg_municipalities_265_map.json must exist');
+const mapJson = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
+assert.equal(mapJson.municipalities.length, 265, 'Map JSON must have all 265 municipality polygons');
+assert.equal(mapJson.oblasts.length, 28, 'Map JSON must have all 28 oblast overlay borders');
+const mapSlugs = new Set(mapJson.municipalities.map((m) => m.slug));
+for (const m of idx.municipalities) {
+  assert.ok(mapSlugs.has(m.slug), `Map JSON missing municipality slug: ${m.slug}`);
+}
+for (const gm of mapJson.municipalities) {
+  assert.ok(typeof gm.d === 'string' && gm.d.startsWith('M') && gm.d.endsWith('Z'), `Invalid SVG path for ${gm.slug}`);
+}
 
 // 3. Verify all 265 static HTML files exist in docs/obshtina/
 const obsDir = path.join(ROOT, 'docs', 'obshtina');
@@ -27,11 +46,12 @@ assert.equal(htmlFiles.length, 265, `Expected 265 HTML files in docs/obshtina, g
 
 // 4. Verify nested assetPrefix ('../'), legal wording, typography, and zero AI emojis
 const AI_EMOJI_RE = /[🏛🏢🛡⚖🔗🖨🚨👤🗳⚠🔴🇪🇺]/u;
+assert.ok(!AI_EMOJI_RE.test(hubHtml), 'obshtini.html must have zero AI emojis');
 for (const slug of ['pomorie', 'sofiya-stolichna', 'burgas', 'isperih']) {
   const p = path.join(obsDir, `${slug}.html`);
   assert.ok(fs.existsSync(p), `Missing docs/obshtina/${slug}.html`);
   const html = fs.readFileSync(p, 'utf8');
-  assert.ok(html.includes('../sigma3/styles.css?v=20261201b'), `${slug}: missing ../ stylesheet prefix`);
+  assert.ok(html.includes('../sigma3/styles.css?v=20261201c'), `${slug}: missing ../ stylesheet prefix`);
   assert.ok(html.includes('../sigma3/obshtina_dossier.js'), `${slug}: missing ../ dossier JS prefix`);
   assert.ok(html.includes('../adfi-prokuratura.html?muni='), `${slug}: missing prefilled signal link`);
   assert.ok(html.includes('BreadcrumbList'), `${slug}: missing BreadcrumbList JSON-LD`);

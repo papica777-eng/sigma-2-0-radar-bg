@@ -27,7 +27,7 @@ assert.equal(htmlFiles.length, 500, `Expected 500 HTML files in docs/firma, got 
 // 4. Verify key spotlight company dossiers & ../ asset prefix
 for (const eik of ['131147421', '206247340']) {
   const html = fs.readFileSync(path.join(firmaDir, `${eik}.html`), 'utf8');
-  assert.ok(html.includes('../sigma3/styles.css?v=20261201b'), `${eik}: missing ../ CSS prefix`);
+  assert.ok(html.includes('../sigma3/styles.css?v=20261201c'), `${eik}: missing ../ CSS prefix`);
   assert.ok(html.includes('../sigma3/obshtina_dossier.js'), `${eik}: missing ../ dossier JS`);
   assert.ok(html.includes('ДИД3-ВР-19-[1]'), `${eik}: missing ADFI Kozloduy spotlight`);
   assert.ok(html.includes('BreadcrumbList'), `${eik}: missing JSON-LD`);

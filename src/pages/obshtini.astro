@@ -37,7 +37,7 @@ const single50Count = munis.filter((m) => Number(m.singleOfferValuePct) >= 50).l
   asOf={asOf}
   subpage={true}
   canonicalPath="/obshtini.html"
-  subpageScript="sigma3/obshtini_index.js?v=20261201a"
+  subpageScript="sigma3/obshtini_index.js?v=20261201b"
   subpageSyncHref="data/nasvetlo_obshtini_index.json"
 >
   <section class="obs-hero" id="top">
@@ -95,6 +95,70 @@ const single50Count = munis.filter((m) => Number(m.singleOfferValuePct) >= 50).l
       <div class="adfi-kpi-num">{fmtInt(sum.municipalitiesWithAdfiProsecutor)} общини</div>
       <div class="adfi-kpi-lbl">С доклад „АДФИ → Прокуратура“</div>
       <div class="adfi-kpi-sub">чл. 5, ал. 1, т. 5 ЗДФИ · {single50Count} с ≥50% 1-оферта</div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE BULGARIA 265 MUNICIPALITIES VECTOR MAP -->
+  <section class="adfi-panel obs-map-section" id="obsMapSection" aria-label="Интерактивна карта на всички 265 общини в България">
+    <div class="obs-map-head">
+      <div>
+        <h2 style="margin:0;font-family:'Newsreader',Georgia,serif;font-size:1.34rem;">
+          Интерактивна карта на всички 265 общини в България
+        </h2>
+        <p style="margin:4px 0 0;font-size:0.84rem;color:var(--ink-muted);">
+          Натисни върху всяка община за мигновен преглед (или двоен клик за директно отваряне на досието). Избери област от менюто горе за приближаване.
+        </p>
+      </div>
+      <span id="obsMapScopeBadge" class="mono obs-map-scope-badge">Цяла България · 265 общини</span>
+    </div>
+
+    <div class="obs-map-toolbar">
+      <div class="adfi-filter-pills" role="group" aria-label="Оцветяване на картата по показател">
+        <button type="button" class="adfi-pill-btn is-active" data-map-metric="risk">Риск индекс</button>
+        <button type="button" class="adfi-pill-btn" data-map-metric="singlePct">1 оферта (%)</button>
+        <button type="button" class="adfi-pill-btn" data-map-metric="spend">ЗОП бюджет (€)</button>
+        <button type="button" class="adfi-pill-btn" data-map-metric="adfi">АДФИ → Прокуратура ({sum.municipalitiesWithAdfiProsecutor})</button>
+      </div>
+
+      <div class="obs-map-zoom-controls" role="group" aria-label="Мащабиране на картата">
+        <button type="button" id="obsMapZoomIn" class="obs-zoom-btn" title="Приближи" aria-label="Приближи">+</button>
+        <button type="button" id="obsMapZoomOut" class="obs-zoom-btn" title="Отдалечи" aria-label="Отдалечи">−</button>
+        <button type="button" id="obsMapResetBtn" class="obs-zoom-btn is-reset">Цяла България</button>
+      </div>
+    </div>
+
+    <div class="obs-map-grid">
+      <div class="obs-map-stage" id="obsMapStage">
+        <div id="obsMapSvgHost" class="obs-map-svg-host" role="region" aria-label="Векторна карта на 265-те български общини">
+          <div class="obs-map-loading mono">Зареждане на векторната карта (265 общини × 28 области)…</div>
+        </div>
+        <div id="obsMapTooltip" class="obs-map-tooltip" hidden></div>
+        <div id="obsMapLegend" class="obs-map-legend" aria-label="Легенда на картата"></div>
+      </div>
+
+      <aside class="obs-map-inspector" id="obsMapInspector" aria-live="polite">
+        <div class="obs-inspector-empty">
+          <div class="mono obs-inspector-kicker">ИНТЕРАКТИВЕН ИЗБОР · ЕКАТТЕ × ЦАИС ЕОП</div>
+          <h3>Избери своята община от картата</h3>
+          <p>
+            Кликни върху която и да е от <strong>265-те общини</strong> на картата, за да видиш бюджета по ЗОП, дела на договорите с 1 оферта, водещия изпълнител и докладите на АДФИ към Прокуратурата.
+          </p>
+          <div class="obs-quick-label mono">Бърз избор:</div>
+          <div class="obs-quick-chips" id="obsMapQuickChips">
+            <button type="button" class="obs-quick-chip" data-pick-slug="sofiya-stolichna">Столична</button>
+            <button type="button" class="obs-quick-chip" data-pick-slug="plovdiv">Пловдив</button>
+            <button type="button" class="obs-quick-chip" data-pick-slug="burgas">Бургас</button>
+            <button type="button" class="obs-quick-chip" data-pick-slug="varna">Варна</button>
+            <button type="button" class="obs-quick-chip" data-pick-slug="pomorie">Поморие</button>
+            <button type="button" class="obs-quick-chip" data-pick-slug="blagoevgrad">Благоевград</button>
+            <button type="button" class="obs-quick-chip" data-pick-slug="veliko-tarnovo">Велико Търново</button>
+            <button type="button" class="obs-quick-chip" data-pick-slug="isperih">Исперих</button>
+          </div>
+          <p class="obs-inspector-hint">
+            Съвет: Избери област от падащото меню горе (напр. <strong>обл. Бургас</strong> или <strong>обл. Пловдив</strong>), за да приближиш и видиш имената на всички общини вътре.
+          </p>
+        </div>
+      </aside>
     </div>
   </section>
 
