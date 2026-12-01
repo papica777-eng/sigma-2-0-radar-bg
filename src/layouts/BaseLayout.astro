@@ -231,7 +231,7 @@ const jsonLd = JSON.stringify({
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,wght@0,600;0,700;1,600&display=optional" rel="stylesheet" />
-  <link rel="stylesheet" href="sigma3/styles.css?v=20261128i" />
+  <link rel="stylesheet" href="sigma3/styles.css?v=20261201a" />
 </head>
 <body>
 
@@ -260,6 +260,9 @@ const jsonLd = JSON.stringify({
           <a href="razsledvaniya.html" class={`topbar-section-pill is-razsledvaniya${canonicalPath === '/razsledvaniya.html' ? ' is-current' : ''}`} title="Разследвания — Кръстосани проверки по 22 държавни регистъра">
             <img src="sigma3/emblem-razsledvaniya-sm.webp?v=20261128i" alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
             <span>Разследвания</span>
+          </a>
+          <a href="adfi-prokuratura.html" class={`topbar-section-pill is-razsledvaniya${canonicalPath === '/adfi-prokuratura.html' ? ' is-current' : ''}`} title="АДФИ → Прокуратура: Радар на мълчанието и Анонимна кутия за сигнали">
+            <span>АДФИ Радар &amp; Сигнали</span>
           </a>
         </nav>
       ) : (
@@ -318,6 +321,12 @@ const jsonLd = JSON.stringify({
         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/></svg>
         <span>Facebook</span>
       </a>
+      <a class="subbar-link" href="adfi-prokuratura.html" style="display:inline-flex;align-items:center;gap:4px;color:#991b1b;font-weight:700;background:rgba(185,28,28,0.08);padding:2px 8px;border-radius:4px;border:1px solid rgba(185,28,28,0.28);" title="Радар на докладите на АДФИ към Прокуратурата (чл. 5, ал. 1, т. 5 ЗДФИ)">
+        <span>АДФИ → Прокуратура</span>
+      </a>
+      <a class="subbar-link" href="adfi-prokuratura.html#signal" style="display:inline-flex;align-items:center;gap:4px;color:#065f46;font-weight:700;background:rgba(5,150,105,0.1);padding:2px 8px;border-radius:4px;border:1px solid rgba(5,150,105,0.32);" title="Изпрати анонимен сигнал или документ без записване на IP адрес">
+        <span>🛡️ Подай анонимен сигнал</span>
+      </a>
       <a class="subbar-link subbar-pro-link" href="#podkrepa" style="display:inline-flex;align-items:center;gap:4px;color:#b91c1c;font-weight:700;background:rgba(185,28,28,0.08);padding:2px 8px;border-radius:4px;border:1px solid rgba(185,28,28,0.25);">
         <span>Подкрепи разследванията</span>
       </a>
@@ -352,6 +361,8 @@ const jsonLd = JSON.stringify({
   <span style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
     <span class="footer-visits" id="nasvetloFooterVisits" title="Постоянен брояч на посещенията (без нулиране)" hidden style="display:none;"></span>
     <a href="ot-mrak-kam-svetlina.html">От мрак към светлина</a>
+    <a href="adfi-prokuratura.html">АДФИ → Прокуратура</a>
+    <a href="adfi-prokuratura.html#signal">Анонимен сигнал</a>
     <a href="/en/">English Brief (EPPO / EU)</a>
     <a href="https://sigma.midt.bg" target="_blank" rel="noopener">sigma.midt.bg</a>
     <a href="https://sigma-budget.midt.bg" target="_blank" rel="noopener">СИГМА Бюджет</a>
