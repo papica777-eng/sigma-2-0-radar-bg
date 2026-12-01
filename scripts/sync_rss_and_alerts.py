@@ -40,9 +40,9 @@ def _fmt_rfc2822(iso_date: str) -> str:
 
 def _fmt_eur(val: float) -> str:
     if val >= 1e9:
-        return f"€{val / 1e9:.2f} млрд.".replace(".", ",")
+        return f"€{val / 1e9:.2f}".replace(".", ",") + " млрд."
     if val >= 1e6:
-        return f"€{val / 1e6:.2f} млн.".replace(".", ",")
+        return f"€{val / 1e6:.2f}".replace(".", ",") + " млн."
     return f"€{round(val):,}".replace(",", " ")
 
 
