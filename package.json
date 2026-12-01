@@ -7,9 +7,10 @@
     "dev": "astro dev",
     "build:sass": "sass --style=compressed --no-source-map src/styles/main.scss docs/sigma3/styles.css",
     "build:astro": "astro build",
-    "sync:docs": "node -e \"const fs=require('fs'); for (const f of ['index.html','mrezhata.html','razsledvaniya.html','razsledvaniq.html','telk-skener.html','ezdrave-telk.html','sadeben-odit.html','ot-mrak-kam-svetlina.html','adfi-prokuratura.html','en.html']) { if (fs.existsSync('dist/'+f)) fs.copyFileSync('dist/'+f,'docs/'+f); } if (fs.existsSync('dist/en.html')) { fs.mkdirSync('docs/en',{recursive:true}); fs.copyFileSync('dist/en.html','docs/en/index.html'); }\"",
+    "sync:docs": "node -e \"const fs=require('fs'),p=require('path'); for (const f of ['index.html','mrezhata.html','razsledvaniya.html','razsledvaniq.html','telk-skener.html','ezdrave-telk.html','sadeben-odit.html','ot-mrak-kam-svetlina.html','adfi-prokuratura.html','obshtini.html','en.html']) { if (fs.existsSync('dist/'+f)) fs.copyFileSync('dist/'+f,'docs/'+f); } if (fs.existsSync('dist/en.html')) { fs.mkdirSync('docs/en',{recursive:true}); fs.copyFileSync('dist/en.html','docs/en/index.html'); } if (fs.existsSync('dist/obshtina')) { fs.mkdirSync('docs/obshtina',{recursive:true}); for (const f of fs.readdirSync('dist/obshtina')) { if (f.endsWith('.html')) fs.copyFileSync(p.join('dist/obshtina',f), p.join('docs/obshtina',f)); } }\"",
     "build": "npm run build:sass && npm run build:astro && npm run sync:docs",
     "radar:adfi": "python scripts/sync_adfi_prosecutor_radar.py",
+    "radar:obshtini": "python scripts/build_obshtini_265.py",
     "radar:weekly": "node scripts/weekly_radar_diff.mjs --update-baseline",
     "radar:ping": "node scripts/weekly_radar_diff.mjs --ping-indexnow",
     "preview": "astro preview"

@@ -1,0 +1,205 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import obsRaw from '../../docs/data/nasvetlo_obshtini_index.json';
+
+const data = obsRaw as any;
+const sum = data.summary || {};
+const regions: string[] = Array.isArray(data.regions) ? data.regions : [];
+const munis: any[] = Array.isArray(data.municipalities) ? data.municipalities : [];
+const asOf = String(data.asOfDate || '2026-12-01');
+
+const fmtEur = (v: number) => {
+  const n = Number(v || 0);
+  if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + ' млрд. €';
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace('.', ',') + ' млн. €';
+  return Math.round(n).toLocaleString('bg-BG') + ' €';
+};
+const fmtInt = (v: number) => Number(v || 0).toLocaleString('bg-BG');
+
+// Group all 265 municipalities by region for complete crawlable SEO directory
+const byRegion: Record<string, any[]> = {};
+for (const m of munis) {
+  const rg = m.region || 'Други';
+  if (!byRegion[rg]) byRegion[rg] = [];
+  byRegion[rg].push(m);
+}
+for (const rg of Object.keys(byRegion)) {
+  byRegion[rg].sort((a, b) => String(a.name).localeCompare(String(b.name), 'bg'));
+}
+
+const top30 = munis.slice(0, 30);
+const single50Count = munis.filter((m) => Number(m.singleOfferValuePct) >= 50).length;
+---
+
+<BaseLayout
+  title="NAsvetlo — Касичката на Моята Община: Всички 265 общини в България (ЗОП, 1 оферта, фирми-фаворити)"
+  description={`Провери своята община в NAsvetlo: всички ${fmtInt(sum.totalMunicipalities)} български общини в 28 области (${fmtEur(sum.totalSpentEur)} по ЗОП, ${fmtEur(sum.totalSingleOfferEur)} с 1 оферта, Топ фирми-фаворити, ДЗЗД и доклади на АДФИ към Прокуратурата).`}
+  asOf={asOf}
+  subpage={true}
+  canonicalPath="/obshtini.html"
+  subpageScript="sigma3/obshtini_index.js?v=20261201a"
+  subpageSyncHref="data/nasvetlo_obshtini_index.json"
+>
+  <section class="obs-hero" id="top">
+    <div class="adfi-kicker-row">
+      <span class="adfi-live-pill" style="color:#1e3a8a;background:rgba(30,58,138,0.1);border-color:rgba(30,58,138,0.32);">
+        <span>🏛️ КАСИЧКАТА НА МОЯТА ОБЩИНА · ВСИЧКИ 265 ОБЩИНИ × 28 ОБЛАСТИ</span>
+      </span>
+      <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
+        ЦАИС ЕОП ({fmtInt(sum.totalContracts)} договора) × АДФИ Прокуратура · Актуално: {asOf}
+      </span>
+    </div>
+
+    <h1 class="obs-hero-title">Къде отиват парите във Вашата община?</h1>
+    <p class="obs-hero-sub">
+      Пълен граждански рентген на всички <strong>{fmtInt(sum.totalMunicipalities)} общини в България</strong>. Изберете своя град, за да видите <strong>Топ 8 фирмите-фаворити</strong>, дела на поръчките <strong>с 1 оферта без конкуренция</strong>, европейските средства, ДЗЗД консорциумите и докладите на АДФИ към Прокуратурата — плюс 1-клик ЗДОИ генератор за всеки договор.
+    </p>
+
+    <div class="obs-picker-box">
+      <input
+        type="search"
+        id="obsSearchInput"
+        class="obs-picker-input"
+        placeholder="Напиши име на община, област, ЕИК или фирма (напр. Поморие, Бургас, Исперих, Варна)..."
+        aria-label="Търси община по име, област, ЕИК или фирма-изпълнител"
+      />
+      <select id="obsRegionSelect" class="adfi-select" aria-label="Избери област">
+        <option value="all">Всички 28 области</option>
+        {regions.map((rg) => (
+          <option value={rg}>обл. {rg}</option>
+        ))}
+      </select>
+      <button type="button" id="obsQuickJumpBtn" class="btn topbar-btn-inv" style="padding:9px 16px;">
+        Отвори досието →
+      </button>
+    </div>
+  </section>
+
+  <section class="adfi-kpi-strip" aria-label="Национални общински показатели">
+    <div class="adfi-kpi-card is-navy">
+      <div class="adfi-kpi-num">{fmtEur(sum.totalSpentEur)}</div>
+      <div class="adfi-kpi-lbl">Общо по ЗОП в 265 общини</div>
+      <div class="adfi-kpi-sub">{fmtInt(sum.totalContracts)} договора в 28 области</div>
+    </div>
+    <div class="adfi-kpi-card is-crimson">
+      <div class="adfi-kpi-num">{fmtEur(sum.totalSingleOfferEur)}</div>
+      <div class="adfi-kpi-lbl">С 1 единствена оферта ({sum.singleOfferSharePct}%)</div>
+      <div class="adfi-kpi-sub">{fmtInt(sum.totalSingleOfferCount)} договора без конкуренция</div>
+    </div>
+    <div class="adfi-kpi-card is-amber">
+      <div class="adfi-kpi-num">{fmtEur(sum.totalEuFundedEur)}</div>
+      <div class="adfi-kpi-lbl">Евросредства в общините</div>
+      <div class="adfi-kpi-sub">ДЗЗД консорциуми: {fmtEur(sum.totalDzzdEur)}</div>
+    </div>
+    <div class="adfi-kpi-card is-emerald">
+      <div class="adfi-kpi-num">{fmtInt(sum.municipalitiesWithAdfiProsecutor)} общини</div>
+      <div class="adfi-kpi-lbl">С доклад „АДФИ → Прокуратура“</div>
+      <div class="adfi-kpi-sub">чл. 5, ал. 1, т. 5 ЗДФИ · {single50Count} с ≥50% 1-оферта</div>
+    </div>
+  </section>
+
+  <section class="adfi-panel" id="obsTableSection">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <h2 style="margin:0;font-family:'Newsreader',Georgia,serif;font-size:1.3rem;">
+        Класация и интерактивен каталог на 265-те общини
+      </h2>
+      <span id="obsVisibleCount" class="mono" style="font-size:0.78rem;color:var(--ink-muted);">
+        Показани 30 от {fmtInt(munis.length)} общини
+      </span>
+    </div>
+
+    <div class="adfi-toolbar">
+      <div class="adfi-filter-pills" role="group" aria-label="Бърз филтър">
+        <button type="button" class="adfi-pill-btn is-active" data-obs-mode="all">Всички 265</button>
+        <button type="button" class="adfi-pill-btn" data-obs-mode="adfi">С АДФИ → Прокуратура ({sum.municipalitiesWithAdfiProsecutor})</button>
+        <button type="button" class="adfi-pill-btn" data-obs-mode="single50">≥50% с 1 оферта ({single50Count})</button>
+        <button type="button" class="adfi-pill-btn" data-obs-mode="big50m">Бюджет ≥ €50 млн.</button>
+      </div>
+
+      <div class="adfi-controls-right">
+        <select id="obsSortSelect" class="adfi-select" aria-label="Сортиране на общините">
+          <option value="spend">Сортирай: Най-голям ЗОП бюджет</option>
+          <option value="singlePct">Сортирай: Най-висок % с 1 оферта</option>
+          <option value="risk">Сортирай: Най-висок индекс на риск</option>
+          <option value="name">Сортирай: Азбучно (А–Я)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="adfi-table-wrap">
+      <table class="adfi-table">
+        <thead>
+          <tr>
+            <th>Ранг</th>
+            <th>Община / Област / ЕИК</th>
+            <th>ЗОП Бюджет</th>
+            <th>1 оферта (%)</th>
+            <th>Фирма №1 (Топ 3 дял)</th>
+            <th>Риск</th>
+            <th>Досие</th>
+          </tr>
+        </thead>
+        <tbody id="obsTableBody">
+          {top30.map((r) => (
+            <tr class={r.adfiProsecutorCount > 0 ? 'is-prosecutor-row' : ''}>
+              <td class="mono">#{r.rankBySpend}</td>
+              <td>
+                <a href={`obshtina/${r.slug}.html`} style="font-weight:700;color:var(--ink);text-decoration:none;">{r.name}</a>
+                {r.adfiProsecutorCount > 0 && <span class="adfi-badge is-pros">АДФИ ×{r.adfiProsecutorCount}</span>}
+                <div class="mono" style="font-size:0.73rem;color:var(--ink-muted);">обл. {r.region} · ЕИК {r.eik}</div>
+              </td>
+              <td class="mono">
+                <strong>{fmtEur(r.spentEur)}</strong>
+                <div style="font-size:0.72rem;color:var(--ink-muted);">{fmtInt(r.contracts)} дог.</div>
+              </td>
+              <td class="mono">
+                <span style={r.singleOfferValuePct >= 45 ? 'color:#b91c1c;font-weight:700;' : 'font-weight:600;'}>{r.singleOfferValuePct}%</span>
+                <div style="font-size:0.72rem;color:var(--ink-muted);">{fmtEur(r.singleOfferEur)}</div>
+              </td>
+              <td style="font-size:0.79rem;">
+                {r.topContractor || '—'}
+                <div class="mono" style="font-size:0.72rem;color:var(--ink-muted);">Топ 3 дял: {r.top3SharePct}%</div>
+              </td>
+              <td>
+                <span class={`obs-risk-pill ${r.municipalRiskScore >= 65 ? 'is-crit' : r.municipalRiskScore >= 45 ? 'is-high' : r.municipalRiskScore >= 25 ? 'is-med' : 'is-low'}`}>
+                  {r.municipalRiskScore}/100
+                </span>
+              </td>
+              <td>
+                <a class="adfi-mini-btn is-primary" href={`obshtina/${r.slug}.html`}>Отвори досие →</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div style="text-align:center;margin-top:14px;">
+      <button type="button" id="obsLoadMoreBtn" class="btn topbar-btn">Покажи още общини &darr;</button>
+    </div>
+  </section>
+
+  <!-- COMPLETE CRAWLABLE DIRECTORY OF ALL 265 MUNICIPALITIES BY REGION -->
+  <section class="adfi-panel" id="obsRegionDirectory" aria-label="Пълен указател на всички 265 общини по области">
+    <h2 style="margin:0 0 6px;font-family:'Newsreader',Georgia,serif;font-size:1.28rem;">
+      Пълен указател на всички 265 общини в България (по 28 области)
+    </h2>
+    <p style="margin:0;font-size:0.83rem;color:var(--ink-muted);">
+      Директен достъп до индивидуалното криминалистично досие на всяка българска община (SHA-256 печат: <code class="mono">{String(data.sha256 || '').slice(0, 16)}…</code>).
+    </p>
+    <div class="obs-region-grid">
+      {regions.map((rg) => (
+        <div class="obs-region-card">
+          <h3>Област {rg} ({(byRegion[rg] || []).length})</h3>
+          <div class="obs-region-links">
+            {(byRegion[rg] || []).map((m) => (
+              <a href={`obshtina/${m.slug}.html`}>
+                {m.name.replace(/^Община\s+/i, '')}{m.adfiProsecutorCount > 0 ? ' 🔴' : ''}
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

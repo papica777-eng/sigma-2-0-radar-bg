@@ -1,0 +1,257 @@
+// =============================================================================
+// NAsvetlo — 265 Municipalities Hub ("Касичката на Моята Община") & SEO Dossiers
+// =============================================================================
+@use "../abstracts/tokens" as t;
+
+.obs-hero {
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.08) 0%, rgba(15, 23, 42, 0.03) 55%, rgba(185, 28, 28, 0.07) 100%);
+  border: 1px solid rgba(30, 58, 138, 0.25);
+  border-radius: 14px;
+  padding: 24px 26px;
+  margin-bottom: 18px;
+}
+
+.obs-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: t.$font-mono;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+    &:hover { text-decoration: underline; color: #b91c1c; }
+  }
+}
+
+.obs-hero-title {
+  font-family: t.$font-serif;
+  font-size: clamp(1.6rem, 2.9vw, 2.3rem);
+  line-height: 1.15;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.obs-hero-sub {
+  font-size: 0.94rem;
+  line-height: 1.56;
+  color: var(--ink-soft, var(--ink-muted));
+  margin: 0 0 16px;
+  max-width: 82ch;
+}
+
+.obs-picker-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  background: var(--surface, #fff);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+.obs-picker-input {
+  flex: 1 1 260px;
+  font-family: t.$font-sans;
+  font-size: 0.96rem;
+  font-weight: 500;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg, #fff);
+  color: var(--ink);
+}
+
+.obs-share-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.obs-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: t.$font-sans;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface, #fff);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover { border-color: #1e3a8a; color: #1e3a8a; }
+  &.is-fb { background: #1877f2; border-color: #1877f2; color: #fff; }
+  &.is-viber { background: #7360f2; border-color: #7360f2; color: #fff; }
+  &.is-signal { background: #059669; border-color: #059669; color: #fff; }
+}
+
+.obs-equiv-banner {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.08), rgba(185, 28, 28, 0.06));
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.obs-equiv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.obs-equiv-item {
+  background: var(--surface, #fff);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px 14px;
+
+  .obs-equiv-val {
+    font-family: t.$font-mono;
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: #9a3412;
+  }
+  .obs-equiv-lbl {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+}
+
+.obs-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+  gap: 18px;
+  margin-bottom: 20px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.obs-bars {
+  display: grid;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.obs-bar-row {
+  display: grid;
+  grid-template-columns: 46px 1fr 94px;
+  gap: 10px;
+  align-items: center;
+  font-family: t.$font-mono;
+  font-size: 0.78rem;
+}
+
+.obs-bar-track {
+  height: 12px;
+  background: rgba(15, 23, 42, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.obs-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1e3a8a, #b91c1c);
+  border-radius: 999px;
+}
+
+.obs-risk-pill {
+  display: inline-block;
+  font-family: t.$font-mono;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+
+  &.is-crit { color: #991b1b; background: #fee2e2; border: 1px solid #fca5a5; }
+  &.is-high { color: #9a3412; background: #ffedd5; border: 1px solid #fdba74; }
+  &.is-med  { color: #854d0e; background: #fef9c3; border: 1px solid #fde047; }
+  &.is-low  { color: #065f46; background: #d1fae5; border: 1px solid #6ee7b7; }
+}
+
+.obs-region-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.obs-region-card {
+  background: var(--surface, #fff);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+
+  h3 {
+    font-family: t.$font-serif;
+    font-size: 0.98rem;
+    margin: 0 0 8px;
+    color: var(--ink);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 5px;
+  }
+
+  .obs-region-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 9px;
+    font-size: 0.78rem;
+
+    a {
+      color: var(--ink);
+      text-decoration: none;
+      &:hover { color: #b91c1c; text-decoration: underline; }
+    }
+  }
+}
+
+.obs-neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+
+  a {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface, #fff);
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      border-color: #b91c1c;
+      color: #b91c1c;
+    }
+  }
+}
+
+[data-theme="dark"] {
+  .obs-equiv-item .obs-equiv-val { color: #fdba74; }
+  .obs-bar-track { background: rgba(255, 255, 255, 0.12); }
+  .obs-risk-pill.is-crit { color: #fecaca; background: rgba(185, 28, 28, 0.3); }
+  .obs-risk-pill.is-high { color: #fed7aa; background: rgba(194, 65, 12, 0.28); }
+  .obs-risk-pill.is-med  { color: #fef08a; background: rgba(161, 98, 7, 0.28); }
+  .obs-risk-pill.is-low  { color: #a7f3d0; background: rgba(6, 95, 70, 0.35); }
+}

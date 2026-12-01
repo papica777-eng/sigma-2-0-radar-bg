@@ -1,0 +1,348 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import fullRaw from '../../data/obshtini_265_full.json';
+
+export function getStaticPaths() {
+  const munis: any[] = (fullRaw as any).municipalities || [];
+  return munis.map((m) => ({
+    params: { slug: m.slug },
+    props: { muni: m, asOf: String((fullRaw as any).asOfDate || '2026-12-01'), sha256: String((fullRaw as any).sha256 || '') },
+  }));
+}
+
+const { muni, asOf, sha256 } = Astro.props as { muni: any; asOf: string; sha256: string };
+const allMunis: any[] = (fullRaw as any).municipalities || [];
+const neighbors = allMunis
+  .filter((x) => x.region === muni.region && x.slug !== muni.slug)
+  .sort((a, b) => b.spentEur - a.spentEur);
+
+const fmtEur = (v: number) => {
+  const n = Number(v || 0);
+  if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + ' млрд. €';
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace('.', ',') + ' млн. €';
+  return Math.round(n).toLocaleString('bg-BG') + ' €';
+};
+const fmtInt = (v: number) => Number(v || 0).toLocaleString('bg-BG');
+
+const pageUrl = `https://nasvetlo.website/obshtina/${muni.slug}.html`;
+const shareText = `${muni.name}: ${fmtEur(muni.spentEur)} по ЗОП, от които ${muni.singleOfferValuePct}% (${fmtEur(muni.singleOfferEur)}) с 1 единствена оферта. Провери фирмите-фаворити на NAsvetlo:`;
+const fbShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`;
+const viberShareUrl = `viber://forward?text=${encodeURIComponent(shareText + ' ' + pageUrl)}`;
+const signalUrl = `../adfi-prokuratura.html?muni=${encodeURIComponent(muni.name)}&eik=${encodeURIComponent(muni.eik)}#signal`;
+
+const maxYearEur = Math.max(1, ...(muni.yearlySpend || []).map((y: any) => Number(y.eur || 0)));
+const riskCls = muni.municipalRiskScore >= 65 ? 'is-crit' : muni.municipalRiskScore >= 45 ? 'is-high' : muni.municipalRiskScore >= 25 ? 'is-med' : 'is-low';
+
+const breadcrumbLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'NAsvetlo', item: 'https://nasvetlo.website/' },
+    { '@type': 'ListItem', position: 2, name: '265 Общини', item: 'https://nasvetlo.website/obshtini.html' },
+    { '@type': 'ListItem', position: 3, name: muni.name, item: pageUrl },
+  ],
+});
+---
+
+<BaseLayout
+  title={`${muni.name} (ЕИК ${muni.eik}) — ${fmtEur(muni.spentEur)} обществени поръчки, ${muni.singleOfferValuePct}% с 1 оферта | NAsvetlo`}
+  description={`Пълен граждански одит на ${muni.name} (област ${muni.region}, ЕИК ${muni.eik}): ${fmtEur(muni.spentEur)} по ${fmtInt(muni.contracts)} договора в ЦАИС ЕОП, ${muni.singleOfferValuePct}% (${fmtEur(muni.singleOfferEur)}) без конкуренция (1 оферта), Топ 8 фирми-фаворити, ДЗЗД и доклади на АДФИ.`}
+  asOf={asOf}
+  subpage={true}
+  assetPrefix="../"
+  canonicalPath={`/obshtina/${muni.slug}.html`}
+  subpageScript="sigma3/obshtina_dossier.js?v=20261201a"
+  subpageSyncHref="data/nasvetlo_obshtini_index.json"
+  extraJsonLd={breadcrumbLd}
+>
+  <section class="obs-hero" id="top">
+    <nav class="obs-breadcrumb" aria-label="Навигация">
+      <a href="../">NAsvetlo</a>
+      <span>/</span>
+      <a href="../obshtini.html">265 Общини</a>
+      <span>/</span>
+      <span>Област {muni.region}</span>
+      <span>/</span>
+      <strong>{muni.name}</strong>
+    </nav>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px;">
+      <span class="adfi-badge is-std">РАНГ #{muni.rankBySpend} ОТ 265 ОБЩИНИ</span>
+      <span class={`obs-risk-pill ${riskCls}`}>ИНДЕКС НА РИСК: {muni.municipalRiskScore}/100</span>
+      {muni.adfiProsecutorCount > 0 && (
+        <span class="adfi-badge is-pros">⚠️ АДФИ → ПРОКУРАТУРА ({muni.adfiProsecutorCount})</span>
+      )}
+      <span class="mono" style="font-size:0.75rem;color:var(--ink-muted);">ЕИК: {muni.eik} · Област {muni.region}</span>
+    </div>
+
+    <h1 class="obs-hero-title">{muni.name} — Обществени поръчки и фирми-фаворити</h1>
+    <p class="obs-hero-sub">
+      Независим одит на <strong>{fmtInt(muni.contracts)} договора</strong> за <strong>{fmtEur(muni.spentEur)}</strong> в ЦАИС ЕОП ({muni.settlement || muni.region}). От тях <strong>{muni.singleOfferValuePct}% ({fmtEur(muni.singleOfferEur)})</strong> са възложени с <strong>1 единствена оферта</strong>, а Топ 3 изпълнители концентрират <strong>{muni.top3SharePct}%</strong> от бюджета.
+    </p>
+
+    <div class="obs-share-strip">
+      <a href={fbShareUrl} target="_blank" rel="noopener noreferrer" class="obs-share-btn is-fb">Сподели във Facebook</a>
+      <a href={viberShareUrl} class="obs-share-btn is-viber">Прати във Viber</a>
+      <button type="button" id="obsCopyLinkBtn" class="obs-share-btn">🔗 Копирай линк</button>
+      <a href={signalUrl} class="obs-share-btn is-signal">🛡️ Подай анонимен сигнал за {muni.name}</a>
+    </div>
+  </section>
+
+  <section class="adfi-kpi-strip" aria-label={`Ключови показатели на ${muni.name}`}>
+    <div class="adfi-kpi-card is-navy">
+      <div class="adfi-kpi-num">{fmtEur(muni.spentEur)}</div>
+      <div class="adfi-kpi-lbl">Общ ЗОП бюджет (#{muni.rankBySpend}/265)</div>
+      <div class="adfi-kpi-sub">{fmtInt(muni.contracts)} договора · {fmtInt(muni.suppliers)} изпълнители</div>
+    </div>
+    <div class="adfi-kpi-card is-crimson">
+      <div class="adfi-kpi-num">{muni.singleOfferValuePct}% ({fmtEur(muni.singleOfferEur)})</div>
+      <div class="adfi-kpi-lbl">С 1 единствена оферта</div>
+      <div class="adfi-kpi-sub">{fmtInt(muni.singleOfferCount)} договора без конкуренция</div>
+    </div>
+    <div class="adfi-kpi-card is-amber">
+      <div class="adfi-kpi-num">{fmtEur(muni.euFundedEur)}</div>
+      <div class="adfi-kpi-lbl">Евросредства ({muni.euFundedPct}%)</div>
+      <div class="adfi-kpi-sub">Чрез ДЗЗД консорциуми: {fmtEur(muni.dzzdEur)}</div>
+    </div>
+    <div class="adfi-kpi-card is-emerald">
+      <div class="adfi-kpi-num">{muni.top3SharePct}% Топ 3</div>
+      <div class="adfi-kpi-lbl">Концентрация и свързаност</div>
+      <div class="adfi-kpi-sub">{muni.linkedOfficials} свърз. лица (СИГМА) · {muni.adfiProsecutorCount} АДФИ прок.</div>
+    </div>
+  </section>
+
+  {muni.singleOfferEur > 50000 && (
+    <section class="obs-equiv-banner" aria-label="Граждански еквивалент на надценката при липса на конкуренция">
+      <div style="font-weight:700;font-size:0.92rem;color:var(--ink);">
+        ⚖️ Какво можеше да се купи в {muni.name} вместо ценовата премия без конкуренция?
+      </div>
+      <div style="font-size:0.79rem;color:var(--ink-muted);margin-top:3px;">
+        По одитния бенчмарк на ОИСР / Европейската комисия (средно <strong>15%</strong> ценова премия при процедури с 1 оферта) оценената загуба от липса на конкуренция върху {fmtEur(muni.singleOfferEur)} е <strong>{fmtEur(muni.civicEquiv.estPremiumEur)}</strong>:
+      </div>
+      <div class="obs-equiv-grid">
+        <div class="obs-equiv-item">
+          <div class="obs-equiv-val">{fmtInt(muni.civicEquiv.ambulances)} бр.</div>
+          <div class="obs-equiv-lbl">Нови оборудвани линейки (~€120 000/бр.)</div>
+        </div>
+        <div class="obs-equiv-item">
+          <div class="obs-equiv-val">{String(muni.civicEquiv.kindergartens).replace('.', ',')} бр.</div>
+          <div class="obs-equiv-lbl">Нови детски градини (~€1,5 млн./бр.)</div>
+        </div>
+        <div class="obs-equiv-item">
+          <div class="obs-equiv-val">{String(muni.civicEquiv.roadKm).replace('.', ',')} км</div>
+          <div class="obs-equiv-lbl">Основен ремонт на пътна настилка (~€350 000/км)</div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {muni.adfiReports && muni.adfiReports.length > 0 && (
+    <section class="adfi-spotlight" aria-label={`Доклади на АДФИ за ${muni.name}`}>
+      <div class="adfi-spotlight-head">
+        <div>
+          <span class="adfi-badge is-pros">ЗАСЕЧЕНИ ДОКЛАДИ В АДФИ ({muni.adfiReports.length})</span>
+          <h2 class="adfi-spotlight-title" style="margin-top:5px;">
+            Финансови инспекции на АДФИ в {muni.name}
+          </h2>
+        </div>
+        <a href="../adfi-prokuratura.html" class="adfi-mini-btn is-primary">Пълен АДФИ Радар ↗</a>
+      </div>
+      <div class="adfi-table-wrap">
+        <table class="adfi-table">
+          <thead>
+            <tr>
+              <th>Код / Дата</th>
+              <th>Основание (ЗДФИ)</th>
+              <th>Изминали дни</th>
+              <th>Официален PDF</th>
+            </tr>
+          </thead>
+          <tbody>
+            {muni.adfiReports.map((ar: any) => (
+              <tr class={ar.isProsecutor ? 'is-prosecutor-row' : ''}>
+                <td class="mono"><strong>{ar.code}</strong><div style="font-size:0.73rem;color:var(--ink-muted);">{ar.dateBg || ar.dateIso}</div></td>
+                <td>
+                  {ar.isProsecutor
+                    ? <span class="adfi-badge is-pros">ПРОКУРАТУРА · чл. 5, т. 5</span>
+                    : <span class="adfi-badge is-std">ЗДФИ</span>}
+                  <div style="font-size:0.74rem;color:var(--ink-muted);margin-top:3px;">{ar.basis}</div>
+                </td>
+                <td><span class={`adfi-days-chip ${ar.daysSince >= 90 ? 'is-hot' : ar.daysSince >= 21 ? 'is-warm' : 'is-fresh'}`}>{ar.daysSince} дни</span></td>
+                <td><a class="adfi-mini-btn" href={ar.pdfUrl} target="_blank" rel="noopener noreferrer">PDF АДФИ ↗</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  <div class="obs-two-col">
+    <section class="adfi-panel" style="margin-bottom:0;">
+      <h2 style="margin:0 0 10px;font-family:'Newsreader',Georgia,serif;font-size:1.22rem;">
+        Топ 8 фирми-фаворити и ДЗЗД в {muni.name}
+      </h2>
+      <div class="adfi-table-wrap">
+        <table class="adfi-table">
+          <thead>
+            <tr>
+              <th>Изпълнител / ЕИК</th>
+              <th>Сума (€)</th>
+              <th>Дял</th>
+              <th>Дог. (1 оферта)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(muni.topContractors || []).map((c: any) => (
+              <tr>
+                <td>
+                  <div style="font-weight:600;">
+                    {c.name}
+                    {c.isDzzd && <span class="adfi-badge is-sig" style="margin-left:5px;">ДЗЗД</span>}
+                  </div>
+                  {c.eik && <div class="mono" style="font-size:0.73rem;color:var(--ink-muted);">ЕИК: {c.eik}</div>}
+                </td>
+                <td class="mono"><strong>{fmtEur(c.eur)}</strong></td>
+                <td class="mono">{c.sharePct}%</td>
+                <td class="mono">
+                  {c.contracts}
+                  {c.singleOfferCount > 0 && (
+                    <span style="color:#b91c1c;font-weight:700;"> ({c.singleOfferCount} с 1 оф.)</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="adfi-panel" style="margin-bottom:0;">
+      <h2 style="margin:0 0 8px;font-family:'Newsreader',Georgia,serif;font-size:1.22rem;">
+        Разходи по години (2020–2026)
+      </h2>
+      <p style="margin:0 0 12px;font-size:0.78rem;color:var(--ink-muted);">
+        Динамика на подписаните обществени поръчки на {muni.name} в ЦАИС ЕОП.
+      </p>
+      <div class="obs-bars">
+        {(muni.yearlySpend || []).map((ys: any) => {
+          const pct = Math.max(4, Math.round((Number(ys.eur || 0) / maxYearEur) * 100));
+          return (
+            <div class="obs-bar-row">
+              <strong>{ys.year}</strong>
+              <div class="obs-bar-track">
+                <div class="obs-bar-fill" style={`width:${pct}%;`}></div>
+              </div>
+              <span style="text-align:right;">{fmtEur(ys.eur)}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:0.76rem;color:var(--ink-muted);">
+        Директно договаряне без обявление: <strong class="mono">{fmtEur(muni.directNegotiationEur)}</strong><br />
+        Криптографски печат (SHA-256): <code class="mono">{sha256.slice(0, 16)}…</code>
+      </div>
+    </section>
+  </div>
+
+  <section class="adfi-panel" id="obsContracts">
+    <h2 style="margin:0 0 6px;font-family:'Newsreader',Georgia,serif;font-size:1.24rem;">
+      Най-големи договори с 1 оферта / ключови договори (с 1-клик ЗДОИ &amp; EPPO сигнал)
+    </h2>
+    <p style="margin:0 0 12px;font-size:0.81rem;color:var(--ink-muted);">
+      Натиснете <strong>„ЗДОИ / Сигнал“</strong> до всеки договор, за да генерирате готово правно искане с точния УИН. При договори с евросредства автоматично се добавя копие до Европейската прокуратура (EPPO) и OLAF.
+    </p>
+    <div class="adfi-table-wrap">
+      <table class="adfi-table">
+        <thead>
+          <tr>
+            <th>УИН / Дата</th>
+            <th>Предмет и Изпълнител</th>
+            <th>Оферти / ЕС</th>
+            <th>Стойност (€)</th>
+            <th>Действие</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(muni.featuredContracts || []).map((ct: any) => (
+            <tr class={ct.bids === 1 ? 'is-prosecutor-row' : ''}>
+              <td class="mono" style="white-space:nowrap;">
+                <strong>{ct.unp || '—'}</strong>
+                <div style="font-size:0.73rem;color:var(--ink-muted);">{ct.date || '—'}</div>
+              </td>
+              <td>
+                <div style="font-weight:600;margin-bottom:3px;">{ct.subject || 'Обществена поръчка'}</div>
+                <div style="font-size:0.77rem;color:var(--ink-muted);">
+                  Изпълнител: <strong>{ct.contractor}</strong>{ct.contractorEik ? ` (ЕИК ${ct.contractorEik})` : ''}
+                </div>
+              </td>
+              <td style="white-space:nowrap;">
+                {ct.bids === 1
+                  ? <span class="adfi-badge is-pros">1 ОФЕРТА</span>
+                  : <span class="adfi-badge is-std">{ct.bids ? `${ct.bids} оферти` : 'н.д.'}</span>}
+                {ct.euFunded && <div style="margin-top:4px;"><span class="adfi-badge is-sig">🇪🇺 ЕС / EPPO</span></div>}
+              </td>
+              <td class="mono" style="white-space:nowrap;"><strong>{fmtEur(ct.eur)}</strong></td>
+              <td>
+                <button
+                  type="button"
+                  class="adfi-mini-btn is-primary"
+                  data-contract-zdoi="1"
+                  data-muni={muni.name}
+                  data-muni-eik={muni.eik}
+                  data-unp={ct.unp}
+                  data-contractor={ct.contractor}
+                  data-contractor-eik={ct.contractorEik}
+                  data-eur-fmt={fmtEur(ct.eur)}
+                  data-date={ct.date}
+                  data-bids={ct.bids != null ? String(ct.bids) : 'н.д.'}
+                  data-eu={ct.euFunded ? '1' : '0'}
+                  data-subject={ct.subject}
+                >
+                  ЗДОИ / Сигнал
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {neighbors.length > 0 && (
+    <section class="adfi-panel" aria-label={`Други общини в област ${muni.region}`}>
+      <h2 style="margin:0 0 6px;font-family:'Newsreader',Georgia,serif;font-size:1.15rem;">
+        Сравни с другите общини в област {muni.region}
+      </h2>
+      <div class="obs-neighbors">
+        {neighbors.map((nb) => (
+          <a href={`${nb.slug}.html`}>
+            {nb.name} ({fmtEur(nb.spentEur)} · {nb.singleOfferValuePct}% 1-оф.)
+          </a>
+        ))}
+        <a href="../obshtini.html" style="border-color:#1e3a8a;color:#1e3a8a;">← Всички 265 общини</a>
+      </div>
+    </section>
+  )}
+
+  <!-- 1-CLICK CONTRACT ZDOI / EPPO MODAL -->
+  <div id="obsZdoiModal" class="adfi-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="obsModalTitle">
+    <div class="adfi-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;">
+        <h3 id="obsModalTitle" style="margin:0;font-family:'Newsreader',Georgia,serif;font-size:1.18rem;">
+          Готово заявление по ЗДОИ и сигнал
+        </h3>
+        <button type="button" id="obsCloseModalBtn" class="adfi-mini-btn">✕ Затвори</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:0.82rem;color:var(--ink-muted);">
+        Подайте документа безплатно през <a href="https://edelivery.egov.bg" target="_blank" rel="noopener noreferrer"><strong>ССЕВ (edelivery.egov.bg)</strong></a> до кмета на общината и АДФИ (или EPPO при евросредства).
+      </p>
+      <pre id="obsModalPre" class="adfi-modal-pre"></pre>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:flex-end;">
+        <a href="https://edelivery.egov.bg" target="_blank" rel="noopener noreferrer" class="adfi-mini-btn">Отвори ССЕВ ↗</a>
+        <button type="button" id="obsDownloadZdoiBtn" class="adfi-mini-btn">Свали .TXT &darr;</button>
+        <button type="button" id="obsCopyZdoiBtn" class="adfi-mini-btn is-primary">Копирай текста</button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -299,6 +299,23 @@
     var form = document.getElementById('wbSignalForm');
     if (!form) return;
 
+    // Optional prefill when arriving from a municipality dossier (?muni=...&eik=...)
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var preMuni = params.get('muni');
+      var preEik = params.get('eik');
+      if (preMuni) {
+        var instInput = document.getElementById('wbInstitution');
+        var catSel = document.getElementById('wbCategory');
+        if (instInput && !instInput.value) instInput.value = preMuni;
+        if (catSel) catSel.value = 'Община / Кметство';
+      }
+      if (preEik) {
+        var eikInput = document.getElementById('wbEik');
+        if (eikInput && !eikInput.value) eikInput.value = preEik;
+      }
+    } catch (e) {}
+
     var statusEl = document.getElementById('wbStatusBox');
     var submitBtn = document.getElementById('wbSubmitBtn');
 
