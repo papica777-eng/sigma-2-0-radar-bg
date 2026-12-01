@@ -2740,6 +2740,13 @@
       scale: 0.92,
       simSteps: 0,
       hovered: null,
+      selected: null,
+      egoOnly: false,
+      canvasDark: true,
+      layoutMode: 'cluster',
+      columnsMeta: [],
+      morph: null,
+      camAnim: null,
       dragging: null,
       panning: false,
       dragMoved: false,
@@ -2807,7 +2814,7 @@
       if (!n) {
         tip.innerHTML =
           '<strong>Съдебно-институционален граф (7 типа възли)</strong><br/>' +
-          '<span class="muted">Посочете възел за осветяване. Влачете възли, скрол за мащаб. Кликнете върху съд, съдия, фирма, адвокат или политик за досие.</span>';
+          '<span class="muted">Посочете възел за 1-Hop осветяване. Клик: заключване · Двоен клик: досие · Скрол: мащаб.</span>';
         return;
       }
       var m = n.meta || {};
@@ -3182,35 +3189,16 @@
         });
       }
 
-      var rect = canvas.getBoundingClientRect();
-      var w = rect.width || 900;
-      var h = rect.height || 660;
-      nodes.forEach(function (n, idx) {
-        var ang = (idx / Math.max(1, nodes.length)) * Math.PI * 2;
-        var ring =
-          n.type === 'court'
-            ? 105
-            : n.type === 'judge'
-            ? 185
-            : n.type === 'official'
-            ? 295
-            : n.type === 'lawyer'
-            ? 245
-            : 235;
-        var jitterX = ((idx * 37) % 29) - 14;
-        var jitterY = ((idx * 53) % 29) - 14;
-        n.x = w / 2 + Math.cos(ang) * ring + jitterX;
-        n.y = h / 2 + Math.sin(ang) * ring + jitterY;
-      });
-
       state.nodes = nodes;
       state.edges = edges;
       state.nodeById = nodesMap;
-      state.panX = 0;
-      state.panY = 0;
-      state.scale = nodes.length > 90 ? 0.78 : 0.92;
-      state.simSteps = 220;
       state.hovered = null;
+      state.selected = null;
+      state.morph = null;
+      state.camAnim = null;
+      state.simSteps = 0;
+
+      applyLayout(state.layoutMode || 'cluster', false);
 
       if (statsBox) {
         statsBox.innerHTML = '<strong>' + nodes.length + ' възли</strong> · <strong>' + edges.length + ' връзки</strong>';
@@ -3248,136 +3236,148 @@
       if (state.active) startLoop();
     }
 
-    function renderFrame(targetCtx, w, h, dpr, isDark, solidBg) {
-      targetCtx.save();
-      targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (solidBg) {
-        targetCtx.fillStyle = isDark ? '#0b1120' : '#fcfbf8';
-        targetCtx.fillRect(0, 0, w, h);
-      } else {
-        targetCtx.clearRect(0, 0, w, h);
-      }
-      targetCtx.translate(w / 2 + state.panX, h / 2 + state.panY);
-      targetCtx.scale(state.scale, state.scale);
-      targetCtx.translate(-w / 2, -h / 2);
+    function judicialTierFn(n) {
+      if (n.type === 'court') return { col: 0, title: 'СЪДИЛИЩА' };
+      if (n.type === 'judge') return { col: 1, title: 'СЪДИИ / ХЪБОВЕ' };
+      if (n.type === 'lawyer') return { col: 2, title: 'АДВОКАТИ / КАНТОРИ' };
+      if (n.type === 'party' || n.type === 'prosecutor') return { col: 3, title: 'СТРАНИ / КОРПОРАЦИИ' };
+      return { col: 4, title: 'ПОЛИТИЦИ / КПК / РЕЦИДИВ' };
+    }
 
-      var hov = state.hovered;
-      var activeSet = {};
-      if (hov) {
-        activeSet[hov.id] = true;
-        state.edges.forEach(function (e) {
-          if (e.source === hov.id) activeSet[e.target] = true;
-          if (e.target === hov.id) activeSet[e.source] = true;
+    function applyLayout(mode, animate) {
+      var PRO = window.NASVETLO_GRAPH_PRO;
+      var rect = canvas.getBoundingClientRect();
+      var w = rect.width || 900;
+      var h = rect.height || 680;
+      var nodes = state.nodes || [];
+      var edges = state.edges || [];
+      state.layoutMode = mode || 'cluster';
+      state.columnsMeta = [];
+      if (!nodes.length) return;
+
+      var targets;
+      if (PRO) {
+        if (mode === 'stratified') {
+          var res = PRO.computeStratifiedLayout(nodes, edges, judicialTierFn);
+          targets = res.targets;
+          state.columnsMeta = res.columns || [];
+        } else if (mode === 'radial') {
+          targets = PRO.computeRadialLayout(nodes, edges);
+        } else {
+          targets = PRO.computeClusterLayout(nodes, edges);
+        }
+      } else {
+        targets = {};
+        nodes.forEach(function (n, idx) {
+          var ang = (idx / Math.max(1, nodes.length)) * Math.PI * 2;
+          var ring = n.type === 'court' ? 110 : n.type === 'judge' ? 200 : 285;
+          targets[n.id] = { x: w / 2 + Math.cos(ang) * ring, y: h / 2 + Math.sin(ang) * ring };
         });
       }
 
-      for (var ei = 0; ei < state.edges.length; ei++) {
-        var e = state.edges[ei];
-        var a = state.nodeById[e.source];
-        var b = state.nodeById[e.target];
-        if (!a || !b) continue;
-        var lit = !hov || (activeSet[a.id] && activeSet[b.id]);
-        targetCtx.beginPath();
-        targetCtx.moveTo(a.x, a.y);
-        targetCtx.lineTo(b.x, b.y);
-        if (e.kind === 'path_highlight') {
-          targetCtx.strokeStyle = lit ? 'rgba(220,38,38,0.85)' : 'rgba(220,38,38,0.12)';
-          targetCtx.lineWidth = 2.6;
-        } else if (e.kind === 'unexplained_red') {
-          targetCtx.strokeStyle = lit ? 'rgba(185,28,28,0.62)' : 'rgba(185,28,28,0.08)';
-          targetCtx.lineWidth = 1.6;
-        } else if (e.kind === 'conflict_official') {
-          targetCtx.strokeStyle = lit ? 'rgba(225,29,72,0.62)' : 'rgba(225,29,72,0.08)';
-          targetCtx.lineWidth = 1.5;
-        } else if (e.kind === 'lawyer_judge') {
-          targetCtx.strokeStyle = lit ? 'rgba(2,132,199,0.65)' : 'rgba(2,132,199,0.08)';
-          targetCtx.lineWidth = 1.6;
-        } else if (e.kind === 'multi_year') {
-          targetCtx.strokeStyle = lit ? 'rgba(13,148,136,0.68)' : 'rgba(13,148,136,0.08)';
-          targetCtx.lineWidth = 1.6;
-        } else if (e.kind === 'zsrs_duty') {
-          targetCtx.strokeStyle = lit ? 'rgba(107,33,168,0.58)' : 'rgba(107,33,168,0.08)';
-          targetCtx.lineWidth = 1.3;
-        } else {
-          targetCtx.strokeStyle = lit ? 'rgba(100,116,139,0.38)' : 'rgba(100,116,139,0.06)';
-          targetCtx.lineWidth = 1;
+      if (animate) {
+        var origins = {};
+        nodes.forEach(function (n) {
+          origins[n.id] = { x: n.x || 0, y: n.y || 0 };
+        });
+        state.morph = { start: performance.now(), dur: 380, origins: origins, targets: targets };
+        if (PRO) {
+          var ghostNodes = nodes.map(function (n) {
+            var t = targets[n.id] || origins[n.id];
+            return { x: t.x, y: t.y, radius: n.radius || 9 };
+          });
+          var fit = PRO.computeFitCamera(ghostNodes, w, h, 72);
+          state.camAnim = {
+            start: performance.now(),
+            dur: 380,
+            sx: state.panX,
+            sy: state.panY,
+            ss: state.scale,
+            tx: fit.panX,
+            ty: fit.panY,
+            ts: fit.scale,
+          };
         }
-        targetCtx.stroke();
-
-        if (e.label && ((hov && lit) || e.kind === 'path_highlight')) {
-          var mx = (a.x + b.x) / 2;
-          var my = (a.y + b.y) / 2;
-          targetCtx.font = '600 9.5px "IBM Plex Mono", monospace';
-          targetCtx.lineWidth = 3;
-          targetCtx.strokeStyle = isDark ? 'rgba(9,13,22,0.92)' : 'rgba(252,251,248,0.94)';
-          targetCtx.strokeText(e.label, mx + 3, my - 3);
-          targetCtx.fillStyle = isDark ? '#e2e8f0' : '#334155';
-          targetCtx.fillText(e.label, mx + 3, my - 3);
+        startLoop();
+      } else {
+        nodes.forEach(function (n) {
+          var t = targets[n.id];
+          if (t) {
+            n.x = t.x;
+            n.y = t.y;
+          }
+          n.vx = 0;
+          n.vy = 0;
+        });
+        state.morph = null;
+        state.camAnim = null;
+        if (PRO) {
+          var fitNow = PRO.computeFitCamera(nodes, w, h, 72);
+          state.panX = fitNow.panX;
+          state.panY = fitNow.panY;
+          state.scale = fitNow.scale;
         }
+        requestRedraw();
       }
+    }
 
-      for (var ni = 0; ni < state.nodes.length; ni++) {
-        var n = state.nodes[ni];
-        var nLit = !hov || activeSet[n.id];
-        var cfg = TYPE_META[n.type] || TYPE_META.party;
-        targetCtx.globalAlpha = nLit ? 1 : 0.14;
-
-        if (n.isHub) {
-          targetCtx.beginPath();
-          targetCtx.arc(n.x, n.y, n.radius + 5.5, 0, Math.PI * 2);
-          targetCtx.fillStyle = 'rgba(220,38,38,0.22)';
-          targetCtx.fill();
-        }
-
-        targetCtx.beginPath();
-        if (n.type === 'judge') {
-          var rD = n.radius + 1.5;
-          targetCtx.moveTo(n.x, n.y - rD);
-          targetCtx.lineTo(n.x + rD, n.y);
-          targetCtx.lineTo(n.x, n.y + rD);
-          targetCtx.lineTo(n.x - rD, n.y);
-          targetCtx.closePath();
-        } else if (n.type === 'lawyer') {
-          var rS = n.radius;
-          targetCtx.rect(n.x - rS, n.y - rS, rS * 2, rS * 2);
-        } else if (n.type === 'case_cluster') {
-          var rT = n.radius + 1.5;
-          targetCtx.moveTo(n.x, n.y - rT);
-          targetCtx.lineTo(n.x + rT, n.y + rT * 0.85);
-          targetCtx.lineTo(n.x - rT, n.y + rT * 0.85);
-          targetCtx.closePath();
-        } else {
-          targetCtx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
-        }
-
-        targetCtx.fillStyle = n.isHub && n.type === 'judge' ? '#dc2626' : cfg.col;
-        targetCtx.fill();
-        targetCtx.lineWidth = hov === n ? 2.5 : 1.4;
-        targetCtx.strokeStyle = hov === n ? '#f59e0b' : '#ffffff';
-        targetCtx.stroke();
-
-        if (hov === n || (hov && nLit) || n.type === 'court' || n.type === 'official' || n.isHub || n.degree >= 3 || state.nodes.length <= 42) {
-          targetCtx.font = (n.type === 'court' || hov === n || n.isHub ? '600' : '400') + ' 10.5px "IBM Plex Sans", sans-serif';
-          var lbl = n.label.length > 28 ? n.label.slice(0, 27) + '…' : n.label;
-          targetCtx.lineWidth = 3;
-          targetCtx.strokeStyle = isDark ? 'rgba(9,13,22,0.92)' : 'rgba(252,251,248,0.94)';
-          targetCtx.strokeText(lbl, n.x + n.radius + 4, n.y + 3.5);
-          targetCtx.fillStyle = isDark ? '#f1f5f9' : '#131720';
-          targetCtx.fillText(lbl, n.x + n.radius + 4, n.y + 3.5);
-        }
+    function fitCamera(animate) {
+      var PRO = window.NASVETLO_GRAPH_PRO;
+      if (!PRO || !state.nodes.length) return;
+      var rect = canvas.getBoundingClientRect();
+      var w = rect.width || 900;
+      var h = rect.height || 680;
+      var fit = PRO.computeFitCamera(state.nodes, w, h, 72);
+      if (animate === false) {
+        state.panX = fit.panX;
+        state.panY = fit.panY;
+        state.scale = fit.scale;
+        state.camAnim = null;
+        requestRedraw();
+      } else {
+        state.camAnim = {
+          start: performance.now(),
+          dur: 280,
+          sx: state.panX,
+          sy: state.panY,
+          ss: state.scale,
+          tx: fit.panX,
+          ty: fit.panY,
+          ts: fit.scale,
+        };
+        startLoop();
       }
-      targetCtx.globalAlpha = 1;
-      targetCtx.restore();
+    }
+
+    function renderFrame(targetCtx, w, h, dpr) {
+      var PRO = window.NASVETLO_GRAPH_PRO;
+      if (PRO) {
+        PRO.renderProFrame(targetCtx, {
+          w: w,
+          h: h,
+          dpr: dpr,
+          nodes: state.nodes,
+          edges: state.edges,
+          nodeById: state.nodeById,
+          panX: state.panX,
+          panY: state.panY,
+          scale: state.scale,
+          hovered: state.hovered,
+          selected: state.selected,
+          egoOnly: Boolean(state.egoOnly),
+          canvasDark: state.canvasDark !== false,
+          layoutMode: state.layoutMode || 'cluster',
+          columnsMeta: state.columnsMeta || [],
+        });
+      }
     }
 
     function stepSimulation() {
       var rect = canvas.getBoundingClientRect();
       var w = rect.width || 900;
-      var h = rect.height || 660;
-      var nodes = state.nodes;
-      var edges = state.edges;
+      var h = rect.height || 680;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (rect.width > 0) {
-        var dpr = window.devicePixelRatio || 1;
         var targetW = Math.round(w * dpr);
         var targetH = Math.round(h * dpr);
         if (canvas.width !== targetW || canvas.height !== targetH) {
@@ -3386,57 +3386,35 @@
         }
       }
 
-      if (state.simSteps > 0 || state.dragging) {
-        if (state.simSteps > 0) state.simSteps--;
-        for (var i = 0; i < nodes.length; i++) {
-          var a = nodes[i];
-          for (var j = i + 1; j < nodes.length; j++) {
-            var b = nodes[j];
-            var dx = a.x - b.x;
-            var dy = a.y - b.y;
-            var d2 = dx * dx + dy * dy + 1;
-            var f = 2500 / d2;
-            var d = Math.sqrt(d2);
-            a.vx += (dx / d) * f;
-            a.vy += (dy / d) * f;
-            b.vx -= (dx / d) * f;
-            b.vy -= (dy / d) * f;
+      if (state.morph) {
+        var m = state.morph;
+        var mp = Math.min(1, (performance.now() - m.start) / m.dur);
+        var mEase = 1 - Math.pow(1 - mp, 3);
+        for (var mi = 0; mi < state.nodes.length; mi++) {
+          var mn = state.nodes[mi];
+          var o = m.origins[mn.id];
+          var t = m.targets[mn.id];
+          if (o && t) {
+            mn.x = o.x + (t.x - o.x) * mEase;
+            mn.y = o.y + (t.y - o.y) * mEase;
           }
-          a.vx += (w / 2 - a.x) * 0.008;
-          a.vy += (h / 2 - a.y) * 0.008;
         }
-        for (var ei = 0; ei < edges.length; ei++) {
-          var e = edges[ei];
-          var sa = state.nodeById[e.source];
-          var sb = state.nodeById[e.target];
-          if (!sa || !sb) continue;
-          var edx = sb.x - sa.x;
-          var edy = sb.y - sa.y;
-          var ed = Math.sqrt(edx * edx + edy * edy) || 1;
-          var ef = (ed - (e.kind === 'conflict_official' ? 96 : 80)) * 0.045;
-          sa.vx += (edx / ed) * ef;
-          sa.vy += (edy / ed) * ef;
-          sb.vx -= (edx / ed) * ef;
-          sb.vy -= (edy / ed) * ef;
-        }
-        for (var ni = 0; ni < nodes.length; ni++) {
-          var n = nodes[ni];
-          if (state.dragging === n) {
-            n.vx = 0;
-            n.vy = 0;
-            continue;
-          }
-          n.vx *= 0.82;
-          n.vy *= 0.82;
-          n.x += n.vx;
-          n.y += n.vy;
-        }
+        if (mp >= 1) state.morph = null;
       }
 
-      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      renderFrame(ctx, w, h, window.devicePixelRatio || 1, isDark, false);
+      if (state.camAnim) {
+        var ca = state.camAnim;
+        var cp = Math.min(1, (performance.now() - ca.start) / ca.dur);
+        var cEase = 1 - Math.pow(1 - cp, 3);
+        state.panX = ca.sx + (ca.tx - ca.sx) * cEase;
+        state.panY = ca.sy + (ca.ty - ca.sy) * cEase;
+        state.scale = ca.ss + (ca.ts - ca.ss) * cEase;
+        if (cp >= 1) state.camAnim = null;
+      }
 
-      if (state.active && (state.simSteps > 0 || state.dragging || state.panning)) {
+      renderFrame(ctx, w, h, dpr);
+
+      if (state.active && (state.morph || state.camAnim || state.dragging || state.panning)) {
         state.raf = window.requestAnimationFrame(stepSimulation);
       } else {
         state.raf = 0;
@@ -3471,7 +3449,7 @@
       if (!state.initialized) {
         buildGraph(presetSel.value || 'conflict_full', oblastSel ? oblastSel.value : '');
       } else {
-        state.simSteps = Math.max(state.simSteps, 45);
+        fitCamera(false);
         startLoop();
       }
     }
@@ -3642,13 +3620,49 @@
     }
 
     function hitAt(x, y) {
+      var tol = Math.max(6, 7 / Math.max(0.45, state.scale));
       for (var i = state.nodes.length - 1; i >= 0; i--) {
         var n = state.nodes[i];
         var dx = n.x - x;
         var dy = n.y - y;
-        if (dx * dx + dy * dy <= (n.radius + 6) * (n.radius + 6)) return n;
+        if (dx * dx + dy * dy <= (n.radius + tol) * (n.radius + tol)) return n;
       }
       return null;
+    }
+
+    var PRO_HUD = window.NASVETLO_GRAPH_PRO;
+    if (PRO_HUD && canvas.parentElement) {
+      PRO_HUD.mountHud(canvas.parentElement, {
+        onLayout: function (mode) {
+          applyLayout(mode, true);
+        },
+        onToggleEgo: function (active) {
+          state.egoOnly = active;
+          requestRedraw();
+        },
+        onZoom: function (factor) {
+          var nextScale = Math.max(0.22, Math.min(3.8, state.scale * factor));
+          var ratio = nextScale / state.scale;
+          state.camAnim = {
+            start: performance.now(),
+            dur: 180,
+            sx: state.panX,
+            sy: state.panY,
+            ss: state.scale,
+            tx: state.panX * ratio,
+            ty: state.panY * ratio,
+            ts: nextScale,
+          };
+          startLoop();
+        },
+        onFit: function () {
+          fitCamera(true);
+        },
+        onCanvasTheme: function (isDark) {
+          state.canvasDark = isDark;
+          requestRedraw();
+        },
+      });
     }
 
     presetSel.addEventListener('change', function () {
@@ -3667,17 +3681,13 @@
 
     if (btnRelayout) {
       btnRelayout.addEventListener('click', function () {
-        state.simSteps = 220;
-        startLoop();
+        applyLayout(state.layoutMode || 'cluster', true);
       });
     }
 
     if (btnResetZoom) {
       btnResetZoom.addEventListener('click', function () {
-        state.panX = 0;
-        state.panY = 0;
-        state.scale = state.nodes.length > 90 ? 0.78 : 0.92;
-        requestRedraw();
+        fitCamera(true);
       });
     }
 
@@ -3685,14 +3695,13 @@
       btnExportPng.addEventListener('click', function () {
         var rect = canvas.getBoundingClientRect();
         var w = rect.width || 900;
-        var h = rect.height || 660;
-        var dpr = window.devicePixelRatio || 1;
+        var h = rect.height || 680;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var off = document.createElement('canvas');
         off.width = Math.round(w * dpr);
         off.height = Math.round(h * dpr);
         var oCtx = off.getContext('2d');
-        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        renderFrame(oCtx, w, h, dpr, isDark, true);
+        renderFrame(oCtx, w, h, dpr);
         var a = document.createElement('a');
         a.href = off.toDataURL('image/png');
         a.download = 'NASVETLO_OT_MRAK_KAM_SVETLINA_GRAPH.png';
@@ -3722,9 +3731,9 @@
       state.downX = ev.clientX;
       state.downY = ev.clientY;
       state.dragMoved = false;
+      state.camAnim = null;
       if (hit) {
         state.dragging = hit;
-        state.simSteps = Math.max(state.simSteps, 60);
       } else {
         state.panning = true;
         state.lastX = ev.clientX;
@@ -3757,7 +3766,8 @@
         if (state.hovered !== hit) {
           state.hovered = hit;
           canvas.style.cursor = hit ? 'pointer' : 'grab';
-          updateTooltip(hit);
+          if (hit) updateTooltip(hit);
+          else if (!state.selected) updateTooltip(null);
           requestRedraw();
         }
       }
@@ -3772,10 +3782,15 @@
       if (state.dragMoved) return;
       var p = toWorld(ev.clientX, ev.clientY);
       var hit = hitAt(p.x, p.y);
+      state.selected = hit;
+      updateTooltip(hit);
+      requestRedraw();
+    });
+
+    canvas.addEventListener('dblclick', function (ev) {
+      var p = toWorld(ev.clientX, ev.clientY);
+      var hit = hitAt(p.x, p.y);
       if (hit) {
-        state.hovered = hit;
-        updateTooltip(hit);
-        requestRedraw();
         openNodeDossier(hit);
       }
     });
@@ -3784,7 +3799,16 @@
       'wheel',
       function (ev) {
         ev.preventDefault();
-        state.scale = Math.max(0.25, Math.min(3.5, state.scale * (ev.deltaY < 0 ? 1.12 : 0.89)));
+        state.camAnim = null;
+        var rect = canvas.getBoundingClientRect();
+        var mx = ev.clientX - rect.left - rect.width / 2;
+        var my = ev.clientY - rect.top - rect.height / 2;
+        var prevScale = state.scale;
+        var nextScale = Math.max(0.22, Math.min(3.8, prevScale * (ev.deltaY < 0 ? 1.14 : 0.87)));
+        var k = nextScale / prevScale;
+        state.panX = mx - (mx - state.panX) * k;
+        state.panY = my - (my - state.panY) * k;
+        state.scale = nextScale;
         requestRedraw();
       },
       { passive: false }

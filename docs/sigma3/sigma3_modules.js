@@ -600,22 +600,108 @@
 
     const nodes = Array.from(nodesMap.values());
     const canvas = document.getElementById('networkCanvas');
-    const w = canvas.clientWidth || 900, h = canvas.clientHeight || 680;
-    nodes.forEach((n, idx) => {
-      const ang = (idx / Math.max(1, nodes.length)) * Math.PI * 2;
-      const ring = n.type === 'inst' ? 105 : n.type === 'official' ? 200 : n.type === 'company' ? 280 : 335;
-      n.x = w / 2 + Math.cos(ang) * ring + (Math.random() - 0.5) * 26;
-      n.y = h / 2 + Math.sin(ang) * ring + (Math.random() - 0.5) * 26;
-    });
+    const w = canvas ? (canvas.clientWidth || 900) : 900;
+    const h = canvas ? (canvas.clientHeight || 680) : 680;
+    const PRO = window.NASVETLO_GRAPH_PRO;
 
     state.graph.nodes = nodes;
     state.graph.edges = edges;
-    state.graph.panX = 0; state.graph.panY = 0; state.graph.scale = 0.92;
-    state.graph.simSteps = 220; state.graph.hovered = null;
+    state.graph.hovered = null;
+    state.graph.selected = null;
+    state.graph.layoutMode = state.graph.layoutMode || 'cluster';
+    if (state.graph.canvasDark === undefined) state.graph.canvasDark = true;
+    state.graph.columnsMeta = [];
+    state.graph.morph = null;
+
+    applyGraphLayout(state.graph.layoutMode, false);
 
     document.getElementById('graphStatsBox').innerHTML = `<strong>${nodes.length} възли</strong> · <strong>${edges.length} връзки</strong>`;
     document.getElementById('graphNodeList').innerHTML = sideListHtml;
     startGraphLoop();
+  }
+
+  function applyGraphLayout(mode, animate) {
+    const { state } = api();
+    const PRO = window.NASVETLO_GRAPH_PRO;
+    const canvas = document.getElementById('networkCanvas');
+    const w = canvas ? (canvas.clientWidth || 900) : 900;
+    const h = canvas ? (canvas.clientHeight || 680) : 680;
+    const nodes = state.graph.nodes || [];
+    const edges = state.graph.edges || [];
+    state.graph.layoutMode = mode || 'cluster';
+    state.graph.columnsMeta = [];
+    if (!nodes.length) return;
+
+    let targets;
+    if (PRO) {
+      if (mode === 'stratified') {
+        const res = PRO.computeStratifiedLayout(nodes, edges);
+        targets = res.targets;
+        state.graph.columnsMeta = res.columns || [];
+      } else if (mode === 'radial') {
+        targets = PRO.computeRadialLayout(nodes, edges);
+      } else {
+        targets = PRO.computeClusterLayout(nodes, edges);
+      }
+    } else {
+      targets = {};
+      nodes.forEach((n, idx) => {
+        const ang = (idx / Math.max(1, nodes.length)) * Math.PI * 2;
+        const ring = n.type === 'inst' ? 120 : n.type === 'official' ? 230 : 320;
+        targets[n.id] = { x: w / 2 + Math.cos(ang) * ring, y: h / 2 + Math.sin(ang) * ring };
+      });
+    }
+
+    if (animate) {
+      const origins = {};
+      nodes.forEach((n) => { origins[n.id] = { x: n.x || 0, y: n.y || 0 }; });
+      state.graph.morph = { start: performance.now(), dur: 380, origins, targets };
+      // Compute end-state fit camera cleanly
+      const ghostNodes = nodes.map((n) => ({
+        x: (targets[n.id] || origins[n.id]).x,
+        y: (targets[n.id] || origins[n.id]).y,
+        radius: n.radius || 9,
+      }));
+      if (PRO) {
+        const fit = PRO.computeFitCamera(ghostNodes, w, h, 72);
+        state.graph.camAnim = {
+          start: performance.now(),
+          dur: 380,
+          sx: state.graph.panX, sy: state.graph.panY, ss: state.graph.scale,
+          tx: fit.panX, ty: fit.panY, ts: fit.scale,
+        };
+      }
+    } else {
+      nodes.forEach((n) => {
+        const t = targets[n.id];
+        if (t) { n.x = t.x; n.y = t.y; }
+        n.vx = 0; n.vy = 0;
+      });
+      state.graph.morph = null;
+      state.graph.camAnim = null;
+      if (PRO) {
+        const fit = PRO.computeFitCamera(nodes, w, h, 72);
+        state.graph.panX = fit.panX;
+        state.graph.panY = fit.panY;
+        state.graph.scale = fit.scale;
+      }
+    }
+    state.graph.simSteps = 0;
+  }
+
+  function fitGraphCamera() {
+    const { state } = api();
+    const PRO = window.NASVETLO_GRAPH_PRO;
+    const canvas = document.getElementById('networkCanvas');
+    if (!PRO || !canvas || !state.graph.nodes.length) return;
+    const w = canvas.clientWidth || 900, h = canvas.clientHeight || 680;
+    const fit = PRO.computeFitCamera(state.graph.nodes, w, h, 72);
+    state.graph.camAnim = {
+      start: performance.now(),
+      dur: 280,
+      sx: state.graph.panX, sy: state.graph.panY, ss: state.graph.scale,
+      tx: fit.panX, ty: fit.panY, ts: fit.scale,
+    };
   }
 
   function runShortestPathBFS(fromQ, toQ) {
@@ -706,10 +792,12 @@
     const { state } = api();
     if (state.graph.raf) cancelAnimationFrame(state.graph.raf);
     const canvas = document.getElementById('networkCanvas');
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    const PRO = window.NASVETLO_GRAPH_PRO;
 
     const tick = () => {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
       const w = rect.width || 900, h = rect.height || 680;
       if (rect.width > 0 && (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr))) {
@@ -717,111 +805,52 @@
       }
       const { nodes, edges } = state.graph;
       const nodeById = new Map(nodes.map((n) => [n.id, n]));
-      if (state.graph.simSteps > 0 || state.graph.dragging) {
-        if (state.graph.simSteps > 0) state.graph.simSteps--;
-        for (let i = 0; i < nodes.length; i++) {
-          const a = nodes[i];
-          for (let j = i + 1; j < nodes.length; j++) {
-            const b = nodes[j];
-            const dx = a.x - b.x, dy = a.y - b.y;
-            const d2 = dx * dx + dy * dy + 1;
-            const f = 2600 / d2, d = Math.sqrt(d2);
-            a.vx += (dx / d) * f; a.vy += (dy / d) * f;
-            b.vx -= (dx / d) * f; b.vy -= (dy / d) * f;
-          }
-          a.vx += (w / 2 - a.x) * 0.008; a.vy += (h / 2 - a.y) * 0.008;
-        }
-        for (const e of edges) {
-          const a = nodeById.get(e.source), b = nodeById.get(e.target);
-          if (!a || !b) continue;
-          const dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
-          const f = (d - (e.kind === 'loop' ? 92 : 78)) * 0.045;
-          a.vx += (dx / d) * f; a.vy += (dy / d) * f;
-          b.vx -= (dx / d) * f; b.vy -= (dy / d) * f;
-        }
+
+      // Smooth morph animation when switching layouts
+      if (state.graph.morph) {
+        const m = state.graph.morph;
+        const p = Math.min(1, (performance.now() - m.start) / m.dur);
+        const ease = 1 - Math.pow(1 - p, 3);
         for (const n of nodes) {
-          if (state.graph.dragging === n) { n.vx = 0; n.vy = 0; continue; }
-          n.vx *= 0.82; n.vy *= 0.82; n.x += n.vx; n.y += n.vy;
+          const o = m.origins[n.id], t = m.targets[n.id];
+          if (o && t) {
+            n.x = o.x + (t.x - o.x) * ease;
+            n.y = o.y + (t.y - o.y) * ease;
+          }
         }
+        if (p >= 1) state.graph.morph = null;
       }
 
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      ctx.save();
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      ctx.translate(w / 2 + state.graph.panX, h / 2 + state.graph.panY);
-      ctx.scale(state.graph.scale, state.graph.scale);
-      ctx.translate(-w / 2, -h / 2);
+      // Smooth camera transition
+      if (state.graph.camAnim) {
+        const ca = state.graph.camAnim;
+        const p = Math.min(1, (performance.now() - ca.start) / ca.dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        state.graph.panX = ca.sx + (ca.tx - ca.sx) * ease;
+        state.graph.panY = ca.sy + (ca.ty - ca.sy) * ease;
+        state.graph.scale = ca.ss + (ca.ts - ca.ss) * ease;
+        if (p >= 1) state.graph.camAnim = null;
+      }
 
-      const hov = state.graph.hovered;
-      const activeSet = new Set();
-      if (hov) {
-        activeSet.add(hov.id);
-        edges.forEach((e) => { if (e.source === hov.id) activeSet.add(e.target); if (e.target === hov.id) activeSet.add(e.source); });
+      if (PRO) {
+        PRO.renderProFrame(ctx, {
+          w,
+          h,
+          dpr,
+          nodes,
+          edges,
+          nodeById,
+          panX: state.graph.panX,
+          panY: state.graph.panY,
+          scale: state.graph.scale,
+          hovered: state.graph.hovered,
+          selected: state.graph.selected,
+          egoOnly: Boolean(state.graph.egoOnly),
+          canvasDark: state.graph.canvasDark !== false,
+          layoutMode: state.graph.layoutMode || 'cluster',
+          columnsMeta: state.graph.columnsMeta || [],
+        });
       }
-      for (const e of edges) {
-        const a = nodeById.get(e.source), b = nodeById.get(e.target);
-        if (!a || !b) continue;
-        const lit = !hov || (activeSet.has(a.id) && activeSet.has(b.id));
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-        if (e.kind === 'loop' || e.kind === 'own') { ctx.strokeStyle = lit ? 'rgba(220,38,38,0.6)' : 'rgba(220,38,38,0.08)'; ctx.lineWidth = 1.7; }
-        else if (e.kind === 'dzzd') { ctx.strokeStyle = lit ? 'rgba(13,148,136,0.65)' : 'rgba(13,148,136,0.08)'; ctx.lineWidth = 1.6; }
-        else if (e.kind === 'court_case') { ctx.strokeStyle = lit ? 'rgba(79,70,229,0.68)' : 'rgba(79,70,229,0.08)'; ctx.lineWidth = 1.7; }
-        else if (e.kind === 'lawyer') { ctx.strokeStyle = lit ? 'rgba(2,132,199,0.65)' : 'rgba(2,132,199,0.08)'; ctx.lineWidth = 1.5; }
-        else if (e.kind === 'expert') { ctx.strokeStyle = lit ? 'rgba(5,150,105,0.65)' : 'rgba(5,150,105,0.08)'; ctx.lineWidth = 1.5; }
-        else if (e.kind === 'registry') { ctx.strokeStyle = lit ? 'rgba(147,51,234,0.55)' : 'rgba(147,51,234,0.08)'; ctx.lineWidth = 1.2; }
-        else { ctx.strokeStyle = lit ? 'rgba(100,116,139,0.35)' : 'rgba(100,116,139,0.06)'; ctx.lineWidth = 0.9; }
-        ctx.stroke();
-      }
-      const rootCss = getComputedStyle(document.documentElement);
-      const cssToken = (v, fb) => (rootCss.getPropertyValue(v) || '').trim() || fb;
-      const colInst = cssToken('--node-inst', '#1e3a8a');
-      const colOffOwn = cssToken('--node-official', '#b91c1c');
-      const colComp = cssToken('--node-company', '#b45309');
-      const colRel = cssToken('--node-consortium', '#6b21a8');
-      const colDzzd = cssToken('--node-donor', '#0d9488');
-      const colJudicial = cssToken('--node-judicial', '#4f46e5');
-      const colLawyer = cssToken('--node-lawyer', '#0284c7');
-      const colExpert = cssToken('--node-expert', '#059669');
-      for (const n of nodes) {
-        const lit = !hov || activeSet.has(n.id);
-        let fill = colInst;
-        if (n.type === 'official') fill = n.meta.ownInstitution ? colOffOwn : '#e11d48';
-        else if (n.type === 'company') fill = colComp;
-        else if (n.type === 'relative') fill = colRel;
-        else if (n.type === 'dzzd') fill = colDzzd;
-        else if (n.type === 'court_case') fill = colJudicial;
-        else if (n.type === 'lawyer') fill = colLawyer;
-        else if (n.type === 'expert') fill = colExpert;
-        ctx.globalAlpha = lit ? 1 : 0.14;
-        ctx.beginPath();
-        if (n.type === 'court_case') {
-          const r = n.radius + 1.5;
-          ctx.moveTo(n.x, n.y - r); ctx.lineTo(n.x + r, n.y); ctx.lineTo(n.x, n.y + r); ctx.lineTo(n.x - r, n.y); ctx.closePath();
-        } else if (n.type === 'lawyer') {
-          const r = n.radius;
-          ctx.rect(n.x - r, n.y - r, r * 2, r * 2);
-        } else if (n.type === 'expert') {
-          const r = n.radius + 1.5;
-          ctx.moveTo(n.x, n.y - r); ctx.lineTo(n.x + r, n.y + r * 0.85); ctx.lineTo(n.x - r, n.y + r * 0.85); ctx.closePath();
-        } else {
-          ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
-        }
-        ctx.fillStyle = fill; ctx.fill();
-        ctx.lineWidth = hov === n ? 2.5 : 1.4;
-        ctx.strokeStyle = hov === n ? '#f59e0b' : '#ffffff';
-        ctx.stroke();
-        if (hov === n || (hov && activeSet.has(n.id)) || n.type === 'inst' || n.degree >= 3 || nodes.length <= 42) {
-          ctx.font = `${n.type === 'inst' || hov === n ? '600' : '400'} 10.5px "IBM Plex Sans", sans-serif`;
-          const lbl = n.label.length > 28 ? n.label.slice(0, 27) + '…' : n.label;
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = isDark ? 'rgba(9,13,22,0.92)' : 'rgba(252,251,248,0.92)';
-          ctx.strokeText(lbl, n.x + n.radius + 4, n.y + 3.5);
-          ctx.fillStyle = isDark ? '#f1f5f9' : '#131720';
-          ctx.fillText(lbl, n.x + n.radius + 4, n.y + 3.5);
-        }
-      }
-      ctx.restore();
       state.graph.raf = requestAnimationFrame(tick);
     };
     tick();
@@ -2347,8 +2376,8 @@
       if (e.target.value) buildGraphData('', e.target.value);
       else buildGraphData(document.getElementById('graphPresetSelect').value, '');
     });
-    document.getElementById('btnRelayout')?.addEventListener('click', () => { state.graph.simSteps = 220; });
-    document.getElementById('btnResetZoom')?.addEventListener('click', () => { state.graph.panX = 0; state.graph.panY = 0; state.graph.scale = 0.92; });
+    document.getElementById('btnRelayout')?.addEventListener('click', () => { applyGraphLayout(state.graph.layoutMode || 'cluster', true); });
+    document.getElementById('btnResetZoom')?.addEventListener('click', () => { fitGraphCamera(); });
     document.getElementById('btnExportGraphPng')?.addEventListener('click', () => {
       const c = document.getElementById('networkCanvas');
       const a = document.createElement('a');
@@ -2367,6 +2396,26 @@
 
     const canvas = document.getElementById('networkCanvas');
     if (canvas) {
+      const PRO = window.NASVETLO_GRAPH_PRO;
+      if (PRO && canvas.parentElement) {
+        PRO.mountHud(canvas.parentElement, {
+          onLayout: (mode) => applyGraphLayout(mode, true),
+          onToggleEgo: (active) => { state.graph.egoOnly = active; },
+          onZoom: (factor) => {
+            const nextScale = Math.max(0.22, Math.min(3.8, state.graph.scale * factor));
+            state.graph.camAnim = {
+              start: performance.now(), dur: 180,
+              sx: state.graph.panX, sy: state.graph.panY, ss: state.graph.scale,
+              tx: state.graph.panX * (nextScale / state.graph.scale),
+              ty: state.graph.panY * (nextScale / state.graph.scale),
+              ts: nextScale,
+            };
+          },
+          onFit: () => fitGraphCamera(),
+          onCanvasTheme: (isDark) => { state.graph.canvasDark = isDark; },
+        });
+      }
+
       const toWorld = (cx, cy) => {
         const rect = canvas.getBoundingClientRect();
         return {
@@ -2375,44 +2424,80 @@
         };
       };
       const hitAt = (x, y) => {
+        const tol = Math.max(6, 7 / Math.max(0.45, state.graph.scale));
         for (let i = state.graph.nodes.length - 1; i >= 0; i--) {
           const n = state.graph.nodes[i];
-          if ((n.x - x) ** 2 + (n.y - y) ** 2 <= (n.radius + 5) ** 2) return n;
+          if ((n.x - x) ** 2 + (n.y - y) ** 2 <= (n.radius + tol) ** 2) return n;
         }
         return null;
       };
       const updateTip = (n) => {
         const tip = document.getElementById('graphTooltip');
-        if (!n || !tip) return;
-        if (n.type === 'official') tip.innerHTML = `<strong style="color:var(--crimson);">${esc(n.meta.name)}</strong><br/><span class="muted">${esc(n.meta.primaryInstitution)}</span><br/>Комбинирано: <strong class="mono">${fmtEur(n.meta.combinedEur)}</strong><br/><button class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px;" data-open-slug="${esc(n.meta.slug)}">Досие &rarr;</button>`;
-        else if (n.type === 'company') tip.innerHTML = `<strong style="color:var(--ochre);">${esc(n.label)}</strong><br/><span class="mono muted">ЕИК ${esc(n.meta.eik || '—')}</span><br/><button class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px;" data-open-company="${esc(n.meta.eik || n.label)}">Фирма &rarr;</button>`;
-        else if (n.type === 'court_case') tip.innerHTML = `<strong style="color:#4f46e5;">${esc(n.meta.caseNo || n.label)}</strong><br/><span class="muted">${esc(n.meta.kind || 'Производство')} · ${esc(n.meta.date || '')}</span><br/><span>${esc(n.meta.outcome || '')}</span>${n.meta.url ? `<br/><a class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px;" href="${esc(n.meta.url)}" target="_blank" rel="noopener">Отвори официален акт ↗</a>` : ''}`;
-        else if (n.type === 'lawyer') tip.innerHTML = `<strong style="color:#0284c7;">Адвокат / Кантора: ${esc(n.label)}</strong><br/><span class="mono muted">ЕИК ${esc(n.meta.eik || '—')} · ${n.meta.authorityCount || n.degree} институции · ${fmtEur(n.meta.totalEur || 0)}</span>${n.meta.eik ? `<br/><button class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px;" data-open-company="${esc(n.meta.eik)}">Досие кантора &rarr;</button>` : ''}`;
-        else if (n.type === 'expert') tip.innerHTML = `<strong style="color:#059669;">Вещо лице / Надзор: ${esc(n.label)}</strong><br/><span class="mono muted">ЕИК ${esc(n.meta.eik || '—')} · ${n.meta.authorityCount || n.degree} институции · ${fmtEur(n.meta.totalEur || 0)}</span>${n.meta.eik ? `<br/><button class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px;" data-open-company="${esc(n.meta.eik)}">Досие експерт &rarr;</button>` : ''}`;
-        else if (n.type === 'dzzd') tip.innerHTML = `<strong style="color:var(--teal);">${esc(n.label)}</strong><br/><span class="mono">${n.meta.wonEur ? fmtEur(n.meta.wonEur) : 'ДЗЗД консорциум'}</span>`;
-        else tip.innerHTML = `<strong style="color:var(--navy-dark);">${esc(n.label)}</strong><br/><span class="muted">${n.degree} връзки в среза</span>`;
+        if (!tip) return;
+        if (!n) {
+          tip.innerHTML = '<strong>Институционален граф (9 типа възли)</strong><br/><span class="muted">Посочете възел за 1-Hop осветяване. Клик: заключване · Двоен клик: досие · Скрол: мащаб.</span>';
+          return;
+        }
+        if (n.type === 'official') tip.innerHTML = `<strong style="color:#f87171;">${esc(n.meta.name)}</strong><br/><span class="muted">${esc(n.meta.primaryInstitution)}</span><br/>Комбинирано: <strong class="mono">${fmtEur(n.meta.combinedEur)}</strong><br/><button class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px;" data-open-slug="${esc(n.meta.slug)}">Досие &rarr;</button>`;
+        else if (n.type === 'company') tip.innerHTML = `<strong style="color:#fbbf24;">${esc(n.label)}</strong><br/><span class="mono muted">ЕИК ${esc(n.meta.eik || '—')}</span><br/><button class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px;" data-open-company="${esc(n.meta.eik || n.label)}">Фирма &rarr;</button>`;
+        else if (n.type === 'court_case') tip.innerHTML = `<strong style="color:#818cf8;">${esc(n.meta.caseNo || n.label)}</strong><br/><span class="muted">${esc(n.meta.kind || 'Производство')} · ${esc(n.meta.date || '')}</span><br/><span>${esc(n.meta.outcome || '')}</span>${n.meta.url ? `<br/><a class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px;" href="${esc(n.meta.url)}" target="_blank" rel="noopener">Отвори официален акт ↗</a>` : ''}`;
+        else if (n.type === 'lawyer') tip.innerHTML = `<strong style="color:#38bdf8;">Адвокат / Кантора: ${esc(n.label)}</strong><br/><span class="mono muted">ЕИК ${esc(n.meta.eik || '—')} · ${n.meta.authorityCount || n.degree} институции · ${fmtEur(n.meta.totalEur || 0)}</span>${n.meta.eik ? `<br/><button class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px;" data-open-company="${esc(n.meta.eik)}">Досие кантора &rarr;</button>` : ''}`;
+        else if (n.type === 'expert') tip.innerHTML = `<strong style="color:#34d399;">Вещо лице / Надзор: ${esc(n.label)}</strong><br/><span class="mono muted">ЕИК ${esc(n.meta.eik || '—')} · ${n.meta.authorityCount || n.degree} институции · ${fmtEur(n.meta.totalEur || 0)}</span>${n.meta.eik ? `<br/><button class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px;" data-open-company="${esc(n.meta.eik)}">Досие експерт &rarr;</button>` : ''}`;
+        else if (n.type === 'dzzd') tip.innerHTML = `<strong style="color:#2dd4bf;">${esc(n.label)}</strong><br/><span class="mono">${n.meta.wonEur ? fmtEur(n.meta.wonEur) : 'ДЗЗД консорциум'}</span>`;
+        else tip.innerHTML = `<strong style="color:#60a5fa;">${esc(n.label)}</strong><br/><span class="muted">${n.degree} връзки в среза</span>`;
       };
+      let dragMoved = false, downX = 0, downY = 0;
       canvas.addEventListener('mousedown', (e) => {
         const p = toWorld(e.clientX, e.clientY), hit = hitAt(p.x, p.y);
-        if (hit) { state.graph.dragging = hit; state.graph.simSteps = Math.max(state.graph.simSteps, 60); }
+        downX = e.clientX; downY = e.clientY; dragMoved = false;
+        state.graph.camAnim = null;
+        if (hit) { state.graph.dragging = hit; }
         else { state.graph.panning = true; state.graph.lastX = e.clientX; state.graph.lastY = e.clientY; }
       });
       window.addEventListener('mousemove', (e) => {
-        if (state.graph.dragging) { const p = toWorld(e.clientX, e.clientY); state.graph.dragging.x = p.x; state.graph.dragging.y = p.y; }
-        else if (state.graph.panning) { state.graph.panX += e.clientX - state.graph.lastX; state.graph.panY += e.clientY - state.graph.lastY; state.graph.lastX = e.clientX; state.graph.lastY = e.clientY; }
-        else if (e.target === canvas) { const p = toWorld(e.clientX, e.clientY), hit = hitAt(p.x, p.y); state.graph.hovered = hit; canvas.style.cursor = hit ? 'pointer' : 'grab'; if (hit) updateTip(hit); }
+        if (state.graph.dragging) {
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) >= 4) dragMoved = true;
+          const p = toWorld(e.clientX, e.clientY);
+          state.graph.dragging.x = p.x; state.graph.dragging.y = p.y;
+        } else if (state.graph.panning) {
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) >= 4) dragMoved = true;
+          state.graph.panX += e.clientX - state.graph.lastX; state.graph.panY += e.clientY - state.graph.lastY;
+          state.graph.lastX = e.clientX; state.graph.lastY = e.clientY;
+        } else if (e.target === canvas) {
+          const p = toWorld(e.clientX, e.clientY), hit = hitAt(p.x, p.y);
+          state.graph.hovered = hit; canvas.style.cursor = hit ? 'pointer' : 'grab';
+          if (hit) updateTip(hit);
+          else if (!state.graph.selected) updateTip(null);
+        }
       });
       window.addEventListener('mouseup', () => { state.graph.dragging = null; state.graph.panning = false; });
       canvas.addEventListener('click', (e) => {
+        if (dragMoved) return;
+        const p = toWorld(e.clientX, e.clientY), hit = hitAt(p.x, p.y);
+        state.graph.selected = hit;
+        updateTip(hit);
+      });
+      canvas.addEventListener('dblclick', (e) => {
         const p = toWorld(e.clientX, e.clientY), hit = hitAt(p.x, p.y);
         if (hit) {
-          updateTip(hit);
           if (hit.type === 'official') openDossier(hit.meta.slug);
           else if ((hit.type === 'company' || hit.type === 'lawyer' || hit.type === 'expert') && hit.meta.eik) openCompanyDossier(hit.meta.eik);
           else if (hit.type === 'inst' && hit.meta.eik) openAuthorityDossier(hit.meta.eik);
         }
       });
-      canvas.addEventListener('wheel', (e) => { e.preventDefault(); state.graph.scale = Math.max(0.28, Math.min(3.5, state.graph.scale * (e.deltaY < 0 ? 1.12 : 0.89))); }, { passive: false });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.graph.camAnim = null;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left - rect.width / 2;
+        const my = e.clientY - rect.top - rect.height / 2;
+        const prevScale = state.graph.scale;
+        const nextScale = Math.max(0.22, Math.min(3.8, prevScale * (e.deltaY < 0 ? 1.14 : 0.87)));
+        const k = nextScale / prevScale;
+        state.graph.panX = mx - (mx - state.graph.panX) * k;
+        state.graph.panY = my - (my - state.graph.panY) * k;
+        state.graph.scale = nextScale;
+      }, { passive: false });
     }
 
     // ORACLE Copilot events

@@ -919,7 +919,7 @@ const extraJsonLd = JSON.stringify({
   asOf={asOf}
   subpage={true}
   canonicalPath="/ot-mrak-kam-svetlina.html"
-  subpageScript="sigma3/ot_mrak_kam_svetlina.js?v=20261127c"
+  subpageScript="sigma3/ot_mrak_kam_svetlina.js?v=20261201a"
   subpageSyncHref="data/nasvetlo_eiss_audit.json"
   extraJsonLd={extraJsonLd}
   ogImage="https://nasvetlo.website/sigma3/og-svetlina-bg.png"
@@ -1234,15 +1234,15 @@ const extraJsonLd = JSON.stringify({
           <canvas id="svetNetworkCanvas"></canvas>
           <div class="graph-tooltip" id="svetGraphTooltip">
             <strong>Съдебно-институционален граф (7 типа възли)</strong><br/>
-            <span class="muted">Посочете възел за осветяване. Влачете възли, скрол за мащаб. Кликнете върху съд, съдия, фирма, адвокат или политик за досие.</span>
+            <span class="muted">Посочете възел за 1-Hop осветяване. Клик: заключване · Двоен клик: досие · Скрол: мащаб.</span>
           </div>
           <div class="graph-legend">
-            <span><i class="legend-dot" style="background:#1e3a8a;"></i>Съд</span>
-            <span><i class="legend-diamond" style="background:#4f46e5;"></i>Съдия / Хъб</span>
-            <span><i class="legend-dot" style="background:#b45309;"></i>Корпорация / ЕИК</span>
-            <span><i class="legend-square" style="background:#0284c7;"></i>Адвокат / Кантора</span>
-            <span><i class="legend-dot" style="background:#b91c1c;"></i>Политик / КПК</span>
-            <span><i class="legend-dot" style="background:#6b21a8;"></i>Прокуратура / Силов</span>
+            <span><i class="legend-dot" style="background:#3b82f6;"></i>Съд</span>
+            <span><i class="legend-diamond" style="background:#818cf8;"></i>Съдия / Хъб</span>
+            <span><i class="legend-dot" style="background:#f59e0b;"></i>Корпорация / ЕИК</span>
+            <span><i class="legend-square" style="background:#38bdf8;"></i>Адвокат / Кантора</span>
+            <span><i class="legend-dot" style="background:#f43f5e;"></i>Политик / КПК</span>
+            <span><i class="legend-dot" style="background:#c084fc;"></i>Прокуратура / Силов</span>
             <span><i class="legend-tri"></i>Рецидив / EPPO / ДЗЗД</span>
           </div>
         </div>
@@ -2261,5 +2261,6 @@ const extraJsonLd = JSON.stringify({
   </section>
 
   <script type="application/json" id="svetlinaGraphPayload" set:html={graphPayloadJson}></script>
+  <script is:inline src="sigma3/nasvetlo_graph_pro.js?v=20261201a"></script>
   <script defer src="sigma3/nasvetlo_verifier.js?v=20261127c"></script>
 </BaseLayout>
