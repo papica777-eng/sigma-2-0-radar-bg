@@ -125,6 +125,7 @@
       const pvu = d.mfPvu || {};
       const oth = d.otherRegistries || {};
       const bb = d.blackBoxContracts || {};
+      const babhDfz = d.dfzBabhIncinerators || {};
       const bbRows = bb.blackBoxBreakdown || [];
       const secNoAct = mvr.noActiveSecurityHighlights || [];
       const top3 = bbRows.slice(0, 3).map((r) => `<strong>${esc(r.name)}</strong> — ${String(r.singleOfferSharePct).replace('.', ',')}% (${fmtInt(r.singleOfferCount)}/${fmtInt(r.contracts)})`).join(', ');
@@ -171,6 +172,13 @@
             <h3>${String(pvu.executionPct || 76.09).replace('.', ',')}% усвояване по ПВУ · ${fmtInt(pvu.zeroPaidBigProjectsCount)} мега-проекта на 0 €</h3>
             <p>Към 30.09.2026 г. от ${fmtEur(pvu.totalBudgetEur)} по ПВУ са изплатени ${fmtEur(pvu.totalPaidEur)}, но <em>Цифровизацията на НАП</em> (23,42 млн. €) и <em>Агенция „Митници“</em> (17,61 млн. €) стоят на <strong>0,00 €</strong>. Междувременно масивът за субсидии на ДФЗ за 2025 г. в <code>data.egov.bg</code> прекъсва с timeout (&gt;120s) при масов CSV експорт.</p>
             <div style="margin-top:8px;"><button type="button" class="btn" style="padding:3px 9px;font-size:0.74rem;" data-signal-doc="zdoi_pvu_dfz">Заявление по ЗДОИ (ПВУ 0 € &amp; ДФЗ) &rarr;</button></div>
+          </article>
+
+          <article class="inv-finding-card">
+            <span class="inv-tag tag-crit">ДФЗ Протокол № 263 × БАБХ × АДФИ</span>
+            <h3>${fmtEur(babhDfz.dfzProtocol263?.amountEur || 3617753)} след отхвърлен транш и доклад до Прокуратурата</h3>
+            <p>В ЦАИС ЕОП <strong>100% от договорите</strong> на БАБХ за обезвреждане на умрели животни (<strong>${fmtEur(babhDfz.primaryContractor?.caisTotalEur || 24544551.42)}</strong>, 8/8) са в <em>„ИДДД Логистик“ ЕООД</em> (ЕИК <code>203540174</code>, заличена собственост в ТР). На <strong>20.04.2026 г.</strong> УС на ДФЗ отхвърля т. 24 за 2,34 млн. € (Протокол № 255), на <strong>16.06.2026 г.</strong> АДФИ изпраща 57-стр. доклад <code>ДИД1-СФ-24-[8]</code> по договори 45–48 до Прокуратурата (чл. 19 ЗДФИ), а на <strong>19.11.2026 г.</strong> Протокол № 263 (т. 7) утвърждава <strong>3 617 753 €</strong> за минал период.</p>
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn" style="padding:3px 9px;font-size:0.74rem;" data-signal-doc="sig_babh_dfz">Сигнал &amp; ЗДОИ (ДФЗ № 263 / АДФИ / EPPO) &rarr;</button><a href="firma/203540174.html" class="btn" style="padding:3px 9px;font-size:0.74rem;">Досие ЕИК 203540174 &rarr;</a></div>
           </article>
         </div>
         ${secNoAct.length ? `
@@ -439,6 +447,62 @@
             </table>
           </div>
         ` : ''}
+      `;
+      return;
+    }
+
+    if (activeInvTab === 'babhdfz') {
+      const s = d.dfzBabhIncinerators || {};
+      const p255 = s.dfzProtocol255 || {};
+      const p263 = s.dfzProtocol263 || {};
+      const adfi = s.adfiInspection || {};
+      const pc = s.primaryContractor || {};
+      const lots = s.caisContracts || [];
+      const rel = s.relatedContractors || [];
+      body.innerHTML = `
+        <p style="margin-top:0;font-size:0.84rem;color:var(--ink-secondary);">
+          Пълна документална верига от <strong>ДФЗ</strong> (<a href="${esc(p263.url)}" target="_blank" rel="noopener">Протокол № 263/19.11.2026 ↗</a> &amp; <a href="${esc(p255.url)}" target="_blank" rel="noopener">Протокол № 255/20.04.2026 ↗</a>), <strong>АДФИ</strong> (<a href="${esc(adfi.url)}" target="_blank" rel="noopener">${esc(adfi.reportNo)} ↗</a>), <strong>ЦАИС ЕОП</strong> и <strong>ТРРЮЛНЦ</strong> по схемата за отстраняване и унищожаване на мъртви животни (лимит 2023–2029 г.: <strong>${fmtEur(s.dfzSchemeBudget2023_2029Eur)}</strong>).
+        </p>
+        <div class="inv-highlight-grid">
+          <div class="inv-dossier-card">
+            <h4>1. Протокол № 255 (20.04.2026, т. 24) — ОТХВЪРЛЕН</h4>
+            <div><span class="inv-tag tag-warn">${esc(p255.decision)}</span> · <strong>${fmtEur(p255.amountEur)}</strong></div>
+            <div style="margin-top:5px;font-size:0.8rem;">За дейности <code>${esc(p255.periodCovered)}</code> (1 месец след старта на ревизията на АДФИ по заповед ФК-10-363/17.03.2026).</div>
+          </div>
+          <div class="inv-dossier-card">
+            <h4>2. АДФИ ${esc(adfi.reportNo)} (16.06.2026) — ПРОКУРАТУРА</h4>
+            <div><span class="inv-tag tag-crit">${esc(adfi.prosecutorReferral)}</span></div>
+            <div style="margin-top:5px;font-size:0.8rem;">${esc(adfi.scope)} · <strong>${esc(adfi.redactionStatus)}</strong>.</div>
+          </div>
+          <div class="inv-dossier-card">
+            <h4>3. Протокол № 263 (19.11.2026, т. 7) — УТВЪРДЕН</h4>
+            <div><span class="inv-tag tag-crit">${esc(p263.decision)}</span> · <strong>${fmtEur(p263.amountEur)}</strong></div>
+            <div style="margin-top:5px;font-size:0.8rem;">Разширен минал период <code>${esc(p263.periodCovered)}</code> — указанията се утвърждават от министъра на МЗХ.</div>
+          </div>
+        </div>
+        <h3 style="font-size:0.95rem;margin:14px 0 8px;">Единствен изпълнител на БАБХ по ЗОП: <a href="firma/${esc(pc.eik)}.html">${esc(pc.name)} (ЕИК ${esc(pc.eik)})</a> · бивша „Син кръст 2016“ ООД</h3>
+        <div class="inv-dossier-card" style="margin-bottom:14px;">
+          <div><strong>Общо ЦАИС ЕОП:</strong> ${fmtEurCents(pc.caisTotalEur)} (${pc.caisContracts} договора от 100% 1 възложител — БАБХ) · <strong>Управител (ТР):</strong> ${esc(pc.trManager)} · <strong>Собственост в ТРРЮЛНЦ:</strong> <span class="inv-tag tag-crit">${esc(pc.trPartners)}</span></div>
+          <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:4px;">Седалище: ${esc(pc.trSeat)}</div>
+        </div>
+        <div class="inv-table-wrap" style="margin-bottom:16px;">
+          <table class="inv-table">
+            <thead><tr><th>УНП (ЦАИС ЕОП)</th><th>Позиция / ID</th><th>Подписан</th><th class="num">Стойност (€)</th><th>ЕС съфин.</th></tr></thead>
+            <tbody>
+              ${lots.map((l) => `<tr><td class="mono">${esc(l.unp)}</td><td>${esc(l.lot)}</td><td class="mono">${esc(l.signedAt)}</td><td class="num"><strong>${fmtEurCents(l.eur)}</strong></td><td>${l.euFunded ? '<span class="inv-tag tag-crit">ДА (ЕС)</span>' : '<span class="inv-tag tag-muted">Не</span>'}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <h3 style="font-size:0.95rem;margin:14px 0 8px;">Свързани сектори и други СЖП изпълнители в ТРРЮЛНЦ &amp; ЦАИС ЕОП</h3>
+        <div class="inv-table-wrap" style="margin-bottom:12px;">
+          <table class="inv-table">
+            <thead><tr><th>ЕИК</th><th>Дружество (ТР vs ЦАИС)</th><th>Съдружници / Управители (ТР)</th><th class="num">Директно (€)</th><th class="num">ДЗЗД (€)</th><th>Бележка</th></tr></thead>
+            <tbody>
+              ${rel.map((r) => `<tr><td class="mono">${esc(r.eik)}</td><td><strong>${esc(r.currentName)}</strong><div style="font-size:0.72rem;color:var(--ink-muted);">ЦАИС: ${esc(r.caisName)}</div></td><td>${esc(r.trPartners)}</td><td class="num">${fmtEurCents(r.caisEur)}</td><td class="num">${r.dzzdEur > 0 ? fmtEurCents(r.dzzdEur) : '—'}</td><td style="font-size:0.76rem;">${esc(r.note)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.75rem;color:var(--ink-muted);margin:0;">${esc(s.presumptionNote)}</p>
       `;
       return;
     }
@@ -730,6 +794,25 @@
           `- „Булгартрансгаз“ ЕАД (ЕИК 175203478, 0 масива): 46,0% от записите са с 1 оферта (210,47 млн. €), а Топ 5 мега-договорите за 623,20 млн. € са сключени с ДЗЗД консорциуми без ЕИК.`,
           ``,
           `ИСКАНЕ: Проверка на основанията за неконкурентни процедури и публикуване на структуриран CSV/JSON регистър на несекретните договори и ВЕИ опашката в data.egov.bg.`,
+        ].join('\n'),
+      },
+      sig_babh_dfz: {
+        title: 'Сигнал & ЗДОИ: ДФЗ Протокол № 263 (€3,62M) × БАБХ / ИДДД Логистик / АДФИ',
+        file: `SIGNAL_DFZ_BABH_SJP_P263_${today}.md`,
+        text: [
+          `ДО: АДФИ, Върховна прокуратура, Европейска прокуратура (EPPO), КЗК и Държавен фонд „Земеделие“ / МЗХ`,
+          `ДАТА: ${today} · ИЗТОЧНИК: https://nasvetlo.website/razsledvaniya.html`,
+          `ОТНОСНО: Сигнал и ЗДОИ по Договори №№ 45–48/24.04.2024 г. на БАБХ с „ИДДД Логистик“ ЕООД (ЕИК 203540174 — 24 544 551,42 €), Доклад на АДФИ ДИД1-СФ-24-[8] (чл. 19 ЗДФИ -> Прокуратура) и Решение по т. 7 от Протокол № 263/19.11.2026 г. на УС на ДФЗ (3 617 753 €)`,
+          ``,
+          `УСТАНОВЕНИ ОФИЦИАЛНИ ФАКТИ:`,
+          `1. ЦАИС ЕОП (БАБХ, ЕИК 176040023): Всички 8 договора за обезвреждане на умрели животни и СЖП (общо 24 544 551,42 € / ~48 млн. лв.) са сключени с 1 изпълнител — „ИДДД Логистик“ ЕООД (ЕИК 203540174, бивша „Син кръст 2016“ ООД), вкл. УНП 02378-2024-0001 (4 лота × 5 752 033,66 € от 24.04.2024 г. = 23 008 134,64 €, отбелязани с европейско съфинансиране).`,
+          `2. ТРРЮЛНЦ: В актуалното състояние на „ИДДД Логистик“ ЕООД полето за собственост/представителство е „Заличено обстоятелство“ (управител: Светозар Савов Светозаров).`,
+          `3. АДФИ (Доклад ДИД1-СФ-24-[8]/16.06.2026 г., закл. 13.07.2026 г., по заповед ФК-10-363/17.03.2026 г. и писмо № 04-19-163 на МФ): Изпратен на Прокуратурата на РБ на основание чл. 19 от ЗДФИ с единствен обхват договори №№ 45, 46, 47 и 48 от 24.04.2024 г. с „ИДДД Логистик“ ЕООД; целият текст е зачерен.`,
+          `4. УС на ДФЗ: На 20.04.2026 г. (Протокол № 255, т. 24) траншът от 2 344 349 € за периода 01.12.2025–31.01.2026 г. НЕ СЕ ПРИЕМА. На 19.11.2026 г. (Протокол № 263, т. 7) за разширения минал период 01.12.2025–31.03.2026 г. се утвърждават 3 617 753 € по § 43-00 (схема в натура по Регламент (ЕС) 2022/2472).`,
+          ``,
+          `ИСКАНИЯ:`,
+          `- От ДФЗ/МЗХ по ЗДОИ: Точен поименен списък по ЕИК на контрагентите по чл. 275 ЗВД, на които БАБХ ще преведе средствата от 3 617 753 € по Протокол № 263, и основанията на протокол № 255 за първоначалния отказ.`,
+          `- От Прокуратурата и EPPO: Информация по чл. 19 ЗДФИ за хода на преписката/ДП по ДИД1-СФ-24-[8] и проверка на европейското съфинансиране по УНП 02378-2024-0001.`,
         ].join('\n'),
       },
       zdoi_pvu_dfz: {

@@ -47,6 +47,7 @@ const resv = invMods.reserveAndEnergy || {};
 const pvu = invMods.mfPvu || {};
 const oth = invMods.otherRegistries || {};
 const bb = invMods.blackBoxContracts || {};
+const babhDfz = invMods.dfzBabhIncinerators || {};
 const bbRows: any[] = bb.blackBoxBreakdown || [];
 const secNoAct: any[] = mvr.noActiveSecurityHighlights || [];
 
@@ -153,6 +154,7 @@ const uniqueClusters = Array.from(new Set(adminsAll.map((a) => a.cluster).filter
       <button type="button" class="inv-tab-btn" data-inv-tab="dnsk">ДНСК Надзор &amp; Незаконни строежи <span class="inv-tab-count">{fmtInt(sumInv.dnskConsultantsZopCompanies)}</span></button>
       <button type="button" class="inv-tab-btn" data-inv-tab="iaaa">ИААА Транспорт × ЗОП <span class="inv-tab-count">{fmtInt(sumInv.iaaaTransportZopCompanies)}</span></button>
       <button type="button" class="inv-tab-btn" data-inv-tab="reserve">Резерв, ПВУ, БАБХ &amp; Хазарт</button>
+      <button type="button" class="inv-tab-btn" data-inv-tab="babhdfz">ДФЗ × БАБХ Инсинератори <span class="inv-tab-count">АДФИ · €24,5M+</span></button>
       <button type="button" class="inv-tab-btn" data-inv-tab="blackbox">Черни кутии (1 оферта)</button>
     </div>
 
@@ -200,6 +202,13 @@ const uniqueClusters = Array.from(new Set(adminsAll.map((a) => a.cluster).filter
           <h3>{String(pvu.executionPct || 76.09).replace('.', ',')}% усвояване по ПВУ · {fmtInt(pvu.zeroPaidBigProjectsCount)} мега-проекта на 0 €</h3>
           <p>Към 30.09.2026 г. от {fmtEur(pvu.totalBudgetEur)} по ПВУ са изплатени {fmtEur(pvu.totalPaidEur)}, но <em>Цифровизацията на НАП</em> (23,42 млн. €) и <em>Агенция „Митници“</em> (17,61 млн. €) стоят на <strong>0,00 €</strong>. Междувременно масивът за субсидии на ДФЗ за 2025 г. в <code>data.egov.bg</code> прекъсва с timeout (&gt;120s) при масов CSV експорт.</p>
           <div style="margin-top:8px;"><button type="button" class="btn" style="padding:3px 9px;font-size:0.74rem;" data-signal-doc="zdoi_pvu_dfz">Заявление по ЗДОИ (ПВУ 0 € &amp; ДФЗ) &rarr;</button></div>
+        </article>
+
+        <article class="inv-finding-card">
+          <span class="inv-tag tag-crit">ДФЗ Протокол № 263 × БАБХ × АДФИ</span>
+          <h3>{fmtEur(babhDfz.dfzProtocol263?.amountEur || 3617753)} след отхвърлен транш и доклад до Прокуратурата</h3>
+          <p>В ЦАИС ЕОП <strong>100% от договорите</strong> на БАБХ за обезвреждане на умрели животни (<strong>{fmtEur(babhDfz.primaryContractor?.caisTotalEur || 24544551.42)}</strong>, 8/8) са в <em>„ИДДД Логистик“ ЕООД</em> (ЕИК <code>203540174</code>, заличена собственост в ТР). На <strong>20.04.2026 г.</strong> УС на ДФЗ отхвърля т. 24 за 2,34 млн. € (Протокол № 255), на <strong>16.06.2026 г.</strong> АДФИ изпраща 57-стр. доклад <code>ДИД1-СФ-24-[8]</code> по договори 45–48 до Прокуратурата (чл. 19 ЗДФИ), а на <strong>19.11.2026 г.</strong> Протокол № 263 (т. 7) утвърждава <strong>3 617 753 €</strong> за минал период.</p>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn" style="padding:3px 9px;font-size:0.74rem;" data-signal-doc="sig_babh_dfz">Сигнал &amp; ЗДОИ (ДФЗ № 263 / АДФИ / EPPO) &rarr;</button><a href="firma/203540174.html" class="btn" style="padding:3px 9px;font-size:0.74rem;">Досие ЕИК 203540174 &rarr;</a></div>
         </article>
       </div>
 
@@ -363,6 +372,7 @@ const uniqueClusters = Array.from(new Set(adminsAll.map((a) => a.cluster).filter
           <button type="button" class="inv-tab-btn" data-signal-doc="sig_dnsk">ДНСК Надзор &amp; Събаряния</button>
           <button type="button" class="inv-tab-btn" data-signal-doc="sig_concessions">МЕ Кариери × ДЗЗД</button>
           <button type="button" class="inv-tab-btn" data-signal-doc="sig_aec">АЕЦ &amp; ЕСО</button>
+          <button type="button" class="inv-tab-btn" data-signal-doc="sig_babh_dfz">ДФЗ № 263 × БАБХ</button>
           <button type="button" class="inv-tab-btn" data-signal-doc="zdoi_pvu_dfz">ЗДОИ (ПВУ &amp; ДФЗ)</button>
         </div>
         <pre class="signal-pre" id="invSignalModalText"></pre>

@@ -1,7 +1,7 @@
 {
-  "generatedAtUtc": "2026-11-22T11:29:14Z",
+  "generatedAtUtc": "2026-12-02T18:30:00Z",
   "summary": {
-    "totalCrossLinkedRegistries": 11,
+    "totalCrossLinkedRegistries": 12,
     "mvrSecurityZopCompanies": 325,
     "mvrNoActiveZopCompanies": 70,
     "mvrExplicitRevokedNoActive": 7,
@@ -26,7 +26,10 @@
     "mfPvPaidEur": 4970869028.77,
     "mfPvExecutionPct": 76.09,
     "blackBoxTotalSingleOfferCount": 3296,
-    "blackBoxTotalSingleOfferEur": 4106803608.18
+    "blackBoxTotalSingleOfferEur": 4106803608.18,
+    "dfzSjpApproved2026Eur": 3617753,
+    "dfzSjpRejectedApr2026Eur": 2344349,
+    "babhSjpCaisEur": 24544551.42
   },
   "investigations": {
     "mvrSecurity": {
@@ -4469,6 +4472,85 @@
           ]
         }
       ]
+    },
+    "dfzBabhIncinerators": {
+      "id": "dfz_babh_incinerators",
+      "title": "ДФЗ (Протоколи № 255 & № 263) × БАБХ × АДФИ → Прокуратура (СЖП / Мъртви животни)",
+      "dfzSchemeBudget2023_2029Eur": 94000000,
+      "dfzSchemeUrl": "https://www.dfz.bg/bg/state-aid-for-notification/-/asset_publisher/hxam/document/id/2006105",
+      "dfzProtocol255": {
+        "protocolNo": "255",
+        "date": "2026-04-20",
+        "point": "24",
+        "decision": "ТОЧКАТА НЕ СЕ ПРИЕМА (отхвърлена)",
+        "amountEur": 2344349,
+        "periodCovered": "01.12.2025 – 31.01.2026",
+        "url": "https://www.dfz.bg/documents/d/guest/protokol_255_web"
+      },
+      "dfzProtocol263": {
+        "protocolNo": "263",
+        "date": "2026-11-19",
+        "point": "7",
+        "decision": "УТВЪРДЕНА (§ 43-00 · ДФ Земеделие)",
+        "amountEur": 3617753,
+        "periodCovered": "01.12.2025 – 31.03.2026",
+        "url": "https://www.dfz.bg/documents/d/guest/protokol_263_web"
+      },
+      "adfiInspection": {
+        "reportNo": "ДИД1-СФ-24-[8]",
+        "reportDate": "2026-06-16",
+        "conclusionDate": "2026-07-13",
+        "publishedDate": "2026-07-27",
+        "orderNo": "ФК-10-363/17.03.2026",
+        "mfLetter": "04-19-163/17.03.2026",
+        "prosecutorReferral": "чл. 19 от ЗДФИ — изпратен на органите на Прокуратурата на РБ",
+        "redactionStatus": "Пълно зачерняване на стр. 4–57 ([TLP])",
+        "scope": "Договори №№ 45, 46, 47 и 48 от 24.04.2024 г. между БАБХ и „ИДДД Логистик“ ЕООД по чл. 275, ал. 4, т. 1 и 2 ЗВД",
+        "url": "https://adfi.minfin.bg/upload/6247/%D0%94%D0%98%D0%941-%D0%A1%D0%A4-24-%5B8%5D.pdf"
+      },
+      "primaryContractor": {
+        "eik": "203540174",
+        "name": "ИДДД Логистик ЕООД",
+        "formerName": "Син кръст 2016 ООД (преименувано 10.2020 г.)",
+        "caisTotalEur": 24544551.42,
+        "caisContracts": 8,
+        "cais2024LotCount": 4,
+        "cais2024TotalEur": 23008134.64,
+        "caisAuthority": "БАБХ (ЕИК 176040023)",
+        "trManager": "Светозар Савов Светозаров",
+        "trPartners": "Заличено обстоятелство (публично скрит собственик в ТРРЮЛНЦ)",
+        "trSeat": "гр. София, р-н Витоша, бул. „Черни връх“ № 222, ет. 2, ап. 3",
+        "euFunded2024": true
+      },
+      "caisContracts": [
+        { "unp": "02378-2024-0001", "lot": "ОП 1 (140744)", "signedAt": "2024-04-24", "eur": 5752033.66, "euFunded": true },
+        { "unp": "02378-2024-0001", "lot": "ОП 2 (142126)", "signedAt": "2024-04-24", "eur": 5752033.66, "euFunded": true },
+        { "unp": "02378-2024-0001", "lot": "ОП 3 (142170)", "signedAt": "2024-04-24", "eur": 5752033.66, "euFunded": true },
+        { "unp": "02378-2024-0001", "lot": "ОП 4 (142273)", "signedAt": "2024-04-24", "eur": 5752033.66, "euFunded": true },
+        { "unp": "02378-2023-0001", "lot": "136537 / 136557 (x2)", "signedAt": "2023-06-02", "eur": 1535205.00, "euFunded": true },
+        { "unp": "02378-2023-0001", "lot": "95518 & 126677 (единични)", "signedAt": "2023-12-15", "eur": 1211.76, "euFunded": false }
+      ],
+      "relatedContractors": [
+        {
+          "eik": "203430938",
+          "currentName": "„ЕКО БИЗНЕС ДИВЕЛЪПМЪНТ“ ООД",
+          "caisName": "ЕКО БГ - СЖП ЕООД",
+          "caisEur": 31955.74,
+          "dzzdEur": 1126464.47,
+          "trPartners": "Димитър Пламенов Манджуков / Мирослав Бориславов Петков",
+          "note": "Дейност по Регламент 1069/2009 (Кат. 3); 1 договор със Столична община (1 оферта) + участие в карловския консорциум ДЗЗД (1,13 млн. €)"
+        },
+        {
+          "eik": "203659591",
+          "currentName": "„ЕЙ ВИ ЕКС ЛОГИСТИК“ ООД",
+          "caisName": "ЕЙ ВИ ЕКС ЛОГИСТИК ООД",
+          "caisEur": 157037.53,
+          "dzzdEur": 0.0,
+          "trPartners": "Румен Любомиров Стойков / Мартин Симеонов Петров",
+          "note": "Договори за обезвреждане на СЖП с ОП „Екоравновесие“ (Столична община — 1 единствена оферта)"
+        }
+      ],
+      "presumptionNote": "ЕКПЧ чл. 6(2): Всички дати, суми, УНП в ЦАИС ЕОП, решения по Протоколи № 255 и № 263 на ДФЗ, заличаването в ТРРЮЛНЦ и изпратеният по чл. 19 ЗДФИ до Прокуратурата доклад ДИД1-СФ-24-[8] са 100% проверени от официални държавни регистри. Публичните изявления и журналистически публикации (Иван Христанов / BIRD.BG) за по-високи кумулативни суми (>41 млн. €) и неформални зависимости се посочват като публични твърдения до произнасяне на компетентен съд."
     }
   }
 }
