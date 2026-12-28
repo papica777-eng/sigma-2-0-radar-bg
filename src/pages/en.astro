@@ -153,7 +153,15 @@ const jsonLd = JSON.stringify({
     <meta name="twitter:title" content="NaSvetlo — Bulgaria Judicial Allocation &amp; EU Procurement Audit (2021–2026)" />
     <meta name="twitter:description" content={`${fmtIntEn(totalCases)} court cases · ${unexplainedCount} unexplained FDR priority anomalies · ${fmtIntEn(m6.eppoHighRiskCount || 302)} EPPO EU contracts.`} />
     <meta name="twitter:image" content="https://nasvetlo.website/sigma3/og-en-eppo.png" />
-    <link rel="stylesheet" href="/sigma3/styles.css?v=20261127c" />
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('sigma3_theme') || localStorage.getItem('nasvetlo_theme');
+          if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/sigma3/styles.css?v=20261229a" />
     <script type="application/ld+json" set:html={jsonLd}></script>
     <style>
       .en-topbar {
@@ -213,12 +221,25 @@ const jsonLd = JSON.stringify({
         max-width: 1320px;
         margin: 0 auto;
         padding: 20px 18px 48px;
+        overflow-x: clip;
       }
       .en-callout-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
         gap: 12px;
         margin: 16px 0;
+      }
+      .en-wrap table {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .en-wrap .svetlina-vault,
+      .en-wrap .svet-wasm-card {
+        min-width: 0;
+        max-width: 100%;
       }
       .en-callout {
         padding: 14px 16px;
@@ -625,7 +646,8 @@ const jsonLd = JSON.stringify({
         var root = document.documentElement;
         var btn = document.getElementById('enThemeToggle');
         try {
-          if (localStorage.getItem('nasvetlo_theme') === 'dark') {
+          var saved = localStorage.getItem('sigma3_theme') || localStorage.getItem('nasvetlo_theme');
+          if (saved === 'dark') {
             root.setAttribute('data-theme', 'dark');
             if (btn) btn.textContent = 'Light Mode';
           }
@@ -636,6 +658,7 @@ const jsonLd = JSON.stringify({
             root.setAttribute('data-theme', next);
             btn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
             try {
+              localStorage.setItem('sigma3_theme', next);
               localStorage.setItem('nasvetlo_theme', next);
             } catch (e) {}
           });

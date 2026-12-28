@@ -1188,24 +1188,47 @@
 
 .svet-map-shell {
   display: grid;
-  grid-template-columns: 1.32fr 1fr;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 
+  & > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   @media (max-width: 980px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .svet-map-canvas {
   min-width: 0;
+  max-width: 100%;
 
   .bulgaria-svg-host {
     padding: 8px;
+    max-width: 100%;
+    overflow: hidden;
+
+    svg {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+    }
   }
 
   .bg-map-svg {
     max-height: 410px;
+  }
+}
+
+@media (max-width: 640px) {
+  .meta-date {
+    white-space: normal;
+    max-width: 100%;
+    overflow-wrap: break-word;
   }
 }
 

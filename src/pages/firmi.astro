@@ -151,8 +151,8 @@ const single50Count = companies.filter((c) => Number(c.singleOfferPct) >= 50).le
                 )}
               </td>
               <td class="mono">
-                <span style={r.singleOfferPct >= 50 ? 'color:#b91c1c;font-weight:700;' : 'font-weight:600;'}>{r.singleOfferPct}%</span>
-                <div style="font-size:0.72rem;color:var(--ink-muted);">{fmtEur(r.singleOfferEur)}</div>
+                <span style={r.singleOfferPct != null && r.singleOfferPct >= 50 ? 'color:#b91c1c;font-weight:700;' : 'font-weight:600;'}>{r.singleOfferPct != null ? `${r.singleOfferPct}%` : '—'}</span>
+                <div style="font-size:0.72rem;color:var(--ink-muted);">{r.singleOfferPct != null ? fmtEur(r.singleOfferEur) : 'Необявен брой оф.'}</div>
               </td>
               <td>
                 <span class={`obs-risk-pill ${r.riskScore >= 65 ? 'is-crit' : r.riskScore >= 45 ? 'is-high' : r.riskScore >= 25 ? 'is-med' : 'is-low'}`}>

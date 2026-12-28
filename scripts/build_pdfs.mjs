@@ -258,7 +258,7 @@ function wrapPrintHtml(title, bodyHtml) {
   </div>
   ${bodyHtml}
   <div class="doc-ftr">
-    <span>https://nasvetlo.website/ · ORCID: 0009-0004-8070-1348</span>
+    <span>В ИМЕТО НА НАРОДА · https://nasvetlo.website/</span>
     <span>CC-BY 4.0 · 0 ЕГН (GDPR)</span>
   </div>
 </body>

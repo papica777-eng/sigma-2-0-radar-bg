@@ -24,8 +24,11 @@ const fmtEur = (v: number) => {
 };
 const fmtInt = (v: number) => Number(v || 0).toLocaleString('bg-BG');
 
+const hasSinglePct = comp.singleOfferPct !== null && comp.singleOfferPct !== undefined;
+const singlePctTxt = hasSinglePct ? `${comp.singleOfferPct}%` : '—';
+const singlePctDesc = hasSinglePct ? `${comp.singleOfferPct}% с 1 оферта` : 'необявен брой оферти в ЦАИС';
 const pageUrl = `https://nasvetlo.website/firma/${comp.eik}.html`;
-const shareText = `${comp.name} (ЕИК ${comp.eik}): ${fmtEur(comp.totalFootprintEur)} обществен ресурс (${fmtEur(comp.directEur)} директно + ${fmtEur(comp.dzzdEur)} ДЗЗД), ${comp.singleOfferPct}% с 1 оферта. Виж пълното досие в NAsvetlo:`;
+const shareText = `${comp.name} (ЕИК ${comp.eik}): ${fmtEur(comp.totalFootprintEur)} обществен ресурс (${fmtEur(comp.directEur)} директно + ${fmtEur(comp.dzzdEur)} ДЗЗД), ${singlePctDesc}. Виж пълното досие в NAsvetlo:`;
 const fbShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`;
 const viberShareUrl = `viber://forward?text=${encodeURIComponent(shareText + ' ' + pageUrl)}`;
 const signalUrl = `../adfi-prokuratura.html?muni=${encodeURIComponent(comp.name)}&eik=${encodeURIComponent(comp.eik)}#signal`;
@@ -47,7 +50,7 @@ const breadcrumbLd = JSON.stringify({
 
 <BaseLayout
   title={`${comp.name} (ЕИК ${comp.eik}) — ${fmtEur(comp.totalFootprintEur)} обществени поръчки, ДЗЗД и досие | NAsvetlo`}
-  description={`Криминалистично досие на ${comp.name} (ЕИК ${comp.eik}): ${fmtEur(comp.directEur)} директни ЗОП договори (${fmtInt(comp.contracts)} договора), ${fmtEur(comp.dzzdEur)} чрез ДЗЗД консорциуми, ${comp.singleOfferPct}% с 1 оферта, ЗМИП собственици и КПК свързаност.`}
+  description={`Криминалистично досие на ${comp.name} (ЕИК ${comp.eik}): ${fmtEur(comp.directEur)} директни ЗОП договори (${fmtInt(comp.contracts)} договора), ${fmtEur(comp.dzzdEur)} чрез ДЗЗД консорциуми, ${singlePctDesc}, ЗМИП собственици и КПК свързаност.`}
   asOf={asOf}
   subpage={true}
   assetPrefix="../"
@@ -76,7 +79,7 @@ const breadcrumbLd = JSON.stringify({
 
     <h1 class="obs-hero-title">{comp.name}</h1>
     <p class="obs-hero-sub">
-      Общ публичен ресурс в ЦАИС ЕОП: <strong>{fmtEur(comp.totalFootprintEur)}</strong> ({fmtEur(comp.directEur)} по <strong>{fmtInt(comp.contracts)}</strong> директни договора от {fmtInt(comp.authoritiesCount)} възложители{comp.dzzdEur > 0 ? ` + ${fmtEur(comp.dzzdEur)} чрез ДЗЗД консорциуми` : ''}). Делът на директните договори с <strong>1 единствена оферта</strong> е <strong>{comp.singleOfferPct}%</strong> ({fmtEur(comp.singleOfferEur)}).
+      Общ публичен ресурс в ЦАИС ЕОП: <strong>{fmtEur(comp.totalFootprintEur)}</strong> ({fmtEur(comp.directEur)} по <strong>{fmtInt(comp.contracts)}</strong> директни договора от {fmtInt(comp.authoritiesCount)} възложители{comp.dzzdEur > 0 ? ` + ${fmtEur(comp.dzzdEur)} чрез ДЗЗД консорциуми` : ''}). {hasSinglePct ? (<>Делът на директните договори с <strong>1 единствена оферта</strong> е <strong>{comp.singleOfferPct}%</strong> ({fmtEur(comp.singleOfferEur)}).</>) : (<>Броят подадени оферти <strong>не е обявен в ЦАИС ЕОП</strong>.</>)}
     </p>
 
     <div class="obs-share-strip">
@@ -101,9 +104,9 @@ const breadcrumbLd = JSON.stringify({
       <div class="adfi-kpi-sub">{comp.dzzdCount > 0 ? `${comp.dzzdCount} консорциума · множител ×${comp.shadowMultiplier}` : 'Без засечен ДЗЗД мултипликатор'}</div>
     </div>
     <div class="adfi-kpi-card is-crimson">
-      <div class="adfi-kpi-num">{comp.singleOfferPct}% ({fmtEur(comp.singleOfferEur)})</div>
+      <div class="adfi-kpi-num">{hasSinglePct ? `${comp.singleOfferPct}% (${fmtEur(comp.singleOfferEur)})` : '—'}</div>
       <div class="adfi-kpi-lbl">С 1 единствена оферта</div>
-      <div class="adfi-kpi-sub">{fmtInt(comp.singleOfferCount)} договора без конкуренция</div>
+      <div class="adfi-kpi-sub">{hasSinglePct ? `${fmtInt(comp.singleOfferCount)} договора без конкуренция` : 'Необявен брой оферти в ЦАИС'}</div>
     </div>
     <div class="adfi-kpi-card is-emerald">
       <div class="adfi-kpi-num">{fmtEur(comp.euFundedEur)}</div>

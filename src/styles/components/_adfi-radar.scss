@@ -171,6 +171,8 @@
   border-radius: 12px;
   padding: 18px 20px;
   margin-bottom: 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .adfi-spotlight-head {
@@ -216,6 +218,8 @@
   border-radius: 12px;
   padding: 18px 20px;
   margin-bottom: 22px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .adfi-toolbar {
@@ -278,7 +282,10 @@
 }
 
 .adfi-table-wrap {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border);
   border-radius: 10px;
 }

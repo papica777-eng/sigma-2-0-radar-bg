@@ -19,6 +19,8 @@ interface Props {
   ogImage?: string;
   assetPrefix?: string;
   enAlternateUrl?: string;
+  containerClass?: string;
+  anonymousAuthor?: boolean;
 }
 
 const defaultAsOf = [
@@ -41,6 +43,8 @@ const {
   ogImage = 'https://nasvetlo.website/sigma3/og-card.png',
   assetPrefix = '',
   enAlternateUrl = '',
+  containerClass = '',
+  anonymousAuthor = true,
 } = Astro.props;
 
 const eissU = (eissAuditRaw as any).universe || {};
@@ -93,14 +97,9 @@ const jsonLd = JSON.stringify({
       identifier: 'https://doi.org/10.5281/zenodo.24580253',
       sameAs: 'https://zenodo.org/records/24580253',
       creator: {
-        '@type': 'Person',
-        name: 'Димитър Ставрев Продромов',
-        alternateName: 'Dimitar Stavrev Prodromov',
+        '@type': 'Organization',
+        name: 'NAsvetlo — Независима гражданска платформа',
         url: 'https://nasvetlo.website/',
-        sameAs: [
-          'https://orcid.org/0009-0004-8070-1348',
-          'https://github.com/papica777-eng/sigma-2-0-radar-bg',
-        ],
       },
       publisher: {
         '@type': 'Organization',
@@ -231,6 +230,10 @@ const jsonLd = JSON.stringify({
   <link rel="apple-touch-icon" href={`${assetPrefix}sigma3/nasvetlo-official-logo.jpg`} />
   <script is:inline>
     (function() {
+      try {
+        var t = localStorage.getItem('sigma3_theme') || localStorage.getItem('nasvetlo_theme');
+        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
       var h = window.location.hostname;
       if (h === 'papica777-eng.github.io' || h === 'paas.website' || h === 'www.paas.website') {
         var p = window.location.pathname.replace(/^\/sigma-2-0-radar-bg(\/|$)/, '/');
@@ -241,7 +244,7 @@ const jsonLd = JSON.stringify({
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,wght@0,600;0,700;1,600&display=optional" rel="stylesheet" />
-  <link rel="stylesheet" href={`${assetPrefix}sigma3/styles.css?v=20261228ux`} />
+  <link rel="stylesheet" href={`${assetPrefix}sigma3/styles.css?v=20261229a`} />
 </head>
 <body>
 
@@ -326,7 +329,7 @@ const jsonLd = JSON.stringify({
   </div>
 </div>
 
-<main class="container">
+<main class={containerClass ? `container ${containerClass}` : 'container'}>
   <slot />
 </main>
 
@@ -391,6 +394,36 @@ const jsonLd = JSON.stringify({
 </script>
 <script is:inline>
   (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggleBtn');
+    function syncBtn() {
+      if (!btn) return;
+      var isDark = root.getAttribute('data-theme') === 'dark';
+      btn.textContent = isDark ? 'Светъл режим' : 'Тъмен режим';
+      btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    }
+    syncBtn();
+    if (btn) {
+      var preTheme = root.getAttribute('data-theme') || 'light';
+      document.addEventListener('click', function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('#themeToggleBtn')) {
+          preTheme = root.getAttribute('data-theme') || 'light';
+        }
+      }, true);
+      document.addEventListener('click', function (ev) {
+        if (!ev.target || !ev.target.closest || !ev.target.closest('#themeToggleBtn')) return;
+        var cur = root.getAttribute('data-theme') || 'light';
+        if (cur === preTheme) {
+          var next = cur === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('sigma3_theme', next);
+            localStorage.setItem('nasvetlo_theme', next);
+          } catch (e) {}
+        }
+        syncBtn();
+      }, false);
+    }
     document.addEventListener('click', function (e) {
       document.querySelectorAll('details.nav-more[open]').forEach(function (el) {
         if (!el.contains(e.target)) el.removeAttribute('open');

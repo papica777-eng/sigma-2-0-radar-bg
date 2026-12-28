@@ -28,7 +28,7 @@ Pursuant to Council Regulation (EU) 2017/1939, please find for your institutiona
 Every finding links directly to live court records on `ecase.justice.bg` and can be cryptographically verified in-browser via the open-source Rust → WebAssembly SHA-256 and exact binomial verifier on `https://nasvetlo.website/en/`.
 
 Respectfully submitted,  
-**Dimitar Stavrev Prodromov** · ORCID: `0009-0004-8070-1348` · `papica777@gmail.com`
+**NaSvetlo Independent Civic Audit Platform** · `https://nasvetlo.website/` · `architect@aeterna.website`
 
 ---
 
@@ -50,7 +50,7 @@ Full English briefing & direct machine-readable JSON/CSV datasets:
 - `https://doi.org/10.5281/zenodo.24580253`
 
 Sincerely,  
-**Dimitar Stavrev Prodromov** · ORCID: `0009-0004-8070-1348` · `papica777@gmail.com`
+**NaSvetlo Independent Civic Audit Platform** · `https://nasvetlo.website/` · `architect@aeterna.website`
 
 ---
 
@@ -70,7 +70,7 @@ We have published an open, zero-PII cross-registry dataset linking **2,234,509 B
 All flagged rows include direct clickable URLs to official case files on `ecase.justice.bg` and exact company EIK identifiers for independent cross-checking.
 
 Best regards,  
-**Dimitar Stavrev Prodromov** (`nasvetlo.website`) · ORCID: `0009-0004-8070-1348` · `papica777@gmail.com`
+**NaSvetlo Independent Civic Audit Platform** · `https://nasvetlo.website/` · `architect@aeterna.website`
 
 ---
 
@@ -88,4 +88,4 @@ Best regards,
 4. **Английска версия за международни редакции:** `https://nasvetlo.website/en/` и PDF резюме `https://nasvetlo.website/reports/NASVETLO_EPPO_DG_JUST_EXECUTIVE_BRIEF_2026_EN.pdf`.
 
 С уважение,  
-**Димитър Ставрев Продромов** · `https://nasvetlo.website/` · ORCID: `0009-0004-8070-1348` · `papica777@gmail.com`
+**Гражданска одитна инициатива „НА СВЕТЛО“** · `https://nasvetlo.website/` · `architect@aeterna.website`

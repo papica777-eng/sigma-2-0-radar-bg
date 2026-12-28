@@ -313,7 +313,7 @@ def main() -> int:
         shadow_mult = hub["shadowMultiplier"] if hub else (round(dzzd_eur / direct_eur, 2) if direct_eur > 0 and dzzd_eur > 0 else 0.0)
 
         single_eur = round(c["singleOfferEur"], 2)
-        single_pct = round((single_eur / direct_eur * 100.0), 1) if direct_eur > 0 else 0.0
+        single_pct = round((single_eur / direct_eur * 100.0), 1) if (direct_eur > 0 and c["knownBidsCount"] > 0) else None
         eu_eur = round(c["euFundedEur"], 2)
         eu_pct = round((eu_eur / direct_eur * 100.0), 1) if direct_eur > 0 else 0.0
 
@@ -353,7 +353,7 @@ def main() -> int:
             100,
             int(
                 round(
-                    min(35, single_pct * 0.45)
+                    min(35, (single_pct or 0.0) * 0.45)
                     + min(20, top1_dep_pct * 0.25)
                     + (15 if dzzd_eur > 5_000_000 else (8 if dzzd_eur > 0 else 0))
                     + (20 if officials else 0)
@@ -376,6 +376,7 @@ def main() -> int:
             "authoritiesCount": len(auths_sorted),
             "singleOfferEur": single_eur,
             "singleOfferCount": c["singleOfferCount"],
+            "knownBidsCount": c["knownBidsCount"],
             "singleOfferPct": single_pct,
             "euFundedEur": eu_eur,
             "euFundedPct": eu_pct,
@@ -428,6 +429,7 @@ def main() -> int:
             "shadowMultiplier": r["shadowMultiplier"],
             "contracts": r["contracts"],
             "singleOfferEur": r["singleOfferEur"],
+            "knownBidsCount": r["knownBidsCount"],
             "singleOfferPct": r["singleOfferPct"],
             "ubos": r["ubos"],
             "hasPoliticalLink": r["hasPoliticalLink"],

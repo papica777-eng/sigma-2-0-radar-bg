@@ -7,6 +7,7 @@ const sum = data.summary || {};
 const people: any[] = Array.isArray(data.personSymbiosisIndex) ? data.personSymbiosisIndex : [];
 const corps: any[] = Array.isArray(data.corporateSymbiosisLeaderboard) ? data.corporateSymbiosisLeaderboard : [];
 const catalog: any[] = Array.isArray(data.masterRegistryCatalog) ? data.masterRegistryCatalog : [];
+const provenance: any[] = Array.isArray(data.provenance) ? data.provenance : [];
 const pillars = data.pillars || {};
 const asOf = String(data.asOfDate || '2026-12-28');
 
@@ -19,521 +20,1324 @@ const pCem = pillars.cem_media_shield || {};
 const pCpc = pillars.cpc_antitrust || {};
 const pTr = pillars.tr_vies_corporate_xray || {};
 
+const fmtGroupedInt = (v: number) => {
+  const n = Math.round(Number(v));
+  if (!Number.isFinite(n)) return '0';
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+};
 const fmtEur = (v: number) => {
   const n = Number(v || 0);
-  if (!Number.isFinite(n) || n === 0) return '0 €';
-  if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + ' млрд. €';
-  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace('.', ',') + ' млн. €';
-  return Math.round(n).toLocaleString('bg-BG') + ' €';
+  if (!Number.isFinite(n) || n === 0) return '0\u00a0€';
+  if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + '\u00a0млрд.\u00a0€';
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace('.', ',') + '\u00a0млн.\u00a0€';
+  return fmtGroupedInt(n) + '\u00a0€';
 };
-const fmtInt = (v: number) => Number(v || 0).toLocaleString('bg-BG');
+const fmtPct = (v: number | null | undefined) => {
+  if (v === null || v === undefined || typeof (v as any) === 'boolean' || String(v).trim() === '') return '—';
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) return '—';
+  if (n === 0) return '0%';
+  return n.toFixed(1).replace('.', ',') + '%';
+};
+const fmtInt = (v: number) => fmtGroupedInt(Number(v || 0));
+const trunc = (s: string, max: number) => {
+  const str = String(s || '').trim();
+  return str.length <= max ? str : str.slice(0, max - 1) + '…';
+};
+const shortCorpLabel = (s: string) => {
+  let out = String(s || '').trim();
+  out = out.replace(/УНИВЕРСИТЕТСКА\s+МНОГОПРОФИЛНА\s+БОЛНИЦА\s+ЗА\s+АКТИВНО\s+ЛЕЧЕНИЕ/gi, 'УМБАЛ');
+  out = out.replace(/МНОГОПРОФИЛНА\s+БОЛНИЦА\s+ЗА\s+АКТИВНО\s+ЛЕЧЕНИЕ/gi, 'МБАЛ');
+  out = out.replace(/ВОДОСНАБДЯВАНЕ\s+И\s+КАНАЛИЗАЦИЯ/gi, 'ВиК');
+  out = out.replace(/Електроразпределителни/gi, 'Електроразпр.');
+  out = out.replace(/ДИСТРИБЮШЪН/gi, 'ДИСТР.');
+  if (out.length > 23) out = out.replace(/\s+(ЕАД|ЕООД|ООД|АД)$/i, '');
+  return out;
+};
 
+const RADAR_SHORT: Record<string, string> = {
+  'ЦАИС ЕОП (ЗОП)': 'ЦАИС (ЗОП)',
+  'ИСУН Изпълнител': 'ИСУН Изп.',
+  'ИСУН Подизпълнител': 'ИСУН Подизп.',
+  'КПК Свързаност': 'КПК Свърз.',
+  'КПК (571 лица)': 'КПК (571)',
+  'КПК Власт (2022–2026)': 'КПК Власт',
+  'ЦПРС Заличен строител': 'ЦПРС Заличен',
+  'АППК Държавно предпр.': 'АППК Предпр.',
+  'АППК Държавен борд': 'АППК Борд',
+  'КЕВР: kevr_licenses': 'КЕВР Лиценз',
+  'ЕРИК Партии/Медии': 'ЕРИК',
+  'КЗК Производство': 'КЗК',
+  'АДФИ → Прокуратура': 'АДФИ → ПРБ',
+  'ДЗЗД Консорциум': 'ДЗЗД',
+  'СЕМ Медия': 'СЕМ Медия',
+  'ИВСС Магистрат': 'ИВСС',
+  'ТР Управител / ЗМИП': 'ТР / ЗМИП',
+  'VIES Невалиден ДДС': 'VIES Невал.',
+  'Министерство на финансите: mf_cop_contracts_2025': 'МФ ЦОП 2025',
+  'Министерство на здравеопазването: mz_state_hospitals': 'МЗ Болница',
+  'Министерство на здравеопазването: mz_narcotic_pharma': 'МЗ Фарма',
+  'Министерски съвет: suni_investments': 'МС СУНИ',
+};
+
+const shortLabel = (s: string) => RADAR_SHORT[s] || s;
+const radarFilterToken = (label: string) => {
+  const l = String(label || '');
+  if (l.includes('ЦАИС')) return '';
+  for (const key of ['ИСУН', 'КПК', 'ЦПРС', 'АППК', 'КЕВР', 'ЕРИК', 'КЗК', 'АДФИ', 'ДЗЗД', 'СЕМ', 'ИВСС', 'VIES']) {
+    if (l.includes(key)) return key;
+  }
+  return l;
+};
 const displayBadge = (label: string) => {
   if (label === 'КПК Власт (2022–2026)') return 'Декл. пред КПК (Власт)';
-  if (label === 'КПК Свързаност' || label === 'КПК (571 лица)') return 'Декл. пред КПК';
-  return label;
+  if (label === 'КПК Свързаност') return 'Декл. пред КПК (Свърз.)';
+  if (label === 'КПК (571 лица)') return 'КПК (571 лица)';
+  return shortLabel(label);
 };
-
 const badgeClass = (label: string) => {
-  const l = label.toLowerCase();
-  if (l.includes('заличен') || l.includes('невалиден') || l.includes('запор') || l.includes('адфи')) return 'simb-badge is-red';
+  const l = String(label || '').toLowerCase();
+  if (l.includes('заличен') || l.includes('невалиден') || l.includes('невал') || l.includes('запор') || l.includes('адфи')) return 'simb-badge is-red';
   if (l.includes('кпк') || l.includes('ерик') || l.includes('кзк')) return 'simb-badge is-amber';
-  if (l.includes('исун') || l.includes('подизпълнител') || l.includes('аппк')) return 'simb-badge is-teal';
+  if (l.includes('исун') || l.includes('подизп') || l.includes('аппк')) return 'simb-badge is-teal';
   if (l.includes('ивсс') || l.includes('сем') || l.includes('дззд')) return 'simb-badge is-purple';
   return 'simb-badge';
 };
+
+// Pre-computed Analytics & Charts (100% derived from nasvetlo_wave3_symbiosis.json)
+const viesInvalidEur = (pTr.viesInvalidWinners || []).reduce((acc: number, x: any) => acc + Number(x.zopEur || 0), 0);
+
+const pillarEurBars = [
+  { key: 'appk', label: 'АППК Държ. предприятия', val: Number(pAppk.totalZopAuthorityEur || 0), tone: 'is-teal' },
+  { key: 'isun', label: 'ИСУН 2027/ПВУ × ЗОП', val: Number(pIsun.matchedZopEur || 0), tone: '' },
+  { key: 'ksb', label: 'ЦПРС Заличени × ЗОП', val: Number(pKsb.matchedZopEur || 0), tone: 'is-crimson' },
+  { key: 'cpc', label: 'КЗК Производства × ЗОП', val: Number(pCpc.matchedZopEur || 0), tone: 'is-amber' },
+  { key: 'trvies', label: 'VIES Невалиден ДДС × ЗОП', val: viesInvalidEur, tone: 'is-crimson' },
+  { key: 'cem', label: 'СЕМ Медии × ЗОП', val: Number(pCem.matchedZopEur || 0), tone: 'is-purple' },
+].sort((a, b) => b.val - a.val);
+const maxPillarEur = Math.max(1, ...pillarEurBars.map((b) => b.val));
+
+// Radar frequency across 150 multi-radar companies
+const radarCountsMap: Record<string, number> = {};
+corps.forEach((c) => (c.radars || []).forEach((r: string) => { radarCountsMap[r] = (radarCountsMap[r] || 0) + 1; }));
+const radarBars = Object.entries(radarCountsMap).sort((a, b) => b[1] - a[1]).slice(0, 12);
+const maxRadarCnt = Math.max(1, ...radarBars.map((x) => x[1]));
+
+// Donut chart: distribution of companies by radar count
+const tierCountsMap: Record<number, number> = {};
+corps.forEach((c) => {
+  const k = Number(c.radarsCount || 0);
+  tierCountsMap[k] = (tierCountsMap[k] || 0) + 1;
+});
+const donutData = [
+  { tier: 7, label: '7 регистъра', count: tierCountsMap[7] || 0, color: 'var(--crimson)' },
+  { tier: 5, label: '5 регистъра', count: tierCountsMap[5] || 0, color: 'var(--ochre)' },
+  { tier: 4, label: '4 регистъра', count: tierCountsMap[4] || 0, color: 'var(--simb-purple)' },
+  { tier: 3, label: '3 регистъра', count: tierCountsMap[3] || 0, color: 'var(--teal)' },
+].filter((d) => d.count > 0);
+const donutTotal = Math.max(1, donutData.reduce((s, d) => s + d.count, 0));
+const donutCircumference = 2 * Math.PI * 56;
+let donutOffset = 0;
+const donutArcs = donutData.map((d) => {
+  const frac = d.count / donutTotal;
+  const len = Math.max(3, frac * donutCircumference);
+  const arc = { ...d, dasharray: `${len.toFixed(2)} ${(donutCircumference - len).toFixed(2)}`, dashoffset: (-donutOffset).toFixed(2) };
+  donutOffset += frac * donutCircumference;
+  return arc;
+});
+
+// Person sphere frequency
+const sphereMap: Record<string, number> = {};
+people.forEach((p) => (p.spheres || []).forEach((s: string) => { sphereMap[s] = (sphereMap[s] || 0) + 1; }));
+const sphereBars = Object.entries(sphereMap).sort((a, b) => b[1] - a[1]);
+const maxSphereCnt = Math.max(1, ...sphereBars.map((x) => x[1]));
+const p3Spheres = people.filter((p) => (p.spheresCount || 0) >= 3).length;
+
+// KSB regions top 8
+const ksbRegionMap: Record<string, number> = {};
+(pKsb.topMatchedBuilders || []).forEach((b: any) => {
+  const r = String(b.region || 'Неуточнена');
+  ksbRegionMap[r] = (ksbRegionMap[r] || 0) + 1;
+});
+const ksbRegionBars = Object.entries(ksbRegionMap).sort((a, b) => b[1] - a[1]).slice(0, 8);
+const maxKsbReg = Math.max(1, ...ksbRegionBars.map((x) => x[1]));
+
+// IVSS courts top 8
+const ivssCourtMap: Record<string, number> = {};
+(pIvss.matchedRedJudges || []).forEach((j: any) => {
+  const ct = String(j.court || 'Неуточнен');
+  ivssCourtMap[ct] = (ivssCourtMap[ct] || 0) + 1;
+});
+const ivssCourtBars = Object.entries(ivssCourtMap).sort((a, b) => b[1] - a[1]).slice(0, 8);
+const maxIvssCt = Math.max(1, ...ivssCourtBars.map((x) => x[1]));
+
+// Catalog waves
+const waveColors: Record<string, string> = {
+  'Вълна 1 (Ядро)': '#1e40af',
+  'Вълна 1 (data.egov.bg)': '#1d6352',
+  'Вълна 2 (data.egov.bg)': '#8a4b08',
+  'Вълна 2 (ЕС Одит)': '#6d28d9',
+  'Вълна 3 (Симбиоза)': '#ac1b18',
+};
+const waveMap: Record<string, number> = {};
+catalog.forEach((r) => { waveMap[r.wave] = (waveMap[r.wave] || 0) + 1; });
+const waveOrder = ['Вълна 1 (Ядро)', 'Вълна 1 (data.egov.bg)', 'Вълна 2 (data.egov.bg)', 'Вълна 2 (ЕС Одит)', 'Вълна 3 (Симбиоза)'];
+const waveList = waveOrder.filter((w) => waveMap[w]).map((w) => ({
+  wave: w,
+  count: waveMap[w],
+  pct: (waveMap[w] / Math.max(1, catalog.length)) * 100,
+  color: waveColors[w] || '#475569',
+}));
+
+// Unique radar filter options for left rail select
+const filterOptions = [
+  { val: '', label: 'Всички регистри / сфери' },
+  { val: 'ИСУН', label: 'ИСУН (Изпълнител / Подизп.)' },
+  { val: 'КПК', label: 'Декл. пред КПК (Свързаност / Власт)' },
+  { val: 'ЦПРС', label: 'ЦПРС Заличен строител' },
+  { val: 'АППК', label: 'АППК Държавен борд' },
+  { val: 'КЕВР', label: 'КЕВР Лицензи' },
+  { val: 'ЕРИК', label: 'ЕРИК Партии / Медии' },
+  { val: 'КЗК', label: 'КЗК Производства' },
+  { val: 'АДФИ', label: 'АДФИ → Прокуратура' },
+  { val: 'ДЗЗД', label: 'ДЗЗД Консорциуми' },
+  { val: 'СЕМ', label: 'СЕМ Медии' },
+  { val: 'ИВСС', label: 'ИВСС Магистрати' },
+  { val: 'VIES', label: 'VIES Невалиден ДДС' },
+];
+
+// Initial featured top hubs for 1-click Left Rail jump (dynamically derived from JSON)
+const hubCorp = (eik: string) => corps.find((c) => String(c.eik) === eik);
+const hubPerson = (name: string) => people.find((p) => p.name === name);
+const appkEnt = (eik: string) => (pAppk.topEnterprises || []).find((e: any) => String(e.eik) === eik);
+const topHubs = [
+  { kind: 'corp', id: '113570147', name: hubCorp('113570147')?.name || 'Електрохолд Трейд ЕАД', metaL: `${hubCorp('113570147')?.radarsCount || 7} радара`, metaR: fmtEur(hubCorp('113570147')?.zopEur || 0), tone: 'is-red' },
+  { kind: 'person', id: 'Ивайло Борисов Филипов', name: 'Ивайло Борисов Филипов', metaL: `${hubPerson('Ивайло Борисов Филипов')?.spheresCount || 3} сфери`, metaR: fmtEur(hubPerson('Ивайло Борисов Филипов')?.linkedZopEur || 0), tone: 'is-purple' },
+  { kind: 'corp', id: '831609046', name: hubCorp('831609046')?.name || 'ТОПЛОФИКАЦИЯ СОФИЯ ЕАД', metaL: `${hubCorp('831609046')?.radarsCount || 5} радара`, metaR: fmtEur(hubCorp('831609046')?.zopEur || 0), tone: 'is-red' },
+  { kind: 'corp', id: '121396123', name: hubCorp('121396123')?.name || 'БЪЛГАРСКИ ПОЩИ ЕАД', metaL: `${hubCorp('121396123')?.radarsCount || 5} радара`, metaR: fmtEur(hubCorp('121396123')?.zopEur || 0), tone: 'is-amber' },
+  { kind: 'corp', id: '106513772', name: hubCorp('106513772')?.name || 'АЕЦ КОЗЛОДУЙ ЕАД', metaL: `${hubCorp('106513772')?.radarsCount || 5} радара`, metaR: `АППК ${fmtEur(appkEnt('106513772')?.zopAuthorityEur || 0)}`, tone: 'is-teal' },
+  { kind: 'person', id: 'Свилена Николова Николова', name: 'Свилена Николова Николова', metaL: `${hubPerson('Свилена Николова Николова')?.spheresCount || 2} сфери`, metaR: fmtEur(hubPerson('Свилена Николова Николова')?.linkedZopEur || 0), tone: 'is-purple' },
+];
+
+// Initial Right Inspector default entity (#1 hub)
+const defCorp = corps[0] || { eik: '113570147', name: 'Електрохолд Трейд ЕАД', radarsCount: 7, radars: [], zopEur: 0, singleOfferPct: null, singleOfferEurPct: null, isunEur: 0, isunSubEur: 0, hasFirmaPage: true };
+
+// Initial SSR Stratified Flow Graph (Frame-0 instant render, matches JS 1:1!)
+const ssrTopCorps = [...corps].sort((a, b) => (b.radarsCount - a.radarsCount) || ((b.zopEur || 0) - (a.zopEur || 0))).slice(0, 16);
+const ssrRCounts: Record<string, number> = {};
+ssrTopCorps.forEach((c) => (c.radars || []).forEach((r: string) => { ssrRCounts[r] = (ssrRCounts[r] || 0) + 1; }));
+const ssrRadars = Object.keys(ssrRCounts).sort((a, b) => ssrRCounts[b] - ssrRCounts[a]).slice(0, 12);
+const ssrRadarSet = new Set(ssrRadars);
+const ssrCorpEiks = new Set(ssrTopCorps.map((c) => String(c.eik)));
+const ssrLinkedPeople = people.filter((p) => (p.linkedEiks || []).some((e: string) => ssrCorpEiks.has(String(e))));
+const ssrOtherPeople = people.filter((p) => !(p.linkedEiks || []).some((e: string) => ssrCorpEiks.has(String(e))))
+  .sort((a, b) => (b.spheresCount - a.spheresCount) || ((b.linkedZopEur || 0) - (a.linkedZopEur || 0)));
+const ssrPeople = [...ssrLinkedPeople, ...ssrOtherPeople].slice(0, 11);
+const ssrLinkedCount = ssrPeople.filter((p) => (p.linkedEiks || []).some((e: string) => ssrCorpEiks.has(String(e)))).length;
+const ssrHasUnlinked = ssrLinkedCount > 0 && ssrLinkedCount < ssrPeople.length;
+
+const gW = 1060;
+const gH = Math.max(540, Math.max(ssrRadars.length * 40, ssrTopCorps.length * 33, ssrPeople.length * 40 + (ssrHasUnlinked ? 62 : 0)) + 88);
+const c1X = 116, c2X = 530, c3X = 940;
+const yAt = (i: number, n: number) => (n <= 1 ? gH / 2 : 62 + (i * (gH - 96)) / (n - 1));
+const rPosMap: Record<string, number> = {};
+ssrRadars.forEach((r, i) => { rPosMap[r] = yAt(i, ssrRadars.length); });
+const cPosMap: Record<string, number> = {};
+ssrTopCorps.forEach((c, i) => { cPosMap[String(c.eik)] = yAt(i, ssrTopCorps.length); });
+const pPosMap: Record<string, number> = {};
+let ssrDividerLineY = 0;
+let ssrDividerTextY = 0;
+if (ssrHasUnlinked) {
+  const nL = ssrLinkedCount;
+  const nU = ssrPeople.length - nL;
+  const topY = 62;
+  const botY = gH - 34;
+  const dividerGap = 62;
+  let lastLinkedY = topY;
+  let uTop = topY + dividerGap;
+  if (nL === 1 && nU === 1) {
+    lastLinkedY = gH / 2 - dividerGap / 2;
+    uTop = gH / 2 + dividerGap / 2;
+    pPosMap[ssrPeople[0].name] = lastLinkedY;
+    pPosMap[ssrPeople[1].name] = uTop;
+  } else {
+    const lSteps = Math.max(0, nL - 1);
+    const uSteps = Math.max(0, nU - 1);
+    const totalSteps = Math.max(1, lSteps + uSteps);
+    const span = Math.max(0, (botY - topY) - dividerGap);
+    const lSpan = (lSteps / totalSteps) * span;
+    for (let i = 0; i < nL; i++) pPosMap[ssrPeople[i].name] = nL === 1 ? topY : topY + (i * lSpan) / lSteps;
+    lastLinkedY = topY + lSpan;
+    uTop = lastLinkedY + dividerGap;
+    for (let j = 0; j < nU; j++) pPosMap[ssrPeople[nL + j].name] = nU === 1 ? uTop : uTop + (j * (botY - uTop)) / uSteps;
+  }
+  ssrDividerLineY = lastLinkedY + 24;
+  ssrDividerTextY = lastLinkedY + 37;
+} else {
+  ssrPeople.forEach((p, i) => { pPosMap[p.name] = yAt(i, ssrPeople.length); });
+}
+
+const ssrEdges: { from: string; to: string; d: string; stroke: string; opacity: string; width: string; dash?: string }[] = [];
+ssrTopCorps.forEach((c) => {
+  const cy = cPosMap[String(c.eik)];
+  (c.radars || []).forEach((r: string) => {
+    if (!ssrRadarSet.has(r)) return;
+    const ry = rPosMap[r];
+    const isAlert = /заличен|невал|адфи|запор/i.test(r);
+    const x1 = c1X + 102, x2 = c2X - 123, mx = (x1 + x2) / 2;
+    ssrEdges.push({
+      from: `r:${r}`,
+      to: `c:${c.eik}`,
+      d: `M${x1},${ry.toFixed(1)} C${mx.toFixed(1)},${ry.toFixed(1)} ${mx.toFixed(1)},${cy.toFixed(1)} ${x2},${cy.toFixed(1)}`,
+      stroke: isAlert ? 'var(--crimson)' : 'var(--teal)',
+      opacity: isAlert ? '0.48' : '0.28',
+      width: isAlert ? '1.8' : '1.3',
+    });
+  });
+});
+ssrPeople.forEach((p) => {
+  const py = pPosMap[p.name];
+  (p.linkedEiks || []).forEach((eik: string) => {
+    if (cPosMap[eik] == null) return;
+    const cy = cPosMap[eik];
+    const x1 = c2X + 123, x2 = c3X - 106, mx = (x1 + x2) / 2;
+    ssrEdges.push({
+      from: `c:${eik}`,
+      to: `p:${p.name}`,
+      d: `M${x1},${cy.toFixed(1)} C${mx.toFixed(1)},${cy.toFixed(1)} ${mx.toFixed(1)},${py.toFixed(1)} ${x2},${py.toFixed(1)}`,
+      stroke: 'var(--ochre)',
+      opacity: '0.72',
+      width: '2.2',
+    });
+  });
+});
+const ssrTopCorpEur = ssrTopCorps.reduce((a, c) => a + Number(c.zopEur || 0), 0);
 ---
 
 <BaseLayout
-  title="NAsvetlo — СИМБИОЗАТА НА СВЕТЛО: 45+ Публични Регистъра × Лица × ЕИК × Доказателства"
-  description={`Пълен кръстосан индекс на ${fmtInt(sum.totalCatalogRegisters || 46)} официални български и европейски публични регистъра: ИСУН 2027/ПВУ подизпълнители, АППК държавни бордове, ЦПРС заличени строители × ЗОП, КПК 2022–2026 & неподали лица, ИВСС × ЕИСС съдии, СЕМ медии, КЗК и ТРРЮЛНЦ × EU VIES ДДС.`}
+  title="NAsvetlo — СИМБИОЗАТА НА СВЕТЛО: 46 Публични Регистъра · Граф · Аналитика"
+  description={`Интерактивен двустраничен център и кръстосан граф на ${fmtInt(sum.totalCatalogRegisters || 46)} официални български и европейски публични регистъра: ИСУН 2027/ПВУ подизпълнители, АППК държавни бордове, ЦПРС заличени строители × ЗОП, КПК 2022–2026 & неподали, ИВСС × ЕИСС съдии, СЕМ медии, КЗК и ТРРЮЛНЦ × ЕС VIES ДДС.`}
   asOf={asOf}
   subpage={true}
   canonicalPath="/simbioza.html"
+  subpageScript="sigma3/simbioza_engine.js?v=20261228h"
   subpageSyncHref="data/nasvetlo_wave3_symbiosis.json"
+  containerClass="simb-wide-container"
+  anonymousAuthor={true}
 >
-  <section class="simb-hero" id="top">
-    <div class="simb-kicker-row">
-      <span class="simb-kicker">
-        <span>НАСВЕТЛО ВЪЛНА 3 · СИМБИОЗАТА НА СВЕТЛО · {fmtInt(sum.totalCatalogRegisters || 46)} ПУБЛИЧНИ РЕГИСТЪРА</span>
-      </span>
-      <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
-        Актуализирано: {asOf} · SHA-256 Провенанс · 0 ЕГН (GDPR)
-      </span>
-    </div>
-    <h1 class="simb-title">СИМБИОЗАТА НА СВЕТЛО: 45+ Публични Регистъра, Имена и Капиталови Връзки</h1>
-    <p class="simb-sub">
-      Детерминистичен кръстосан одит по <strong>9-цифрен ЕИК</strong> и <strong>точни три имена</strong> между
-      <strong>{fmtInt(sum.totalCatalogRegisters || 46)} официални държавни и европейски регистъра</strong>:
-      206 907 договора в ЦАИС ЕОП (€53,22 млрд.), ИСУН 2027 / НПВУ (изпълнители и <strong>скрити подизпълнители</strong>),
-      поименни бордове на държавните предприятия (АППК), заличени строители (КСБ / ЦПРС), пълен 5-годишен XML индекс на КПК
-      (вкл. неподали декларации), имотни декларации на магистрати в ИВСС × ЕИСС RED флагове, СЕМ медии, КЗК и жива проверка в ТРРЮЛНЦ × ЕС VIES ДДС.
-    </p>
-    <div class="simb-nav-strip">
-      <a href="reports/NASVETLO_SIMBIOZATA_46_REGISTARA_DOKLAD_MS_I_MEDII_2026.pdf" target="_blank" rel="noopener noreferrer" class="btn topbar-btn-inv">Свали Пълния Доклад до МС и Медиите (PDF) &darr;</a>
-      <a href="#mechanism3Tier" class="btn topbar-btn">Архитектура в 3 Нива</a>
-      <a href="#unifiedSearch" class="btn topbar-btn">1. Единна Търсачка</a>
-      <a href="#peopleMatrix" class="btn topbar-btn">2. Лица ({fmtInt(sum.multiSpherePersonsCount)})</a>
-      <a href="#corpMatrix" class="btn topbar-btn">3. Фирми ({fmtInt(sum.companies3PlusRadars)})</a>
-      <a href="#masterCatalog" class="btn topbar-btn">46 Регистъра</a>
-    </div>
-  </section>
-
-  <section class="simb-kpi-grid" aria-label="Ключови показатели Вълна 3">
-    <div class="simb-kpi is-crimson">
-      <div class="simb-kpi-val">{fmtInt(sum.totalCatalogRegisters || 46)}</div>
-      <div class="simb-kpi-lbl">Кръстосани публични регистъра</div>
-      <div class="simb-kpi-sub">Вълна 1 + Вълна 2 + 8 нови пробива (Вълна 3)</div>
-    </div>
-    <div class="simb-kpi is-teal">
-      <div class="simb-kpi-val">{fmtInt(sum.isunUniqueSubcontractors || 0)}</div>
-      <div class="simb-kpi-lbl">ИСУН Подизпълнители (ЕИК)</div>
-      <div class="simb-kpi-sub">{fmtInt(sum.isunTotalProjects || 0)} европроекта · {fmtInt(sum.isunTotalContracts || 0)} договора</div>
-    </div>
-    <div class="simb-kpi is-amber">
-      <div class="simb-kpi-val">{fmtInt(sum.ksbDeregisteredMatchedZop || 0)} ({fmtEur(sum.ksbDeregisteredZopEur || 0)})</div>
-      <div class="simb-kpi-lbl">Заличени строители в ЦПРС × ЗОП</div>
-      <div class="simb-kpi-sub">Кръстосани от register.ksb.bg/zalicheni.php</div>
-    </div>
-    <div class="simb-kpi is-purple">
-      <div class="simb-kpi-val">{fmtInt(sum.multiSpherePersonsCount || 0)}</div>
-      <div class="simb-kpi-lbl">Лица с кръстосана свързаност</div>
-      <div class="simb-kpi-sub">КПК ({fmtInt(sum.kpkUniqueOfficials5Yr || 0)}) × АППК ({fmtInt(sum.appkBoardMembers || 0)}) × ТР × ЕРИК</div>
-    </div>
-    <div class="simb-kpi is-emerald">
-      <div class="simb-kpi-val">{fmtInt(sum.viesInvalidZopCount || 0)} / {fmtInt(sum.distrainedZopCount || 0)}</div>
-      <div class="simb-kpi-lbl">Невалиден VIES ДДС / ТР Запори</div>
-      <div class="simb-kpi-sub">Сред Топ ЗОП изпълнители (ТРРЮЛНЦ × ЕС VIES)</div>
-    </div>
-  </section>
-
-  <!-- 3-TIER MECHANISM SUMMARY -->
-  <section class="simb-panel" id="mechanism3Tier">
-    <div class="simb-panel-head">
-      <h2>Архитектура на Механизма в 3 Нива (Документален синтез от 46 регистъра)</h2>
-      <span class="mono" style="font-size:0.75rem;color:var(--ink-muted);">€53,22 млрд. ЗОП · €18,50 млрд. (45,4%) с 1 оферта · 0 ЕГН</span>
-    </div>
-    <p class="simb-disclaimer">
-      <strong>Уточнение за етикета „Декл. пред КПК“:</strong> Означава, че съответното публично лице фигурира в публичния регистър на КПК (<code>register.cacbg.bg</code>), откъдето е установена документалната му връзка — не че самата Комисия е акционер. Одитът обаче документира системен институционален дефицит в КПК: <strong>1 280 неподали декларации (2025–2026)</strong>, <strong>1 замразен файл от 2020 г.</strong> в <code>data.egov.bg</code> и <strong>34 RED флага (до ×54,92)</strong> по дела на самата КПКОНПИ в ЕИСС.
-    </p>
-    <div class="simb-kpi-grid" style="margin-bottom:0;">
-      <div class="simb-kpi is-crimson">
-        <div class="simb-kpi-lbl" style="margin-top:0;font-size:0.9rem;">Етаж 1: „Крановете“ &amp; Въртящата се врата</div>
-        <div class="simb-kpi-sub" style="font-family:inherit;font-size:0.81rem;line-height:1.5;margin-top:6px;">
-          <strong>9 държавни „черни кутии“</strong> с 0 отворени масива (<strong>€6,64 млрд.</strong>) + <strong>АПИ (€6,17 млрд.)</strong>. Документирани преходи власт &harr; бизнес: <em>Електрохолд &harr; НОИ/НЕК</em>, <em>Информационно обслужване (€578,4 млн.)</em>, <em>ГБС ДЗЗД (€912,6 млн.)</em>, <em>Варна (€74,25 млн. / EQS за 18 019 лв.)</em> и <em>Хасково (EPPO)</em>.
+  <div class="simb-shell" id="top">
+    <!-- COMPACT MASTHEAD + 5 INLINE KPI CHIPS -->
+    <section class="simb-hero">
+      <div class="simb-hero-top">
+        <div class="simb-hero-copy">
+          <div class="simb-kicker-row">
+            <span class="simb-kicker">ВЪЛНА 3 · {fmtInt(sum.totalCatalogRegisters || 46)} ПУБЛИЧНИ РЕГИСТЪРА</span>
+            <span class="simb-meta-stamp">Актуализирано: {asOf} · SHA-256 ({provenance.length}/8) · 0 ЕГН (GDPR)</span>
+          </div>
+          <h1 class="simb-title">СИМБИОЗАТА НА СВЕТЛО: Граф на Връзките и Публичен Рентген</h1>
+          <p class="simb-sub">
+            Кръстосан одит по <strong>9-цифрен ЕИК</strong> и <strong>точни три имена</strong> между <strong>{fmtInt(sum.totalCatalogRegisters || 46)} официални регистъра</strong>.
+            Използвайте <strong>лявата лента</strong> за търсене и филтриране и <strong>дясната лента</strong> за незабавен рентген на всеки възел, фирма или лице — без безкрайно скролване.
+          </p>
+        </div>
+        <div class="simb-hero-actions">
+          <a href="reports/NASVETLO_SIMBIOZATA_46_REGISTARA_DOKLAD_MS_I_MEDII_2026.pdf" target="_blank" rel="noopener noreferrer" class="simb-action-btn is-primary">PDF Доклад &darr;</a>
+          <a href="data/nasvetlo_wave3_symbiosis.json" download class="simb-action-btn">JSON &darr;</a>
+          <a href="mrezhata.html" class="simb-action-btn">МРЕЖАТА (ЗМИП) &rarr;</a>
         </div>
       </div>
-      <div class="simb-kpi is-amber">
-        <div class="simb-kpi-lbl" style="margin-top:0;font-size:0.9rem;">Етаж 2: 35 ЗМИП Собственици &amp; Монополи</div>
-        <div class="simb-kpi-sub" style="font-family:inherit;font-size:0.81rem;line-height:1.5;margin-top:6px;">
-          <strong>35 крайни собственици по чл. 63 ЗМИП (€13,25 млрд.)</strong> в пътища и кариери (80–99% през ДЗЗД), <strong>22 фарма търговци (€4,55 млрд.)</strong>, 100%-ови 1-офертни монополи в <em>Фонд затворно дело (€395,4 млн.)</em> и <em>Държавен резерв (€629,1 млн.)</em>, плюс офшорно-номинален енергиен слой.
+
+      <div class="simb-kpi-grid" aria-label="Ключови показатели Вълна 3">
+        <div class="simb-kpi is-crimson">
+          <div class="simb-kpi-val">{fmtInt(sum.totalCatalogRegisters || 46)}</div>
+          <div class="simb-kpi-lbl">Публични регистъра</div>
+          <div class="simb-kpi-sub">Вълна 1 + 2 + 8 нови пробива</div>
+        </div>
+        <div class="simb-kpi is-teal">
+          <div class="simb-kpi-val">{fmtInt(sum.isunUniqueSubcontractors || 0)} / {fmtInt(sum.isunTotalProjects || 0)}</div>
+          <div class="simb-kpi-lbl">ИСУН Подизп. / Проекти</div>
+          <div class="simb-kpi-sub">{fmtInt(sum.isunTotalContracts || 0)} договора (НПВУ/ОП)</div>
+        </div>
+        <div class="simb-kpi is-amber">
+          <div class="simb-kpi-val">{fmtInt(sum.ksbDeregisteredMatchedZop || 0)} · {fmtEur(sum.ksbDeregisteredZopEur || 0)}</div>
+          <div class="simb-kpi-lbl">Заличени в ЦПРС × ЗОП</div>
+          <div class="simb-kpi-sub">register.ksb.bg/<wbr />zalicheni.php</div>
+        </div>
+        <div class="simb-kpi is-purple">
+          <div class="simb-kpi-val">{fmtInt(sum.multiSpherePersonsCount || 0)} лица / {fmtInt(sum.companies3PlusRadars || 0)} фирми</div>
+          <div class="simb-kpi-lbl">Кръстосани (3+ рег. / 2+ сф.)</div>
+          <div class="simb-kpi-sub">Индекс: {people.length} лица · {corps.length} фирми</div>
+        </div>
+        <div class="simb-kpi is-emerald">
+          <div class="simb-kpi-val">{fmtInt(sum.viesInvalidZopCount || 0)} VIES / {fmtInt(sum.distrainedZopCount || 0)} Запор</div>
+          <div class="simb-kpi-lbl">Невалиден ДДС / ТР Запори</div>
+          <div class="simb-kpi-sub">{fmtEur(viesInvalidEur)} при VIES-невал.</div>
         </div>
       </div>
-      <div class="simb-kpi is-purple">
-        <div class="simb-kpi-lbl" style="margin-top:0;font-size:0.9rem;">Етаж 3: Прикачвачи, Феникси &amp; Еднодневки</div>
-        <div class="simb-kpi-sub" style="font-family:inherit;font-size:0.81rem;line-height:1.5;margin-top:6px;">
-          ДЗЗД-прикачвачи (<em>Обонато Билд €522,6 млн.</em>, <em>Трансконсулт-22 €475,3 млн.</em>), Феникси (<em>КМС 26 дни €52,35 млн.</em>, <em>Юпитер 05 €105,6 млн. / VIES невалиден</em>), еднодневки с капитал <strong>25–50 €</strong> и <strong>376 заличени строители в ЦПРС (€907,86 млн.)</strong>.
+    </section>
+
+    <!-- 3-COLUMN INTELLIGENCE COCKPIT -->
+    <div class="simb-cockpit">
+      <!-- LEFT SIDEBAR: Search, Section Navigation, Reactive Filters, Top Hubs -->
+      <aside class="simb-sidebar-left" aria-label="Навигация, търсене и филтри">
+        <div class="simb-rail-card">
+          <div class="simb-rail-title">
+            <span>Бърз рентген</span>
+            <span class="simb-rail-count" id="simbSearchCount">{fmtInt(corps.length + people.length + catalog.length)} об.</span>
+          </div>
+          <div class="simb-search-wrap">
+            <input
+              type="search"
+              id="simbSearchInput"
+              class="simb-input"
+              placeholder="ЕИК, име или фирма…"
+              aria-label="Търсене в 46 регистъра, лица и фирми"
+            />
+            <button type="button" id="simbSearchClear" class="simb-search-clear" title="Изчисти търсенето" aria-label="Изчисти търсенето">&times;</button>
+          </div>
+          <div id="simbSearchHits" class="simb-search-hits" hidden></div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- SECTION 1: INSTANT UNIFIED X-RAY SEARCH -->
-  <section class="simb-panel" id="unifiedSearch">
-    <div class="simb-panel-head">
-      <h2>1. Мигновен Кръстосан Рентген (Търси по Име, ЕИК, Фирма, Институция или Регистър)</h2>
-      <span class="mono" style="font-size:0.76rem;color:var(--ink-muted);" id="simbSearchCount">Готов за търсене</span>
-    </div>
-    <div class="simb-search-bar">
-      <input
-        type="search"
-        id="simbSearchInput"
-        class="simb-input"
-        placeholder="Напр. ЕИК (113570147), три имена на директор/политик/съдия, или име на фирма/държавно предприятие..."
-        aria-label="Търсене по име или ЕИК в 45+ регистъра"
-      />
-      <a href="data/nasvetlo_wave3_symbiosis.json" download class="btn topbar-btn">Свали JSON доказателства &darr;</a>
-    </div>
-    <div id="simbSearchResults" style="display:none;margin-top:12px;"></div>
-  </section>
+        <div class="simb-rail-card">
+          <div class="simb-rail-title"><span>Изгледи</span></div>
+          <nav class="simb-rail-nav" aria-label="Раздели на Симбиозата">
+            <button type="button" class="simb-rail-link is-active" data-go-tab="graph">
+              <span>Граф на симбиозата</span>
+              <span class="simb-rail-pill">3 вида</span>
+            </button>
+            <button type="button" class="simb-rail-link" data-go-tab="charts">
+              <span>Графики &amp; аналитика</span>
+              <span class="simb-rail-pill">7</span>
+            </button>
+            <button type="button" class="simb-rail-link" data-go-tab="corps">
+              <span>Фирмите (3+ рег.)</span>
+              <span class="simb-rail-pill" id="simbRailCorpsCnt">{corps.length}</span>
+            </button>
+            <button type="button" class="simb-rail-link" data-go-tab="people">
+              <span>Хората (2–3 сфери)</span>
+              <span class="simb-rail-pill" id="simbRailPeopleCnt">{people.length}</span>
+            </button>
+            <button type="button" class="simb-rail-link" data-go-tab="pillars">
+              <span>8 Пробива (Вълна 3)</span>
+              <span class="simb-rail-pill">8</span>
+            </button>
+            <button type="button" class="simb-rail-link" data-go-tab="mechanism">
+              <span>Механизъм в 3 нива</span>
+              <span class="simb-rail-pill">Схема</span>
+            </button>
+            <button type="button" class="simb-rail-link" data-go-tab="catalog">
+              <span>Каталог регистри</span>
+              <span class="simb-rail-pill">{catalog.length}</span>
+            </button>
+          </nav>
+        </div>
 
-  <!-- SECTION 2: NAMED PERSON SYMBIOSIS MATRIX -->
-  <section class="simb-panel" id="peopleMatrix">
-    <div class="simb-panel-head">
-      <h2>2. „Хората на Симбиозата“ — Кръстосани публични роли по точни три имена</h2>
-      <span class="mono" style="font-size:0.76rem;color:var(--ink-muted);">КПК (2022–2026) × АППК Държавни бордове × ТР/ЗМИП × ЕРИК × ИВСС</span>
-    </div>
-    <p class="simb-disclaimer">
-      <strong>Методологична и правна бележка:</strong> Всички имена по-долу са извлечени автоматично от официални публични регистри по закон (ЗПК, ЗТРРЮЛНЦ, ЗПП, ИК, ЗСВ) без лични ЕГН. Съвпадението по три имена представлява статистически индикатор за проверка по първичен акт/ЕИК и не представлява обвинение.
-    </p>
-    <div class="simb-table-wrap">
-      <table class="simb-table">
-        <thead>
-          <tr>
-            <th>Три имена</th>
-            <th>Сфери</th>
-            <th>Установени роли в официални регистри</th>
-            <th>Свързан ЗОП ресурс</th>
-          </tr>
-        </thead>
-        <tbody>
-          {people.slice(0, 60).map((p) => (
-            <tr>
-              <td><strong>{p.name}</strong></td>
-              <td>
-                <div class="simb-badges">
-                  {(p.spheres || []).map((sp: string) => (
-                    <span class={badgeClass(sp)}>{displayBadge(sp)}</span>
-                  ))}
+        <div class="simb-rail-card">
+          <div class="simb-rail-title"><span>Филтри (живо)</span></div>
+          <div class="simb-filter-group">
+            <span class="simb-filter-label">Мин. брой радари (фирми)</span>
+            <div class="simb-mini-chips">
+              <button type="button" class="simb-mini-chip is-active" aria-pressed="true" data-min-radars="3">3+</button>
+              <button type="button" class="simb-mini-chip" aria-pressed="false" data-min-radars="4">4+</button>
+              <button type="button" class="simb-mini-chip" aria-pressed="false" data-min-radars="5">5+</button>
+              <button type="button" class="simb-mini-chip" aria-pressed="false" data-min-radars="7">7</button>
+            </div>
+          </div>
+          <div class="simb-filter-group">
+            <label class="simb-filter-label" for="simbRadarSelect">Регистър / сфера</label>
+            <select id="simbRadarSelect" class="simb-select">
+              {filterOptions.map((o) => <option value={o.val}>{o.label}</option>)}
+            </select>
+          </div>
+          <button type="button" id="simbResetFilters" class="simb-reset-btn" hidden>Нулирай филтрите</button>
+        </div>
+
+        <div class="simb-rail-card">
+          <div class="simb-rail-title"><span>Топ хъбове (1 клик)</span></div>
+          <div class="simb-hub-list">
+            {topHubs.map((h, i) => (
+              <button type="button" class={`simb-hub-btn ${h.tone}${i === 0 ? ' is-selected' : ''}`} data-hub-kind={h.kind} data-hub-id={h.id}>
+                <span class="simb-hub-name">{h.name}</span>
+                <span class="simb-hub-meta"><span>{h.metaL}</span><span>{h.metaR}</span></span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER WORKSPACE: Single-Row Accessible Tabs + Bounded Panels -->
+      <section class="simb-center" aria-label="Работно поле Симбиоза">
+        <div class="simb-tablist-shell">
+          <div class="simb-tablist" id="simbMainTabs" role="tablist" aria-label="Работни изгледи на Симбиозата">
+            <button type="button" role="tab" class="simb-tab" id="tab-graph" data-tab="graph" aria-controls="panel-graph" aria-selected="true" tabindex="0">
+              Граф <span class="simb-tab-cnt">3 вида</span>
+            </button>
+            <button type="button" role="tab" class="simb-tab" id="tab-charts" data-tab="charts" aria-controls="panel-charts" aria-selected="false" tabindex="-1">
+              Графики <span class="simb-tab-cnt">7</span>
+            </button>
+            <button type="button" role="tab" class="simb-tab" id="tab-corps" data-tab="corps" aria-controls="panel-corps" aria-selected="false" tabindex="-1">
+              Фирми <span class="simb-tab-cnt" id="simbTabCorpsCnt">{corps.length}</span>
+            </button>
+            <button type="button" role="tab" class="simb-tab" id="tab-people" data-tab="people" aria-controls="panel-people" aria-selected="false" tabindex="-1">
+              Лица <span class="simb-tab-cnt" id="simbTabPeopleCnt">{people.length}</span>
+            </button>
+            <button type="button" role="tab" class="simb-tab" id="tab-pillars" data-tab="pillars" aria-controls="panel-pillars" aria-selected="false" tabindex="-1">
+              8 Пробива <span class="simb-tab-cnt">Вълна 3</span>
+            </button>
+            <button type="button" role="tab" class="simb-tab" id="tab-mechanism" data-tab="mechanism" aria-controls="panel-mechanism" aria-selected="false" tabindex="-1">
+              3 Нива
+            </button>
+            <button type="button" role="tab" class="simb-tab" id="tab-catalog" data-tab="catalog" aria-controls="panel-catalog" aria-selected="false" tabindex="-1">
+              Регистри <span class="simb-tab-cnt">{catalog.length}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="simb-panels-stage">
+          <!-- TAB 1: INTERACTIVE 3-MODE GRAPH (DEFAULT VISIBLE) -->
+          <div role="tabpanel" class="simb-tabpanel" id="panel-graph" aria-labelledby="tab-graph" data-tab-panel="graph" tabindex="0">
+            <div class="simb-panel-card">
+              <div class="simb-graph-toolbar">
+                <div class="simb-seg-group" role="group" aria-label="Режим на визуализация">
+                  <button type="button" class="simb-seg-btn is-active" data-graph-mode="flow" aria-pressed="true">Слоеста симбиоза</button>
+                  <button type="button" class="simb-seg-btn" data-graph-mode="radial" aria-pressed="false">Радиална карта</button>
+                  <button type="button" class="simb-seg-btn" data-graph-mode="matrix" aria-pressed="false">Матрица (припокриване)</button>
                 </div>
-              </td>
-              <td>
-                {(p.roles || []).map((r: any) => (
-                  <div style="margin-bottom:3px;font-size:0.8rem;">
-                    <span class="mono" style="font-weight:600;">[{r.source}]</span> {r.detail}
-                    {r.eik && <span class="mono" style="color:var(--ink-muted);"> (ЕИК {r.eik})</span>}
+                <div class="simb-graph-controls">
+                  <label class="simb-ctrl-label" for="simbGraphTopN">
+                    Хъбове:
+                    <select id="simbGraphTopN">
+                      <option value="12">Топ 12</option>
+                      <option value="16" selected>Топ 16</option>
+                      <option value="24">Топ 24</option>
+                    </select>
+                  </label>
+                  <button type="button" class="simb-zoom-btn" id="simbZoomOut" title="Намали">−</button>
+                  <span class="mono" id="simbZoomLbl" style="font-size:0.68rem;min-inline-size:36px;text-align:center;">100%</span>
+                  <button type="button" class="simb-zoom-btn" id="simbZoomIn" title="Увеличи">+</button>
+                  <button type="button" class="simb-zoom-btn" id="simbZoomReset" title="Нулирай мащаб">Нулирай</button>
+                </div>
+              </div>
+
+              <div class="simb-graph-stage" id="simbGraphStage">
+                <svg viewBox={`0 0 ${gW} ${gH}`} role="img" aria-label="Слоест граф на симбиозата между публични регистри, фирми и лица">
+                  <g id="simbGraphViewport">
+                    <text class="simb-g-col-hdr" x={c1X} y="28" text-anchor="middle">1. РАДАРНИ РЕГИСТРИ ({ssrRadars.length})</text>
+                    <text class="simb-g-col-hdr" x={c2X} y="28" text-anchor="middle">2. МУЛТИ-РАДАРНИ ФИРМИ ({ssrTopCorps.length})</text>
+                    <text class="simb-g-col-hdr" x={c3X} y="28" text-anchor="middle">3. КРЪСТОСАНИ ЛИЦА ({ssrPeople.length})</text>
+                    <line x1={c1X} y1="38" x2={c1X} y2={gH - 12} stroke="var(--rule-soft)" stroke-dasharray="3 4" />
+                    <line x1={c2X} y1="38" x2={c2X} y2={gH - 12} stroke="var(--rule-soft)" stroke-dasharray="3 4" />
+                    <line x1={c3X} y1="38" x2={c3X} y2={gH - 12} stroke="var(--rule-soft)" stroke-dasharray="3 4" />
+                    {ssrEdges.map((e) => (
+                      <path
+                        class="simb-g-edge"
+                        data-from={e.from}
+                        data-to={e.to}
+                        d={e.d}
+                        stroke={e.stroke}
+                        stroke-opacity={e.opacity}
+                        stroke-width={e.width}
+                      />
+                    ))}
+                    {ssrRadars.map((r) => {
+                      const ry = rPosMap[r];
+                      const isAlert = /заличен|невал|адфи|запор/i.test(r);
+                      return (
+                        <g class="simb-g-node" tabindex="0" data-nid={`r:${r}`} data-kind="radar" data-id={r}>
+                          <title>{r} ({ssrRCounts[r]} фирми в среза)</title>
+                          <rect class="g-shape" x={c1X - 102} y={ry - 13} width="204" height="26" rx="5" fill={isAlert ? 'var(--crimson-bg)' : 'var(--teal-bg)'} stroke={isAlert ? 'var(--crimson)' : 'var(--teal)'} stroke-width="1.4" />
+                          <text class="simb-g-label" x={c1X - 94} y={ry + 3.5} font-size="10.2" font-weight="600">{trunc(shortLabel(r), 20)}</text>
+                          <text class="simb-g-sub" x={c1X + 94} y={ry + 3.5} font-size="9.5" text-anchor="end">{ssrRCounts[r]}</text>
+                        </g>
+                      );
+                    })}
+                    {ssrTopCorps.map((c, idx) => {
+                      const cy = cPosMap[String(c.eik)];
+                      const isCritical = c.radarsCount >= 5 || (c.radars || []).some((r: string) => /VIES|запор/i.test(r));
+                      return (
+                        <g class={`simb-g-node${idx === 0 ? ' is-selected' : ''}`} tabindex="0" data-nid={`c:${c.eik}`} data-kind="corp" data-id={c.eik}>
+                          <title>{c.name} · ЕИК {c.eik} · {c.radarsCount} радара · {fmtEur(c.zopEur)}</title>
+                          <rect class="g-shape" x={c2X - 123} y={cy - 12.5} width="246" height="25" rx="12" fill={isCritical ? 'var(--crimson-bg)' : 'var(--simb-card-bg)'} stroke={isCritical ? 'var(--crimson)' : 'var(--simb-blue)'} stroke-width="1.5" />
+                          <text class="simb-g-label" x={c2X - 112} y={cy + 3.5} font-size="10" font-weight="600">{trunc(shortCorpLabel(c.name), 23)}</text>
+                          <text class="simb-g-sub" x={c2X + 112} y={cy + 3.5} font-size="9" font-weight="700" text-anchor="end">{c.radarsCount} рег.</text>
+                        </g>
+                      );
+                    })}
+                    {ssrHasUnlinked && (
+                      <>
+                        <line x1={c3X - 102} y1={ssrDividerLineY} x2={c3X + 102} y2={ssrDividerLineY} stroke="var(--rule-soft)" stroke-dasharray="3 3" />
+                        <rect x={c3X - 92} y={ssrDividerTextY - 9} width="184" height="12" rx="3" fill="var(--simb-canvas-bg)" />
+                        <text class="simb-g-divider-lbl" x={c3X} y={ssrDividerTextY} text-anchor="middle">3-СФЕРНИ (ИЗВЪН ТОП СРЕЗА)</text>
+                      </>
+                    )}
+                    {ssrPeople.map((p, idx) => {
+                      const py = pPosMap[p.name];
+                      const isUnlinked = ssrHasUnlinked && idx >= ssrLinkedCount;
+                      return (
+                        <g class={`simb-g-node${isUnlinked ? ' is-unlinked' : ''}`} tabindex="0" data-nid={`p:${p.name}`} data-kind="person" data-id={p.name}>
+                          <title>{p.name} · {p.spheresCount} сфери · {fmtEur(p.linkedZopEur)}{isUnlinked ? ' (извън текущия топ срез; двоен клик за радиална карта)' : ''}</title>
+                          <rect class="g-shape" x={c3X - 106} y={py - 13} width="214" height="26" rx="6" fill="var(--simb-purple-bg)" stroke="var(--simb-purple)" stroke-width="1.4" />
+                          <text class="simb-g-label" x={c3X - 98} y={py + 3.5} font-size="9.9" font-weight="600">{trunc(p.name, 22)}</text>
+                          <text class="simb-g-sub" x={c3X + 98} y={py + 3.5} font-size="9" text-anchor="end">{p.spheresCount} сф.</text>
+                        </g>
+                      );
+                    })}
+                  </g>
+                </svg>
+              </div>
+
+              <div class="simb-graph-legend">
+                <div class="simb-legend-items">
+                  <span class="simb-legend-item"><i class="simb-dot is-radar"></i>Регистър</span>
+                  <span class="simb-legend-item"><i class="simb-dot is-alert"></i>Рисков флаг (ЦПРС/АДФИ/5+)</span>
+                  <span class="simb-legend-item"><i class="simb-dot is-corp"></i>Фирма (3–7 рег.)</span>
+                  <span class="simb-legend-item"><i class="simb-dot is-person"></i>Лице (2–3 сфери)</span>
+                  <span class="simb-legend-item"><i class="simb-dot is-edge"></i>Връзка по ЕИК</span>
+                </div>
+                <span class="simb-graph-hint">Клик = рентген вдясно · Двоен клик = радиална карта · Влачене = панорама</span>
+              </div>
+
+              <div class="simb-graph-strip" id="simbGraphStats">
+                <div class="simb-mini-stat"><strong>{ssrRadars.length + ssrTopCorps.length + ssrPeople.length}</strong><span>Видими възела (3 слоя)</span></div>
+                <div class="simb-mini-stat"><strong>{ssrEdges.length}</strong><span>Документирани връзки</span></div>
+                <div class="simb-mini-stat"><strong>{fmtEur(ssrTopCorpEur)}</strong><span>ЗОП обем в графа</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: CHARTS & ANALYTICS (7 pure-SVG/HTML data visualizations) -->
+          <div role="tabpanel" class="simb-tabpanel" id="panel-charts" aria-labelledby="tab-charts" data-tab-panel="charts" hidden="until-found">
+            <div class="simb-panel-card">
+              <div class="simb-panel-head">
+                <h2>Графики и разпределение на симбиозата (кликни елемент за филтър)</h2>
+                <span class="simb-panel-meta">Източник: nasvetlo_wave3_symbiosis.json · 0 външни библиотеки</span>
+              </div>
+
+              <div class="simb-charts-grid">
+                <!-- Chart 1: 46 Registers by Wave (Stacked Bar) -->
+                <div class="simb-chart-card is-wide">
+                  <div class="simb-chart-head">
+                    <h3>1. Архитектура на {catalog.length}-те кръстосани регистъра по вълни</h3>
+                    <span>Кликни сегмент за филтриране на каталога</span>
                   </div>
-                ))}
-              </td>
-              <td class="mono" style="white-space:nowrap;"><strong>{fmtEur(p.linkedZopEur)}</strong></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- SECTION 3: MULTI-REGISTRY CORPORATE LEADERBOARD -->
-  <section class="simb-panel" id="corpMatrix">
-    <div class="simb-panel-head">
-      <h2>3. „Фирмите на Симбиозата“ — Засечени едновременно в 3+ независими регистъра</h2>
-      <span class="mono" style="font-size:0.76rem;color:var(--ink-muted);">Топ {Math.min(80, corps.length)} от {fmtInt(corps.length)} мулти-радарни компании</span>
-    </div>
-    <div class="simb-table-wrap">
-      <table class="simb-table">
-        <thead>
-          <tr>
-            <th>ЕИК &amp; Компания</th>
-            <th>Радари</th>
-            <th>Активни регистри и флагове</th>
-            <th>ЗОП (€ / 1 оферта)</th>
-            <th>ИСУН (€)</th>
-            <th>Лица (ТР / ЗМИП)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {corps.slice(0, 80).map((c) => (
-            <tr>
-              <td>
-                {c.hasFirmaPage ? (
-                  <a href={`firma/${c.eik}.html`} style="font-weight:700;">{c.name}</a>
-                ) : (
-                  <strong>{c.name}</strong>
-                )}
-                <div class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
-                  ЕИК {c.eik} · <a href={`https://portal.registryagency.bg/CR/Reports/ActiveConditionTabResult?uic=${c.eik}`} target="_blank" rel="noopener noreferrer">ТР ↗</a>
+                  <div class="simb-stacked-bar">
+                    {waveList.map((w) => (
+                      <button
+                        type="button"
+                        class="simb-stacked-seg"
+                        style={`inline-size:${w.pct.toFixed(2)}%;background:${w.color};`}
+                        data-chart-wave={w.wave}
+                        title={`${w.wave}: ${w.count} регистъра (${w.pct.toFixed(1)}%)`}
+                      >
+                        {w.count >= 3 ? w.count : ''}
+                      </button>
+                    ))}
+                  </div>
+                  <div class="simb-wave-legend">
+                    {waveList.map((w) => (
+                      <button type="button" class="simb-donut-row" data-chart-wave={w.wave} style="padding:2px 4px;">
+                        <span><i class="simb-swatch" style={`background:${w.color};`}></i>{w.wave}</span>
+                        <strong class="mono">{w.count}</strong>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </td>
-              <td class="mono"><strong>{c.radarsCount}</strong></td>
-              <td>
-                <div class="simb-badges">
-                  {(c.radars || []).map((r: string) => (
-                    <span class={badgeClass(r)}>{displayBadge(r)}</span>
+
+                <!-- Chart 2: Pillar EUR Magnitude -->
+                <div class="simb-chart-card">
+                  <div class="simb-chart-head">
+                    <h3>2. Публичен ресурс по стълбове (Вълна 3)</h3>
+                    <span>Стойност в EUR</span>
+                  </div>
+                  <div class="simb-bar-list">
+                    {pillarEurBars.map((b) => (
+                      <button type="button" class="simb-bar-row" data-chart-pillar={b.key} title={`${b.label}: ${fmtEur(b.val)}`}>
+                        <span class="simb-bar-lbl">{b.label}</span>
+                        <span class="simb-bar-track">
+                          <span class={`simb-bar-fill ${b.tone}`} style={`inline-size:${Math.max(2, (b.val / maxPillarEur) * 100).toFixed(1)}%;`}></span>
+                        </span>
+                        <span class="simb-bar-val">{fmtEur(b.val)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <!-- Chart 3: Donut of Companies by Radar Count -->
+                <div class="simb-chart-card">
+                  <div class="simb-chart-head">
+                    <h3>3. Концентрация на фирмите по брой радари</h3>
+                    <span>{corps.length} от {fmtInt(sum.companies3PlusRadars || 173)} (3+ рег.)</span>
+                  </div>
+                  <div class="simb-donut-wrap">
+                    <svg viewBox="0 0 160 160" class="simb-donut-svg" role="img" aria-label="Разпределение на фирмите по брой активни радари">
+                      <circle cx="80" cy="80" r="56" fill="none" stroke="var(--surface-alt)" stroke-width="22" />
+                      {donutArcs.map((a) => (
+                        <circle
+                          cx="80"
+                          cy="80"
+                          r="56"
+                          fill="none"
+                          stroke={a.color}
+                          stroke-width="22"
+                          stroke-dasharray={a.dasharray}
+                          stroke-dashoffset={a.dashoffset}
+                          transform="rotate(-90 80 80)"
+                          data-chart-min={a.tier}
+                        >
+                          <title>{a.label}: {a.count} фирми (клик за филтър)</title>
+                        </circle>
+                      ))}
+                      <text x="80" y="76" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="700" fill="var(--ink)">{corps.length}</text>
+                      <text x="80" y="94" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10" fill="var(--ink-muted)">3+ регистъра</text>
+                    </svg>
+                    <div class="simb-donut-legend">
+                      {donutData.map((d) => (
+                        <button type="button" class="simb-donut-row" data-chart-min={d.tier}>
+                          <span><i class="simb-swatch" style={`background:${d.color};`}></i>{d.label}</span>
+                          <strong class="mono">{d.count}</strong>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Chart 4: Top 12 Radar Flags -->
+                <div class="simb-chart-card">
+                  <div class="simb-chart-head">
+                    <h3>4. Топ 12 радарни флага сред фирмите</h3>
+                    <span>Брой фирми</span>
+                  </div>
+                  <div class="simb-bar-list">
+                    {radarBars.map(([label, cnt]) => {
+                      const filterToken = radarFilterToken(label);
+                      const tone = /заличен|невал|адфи/i.test(label) ? 'is-crimson' : (/кпк|ерик|кзк/i.test(label) ? 'is-amber' : (/исун|аппк/i.test(label) ? 'is-teal' : 'is-purple'));
+                      return (
+                        <button type="button" class="simb-bar-row" data-chart-radar={filterToken} title={`${label}: ${cnt} фирми`}>
+                          <span class="simb-bar-lbl">{shortLabel(label)}</span>
+                          <span class="simb-bar-track">
+                            <span class={`simb-bar-fill ${tone}`} style={`inline-size:${Math.max(2, (cnt / maxRadarCnt) * 100).toFixed(1)}%;`}></span>
+                          </span>
+                          <span class="simb-bar-val">{cnt}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <!-- Chart 5: Person Cross-Spheres -->
+                <div class="simb-chart-card">
+                  <div class="simb-chart-head">
+                    <h3>5. Сфери на индексираните лица ({people.length} / {fmtInt(sum.multiSpherePersonsCount || 466)})</h3>
+                    <span>{p3Spheres} лица в 3 сфери</span>
+                  </div>
+                  <div class="simb-bar-list">
+                    {sphereBars.map(([sp, cnt]) => {
+                      const f = sp.includes('КПК') ? 'КПК' : (sp.includes('АППК') ? 'АППК' : (sp.includes('ИВСС') ? 'ИВСС' : (sp.includes('ЗМИП') ? 'ЗМИП' : '')));
+                      return (
+                        <button type="button" class="simb-bar-row" data-chart-person-sphere={f} title={`${sp}: ${cnt} лица (кликни за таблица Лица)`}>
+                          <span class="simb-bar-lbl">{displayBadge(sp)}</span>
+                          <span class="simb-bar-track">
+                            <span class="simb-bar-fill is-purple" style={`inline-size:${Math.max(3, (cnt / maxSphereCnt) * 100).toFixed(1)}%;`}></span>
+                          </span>
+                          <span class="simb-bar-val">{cnt}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p class="simb-disclaimer" style="margin:8px 0 0;font-size:0.7rem;">
+                    От <strong>{fmtInt(sum.kpkUniqueOfficials5Yr || 0)}</strong> уникални лица в КПК (2022–2026), <strong>{fmtInt(sum.appkBoardMembers || 0)}</strong> членове на бордове в АППК и <strong>{fmtInt(sum.ivssMagistrates2026 || 0)}</strong> магистрати в ИВСС.
+                  </p>
+                </div>
+
+                <!-- Chart 6: KSB Deregistered by Region -->
+                <div class="simb-chart-card">
+                  <div class="simb-chart-head">
+                    <h3>6. ЦПРС Заличени строители (Топ 8 области)</h3>
+                    <span>Извадка Топ 80</span>
+                  </div>
+                  <div class="simb-bar-list">
+                    {ksbRegionBars.map(([reg, cnt]) => (
+                      <button type="button" class="simb-bar-row" data-chart-pillar="ksb" title={`${reg}: ${cnt} фирми`}>
+                        <span class="simb-bar-lbl">{reg}</span>
+                        <span class="simb-bar-track">
+                          <span class="simb-bar-fill is-crimson" style={`inline-size:${Math.max(4, (cnt / maxKsbReg) * 100).toFixed(1)}%;`}></span>
+                        </span>
+                        <span class="simb-bar-val">{cnt}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <!-- Chart 7: IVSS x EISS Judges by Court -->
+                <div class="simb-chart-card">
+                  <div class="simb-chart-head">
+                    <h3>7. ИВСС × ЕИСС RED флагове (Топ 8 съдилища)</h3>
+                    <span>{fmtInt(pIvss.matchedEissRedJudgesCount || 0)} съвпадения</span>
+                  </div>
+                  <div class="simb-bar-list">
+                    {ivssCourtBars.map(([ct, cnt]) => (
+                      <button type="button" class="simb-bar-row" data-chart-pillar="ivss" title={`${ct}: ${cnt} магистрати`}>
+                        <span class="simb-bar-lbl">{ct}</span>
+                        <span class="simb-bar-track">
+                          <span class="simb-bar-fill is-amber" style={`inline-size:${Math.max(4, (cnt / maxIvssCt) * 100).toFixed(1)}%;`}></span>
+                        </span>
+                        <span class="simb-bar-val">{cnt}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: CORPORATE SYMBIOSIS LEADERBOARD (All 150) -->
+          <div role="tabpanel" class="simb-tabpanel" id="panel-corps" aria-labelledby="tab-corps" data-tab-panel="corps" hidden="until-found">
+            <div class="simb-panel-card">
+              <div class="simb-panel-head">
+                <h2>„Фирмите на Симбиозата“ — В 3+ независими регистъра</h2>
+                <span class="simb-panel-meta" id="simbCorpsCount">{corps.length} / {corps.length}</span>
+              </div>
+              <div class="simb-table-tools">
+                <div class="simb-sort-row">
+                  <span>Сортирай:</span>
+                  <button type="button" class="simb-mini-chip is-active" aria-pressed="true" data-corp-sort="radars">Бр. радари</button>
+                  <button type="button" class="simb-mini-chip" aria-pressed="false" data-corp-sort="zop">ЗОП €</button>
+                  <button type="button" class="simb-mini-chip" aria-pressed="false" data-corp-sort="isun">ИСУН €</button>
+                  <button type="button" class="simb-mini-chip" aria-pressed="false" data-corp-sort="name">Име</button>
+                </div>
+                <span class="simb-panel-meta">Кликни ред за пълен рентген в дясната лента</span>
+              </div>
+              <div class="simb-table-wrap">
+                <table class="simb-table">
+                  <thead>
+                    <tr>
+                      <th>ЕИК &amp; Компания</th>
+                      <th>Рад.</th>
+                      <th>Активни регистри и флагове</th>
+                      <th title="Дял с 1 оферта по брой договори (бр.) и по стойност (€), съответстващ на ЕИК досието">ЗОП (€ / 1 оф. бр. · €)</th>
+                      <th>ИСУН (€)</th>
+                      <th>Лица (ТР / ЗМИП)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="simbCorpsBody">
+                    {corps.map((c, idx) => (
+                      <tr data-entity-kind="corp" data-entity-id={c.eik} class={idx === 0 ? 'is-selected' : ''}>
+                        <td>
+                          {c.hasFirmaPage ? (
+                            <a href={`firma/${c.eik}.html`} style="font-weight:700;">{c.name}</a>
+                          ) : (
+                            <strong>{c.name}</strong>
+                          )}
+                          <div class="mono" style="font-size:0.68rem;color:var(--ink-muted);">
+                            ЕИК {c.eik} · <a href={`https://portal.registryagency.bg/CR/Reports/ActiveConditionTabResult?uic=${c.eik}`} target="_blank" rel="noopener noreferrer">ТР ↗</a>
+                          </div>
+                        </td>
+                        <td class="mono"><strong>{c.radarsCount}</strong></td>
+                        <td>
+                          <div class="simb-badges">
+                            {(c.radars || []).map((r: string) => (
+                              <span class={badgeClass(r)}>{displayBadge(r)}</span>
+                            ))}
+                          </div>
+                        </td>
+                        <td class="mono" style="white-space:nowrap;">
+                          <strong>{fmtEur(c.zopEur)}</strong>
+                          <div style="font-size:0.66rem;color:var(--ink-muted);" title="По брой договори с 1 оферта / по стойност (€)">1 оф.: {c.singleOfferPct !== null && c.singleOfferPct !== undefined ? `${fmtPct(c.singleOfferPct)} бр.` : '—'}{c.singleOfferEurPct !== null && c.singleOfferEurPct !== undefined ? ` · ${fmtPct(c.singleOfferEurPct)} €` : ''}</div>
+                        </td>
+                        <td class="mono" style="white-space:nowrap;">
+                          {c.isunEur > 0 ? <div>Изп: {fmtEur(c.isunEur)}</div> : null}
+                          {c.isunSubEur > 0 ? <div>Подизп: {fmtEur(c.isunSubEur)}</div> : null}
+                          {c.isunEur <= 0 && c.isunSubEur <= 0 ? '—' : null}
+                        </td>
+                        <td style="font-size:0.74rem;">{(c.namedPeople || []).join(', ') || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: PERSON SYMBIOSIS MATRIX (All 250) -->
+          <div role="tabpanel" class="simb-tabpanel" id="panel-people" aria-labelledby="tab-people" data-tab-panel="people" hidden="until-found">
+            <div class="simb-panel-card">
+              <div class="simb-panel-head">
+                <h2>„Хората на Симбиозата“ — Кръстосани публични роли</h2>
+                <span class="simb-panel-meta" id="simbPeopleCount">{people.length} / {people.length}</span>
+              </div>
+              <p class="simb-disclaimer">
+                <strong>Методологична и правна бележка:</strong> Всички имена са извлечени автоматично от официални публични регистри по закон (ЗПК, ЗТРРЮЛНЦ, ЗПП, ИК, ЗСВ) без ЕГН. Съвпадението по три имена представлява статистически индикатор за проверка по първичен акт/ЕИК и не представлява обвинение. Общ брой в пълния срез: <strong>{fmtInt(sum.multiSpherePersonsCount || 466)} лица</strong> (показват се топ {people.length}).
+              </p>
+              <div class="simb-table-tools">
+                <div class="simb-sort-row">
+                  <span>Сортирай:</span>
+                  <button type="button" class="simb-mini-chip is-active" aria-pressed="true" data-person-sort="zop">ЗОП €</button>
+                  <button type="button" class="simb-mini-chip" aria-pressed="false" data-person-sort="spheres">Бр. сфери</button>
+                  <button type="button" class="simb-mini-chip" aria-pressed="false" data-person-sort="name">Име</button>
+                </div>
+                <span class="simb-panel-meta">Кликни ред за рентген и връзки</span>
+              </div>
+              <div class="simb-table-wrap">
+                <table class="simb-table">
+                  <thead>
+                    <tr>
+                      <th>Три имена</th>
+                      <th>Сфери</th>
+                      <th>Установени роли в официални регистри</th>
+                      <th>Свързан ЗОП</th>
+                    </tr>
+                  </thead>
+                  <tbody id="simbPeopleBody">
+                    {people.map((p) => (
+                      <tr data-entity-kind="person" data-entity-id={p.name}>
+                        <td><strong>{p.name}</strong></td>
+                        <td>
+                          <div class="simb-badges">
+                            {(p.spheres || []).map((sp: string) => (
+                              <span class={badgeClass(sp)}>{displayBadge(sp)}</span>
+                            ))}
+                          </div>
+                        </td>
+                        <td>
+                          {(p.roles || []).map((r: any) => (
+                            <div style="margin-bottom:2px;font-size:0.74rem;">
+                              <span class="mono" style="font-weight:600;">[{r.source}]</span> {r.detail}
+                              {r.eik && <span class="mono" style="color:var(--ink-muted);"> ({r.eik})</span>}
+                            </div>
+                          ))}
+                        </td>
+                        <td class="mono" style="white-space:nowrap;"><strong>{fmtEur(p.linkedZopEur)}</strong></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: 8 NEW WAVE-3 PILLARS -->
+          <div role="tabpanel" class="simb-tabpanel" id="panel-pillars" aria-labelledby="tab-pillars" data-tab-panel="pillars" hidden="until-found">
+            <div class="simb-panel-card">
+              <div class="simb-panel-head">
+                <h2>Осемте нови пробива (Вълна 3 — Директни публични регистри)</h2>
+                <span class="simb-panel-meta">8/8 SHA-256 запечатани</span>
+              </div>
+
+              <div class="simb-chips" id="simbPillarTabs" role="tablist" aria-label="Вълна 3 регистри">
+                <button type="button" role="tab" class="simb-chip is-active" id="ptab-isun" data-pillar="isun" aria-controls="pillar-isun_eu_subcontractors" aria-selected="true" tabindex="0">1. ИСУН Подизп. ({fmtInt(pIsun.uniqueSubcontractorEiks || 0)})</button>
+                <button type="button" role="tab" class="simb-chip" id="ptab-appk" data-pillar="appk" aria-controls="pillar-appk_state_boards" aria-selected="false" tabindex="-1">2. АППК Бордове ({fmtInt(pAppk.totalEnterprises || 0)})</button>
+                <button type="button" role="tab" class="simb-chip" id="ptab-ksb" data-pillar="ksb" aria-controls="pillar-ksb_deregistered_builders" aria-selected="false" tabindex="-1">3. ЦПРС Заличени ({fmtInt(pKsb.matchedZopCompanies || 0)})</button>
+                <button type="button" role="tab" class="simb-chip" id="ptab-kpk" data-pillar="kpk" aria-controls="pillar-kpk_full_and_nonfilers" aria-selected="false" tabindex="-1">4. КПК Неподали ({fmtInt(pKpk.nonFilers2025_2026Count || 0)})</button>
+                <button type="button" role="tab" class="simb-chip" id="ptab-ivss" data-pillar="ivss" aria-controls="pillar-ivss_eiss_judges" aria-selected="false" tabindex="-1">5. ИВСС × ЕИСС ({fmtInt(pIvss.matchedEissRedJudgesCount || 0)})</button>
+                <button type="button" role="tab" class="simb-chip" id="ptab-cem" data-pillar="cem" aria-controls="pillar-cem_media_shield" aria-selected="false" tabindex="-1">6. СЕМ Медии ({fmtInt(pCem.matchedZopOrErikCount || 0)})</button>
+                <button type="button" role="tab" class="simb-chip" id="ptab-cpc" data-pillar="cpc" aria-controls="pillar-cpc_antitrust" aria-selected="false" tabindex="-1">7. КЗК ({fmtInt(pCpc.matchedZopCompanies || 0)})</button>
+                <button type="button" role="tab" class="simb-chip" id="ptab-trvies" data-pillar="trvies" aria-controls="pillar-tr_vies_corporate_xray" aria-selected="false" tabindex="-1">8. ТР Запори &amp; VIES ({fmtInt((pTr.viesInvalidZopCount || 0) + (pTr.distrainedZopCount || 0))})</button>
+              </div>
+
+              <div class="simb-panels-stage">
+                <div role="tabpanel" class="simb-tabpanel" id="pillar-isun_eu_subcontractors" aria-labelledby="ptab-isun" data-pane="isun" tabindex="0">
+                  <div class="simb-pillar-pane-inner">
+                    <div class="simb-pillar-summary">
+                      <span>{fmtInt(pIsun.totalProjects || 0)} европроекта · {fmtInt(pIsun.totalContracts || 0)} договора · {fmtInt(pIsun.matchedZopCompanies || 0)} съвп. с ЗОП ({fmtEur(pIsun.matchedZopEur || 0)})</span>
+                      <span>SHA-256: {String(pIsun.sha256 || '').slice(0, 12)}…</span>
+                    </div>
+                    <div class="simb-sub-heading">Подизпълнители ({(pIsun.topSubcontractors || []).length} уникални ЕИК)</div>
+                    <div class="simb-table-wrap" style="max-block-size:260px;">
+                      <table class="simb-table">
+                        <thead><tr><th>Подизпълнител (ЕИК)</th><th>Бр.</th><th>Договори (€)</th><th>ЗОП (€)</th><th>Главни изпълнители</th></tr></thead>
+                        <tbody>
+                          {(pIsun.topSubcontractors || []).map((s: any) => (
+                            <tr>
+                              <td><strong>{s.name}</strong> <span class="mono">({s.eik})</span></td>
+                              <td class="mono">{s.subcontracts}</td>
+                              <td class="mono">{fmtEur(s.linkedContractEur)}</td>
+                              <td class="mono">{fmtEur(s.zopEur)}</td>
+                              <td style="font-size:0.74rem;">{(s.primeContractors || []).join('; ')}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="simb-sub-heading">Водещи ИСУН изпълнители × ЗОП (Топ 30 от {(pIsun.topContractors || []).length})</div>
+                    <div class="simb-table-wrap" style="max-block-size:300px;">
+                      <table class="simb-table">
+                        <thead><tr><th>Изпълнител (ЕИК)</th><th>Дог.</th><th>ИСУН (€)</th><th>ЗОП (€)</th><th>Програми</th></tr></thead>
+                        <tbody>
+                          {(pIsun.topContractors || []).slice(0, 30).map((c: any) => (
+                            <tr>
+                              <td><strong>{c.name}</strong> <span class="mono">({c.eik})</span></td>
+                              <td class="mono">{c.isunContracts}</td>
+                              <td class="mono">{fmtEur(c.isunEur)}</td>
+                              <td class="mono">{fmtEur(c.zopEur)}</td>
+                              <td style="font-size:0.72rem;">{(c.programmes || []).join('; ')}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div role="tabpanel" class="simb-tabpanel" id="pillar-appk_state_boards" aria-labelledby="ptab-appk" data-pane="appk" hidden="until-found">
+                  <div class="simb-pillar-pane-inner">
+                    <div class="simb-pillar-summary">
+                      <span>{fmtInt(pAppk.totalEnterprises || 0)} предприятия · {fmtInt(pAppk.uniqueBoardMembers || 0)} членове на бордове · ЗОП възложител: {fmtEur(pAppk.totalZopAuthorityEur || 0)}</span>
+                      <span>SHA-256: {String(pAppk.sha256 || '').slice(0, 12)}…</span>
+                    </div>
+                    <div class="simb-table-wrap">
+                      <table class="simb-table">
+                        <thead><tr><th>Държавно предприятие (ЕИК)</th><th>Принципал</th><th>ЗОП възложител</th><th>Борд / Управители (АППК)</th></tr></thead>
+                        <tbody>
+                          {(pAppk.topEnterprises || []).map((e: any) => (
+                            <tr>
+                              <td><strong>{e.name}</strong> <span class="mono">({e.eik})</span></td>
+                              <td style="font-size:0.74rem;">{e.principal || '—'}</td>
+                              <td class="mono">{fmtEur(e.zopAuthorityEur)}</td>
+                              <td style="font-size:0.74rem;">{(e.boardMembers || []).join(', ') || '—'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div role="tabpanel" class="simb-tabpanel" id="pillar-ksb_deregistered_builders" aria-labelledby="ptab-ksb" data-pane="ksb" hidden="until-found">
+                  <div class="simb-pillar-pane-inner">
+                    <div class="simb-pillar-summary">
+                      <span>{fmtInt(pKsb.totalDeregisteredEiks || 0)} заличени ЕИК · {fmtInt(pKsb.matchedZopCompanies || 0)} съвп. с ЗОП ({fmtEur(pKsb.matchedZopEur || 0)})</span>
+                      <span>SHA-256: {String(pKsb.sha256 || '').slice(0, 12)}…</span>
+                    </div>
+                    <div class="simb-table-wrap">
+                      <table class="simb-table">
+                        <thead><tr><th>Заличен строител (ЕИК)</th><th>Област КСБ</th><th>Общо ЗОП (€)</th><th>CPV 45 (€)</th><th title="Дял договори с 1 оферта по брой">1 оф. (бр.)</th></tr></thead>
+                        <tbody>
+                          {(pKsb.topMatchedBuilders || []).map((b: any) => (
+                            <tr>
+                              <td><strong>{b.name}</strong> <span class="mono">({b.eik})</span></td>
+                              <td>{b.region}</td>
+                              <td class="mono"><strong>{fmtEur(b.zopEur)}</strong></td>
+                              <td class="mono">{fmtEur(b.cpv45Eur)}</td>
+                              <td class="mono">{fmtPct(b.singleOfferPct)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div role="tabpanel" class="simb-tabpanel" id="pillar-kpk_full_and_nonfilers" aria-labelledby="ptab-kpk" data-pane="kpk" hidden="until-found">
+                  <div class="simb-pillar-pane-inner">
+                    <div class="simb-pillar-summary">
+                      <span>{fmtInt(pKpk.totalDeclarationRows || 0)} XML реда · {fmtInt(pKpk.uniqueOfficialNames || 0)} уникални лица · {fmtInt(pKpk.nonFilers2025_2026Count || 0)} неподали (2025–2026)</span>
+                      <span>SHA-256: {String(pKpk.sha256 || '').slice(0, 12)}…</span>
+                    </div>
+                    <div class="simb-table-wrap">
+                      <table class="simb-table">
+                        <thead><tr><th>Три имена (XML &lt;Sent&gt;False&lt;/Sent&gt;)</th><th>Год.</th><th>Категория</th><th>Институция</th><th>Длъжност</th></tr></thead>
+                        <tbody>
+                          {(pKpk.nonFilersSample || []).map((n: any) => (
+                            <tr>
+                              <td><strong>{n.name}</strong></td>
+                              <td class="mono">{n.year}</td>
+                              <td style="font-size:0.72rem;">{n.category}</td>
+                              <td style="font-size:0.72rem;">{n.institution}</td>
+                              <td style="font-size:0.72rem;">{n.position}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div role="tabpanel" class="simb-tabpanel" id="pillar-ivss_eiss_judges" aria-labelledby="ptab-ivss" data-pane="ivss" hidden="until-found">
+                  <div class="simb-pillar-pane-inner">
+                    <div class="simb-pillar-summary">
+                      <span>{fmtInt(pIvss.totalMagistrates2026 || 0)} магистрати в ИВСС · {fmtInt(pIvss.matchedEissRedJudgesCount || 0)} съвпадения с ЕИСС RED флагове</span>
+                      <span>SHA-256: {String(pIvss.sha256 || '').slice(0, 12)}…</span>
+                    </div>
+                    <div class="simb-table-wrap">
+                      <table class="simb-table">
+                        <thead><tr><th>Съдия (ЕИСС × ИВСС)</th><th>Съд</th><th>Концентрирана страна</th><th>Коеф.</th><th>ИВСС вх. №</th></tr></thead>
+                        <tbody>
+                          {(pIvss.matchedRedJudges || []).map((j: any) => (
+                            <tr>
+                              <td><strong>{j.judge}</strong></td>
+                              <td style="font-size:0.73rem;">{j.court || '—'}</td>
+                              <td style="font-size:0.73rem;">{j.party || '—'}</td>
+                              <td class="mono">{j.ratio ? `×${j.ratio}` : '—'}</td>
+                              <td class="mono"><a href={j.ivssUrl} target="_blank" rel="noopener noreferrer">{j.ivssIncomingNo || 'ИВСС ↗'}</a></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div role="tabpanel" class="simb-tabpanel" id="pillar-cem_media_shield" aria-labelledby="ptab-cem" data-pane="cem" hidden="until-found">
+                  <div class="simb-pillar-pane-inner">
+                    <div class="simb-pillar-summary">
+                      <span>{fmtInt(pCem.totalMediaEiks || 0)} медийни ЕИК в СЕМ · {fmtInt(pCem.matchedZopOrErikCount || 0)} в ЗОП/ЕРИК ({fmtEur(pCem.matchedZopEur || 0)})</span>
+                      <span>SHA-256: {String(pCem.sha256 || '').slice(0, 12)}…</span>
+                    </div>
+                    <div class="simb-table-wrap">
+                      <table class="simb-table">
+                        <thead><tr><th>Медиен оператор (ЕИК)</th><th>ЗОП (€)</th><th title="Дял договори с 1 оферта по брой">1 оф. (бр.)</th><th>ЕРИК (€)</th><th>Партии</th></tr></thead>
+                        <tbody>
+                          {(pCem.topMatchedMedia || []).map((m: any) => (
+                            <tr>
+                              <td><strong>{m.name}</strong> <span class="mono">({m.eik})</span></td>
+                              <td class="mono">{fmtEur(m.zopEur)}</td>
+                              <td class="mono">{fmtPct(m.singleOfferPct)}</td>
+                              <td class="mono">{fmtEur(m.erikPartyEur)}</td>
+                              <td style="font-size:0.73rem;">{(m.erikParties || []).join(', ') || '—'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div role="tabpanel" class="simb-tabpanel" id="pillar-cpc_antitrust" aria-labelledby="ptab-cpc" data-pane="cpc" hidden="until-found">
+                  <div class="simb-pillar-pane-inner">
+                    <div class="simb-pillar-summary">
+                      <span>{fmtInt(pCpc.decisionsScanned || 0)} сканирани решения на КЗК · {fmtInt(pCpc.matchedZopCompanies || 0)} фирми × ЗОП ({fmtEur(pCpc.matchedZopEur || 0)})</span>
+                      <span>SHA-256: {String(pCpc.sha256 || '').slice(0, 12)}…</span>
+                    </div>
+                    <div class="simb-table-wrap">
+                      <table class="simb-table">
+                        <thead><tr><th>Компания (ЕИК)</th><th>Дела</th><th>Вид</th><th>ЗОП (€)</th><th title="Дял договори с 1 оферта по брой">1 оф. (бр.)</th></tr></thead>
+                        <tbody>
+                          {(pCpc.topMatchedCompanies || []).map((c: any) => (
+                            <tr>
+                              <td><strong>{c.name}</strong> <span class="mono">({c.eik})</span></td>
+                              <td class="mono">{c.cpcCases}</td>
+                              <td style="font-size:0.73rem;">{(c.types || []).join(', ')}</td>
+                              <td class="mono">{fmtEur(c.zopEur)}</td>
+                              <td class="mono">{fmtPct(c.singleOfferPct)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div role="tabpanel" class="simb-tabpanel" id="pillar-tr_vies_corporate_xray" aria-labelledby="ptab-trvies" data-pane="trvies" hidden="until-found">
+                  <div class="simb-pillar-pane-inner">
+                    <div class="simb-pillar-summary">
+                      <span>{fmtInt(pTr.crDeedsParsed || 0)} ТР акта · {fmtInt(pTr.viesCheckedCount || 0)} проверени в EU VIES · {fmtInt(pTr.lowCapitalWinnersCount || 0)} нисък капитал в този срез</span>
+                      <span>SHA-256: {String(pTr.sha256 || '').slice(0, 12)}…</span>
+                    </div>
+                    <div class="simb-table-wrap">
+                      <table class="simb-table">
+                        <thead><tr><th>Компания (ЕИК)</th><th>Статус</th><th>ЗОП (€)</th><th>Дог.</th><th>Детайл</th></tr></thead>
+                        <tbody>
+                          {(pTr.viesInvalidWinners || []).map((v: any) => (
+                            <tr>
+                              <td><strong>{v.name}</strong> <span class="mono">({v.eik})</span></td>
+                              <td><span class="simb-badge is-red">VIES Невалиден ДДС</span></td>
+                              <td class="mono">{fmtEur(v.zopEur)}</td>
+                              <td class="mono">{v.contracts || '—'}</td>
+                              <td style="font-size:0.73rem;">{v.viesStatus || 'INVALID / ДДС-дерегистрирана'}</td>
+                            </tr>
+                          ))}
+                          {(pTr.distrainedZop || []).map((d: any) => (
+                            <tr>
+                              <td><strong>{d.name}</strong> <span class="mono">({d.eik})</span></td>
+                              <td><span class="simb-badge is-amber">ТР Запор ({d.distraintsCount})</span></td>
+                              <td class="mono">{fmtEur(d.zopEur)}</td>
+                              <td class="mono">—</td>
+                              <td style="font-size:0.73rem;">{d.distraintSample}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 6: 3-TIER MECHANISM VISUAL FLOW -->
+          <div role="tabpanel" class="simb-tabpanel" id="panel-mechanism" aria-labelledby="tab-mechanism" data-tab-panel="mechanism" hidden="until-found">
+            <div class="simb-panel-card">
+              <div class="simb-panel-head">
+                <h2>Архитектура на Механизма в 3 Нива (Документален синтез)</h2>
+                <span class="simb-panel-meta">€53,22 млрд. ЗОП · €18,50 млрд. (45,4%) с 1 оферта · 0 ЕГН</span>
+              </div>
+
+              <div class="simb-tier-flow">
+                <div class="simb-tier-card">
+                  <div>
+                    <div class="simb-tier-tag">Етаж 1 · Разпределение</div>
+                    <div class="simb-tier-name">„Крановете“ &amp; Въртящата се врата</div>
+                  </div>
+                  <div class="simb-tier-desc">
+                    <strong>9 държавни „черни кутии“</strong> с 0 отворени масива (<strong>€6,64 млрд.</strong>) + <strong>АПИ (€6,17 млрд.)</strong>. Документирани преходи власт &harr; бизнес: <em>Електрохолд &harr; НОИ/НЕК</em>, <em>Информационно обслужване (€578,4 млн.)</em>, <em>ГБС ДЗЗД (€912,6 млн.)</em>, <em>Варна (€74,25 млн.)</em> и <em>Хасково (EPPO)</em>.
+                  </div>
+                  <div class="simb-tier-stat">
+                    <strong>{fmtEur(pAppk.totalZopAuthorityEur || 0)}</strong>
+                    <span>АППК възложители</span>
+                  </div>
+                </div>
+
+                <div class="simb-tier-arrow" aria-hidden="true">
+                  <svg width="24" height="22" viewBox="0 0 24 22" fill="none"><path d="M12 2V18M12 18L6 12M12 18L18 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Възлагане, бордове (АППК) &amp; декларации по ЗПК</span>
+                </div>
+
+                <div class="simb-tier-card is-amber">
+                  <div>
+                    <div class="simb-tier-tag">Етаж 2 · Капитал</div>
+                    <div class="simb-tier-name">35 ЗМИП Собственици &amp; Монополи</div>
+                  </div>
+                  <div class="simb-tier-desc">
+                    <strong>35 крайни собственици по чл. 63 ЗМИП (€13,25 млрд.)</strong> в пътища и кариери (80–99% през ДЗЗД), <strong>22 фарма търговци (€4,55 млрд.)</strong>, 1-офертни концентрации в <em>Фонд затворно дело (€395,4 млн.)</em> и <em>Държавен резерв (€629,1 млн.)</em>, плюс медийния щит (<strong>{fmtInt(pCem.matchedZopOrErikCount || 0)}</strong> СЕМ оператора).
+                  </div>
+                  <div class="simb-tier-stat">
+                    <strong>13,25 млрд. €</strong>
+                    <span>35 ЗМИП контрол</span>
+                  </div>
+                </div>
+
+                <div class="simb-tier-arrow" aria-hidden="true">
+                  <svg width="24" height="22" viewBox="0 0 24 22" fill="none"><path d="M12 2V18M12 18L6 12M12 18L18 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Консорциуми (ДЗЗД), подизпълнители (ИСУН) &amp; ЕИСС дела</span>
+                </div>
+
+                <div class="simb-tier-card is-purple">
+                  <div>
+                    <div class="simb-tier-tag">Етаж 3 · Изпълнение</div>
+                    <div class="simb-tier-name">Прикачвачи, Феникси &amp; Заличени строители</div>
+                  </div>
+                  <div class="simb-tier-desc">
+                    ДЗЗД-прикачвачи (<em>Обонато Билд €522,6 млн.</em>, <em>Трансконсулт-22 €475,3 млн.</em>), Феникси (<em>КМС 26 дни €52,35 млн.</em>, <em>Юпитер 05 €105,6 млн. / VIES невалиден</em>) и <strong>{fmtInt(sum.ksbDeregisteredMatchedZop || 0)} заличени строители в ЦПРС ({fmtEur(sum.ksbDeregisteredZopEur || 0)})</strong>.
+                  </div>
+                  <div class="simb-tier-stat">
+                    <strong>{fmtEur(sum.ksbDeregisteredZopEur || 0)}</strong>
+                    <span>{fmtInt(sum.ksbDeregisteredMatchedZop || 0)} заличени в ЦПРС</span>
+                  </div>
+                </div>
+              </div>
+
+              <p class="simb-disclaimer" style="margin:12px 0 0;">
+                <strong>Уточнение за етикета „Декл. пред КПК“:</strong> Означава, че съответното публично лице фигурира в публичния регистър на КПК (<code>register.cacbg.bg</code>), откъдето е установена документалната му връзка — не че самата Комисия е акционер. Одитът документира <strong>{fmtInt(sum.kpkNonFilers2526 || 1280)} неподали декларации (2025–2026)</strong>, <strong>1 замразен файл от 2020 г.</strong> в <code>data.egov.bg</code> и <strong>34 RED флага (до ×54,92)</strong> по дела на КПКОНПИ в ЕИСС.
+              </p>
+            </div>
+          </div>
+
+          <!-- TAB 7: MASTER 46-REGISTER CATALOG -->
+          <div role="tabpanel" class="simb-tabpanel" id="panel-catalog" aria-labelledby="tab-catalog" data-tab-panel="catalog" hidden="until-found">
+            <div class="simb-panel-card">
+              <div class="simb-panel-head">
+                <h2>Пълен каталог на {catalog.length}-те кръстосани публични регистъра</h2>
+                <span class="simb-panel-meta" id="simbCatalogCount">{catalog.length} / {catalog.length} регистъра</span>
+              </div>
+              <div class="simb-table-tools">
+                <div class="simb-mini-chips">
+                  <button type="button" class="simb-mini-chip is-active" aria-pressed="true" data-wave-filter="">Всички ({catalog.length})</button>
+                  {waveList.map((w) => (
+                    <button type="button" class="simb-mini-chip" aria-pressed="false" data-wave-filter={w.wave}>{w.wave} ({w.count})</button>
                   ))}
                 </div>
-              </td>
-              <td class="mono" style="white-space:nowrap;">
-                <strong>{fmtEur(c.zopEur)}</strong>
-                <div style="font-size:0.72rem;color:var(--ink-muted);">{c.singleOfferPct}% с 1 оф.</div>
-              </td>
-              <td class="mono" style="white-space:nowrap;">
-                {c.isunEur > 0 ? <div>Изп: {fmtEur(c.isunEur)}</div> : null}
-                {c.isunSubEur > 0 ? <div>Подизп: {fmtEur(c.isunSubEur)}</div> : null}
-                {c.isunEur <= 0 && c.isunSubEur <= 0 ? '—' : null}
-              </td>
-              <td style="font-size:0.78rem;">{(c.namedPeople || []).join(', ') || '—'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+              </div>
+              <div class="simb-table-wrap">
+                <table class="simb-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Вълна</th>
+                      <th>Ведомство</th>
+                      <th>Публичен регистър</th>
+                      <th>Записи</th>
+                      <th>Източник</th>
+                    </tr>
+                  </thead>
+                  <tbody id="simbCatalogBody">
+                    {catalog.map((r, idx) => (
+                      <tr data-wave={r.wave} data-entity-kind="catalog" data-entity-id={r.id}>
+                        <td class="mono">{idx + 1}</td>
+                        <td><span class="simb-badge">{r.wave}</span></td>
+                        <td style="font-size:0.74rem;">{r.agency}</td>
+                        <td><a href={r.targetHref}>{r.title}</a></td>
+                        <td class="mono">{r.records > 0 ? fmtInt(r.records) : 'Кръстосан'}</td>
+                        <td class="mono" style="font-size:0.7rem;"><a href={r.url} target="_blank" rel="noopener noreferrer">Отвори ↗</a></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR: Contextual X-Ray Inspector + SHA-256 Provenance -->
+      <aside class="simb-sidebar-right" aria-label="Рентген инспектор и провенанс">
+        <div class="simb-rail-card" id="simbInspector" aria-live="polite">
+          <span class="simb-inspector-kind">ФИРМА · {defCorp.radarsCount} РАДАРА</span>
+          <h3 class="simb-inspector-name">{defCorp.name}</h3>
+          <div class="simb-inspector-eik-row">
+            <span>ЕИК {defCorp.eik}</span>
+            <button type="button" class="simb-copy-btn" data-copy={defCorp.eik}>Копирай</button>
+          </div>
+          <div class="simb-insp-kpis">
+            <div class="simb-insp-kpi">
+              <strong>{fmtEur(defCorp.zopEur)}</strong>
+              <span>ЗОП (1 оф.: {defCorp.singleOfferPct !== null && defCorp.singleOfferPct !== undefined ? `${fmtPct(defCorp.singleOfferPct)} бр.` : '—'}{defCorp.singleOfferEurPct !== null && defCorp.singleOfferEurPct !== undefined ? ` · ${fmtPct(defCorp.singleOfferEurPct)} €` : ''})</span>
+            </div>
+            <div class="simb-insp-kpi">
+              <strong>{defCorp.isunEur > 0 || defCorp.isunSubEur > 0 ? fmtEur((defCorp.isunEur || 0) + (defCorp.isunSubEur || 0)) : '—'}</strong>
+              <span>ИСУН (изп./подизп.)</span>
+            </div>
+          </div>
+          <div class="simb-insp-section">
+            <div class="simb-insp-sec-lbl">Активни регистри ({(defCorp.radars || []).length})</div>
+            <div class="simb-badges">
+              {(defCorp.radars || []).map((r: string) => (
+                <span class={badgeClass(r)}>{displayBadge(r)}</span>
+              ))}
+            </div>
+          </div>
+          <div class="simb-insp-actions">
+            <button type="button" class="simb-insp-btn is-primary" data-center-kind="corp" data-center-id={defCorp.eik}>Радиална карта</button>
+            {defCorp.hasFirmaPage && <a class="simb-insp-btn" href={`firma/${defCorp.eik}.html`}>Досие ↗</a>}
+            <a class="simb-insp-btn" href={`https://portal.registryagency.bg/CR/Reports/ActiveConditionTabResult?uic=${defCorp.eik}`} target="_blank" rel="noopener noreferrer">ТР ↗</a>
+          </div>
+        </div>
+
+        <div class="simb-rail-card">
+          <div class="simb-rail-title">
+            <span>SHA-256 Провенанс</span>
+            <span class="simb-rail-count">{provenance.length}/8 ✓</span>
+          </div>
+          <details>
+            <summary class="simb-prov-summary">
+              <span>8 одитирани източника · 0 ЕГН</span>
+              <span aria-hidden="true">▾</span>
+            </summary>
+            <div class="simb-prov-list">
+              {provenance.map((pv) => (
+                <div class="simb-prov-row">
+                  <strong>{trunc(pv.title, 44)}</strong>
+                  <span>{String(pv.sha256 || '').slice(0, 16)}… · {fmtInt(pv.records || 0)} зап.</span>
+                </div>
+              ))}
+            </div>
+          </details>
+          <div class="simb-insp-actions" style="margin-block-start:8px;">
+            <a href="reports/NASVETLO_SIMBIOZATA_46_REGISTARA_DOKLAD_MS_I_MEDII_2026.pdf" target="_blank" rel="noopener noreferrer" class="simb-insp-btn">PDF &darr;</a>
+            <a href="data/nasvetlo_wave3_symbiosis.json" download class="simb-insp-btn">JSON &darr;</a>
+            <a href="mrezhata.html" class="simb-insp-btn">МРЕЖАТА ↗</a>
+          </div>
+        </div>
+      </aside>
     </div>
-  </section>
-
-  <!-- SECTION 4: 8 NEW WAVE-3 PILLARS DEEP-DIVE -->
-  <section class="simb-panel" id="wave3Pillars">
-    <div class="simb-panel-head">
-      <h2>4. Осемте нови пробива (Вълна 3 — Директни публични регистри)</h2>
-      <span class="mono" style="font-size:0.76rem;color:var(--ink-muted);">Избери регистър за преглед на извлечените записи</span>
-    </div>
-
-    <div class="simb-chips" role="tablist" aria-label="Вълна 3 регистри">
-      <button type="button" class="simb-chip is-active" data-pillar="isun">1. ИСУН Подизпълнители ({fmtInt(pIsun.uniqueSubcontractorEiks || 0)})</button>
-      <button type="button" class="simb-chip" data-pillar="appk">2. АППК Държавни бордове ({fmtInt(pAppk.totalEnterprises || 0)})</button>
-      <button type="button" class="simb-chip" data-pillar="ksb">3. ЦПРС Заличени строители ({fmtInt(pKsb.matchedZopCompanies || 0)})</button>
-      <button type="button" class="simb-chip" data-pillar="kpk">4. КПК Неподали ({fmtInt(pKpk.nonFilers2025_2026Count || 0)})</button>
-      <button type="button" class="simb-chip" data-pillar="ivss">5. ИВСС × ЕИСС Съдии ({fmtInt(pIvss.matchedEissRedJudgesCount || 0)})</button>
-      <button type="button" class="simb-chip" data-pillar="cem">6. СЕМ Медии × ЗОП/ЕРИК ({fmtInt(pCem.matchedZopOrErikCount || 0)})</button>
-      <button type="button" class="simb-chip" data-pillar="cpc">7. КЗК Производства ({fmtInt(pCpc.matchedZopCompanies || 0)})</button>
-      <button type="button" class="simb-chip" data-pillar="trvies">8. ТР Запори &amp; VIES ДДС ({fmtInt((pTr.viesInvalidZopCount || 0) + (pTr.distrainedZopCount || 0))})</button>
-    </div>
-
-    <div class="simb-pillar-pane is-active" id="pillar-isun_eu_subcontractors" data-pane="isun">
-      <div class="simb-table-wrap">
-        <table class="simb-table">
-          <thead><tr><th>Подизпълнител (ЕИК)</th><th>Бр. подизп.</th><th>Свързани договори (€)</th><th>ЗОП ресурс (€)</th><th>Главни изпълнители</th></tr></thead>
-          <tbody>
-            {(pIsun.topSubcontractors || []).slice(0, 35).map((s: any) => (
-              <tr>
-                <td><strong>{s.name}</strong> <span class="mono">({s.eik})</span></td>
-                <td class="mono">{s.subcontracts}</td>
-                <td class="mono">{fmtEur(s.linkedContractEur)}</td>
-                <td class="mono">{fmtEur(s.zopEur)}</td>
-                <td style="font-size:0.78rem;">{(s.primeContractors || []).join('; ')}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="simb-pillar-pane" id="pillar-appk_state_boards" data-pane="appk">
-      <div class="simb-table-wrap">
-        <table class="simb-table">
-          <thead><tr><th>Държавно предприятие (ЕИК)</th><th>Принципал</th><th>ЗОП възложител (€ / 1 оф.)</th><th>Борд на директорите / Управители (АППК)</th></tr></thead>
-          <tbody>
-            {(pAppk.topEnterprises || []).slice(0, 40).map((e: any) => (
-              <tr>
-                <td><strong>{e.name}</strong> <span class="mono">({e.eik})</span></td>
-                <td style="font-size:0.78rem;">{e.principal || '—'}</td>
-                <td class="mono">{fmtEur(e.zopAuthorityEur)} <span style="color:var(--ink-muted);">({e.zopSingleOfferPct}%)</span></td>
-                <td style="font-size:0.78rem;">{(e.boardMembers || []).join(', ') || '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="simb-pillar-pane" id="pillar-ksb_deregistered_builders" data-pane="ksb">
-      <div class="simb-table-wrap">
-        <table class="simb-table">
-          <thead><tr><th>Заличен строител (ЕИК)</th><th>Област КСБ</th><th>Общо ЗОП (€)</th><th>Строителство CPV 45 (€)</th><th>1 оферта %</th><th>Последен договор</th></tr></thead>
-          <tbody>
-            {(pKsb.topMatchedBuilders || []).slice(0, 40).map((b: any) => (
-              <tr>
-                <td><strong>{b.name}</strong> <span class="mono">({b.eik})</span></td>
-                <td>{b.region}</td>
-                <td class="mono"><strong>{fmtEur(b.zopEur)}</strong></td>
-                <td class="mono">{fmtEur(b.cpv45Eur)}</td>
-                <td class="mono">{b.singleOfferPct}%</td>
-                <td class="mono">{b.maxContractDate || '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="simb-pillar-pane" id="pillar-kpk_full_and_nonfilers" data-pane="kpk">
-      <div class="simb-table-wrap">
-        <table class="simb-table">
-          <thead><tr><th>Три имена (КПК XML &lt;Sent&gt;False&lt;/Sent&gt;)</th><th>Година</th><th>Категория</th><th>Институция</th><th>Длъжност</th></tr></thead>
-          <tbody>
-            {(pKpk.nonFilersSample || []).slice(0, 50).map((n: any) => (
-              <tr>
-                <td><strong>{n.name}</strong></td>
-                <td class="mono">{n.year}</td>
-                <td style="font-size:0.78rem;">{n.category}</td>
-                <td style="font-size:0.78rem;">{n.institution}</td>
-                <td style="font-size:0.78rem;">{n.position}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="simb-pillar-pane" id="pillar-ivss_eiss_judges" data-pane="ivss">
-      <div class="simb-table-wrap">
-        <table class="simb-table">
-          <thead><tr><th>Съдия (ЕИСС RED флаг × ИВСС 2026)</th><th>Съд</th><th>Концентрирана страна</th><th>Коефициент</th><th>ИВСС 2026 вх. №</th></tr></thead>
-          <tbody>
-            {(pIvss.matchedRedJudges || []).slice(0, 40).map((j: any) => (
-              <tr>
-                <td><strong>{j.judge}</strong></td>
-                <td style="font-size:0.78rem;">{j.court || '—'}</td>
-                <td style="font-size:0.78rem;">{j.party || '—'}</td>
-                <td class="mono">{j.ratio ? `×${j.ratio}` : '—'}</td>
-                <td class="mono"><a href={j.ivssUrl} target="_blank" rel="noopener noreferrer">{j.ivssIncomingNo || 'ИВСС 2026 ↗'}</a></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="simb-pillar-pane" id="pillar-cem_media_shield" data-pane="cem">
-      <div class="simb-table-wrap">
-        <table class="simb-table">
-          <thead><tr><th>Медиен оператор СЕМ (ЕИК)</th><th>ЗОП (€ / 1 оф.)</th><th>ЕРИК партийни плащания (€)</th><th>Партии</th></tr></thead>
-          <tbody>
-            {(pCem.topMatchedMedia || []).slice(0, 40).map((m: any) => (
-              <tr>
-                <td><strong>{m.name}</strong> <span class="mono">({m.eik})</span></td>
-                <td class="mono">{fmtEur(m.zopEur)} ({m.singleOfferPct}%)</td>
-                <td class="mono">{fmtEur(m.erikPartyEur)}</td>
-                <td style="font-size:0.78rem;">{(m.erikParties || []).join(', ') || '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="simb-pillar-pane" id="pillar-cpc_antitrust" data-pane="cpc">
-      <div class="simb-table-wrap">
-        <table class="simb-table">
-          <thead><tr><th>Компания (ЕИК)</th><th>КЗК производства</th><th>Вид</th><th>ЗОП (€)</th><th>1 оферта %</th></tr></thead>
-          <tbody>
-            {(pCpc.topMatchedCompanies || []).slice(0, 40).map((c: any) => (
-              <tr>
-                <td><strong>{c.name}</strong> <span class="mono">({c.eik})</span></td>
-                <td class="mono">{c.cpcCases}</td>
-                <td style="font-size:0.78rem;">{(c.types || []).join(', ')}</td>
-                <td class="mono">{fmtEur(c.zopEur)}</td>
-                <td class="mono">{c.singleOfferPct}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="simb-pillar-pane" id="pillar-tr_vies_corporate_xray" data-pane="trvies">
-      <div class="simb-table-wrap">
-        <table class="simb-table">
-          <thead><tr><th>Компания (ЕИК)</th><th>Статус (VIES ДДС / ТР Запор)</th><th>ЗОП (€)</th><th>1 оферта %</th><th>Детайл</th></tr></thead>
-          <tbody>
-            {(pTr.viesInvalidWinners || []).slice(0, 25).map((v: any) => (
-              <tr>
-                <td><strong>{v.name}</strong> <span class="mono">({v.eik})</span></td>
-                <td><span class="simb-badge is-red">VIES Невалиден ДДС</span></td>
-                <td class="mono">{fmtEur(v.zopEur)}</td>
-                <td class="mono">{v.singleOfferPct}%</td>
-                <td class="mono">Последен ЗОП: {v.maxContractDate || '—'}</td>
-              </tr>
-            ))}
-            {(pTr.distrainedZop || []).slice(0, 25).map((d: any) => (
-              <tr>
-                <td><strong>{d.name}</strong> <span class="mono">({d.eik})</span></td>
-                <td><span class="simb-badge is-amber">ТР Запор ({d.distraintsCount})</span></td>
-                <td class="mono">{fmtEur(d.zopEur)}</td>
-                <td class="mono">{d.singleOfferPct}%</td>
-                <td style="font-size:0.76rem;">{d.distraintSample}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 5: MASTER 45+ PUBLIC REGISTRY CATALOG -->
-  <section class="simb-panel" id="masterCatalog">
-    <div class="simb-panel-head">
-      <h2>5. Пълен каталог на всички {fmtInt(catalog.length)} кръстосани публични регистъра в NAsvetlo</h2>
-      <span class="mono" style="font-size:0.76rem;color:var(--ink-muted);">100% отворени източници · Zero CAPTCHA · SHA-256</span>
-    </div>
-    <div class="simb-table-wrap">
-      <table class="simb-table">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Вълна</th>
-            <th>Ведомство</th>
-            <th>Публичен регистър</th>
-            <th>Записи</th>
-            <th>Първичен източник</th>
-          </tr>
-        </thead>
-        <tbody>
-          {catalog.map((r, idx) => (
-            <tr>
-              <td class="mono">{idx + 1}</td>
-              <td><span class="simb-badge">{r.wave}</span></td>
-              <td style="font-size:0.8rem;">{r.agency}</td>
-              <td><a href={r.targetHref}>{r.title}</a></td>
-              <td class="mono">{r.records > 0 ? fmtInt(r.records) : 'Кръстосан'}</td>
-              <td class="mono" style="font-size:0.74rem;"><a href={r.url} target="_blank" rel="noopener noreferrer">Отвори ↗</a></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <script is:inline>
-    (function () {
-      // Pillar tab switching
-      var chips = document.querySelectorAll('.simb-chip[data-pillar]');
-      var panes = document.querySelectorAll('.simb-pillar-pane[data-pane]');
-      chips.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var target = btn.getAttribute('data-pillar');
-          chips.forEach(function (c) { c.classList.toggle('is-active', c === btn); });
-          panes.forEach(function (p) { p.classList.toggle('is-active', p.getAttribute('data-pane') === target); });
-        });
-      });
-
-      // Instant client-side search across nasvetlo_wave3_symbiosis.json
-      var input = document.getElementById('simbSearchInput');
-      var resBox = document.getElementById('simbSearchResults');
-      var cntEl = document.getElementById('simbSearchCount');
-      var cached = null;
-
-      function ensureData(cb) {
-        if (cached) return cb(cached);
-        fetch('data/nasvetlo_wave3_symbiosis.json')
-          .then(function (r) { return r.json(); })
-          .then(function (j) { cached = j; cb(j); })
-          .catch(function () {});
-      }
-
-      if (input) {
-        input.addEventListener('input', function () {
-          var q = (input.value || '').trim().toLowerCase();
-          if (q.length < 2) {
-            resBox.style.display = 'none';
-            resBox.innerHTML = '';
-            cntEl.textContent = 'Готов за търсене';
-            return;
-          }
-          ensureData(function (d) {
-            var hits = [];
-            (d.personSymbiosisIndex || []).forEach(function (p) {
-              var blob = (p.name + ' ' + (p.spheres || []).join(' ') + ' ' + (p.roles || []).map(function (r) { return r.detail + ' ' + r.eik; }).join(' ')).toLowerCase();
-              if (blob.indexOf(q) !== -1) hits.push({ kind: 'ЛИЦЕ', title: p.name, meta: (p.spheres || []).join(' · '), detail: (p.roles || []).slice(0, 2).map(function (r) { return '[' + r.source + '] ' + r.detail; }).join(' | ') });
-            });
-            (d.corporateSymbiosisLeaderboard || []).forEach(function (c) {
-              var blob = (c.eik + ' ' + c.name + ' ' + (c.radars || []).join(' ') + ' ' + (c.namedPeople || []).join(' ')).toLowerCase();
-              if (blob.indexOf(q) !== -1) hits.push({ kind: 'ФИРМА (' + c.radarsCount + ' рег.)', title: c.name + ' (ЕИК ' + c.eik + ')', meta: (c.radars || []).join(' · '), detail: 'ЗОП: ' + Math.round(c.zopEur || 0).toLocaleString('bg-BG') + ' € · ' + c.singleOfferPct + '% с 1 оф.' });
-            });
-            cntEl.textContent = hits.length + ' съвпадения за „' + input.value.trim() + '“';
-            if (!hits.length) {
-              resBox.style.display = 'block';
-              resBox.innerHTML = '<div class="simb-disclaimer">Няма директно съвпадение в индекса за „' + input.value.trim().replace(/</g, '&lt;') + '“.</div>';
-              return;
-            }
-            var html = '<div class="simb-table-wrap"><table class="simb-table"><thead><tr><th>Тип</th><th>Обект</th><th>Регистри / Сфери</th><th>Данни</th></tr></thead><tbody>';
-            hits.slice(0, 30).forEach(function (h) {
-              html += '<tr><td><span class="simb-badge">' + h.kind + '</span></td><td><strong>' + h.title.replace(/</g, '&lt;') + '</strong></td><td style="font-size:0.78rem;">' + h.meta.replace(/</g, '&lt;') + '</td><td style="font-size:0.78rem;">' + h.detail.replace(/</g, '&lt;') + '</td></tr>';
-            });
-            html += '</tbody></table></div>';
-            resBox.innerHTML = html;
-            resBox.style.display = 'block';
-          });
-        });
-      }
-    })();
-  </script>
+  </div>
 </BaseLayout>

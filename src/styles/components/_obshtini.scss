@@ -141,8 +141,13 @@
   gap: 18px;
   margin-bottom: 20px;
 
+  & > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   @media (max-width: 900px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

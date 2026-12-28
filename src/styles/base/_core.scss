@@ -193,13 +193,20 @@ code {
 /* Center Search Bar & Subpage Section Switcher in Header */
 .topbar-center {
   flex: 1 1 200px;
+  min-width: 0;
+  max-width: 300px;
   display: flex;
   justify-content: center;
-  max-width: 300px;
 }
 .topbar-center:has(.topbar-section-nav) {
-  max-width: none;
+  max-width: 100%;
   flex: 1 1 auto;
+}
+@media (max-width: 980px) {
+  .topbar-center {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
 }
 .topbar-section-nav {
   display: flex;
@@ -423,9 +430,14 @@ code {
 }
 @media (max-width: 768px) {
   .section-hero-split {
-    grid-template-columns: 1fr;
-    justify-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
     gap: 1rem;
+  }
+  .section-hero-copy {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
   .section-hero-emblem-wrap {
     order: -1;
@@ -684,6 +696,14 @@ code {
     gap: 8px;
   }
 }
+@media (max-width: 640px) {
+  .info-subbar-inner {
+    padding: 7px 12px;
+    gap: 6px 10px;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
 .info-subbar-meta {
   display: flex;
   align-items: center;
@@ -697,7 +717,16 @@ code {
   text-overflow: ellipsis;
 }
 @media (max-width: 1080px) {
-  .info-subbar-meta { white-space: normal; }
+  .info-subbar-meta {
+    white-space: normal;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+}
+@media (max-width: 640px) {
+  .info-subbar-sep {
+    display: none;
+  }
 }
 .civic-positioning-tag {
   color: var(--ink);
@@ -745,7 +774,9 @@ code {
   border-right: 1px solid var(--border);
 }
 .info-subbar-links {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
@@ -755,6 +786,8 @@ code {
 @media (max-width: 1080px) {
   .info-subbar-links {
     flex-wrap: wrap;
+    white-space: normal;
+    gap: 6px 10px;
   }
 }
 .subbar-link,
@@ -852,9 +885,20 @@ code {
   max-width: 1340px;
   margin: 0 auto;
   padding: 36px 36px 64px;
+  overflow-x: clip;
 }
 @media (max-width: 880px) {
   .container { padding: 24px 20px 48px; }
+}
+@media (max-width: 640px) {
+  .inv-nav-actions .btn,
+  .telk-hero .btn {
+    white-space: normal;
+    max-width: 100%;
+    height: auto;
+    line-height: 1.35;
+    text-align: left;
+  }
 }
 
 /* =========================================================================
@@ -913,8 +957,29 @@ code {
 @media (max-width: 960px) {
   .hero-top-split {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 20px;
+  }
+  .hero-editorial-col,
+  .hero-search-box,
+  .funnel-box,
+  .fiscal-hero-banner,
+  .hof-trigger-wrap,
+  .hof-trigger {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .hero-kicker {
+    flex-wrap: wrap;
+    max-width: 100%;
+    letter-spacing: 0.1em;
+  }
+  .funnel-strip-grid > *,
+  .fhb-metrics > *,
+  .home-start-grid > * {
+    min-width: 0;
+    max-width: 100%;
   }
   .hero-emblem-stage {
     display: none;
@@ -2308,6 +2373,13 @@ tbody td {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .site-footer {
+    padding: 18px 14px 32px;
+  }
 }
 
 /* Forensics 7 + Judicial 6 Highlights */

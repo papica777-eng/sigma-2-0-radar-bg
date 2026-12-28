@@ -56,7 +56,7 @@
     out.sort(function (a, b) {
       if (state.sortBy === 'direct') return (b.directEur || 0) - (a.directEur || 0);
       if (state.sortBy === 'dzzd') return (b.dzzdEur || 0) - (a.dzzdEur || 0);
-      if (state.sortBy === 'singlePct') return (b.singleOfferPct || 0) - (a.singleOfferPct || 0);
+      if (state.sortBy === 'singlePct') return (b.singleOfferPct != null ? b.singleOfferPct : -1) - (a.singleOfferPct != null ? a.singleOfferPct : -1);
       if (state.sortBy === 'risk') return (b.riskScore || 0) - (a.riskScore || 0);
       return (b.totalFootprintEur || 0) - (a.totalFootprintEur || 0);
     });
@@ -109,7 +109,7 @@
           '</td>' +
           '<td class="mono"><strong>' + fmtEur(r.directEur) + '</strong><div style="font-size:0.72rem;color:var(--ink-muted);">' + Number(r.contracts || 0).toLocaleString('bg-BG') + ' дог.</div></td>' +
           '<td class="mono">' + (r.dzzdEur > 0 ? '<strong style="color:#9a3412;">+' + fmtEur(r.dzzdEur) + '</strong>' + (r.shadowMultiplier ? '<div style="font-size:0.72rem;color:var(--ink-muted);">×' + r.shadowMultiplier + ' сянка</div>' : '') : '<span style="color:var(--ink-muted);">—</span>') + '</td>' +
-          '<td class="mono"><span style="' + (r.singleOfferPct >= 50 ? 'color:#b91c1c;font-weight:700;' : 'font-weight:600;') + '">' + r.singleOfferPct + '%</span><div style="font-size:0.72rem;color:var(--ink-muted);">' + fmtEur(r.singleOfferEur) + '</div></td>' +
+          '<td class="mono"><span style="' + (r.singleOfferPct != null && r.singleOfferPct >= 50 ? 'color:#b91c1c;font-weight:700;' : 'font-weight:600;') + '">' + (r.singleOfferPct != null ? r.singleOfferPct + '%' : '—') + '</span><div style="font-size:0.72rem;color:var(--ink-muted);">' + (r.singleOfferPct != null ? fmtEur(r.singleOfferEur) : 'Необявен брой оф.') + '</div></td>' +
           '<td>' + riskBadge(r.riskScore) + '</td>' +
           '<td><a class="adfi-mini-btn is-primary" href="' + href + '">Досие →</a></td>' +
         '</tr>'
