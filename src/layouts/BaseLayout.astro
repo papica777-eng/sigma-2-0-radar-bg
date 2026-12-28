@@ -126,6 +126,12 @@ const jsonLd = JSON.stringify({
         {
           '@type': 'DataDownload',
           encodingFormat: 'application/json',
+          contentUrl: 'https://nasvetlo.website/data/nasvetlo_wave3_symbiosis.json',
+          name: 'NAsvetlo Вълна 3 — Симбиозата на светло (45+ публични регистъра × Имена × ЕИК)',
+        },
+        {
+          '@type': 'DataDownload',
+          encodingFormat: 'application/json',
           contentUrl: 'https://nasvetlo.website/data/nasvetlo_investigations.json',
           name: 'NAsvetlo — Кръстосани разследвания (11 държавни регистъра × ЗОП)',
         },
@@ -259,6 +265,7 @@ const jsonLd = JSON.stringify({
         <details class="nav-more">
           <summary class="nav-link nav-more-btn">Още <span aria-hidden="true">▾</span></summary>
           <div class="nav-more-menu" role="menu">
+            <a role="menuitem" href={`${assetPrefix}simbioza.html`} class={canonicalPath === '/simbioza.html' ? 'is-current' : ''}>Симбиоза (45+ рег.)</a>
             <a role="menuitem" href={`${assetPrefix}adfi-prokuratura.html`} class={canonicalPath === '/adfi-prokuratura.html' ? 'is-current' : ''}>АДФИ &rarr; Прокуратура</a>
             <a role="menuitem" href={`${assetPrefix}dariteli-vlast.html`} class={canonicalPath === '/dariteli-vlast.html' ? 'is-current' : ''}>КПК &amp; Дарители (571)</a>
             <a role="menuitem" href={`${assetPrefix}razsledvaniya.html`} class={canonicalPath === '/razsledvaniya.html' ? 'is-current' : ''}>Разследвания</a>

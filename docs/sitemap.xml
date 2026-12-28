@@ -12,6 +12,12 @@
     </image:image>
   </url>
   <url>
+    <loc>https://nasvetlo.website/simbioza.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
     <loc>https://nasvetlo.website/mrezhata.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>daily</changefreq>

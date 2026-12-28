@@ -15,3 +15,5 @@ scripts/
 *.env
 .env
 
+
+.cache_nasvetlo_wave3/
