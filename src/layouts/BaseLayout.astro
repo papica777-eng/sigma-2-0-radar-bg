@@ -17,6 +17,7 @@ interface Props {
   subpageSyncHref?: string;
   extraJsonLd?: string;
   ogImage?: string;
+  ogImageAlt?: string;
   assetPrefix?: string;
   enAlternateUrl?: string;
   containerClass?: string;
@@ -40,7 +41,8 @@ const {
   subpageScript = 'sigma3/razsledvaniya.js?v=20261123c',
   subpageSyncHref = 'data/nasvetlo_investigations.json',
   extraJsonLd = '',
-  ogImage = 'https://nasvetlo.website/sigma3/og-card.png',
+  ogImage = 'https://nasvetlo.website/sigma3/og-card.png?v=20261229',
+  ogImageAlt = '',
   assetPrefix = '',
   enAlternateUrl = '',
   containerClass = '',
@@ -56,6 +58,12 @@ const eissYears: number[] = Array.isArray(eissU.years) && eissU.years.length ? e
 const eissYearSpan = eissYears.length >= 2 ? `${eissYears[0]}–${eissYears[eissYears.length - 1]}` : String(eissYears[0] || '2026');
 
 const canonicalUrl = `https://nasvetlo.website${canonicalPath === '/' ? '/' : canonicalPath}`;
+const resolvedOgImageAlt = ogImageAlt || title;
+const resolvedOgImageType = /\.jpe?g(\?|$)/i.test(ogImage)
+  ? 'image/jpeg'
+  : /\.webp(\?|$)/i.test(ogImage)
+    ? 'image/webp'
+    : 'image/png';
 
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -211,13 +219,17 @@ const jsonLd = JSON.stringify({
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonicalUrl} />
   <meta property="og:image" content={ogImage} />
+  <meta property="og:image:secure_url" content={ogImage} />
+  <meta property="og:image:type" content={resolvedOgImageType} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content={`NAsvetlo · От мрак към светлина — Национален граждански и съдебен одит на ${eissCasesFmt} дела в ЕИСС и €53,22 млрд. по ЗОП`} />
+  <meta property="og:image:alt" content={resolvedOgImageAlt} />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content={canonicalUrl} />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={ogImage} />
+  <meta name="twitter:image:alt" content={resolvedOgImageAlt} />
   <link rel="canonical" href={canonicalUrl} />
   <link rel="alternate" hreflang="bg" href={canonicalUrl} />
   {enAlternateUrl && <link rel="alternate" hreflang="en" href={enAlternateUrl} />}
@@ -337,6 +349,7 @@ const jsonLd = JSON.stringify({
   <span><strong>NAsvetlo</strong> (<a href="https://nasvetlo.website">nasvetlo.website</a>) · Независима гражданска платформа, изградена върху отворените данни (CC-BY 4.0) на МИДТ / СИГМА 2.0 и първичните регистри (2026): АОП / ЦАИС ЕОП, Сметна палата &amp; ЕРИК, КПК, АДФИ, КЗК, ВСС — ЕПЕП / ЕИСС &amp; ВАС, ТРРЮЛНЦ, EPPO · Карта: GISCO NUTS 2021 © EuroGeographics</span>
   <span style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
     <span class="footer-visits" id="nasvetloFooterVisits" title="Постоянен брояч на посещенията (без нулиране)" hidden style="display:none;"></span>
+    <a href={`${assetPrefix}simbioza.html`}>Симбиоза (46 рег.)</a>
     <a href={`${assetPrefix}ot-mrak-kam-svetlina.html`}>От мрак към светлина</a>
     <a href={`${assetPrefix}obshtini.html`}>265 Общини</a>
     <a href={`${assetPrefix}firmi.html`}>500 Фирми (ЕИК)</a>

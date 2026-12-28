@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://nasvetlo.website/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -13,9 +13,13 @@
   </url>
   <url>
     <loc>https://nasvetlo.website/simbioza.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://nasvetlo.website/sigma3/og-simbioza.jpg</image:loc>
+      <image:title>СИМБИОЗАТА НА СВЕТЛО — 46 публични регистъра, 594 лица в 2–3 сфери, 173 фирми в 3+ радара</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://nasvetlo.website/mrezhata.html</loc>

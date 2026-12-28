@@ -5,8 +5,16 @@
     <link>https://nasvetlo.website/</link>
     <description>Автоматизиран граждански алерт фийд на NAsvetlo: доклади на АДФИ към Прокуратурата (чл. 5, ал. 1, т. 5 ЗДФИ), договори с 1 оферта над €500K, 265 общини и Топ 500 фирми по ЗОП.</description>
     <language>bg-BG</language>
-    <lastBuildDate>Tue, 01 Dec 2026 15:58:42 +0200</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 01:35:00 +0200</lastBuildDate>
     <atom:link href="https://nasvetlo.website/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>NAsvetlo · СИМБИОЗАТА НА СВЕТЛО — 46 публични регистъра, 594 лица и 173 фирми в 3+ радара</title>
+      <link>https://nasvetlo.website/simbioza.html</link>
+      <guid isPermaLink="false">https://nasvetlo.website/simbioza.html#2026-12-29</guid>
+      <category>Вълна 3 · Симбиоза</category>
+      <pubDate>Tue, 29 Dec 2026 01:35:00 +0200</pubDate>
+      <description>Цялата симбиоза на прехода в един доказателствен навързан масив: 46 официални български и европейски регистъра (ЦАИС ЕОП, ИСУН 2027/ПВУ, АППК държавни бордове, ЦПРС заличени строители, КПК 2022–2026, ИВСС × ЕИСС, СЕМ, КЗК, ТРРЮЛНЦ × ЕС VIES), интерактивен 3-колонeн граф и SHA-256 верифициран PDF доклад (0 ЕГН).</description>
+    </item>
     <item>
       <title>NAsvetlo · Топ 500 фирми по ЗОП + Политическа свързаност (КПК / ЗМИП / ДЗЗД)</title>
       <link>https://nasvetlo.website/firmi.html</link>

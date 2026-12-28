@@ -312,16 +312,84 @@ ssrPeople.forEach((p) => {
   });
 });
 const ssrTopCorpEur = ssrTopCorps.reduce((a, c) => a + Number(c.zopEur || 0), 0);
+
+const simbJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'NAsvetlo', item: 'https://nasvetlo.website/' },
+        { '@type': 'ListItem', position: 2, name: 'Симбиозата на светло (46 регистъра)', item: 'https://nasvetlo.website/simbioza.html' },
+      ],
+    },
+    {
+      '@type': 'Dataset',
+      name: 'СИМБИОЗАТА НА СВЕТЛО — Кръстосан одит на 46 публични регистъра в България (Вълна 3)',
+      description: `Цялата симбиоза на прехода в един доказателствен навързан масив по 9-цифрен ЕИК и точни три имена: ${fmtInt(sum.totalCatalogRegisters || 46)} официални регистъра, ${fmtInt(sum.multiSpherePersonsCount || 594)} лица в 2–3 сфери, ${fmtInt(sum.companies3PlusRadars || 173)} фирми в 3+ радара, ИСУН 2027/ПВУ подизпълнители, АППК държавни бордове, ЦПРС заличени строители × ЗОП, КПК 2022–2026, ИВСС × ЕИСС, СЕМ, КЗК и ТРРЮЛНЦ × ЕС VIES (0 ЕГН, GDPR).`,
+      url: 'https://nasvetlo.website/simbioza.html',
+      license: 'https://creativecommons.org/licenses/by/4.0/',
+      inLanguage: 'bg-BG',
+      spatialCoverage: 'Bulgaria',
+      temporalCoverage: '2019/2026',
+      dateModified: asOf,
+      isAccessibleForFree: true,
+      creator: {
+        '@type': 'Organization',
+        name: 'NAsvetlo — Независима гражданска платформа',
+        url: 'https://nasvetlo.website/',
+      },
+      distribution: [
+        {
+          '@type': 'DataDownload',
+          encodingFormat: 'application/json',
+          contentUrl: 'https://nasvetlo.website/data/nasvetlo_wave3_symbiosis.json',
+          name: 'NAsvetlo Вълна 3 — Симбиозата на светло (JSON, SHA-256)',
+        },
+        {
+          '@type': 'DataDownload',
+          encodingFormat: 'application/pdf',
+          contentUrl: 'https://nasvetlo.website/reports/NASVETLO_SIMBIOZATA_46_REGISTARA_DOKLAD_MS_I_MEDII_2026.pdf',
+          name: 'ЦЯЛАТА СИМБИОЗА НА ПРЕХОДА — Доказателствен PDF доклад (46 регистъра)',
+        },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Какво показва „Симбиозата на светло“ в NAsvetlo?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `Кръстосан публичен одит по 9-цифрен ЕИК и точни три имена върху ${fmtInt(sum.totalCatalogRegisters || 46)} официални български и европейски регистъра (ЦАИС ЕОП, ИСУН 2027/ПВУ, АППК, ЦПРС/КСБ, КПК, ИВСС/ЕИСС, СЕМ, КЗК, АДФИ, ТРРЮЛНЦ и ЕС VIES), проследяващ ${fmtInt(sum.companies3PlusRadars || 173)} компании в 3+ радара и ${fmtInt(sum.multiSpherePersonsCount || 594)} лица в 2–3 сфери.`,
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Съдържа ли масивът лични данни (ЕГН) или твърдения за вина?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Не. Масивът съдържа 0 ЕГН и обработва единствено публични официални регистри (CC-BY 4.0) с криптографска SHA-256 проследимост. Всички индикатори са статистически сигнали за институционална проверка при спазване на презумпцията за невиновност.',
+          },
+        },
+      ],
+    },
+  ],
+});
 ---
 
 <BaseLayout
-  title="NAsvetlo — СИМБИОЗАТА НА СВЕТЛО: 46 Публични Регистъра · Граф · Аналитика"
-  description={`Интерактивен двустраничен център и кръстосан граф на ${fmtInt(sum.totalCatalogRegisters || 46)} официални български и европейски публични регистъра: ИСУН 2027/ПВУ подизпълнители, АППК държавни бордове, ЦПРС заличени строители × ЗОП, КПК 2022–2026 & неподали, ИВСС × ЕИСС съдии, СЕМ медии, КЗК и ТРРЮЛНЦ × ЕС VIES ДДС.`}
+  title="СИМБИОЗАТА НА СВЕТЛО — 46 Публични Регистъра · Граф и Доказателствен Масив | NAsvetlo"
+  description={`Цялата симбиоза на прехода в един доказателствен навързан масив: ${fmtInt(sum.totalCatalogRegisters || 46)} официални регистъра, ${fmtInt(sum.multiSpherePersonsCount || 594)} лица в 2–3 сфери, ${fmtInt(sum.companies3PlusRadars || 173)} фирми в 3+ радара — ИСУН, АППК, ЦПРС, КПК, ИВСС, СЕМ, КЗК и ЕС VIES (0 ЕГН, SHA-256).`}
   asOf={asOf}
   subpage={true}
   canonicalPath="/simbioza.html"
   subpageScript="sigma3/simbioza_engine.js?v=20261228h"
   subpageSyncHref="data/nasvetlo_wave3_symbiosis.json"
+  ogImage="https://nasvetlo.website/sigma3/og-simbioza.jpg?v=20261229"
+  ogImageAlt="СИМБИОЗАТА НА СВЕТЛО — Цялата симбиоза на прехода в един доказателствен масив от 46 публични регистъра (NAsvetlo)"
+  extraJsonLd={simbJsonLd}
   containerClass="simb-wide-container"
   anonymousAuthor={true}
 >
