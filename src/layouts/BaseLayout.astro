@@ -235,7 +235,7 @@ const jsonLd = JSON.stringify({
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,wght@0,600;0,700;1,600&display=optional" rel="stylesheet" />
-  <link rel="stylesheet" href={`${assetPrefix}sigma3/styles.css?v=20261201e`} />
+  <link rel="stylesheet" href={`${assetPrefix}sigma3/styles.css?v=20261228w2`} />
 </head>
 <body>
 
@@ -257,6 +257,9 @@ const jsonLd = JSON.stringify({
           </a>
           <a href={`${assetPrefix}adfi-prokuratura.html`} class={`topbar-section-pill is-razsledvaniya${canonicalPath === '/adfi-prokuratura.html' ? ' is-current' : ''}`} title="АДФИ → Прокуратура: Радар на мълчанието и Анонимна кутия за сигнали">
             <span>АДФИ Радар</span>
+          </a>
+          <a href={`${assetPrefix}rentgen-registri.html`} class={`topbar-section-pill is-svetlina${canonicalPath === '/rentgen-registri.html' ? ' is-current' : ''}`} title="Рентген на 28-те области + 14 нови държавни регистъра + Евростат одит">
+            <span>Рентген 28</span>
           </a>
           <a href={`${assetPrefix}dariteli-vlast.html`} class={`topbar-section-pill is-razsledvaniya${canonicalPath === '/dariteli-vlast.html' ? ' is-current' : ''}`} title="КПК декларации, конфликт на интереси и партийни дарители (ЕРИК)">
             <span>КПК &amp; Дарители</span>
@@ -343,6 +346,9 @@ const jsonLd = JSON.stringify({
       <a class="subbar-link" href={`${assetPrefix}adfi-prokuratura.html`} style="display:inline-flex;align-items:center;gap:4px;color:#991b1b;font-weight:700;background:rgba(185,28,28,0.08);padding:2px 8px;border-radius:4px;border:1px solid rgba(185,28,28,0.28);" title="Радар на докладите на АДФИ към Прокуратурата (чл. 5, ал. 1, т. 5 ЗДФИ)">
         <span>АДФИ → Прокуратура</span>
       </a>
+      <a class="subbar-link" href={`${assetPrefix}rentgen-registri.html`} style="display:inline-flex;align-items:center;gap:4px;color:#0f766e;font-weight:700;background:rgba(15,118,110,0.09);padding:2px 8px;border-radius:4px;border:1px solid rgba(15,118,110,0.3);" title="Рентген на 28-те области + 14 нови държавни регистъра + Евростат одит">
+        <span>Рентген 28</span>
+      </a>
       <a class="subbar-link" href={`${assetPrefix}dariteli-vlast.html`} style="display:inline-flex;align-items:center;gap:4px;color:#9a3412;font-weight:700;background:rgba(194,65,12,0.08);padding:2px 8px;border-radius:4px;border:1px solid rgba(194,65,12,0.28);" title="571 политически свързани лица (КПК) и партийни дарители (ЕРИК) в ЗОП">
         <span>КПК &amp; Дарители</span>
       </a>
@@ -386,6 +392,7 @@ const jsonLd = JSON.stringify({
     <a href={`${assetPrefix}dariteli-vlast.html`}>КПК &amp; Дарители</a>
     <a href={`${assetPrefix}letishte-sofiya-koncesiya.html`}>Летище София</a>
     <a href={`${assetPrefix}adfi-prokuratura.html`}>АДФИ → Прокуратура</a>
+    <a href={`${assetPrefix}rentgen-registri.html`}>Рентген 28 (14 регистъра)</a>
     <a href={`${assetPrefix}feed.xml`}>RSS Алерти</a>
     <a href={`${assetPrefix}adfi-prokuratura.html#signal`}>Анонимен сигнал</a>
     <a href="/en/">English Brief (EPPO / EU)</a>

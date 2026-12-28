@@ -10,6 +10,7 @@ dist/
 
 rust-verifier/target/
 .cache_eiss_universe/
+.cache_nasvetlo_wave2/
 scripts/
 *.env
 .env

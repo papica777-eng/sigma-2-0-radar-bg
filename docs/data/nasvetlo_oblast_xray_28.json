@@ -1,0 +1,2667 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAtUtc": "2026-12-28T13:33:42Z",
+  "asOfDate": "2026-12-28",
+  "totalOblasts": 28,
+  "nationalTotals": {
+    "vikWaterZopEur": 1188350183.21,
+    "hospitalsZopEur": 2528076635.49,
+    "mvrKilled2026H1": 218,
+    "mvrCrashes2026H1": 3033,
+    "nkrConcessions": 98,
+    "suniProjects": 18,
+    "kevrLicenses": 187
+  },
+  "oblasts": [
+    {
+      "oblast": "Благоевград",
+      "municipalitiesCount": 15,
+      "zopMunicipalEur": 678100384.77,
+      "zopMunicipalContracts": 3336,
+      "zopMunicipalSingleOfferPct": 31.3,
+      "vikWater": {
+        "zopEur": 21612013.7,
+        "contracts": 93,
+        "singleOfferPct": 59.1,
+        "mosvPsovCount": 26,
+        "mosvAvgEnteringUwwtpPct": 90.4,
+        "mosvLowComplianceCount": 3,
+        "topSuppliers": [
+          {
+            "eik": "101611650",
+            "name": "Грома Холд ЕООД",
+            "eur": 4024114.39
+          },
+          {
+            "eik": "101655586",
+            "name": "СТИЛСТРОЙ-М ООД",
+            "eur": 1821763.74
+          },
+          {
+            "eik": "206783085",
+            "name": "ИНФРА СТАНДАРТ ЕООД",
+            "eur": 1560914.03
+          },
+          {
+            "eik": "201332388",
+            "name": "Делчев Инженеринг ООД",
+            "eur": 1132253.8
+          },
+          {
+            "eik": "200090366",
+            "name": "ОМЕГА БИЛД КОРЕКТ ЕООД",
+            "eur": 887398.47
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 21200272.11,
+        "contracts": 344,
+        "singleOfferPct": 45.6,
+        "topSuppliers": [
+          {
+            "eik": "115573932",
+            "name": "ИСТЛИНК БЪЛГАРИЯ ООД",
+            "eur": 7978226.2
+          },
+          {
+            "eik": "206645910",
+            "name": "Равнако ООД",
+            "eur": 1661749.74
+          },
+          {
+            "eik": "200978623",
+            "name": "ПИП 71 ЕООД",
+            "eur": 1013759.68
+          },
+          {
+            "eik": "200000276",
+            "name": "ТИТАНИКА 2008 ЕООД",
+            "eur": 536284.73
+          },
+          {
+            "eik": "813101815",
+            "name": "Аресгаз ЕАД",
+            "eur": 479992.74
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 81,
+        "killed2026H1": 11,
+        "injured2026H1": 103,
+        "crashes2025H1": 135,
+        "killed2025H1": 11,
+        "injured2025H1": 176
+      },
+      "registriesCount": {
+        "nkrConcessions": 9,
+        "suniProjects": 2,
+        "kevrLicenses": 0
+      },
+      "telk": {
+        "invSharePct": 21.46,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 17,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Бургас",
+      "municipalitiesCount": 13,
+      "zopMunicipalEur": 1018821384.29,
+      "zopMunicipalContracts": 4511,
+      "zopMunicipalSingleOfferPct": 24.3,
+      "vikWater": {
+        "zopEur": 353692736.66,
+        "contracts": 504,
+        "singleOfferPct": 41.9,
+        "mosvPsovCount": 32,
+        "mosvAvgEnteringUwwtpPct": 79.1,
+        "mosvLowComplianceCount": 8,
+        "topSuppliers": [
+          {
+            "eik": "202668908",
+            "name": "СИНЕРГОН ЕНЕРДЖИ ООД",
+            "eur": 35790431.69
+          },
+          {
+            "eik": "119081953",
+            "name": "ВДХ АД",
+            "eur": 11707731.35
+          },
+          {
+            "eik": "102124298",
+            "name": "СМК - МОНТАЖИ АД",
+            "eur": 10994943.03
+          },
+          {
+            "eik": "102986183",
+            "name": "ПАНАЙОТ ПЕЙЧЕВ ЕООД",
+            "eur": 7634609.19
+          },
+          {
+            "eik": "115552190",
+            "name": "Електроразпределение Юг ЕАД",
+            "eur": 7301248.06
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 2,
+        "zopEur": 254860251.53,
+        "contracts": 1623,
+        "singleOfferPct": 49.2,
+        "topSuppliers": [
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 44459383.6
+          },
+          {
+            "eik": "175256438",
+            "name": "АЛТА ФАРМАСЮТИКЪЛС ЕООД",
+            "eur": 37090597.16
+          },
+          {
+            "eik": "131279951",
+            "name": "РОШ БЪЛГАРИЯ ЕООД",
+            "eur": 30161804.19
+          },
+          {
+            "eik": "203283623",
+            "name": "ФЬОНИКС Фарма ЕООД",
+            "eur": 19832172.36
+          },
+          {
+            "eik": "202513217",
+            "name": "ФАРМНЕТ ЕАД",
+            "eur": 17525012.82
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 212,
+        "killed2026H1": 5,
+        "injured2026H1": 256,
+        "crashes2025H1": 205,
+        "killed2025H1": 10,
+        "injured2025H1": 269
+      },
+      "registriesCount": {
+        "nkrConcessions": 1,
+        "suniProjects": 0,
+        "kevrLicenses": 9
+      },
+      "telk": {
+        "invSharePct": 18.54,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 36,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Варна",
+      "municipalitiesCount": 12,
+      "zopMunicipalEur": 752362484.69,
+      "zopMunicipalContracts": 4004,
+      "zopMunicipalSingleOfferPct": 45.9,
+      "vikWater": {
+        "zopEur": 255118020.01,
+        "contracts": 406,
+        "singleOfferPct": 55.4,
+        "mosvPsovCount": 15,
+        "mosvAvgEnteringUwwtpPct": 58.4,
+        "mosvLowComplianceCount": 10,
+        "topSuppliers": [
+          {
+            "eik": "103533691",
+            "name": "ЕНЕРГО-ПРО ПРОДАЖБИ АД",
+            "eur": 69331179.08
+          },
+          {
+            "eik": "813071788",
+            "name": "ЕТ СТАНКА ВАСИЛЕВА",
+            "eur": 14391994.32
+          },
+          {
+            "eik": "113570147",
+            "name": "Електрохолд Трейд ЕАД",
+            "eur": 12935684.59
+          },
+          {
+            "eik": "040336507",
+            "name": "ТОМБОУ-БЪЛГАРИЯ ЕООД",
+            "eur": 12219875.97
+          },
+          {
+            "eik": "103029862",
+            "name": "ХИДРОСТРОЙ АД",
+            "eur": 9376169.92
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 2,
+        "zopEur": 345977655.36,
+        "contracts": 1898,
+        "singleOfferPct": 42.9,
+        "topSuppliers": [
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 62356724.36
+          },
+          {
+            "eik": "131279951",
+            "name": "РОШ БЪЛГАРИЯ ЕООД",
+            "eur": 35159858.36
+          },
+          {
+            "eik": "175256438",
+            "name": "АЛТА ФАРМАСЮТИКЪЛС ЕООД",
+            "eur": 32174987.67
+          },
+          {
+            "eik": "203283623",
+            "name": "ФЬОНИКС Фарма ЕООД",
+            "eur": 31583330.87
+          },
+          {
+            "eik": "202513217",
+            "name": "ФАРМНЕТ ЕАД",
+            "eur": 18899041.1
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 297,
+        "killed2026H1": 12,
+        "injured2026H1": 365,
+        "crashes2025H1": 353,
+        "killed2025H1": 11,
+        "injured2025H1": 436
+      },
+      "registriesCount": {
+        "nkrConcessions": 0,
+        "suniProjects": 0,
+        "kevrLicenses": 23
+      },
+      "telk": {
+        "invSharePct": 22.47,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 12,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Велико Търново",
+      "municipalitiesCount": 10,
+      "zopMunicipalEur": 452809385.02,
+      "zopMunicipalContracts": 2827,
+      "zopMunicipalSingleOfferPct": 39.6,
+      "vikWater": {
+        "zopEur": 5119302.79,
+        "contracts": 12,
+        "singleOfferPct": 25.0,
+        "mosvPsovCount": 16,
+        "mosvAvgEnteringUwwtpPct": 69.9,
+        "mosvLowComplianceCount": 3,
+        "topSuppliers": [
+          {
+            "eik": "813087785",
+            "name": "ПЛАНЕКС ЕООД",
+            "eur": 2080358.52
+          },
+          {
+            "eik": "202408636",
+            "name": "СТРОЙ КОНТРОЛ ИНВЕСТ ЕООД",
+            "eur": 1164151.66
+          },
+          {
+            "eik": "202372115",
+            "name": "Билдинг Комфорт ООД",
+            "eur": 1004753.43
+          },
+          {
+            "eik": "104679005",
+            "name": "МИСТРАЛ 7 ООД",
+            "eur": 358505.84
+          },
+          {
+            "eik": "200562468",
+            "name": "ВЕРА СТРОЙ ЕООД",
+            "eur": 293160.58
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 0,
+        "zopEur": 68754110.0,
+        "contracts": 457,
+        "singleOfferPct": 42.5,
+        "topSuppliers": [
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 22596438.89
+          },
+          {
+            "eik": "131279951",
+            "name": "РОШ БЪЛГАРИЯ ЕООД",
+            "eur": 12177885.15
+          },
+          {
+            "eik": "175256438",
+            "name": "АЛТА ФАРМАСЮТИКЪЛС ЕООД",
+            "eur": 10852824.92
+          },
+          {
+            "eik": "203283623",
+            "name": "ФЬОНИКС Фарма ЕООД",
+            "eur": 6616967.11
+          },
+          {
+            "eik": "202513217",
+            "name": "ФАРМНЕТ ЕАД",
+            "eur": 3700452.75
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 136,
+        "killed2026H1": 17,
+        "injured2026H1": 174,
+        "crashes2025H1": 126,
+        "killed2025H1": 7,
+        "injured2025H1": 154
+      },
+      "registriesCount": {
+        "nkrConcessions": 0,
+        "suniProjects": 1,
+        "kevrLicenses": 10
+      },
+      "telk": {
+        "invSharePct": 19.42,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 6,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Видин",
+      "municipalitiesCount": 11,
+      "zopMunicipalEur": 179850008.5,
+      "zopMunicipalContracts": 1426,
+      "zopMunicipalSingleOfferPct": 27.9,
+      "vikWater": {
+        "zopEur": 30449365.42,
+        "contracts": 159,
+        "singleOfferPct": 71.7,
+        "mosvPsovCount": 5,
+        "mosvAvgEnteringUwwtpPct": 78.3,
+        "mosvLowComplianceCount": 1,
+        "topSuppliers": [
+          {
+            "eik": "206086428",
+            "name": "Български ВиК холдинг ЕАД",
+            "eur": 16885884.77
+          },
+          {
+            "eik": "180905127",
+            "name": "ДУНАВ 2022",
+            "eur": 4298191.79
+          },
+          {
+            "eik": "131070485",
+            "name": "КАРО ТРЕЙДИНГ ООД",
+            "eur": 3073367.4
+          },
+          {
+            "eik": "128001319",
+            "name": "АЛИАНЦ БАНК БЪЛГАРИЯ АД",
+            "eur": 1935239.77
+          },
+          {
+            "eik": "831496285",
+            "name": "ПЕТРОЛ АД",
+            "eur": 737323.78
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 412709.12,
+        "contracts": 20,
+        "singleOfferPct": 20.0,
+        "topSuppliers": [
+          {
+            "eik": "831496285",
+            "name": "ПЕТРОЛ АД",
+            "eur": 256519.23
+          },
+          {
+            "eik": "121396123",
+            "name": "БЪЛГАРСКИ ПОЩИ ЕАД",
+            "eur": 70384.98
+          },
+          {
+            "eik": "040336507",
+            "name": "ТОМБОУ-БЪЛГАРИЯ ЕООД",
+            "eur": 44299.11
+          },
+          {
+            "eik": "131085380",
+            "name": "ПЛЪКСИ БЪЛГАРИЯ ЕООД",
+            "eur": 17404.66
+          },
+          {
+            "eik": "200907117",
+            "name": "КУМЕР ООД",
+            "eur": 17084.52
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 40,
+        "killed2026H1": 5,
+        "injured2026H1": 51,
+        "crashes2025H1": 31,
+        "killed2025H1": 9,
+        "injured2025H1": 48
+      },
+      "registriesCount": {
+        "nkrConcessions": 1,
+        "suniProjects": 0,
+        "kevrLicenses": 0
+      },
+      "telk": {
+        "invSharePct": 22.71,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 2,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Враца",
+      "municipalitiesCount": 10,
+      "zopMunicipalEur": 347695007.49,
+      "zopMunicipalContracts": 1718,
+      "zopMunicipalSingleOfferPct": 36.8,
+      "vikWater": {
+        "zopEur": 1569598.43,
+        "contracts": 3,
+        "singleOfferPct": 66.7,
+        "mosvPsovCount": 12,
+        "mosvAvgEnteringUwwtpPct": 58.0,
+        "mosvLowComplianceCount": 5,
+        "topSuppliers": [
+          {
+            "eik": "205478305",
+            "name": "ПроИнфра ООД",
+            "eur": 1305687.97
+          },
+          {
+            "eik": "202844128",
+            "name": "Би енд Джей Груп ЕООД",
+            "eur": 172816.66
+          },
+          {
+            "eik": "203947490",
+            "name": "Уелкеър ЕООД",
+            "eur": 91093.8
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 61299678.27,
+        "contracts": 438,
+        "singleOfferPct": 40.9,
+        "topSuppliers": [
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 11856733.13
+          },
+          {
+            "eik": "131268894",
+            "name": "МЕДЕКС ООД",
+            "eur": 10027577.58
+          },
+          {
+            "eik": "203283623",
+            "name": "ФЬОНИКС Фарма ЕООД",
+            "eur": 8645100.78
+          },
+          {
+            "eik": "175256438",
+            "name": "АЛТА ФАРМАСЮТИКЪЛС ЕООД",
+            "eur": 6290885.62
+          },
+          {
+            "eik": "131279951",
+            "name": "РОШ БЪЛГАРИЯ ЕООД",
+            "eur": 5425711.62
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 87,
+        "killed2026H1": 10,
+        "injured2026H1": 115,
+        "crashes2025H1": 82,
+        "killed2025H1": 6,
+        "injured2025H1": 99
+      },
+      "registriesCount": {
+        "nkrConcessions": 0,
+        "suniProjects": 0,
+        "kevrLicenses": 7
+      },
+      "telk": {
+        "invSharePct": 29.91,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 17,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Габрово",
+      "municipalitiesCount": 4,
+      "zopMunicipalEur": 231281522.49,
+      "zopMunicipalContracts": 1227,
+      "zopMunicipalSingleOfferPct": 22.9,
+      "vikWater": {
+        "zopEur": 20923707.84,
+        "contracts": 34,
+        "singleOfferPct": 26.5,
+        "mosvPsovCount": 5,
+        "mosvAvgEnteringUwwtpPct": 73.5,
+        "mosvLowComplianceCount": 2,
+        "topSuppliers": [
+          {
+            "eik": "130642168",
+            "name": "КОТА-2001 ООД",
+            "eur": 3918381.74
+          },
+          {
+            "eik": "817040128",
+            "name": "В И К ООД",
+            "eur": 561170.8
+          },
+          {
+            "eik": "202635363",
+            "name": "БУЛ СТРОЙ КОНСУЛТ-ВАРНА ЕООД",
+            "eur": 236216.85
+          },
+          {
+            "eik": "177062670",
+            "name": "ГРАДСКА СРЕДА НА ГАБРОВО 2016 - 2",
+            "eur": 230610.78
+          },
+          {
+            "eik": "128555553",
+            "name": "АТАНАСКА НАЙДЕНОВА ЕООД",
+            "eur": 167857.12
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 2,
+        "zopEur": 1844856.42,
+        "contracts": 96,
+        "singleOfferPct": 15.6,
+        "topSuppliers": [
+          {
+            "eik": "131285259",
+            "name": "СИТИГАЗ БЪЛГАРИЯ ЕАД",
+            "eur": 192388.91
+          },
+          {
+            "eik": "131245283",
+            "name": "САКСА ООД",
+            "eur": 190061.76
+          },
+          {
+            "eik": "121396123",
+            "name": "БЪЛГАРСКИ ПОЩИ ЕАД",
+            "eur": 147379.05
+          },
+          {
+            "eik": "040336507",
+            "name": "ТОМБОУ-БЪЛГАРИЯ ЕООД",
+            "eur": 139541.59
+          },
+          {
+            "eik": "107544354",
+            "name": "СТЕЛИТ 1 ЕООД",
+            "eur": 137710.26
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 37,
+        "killed2026H1": 3,
+        "injured2026H1": 43,
+        "crashes2025H1": 39,
+        "killed2025H1": 1,
+        "injured2025H1": 45
+      },
+      "registriesCount": {
+        "nkrConcessions": 2,
+        "suniProjects": 0,
+        "kevrLicenses": 8
+      },
+      "telk": {
+        "invSharePct": 25.15,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 1,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Добрич",
+      "municipalitiesCount": 8,
+      "zopMunicipalEur": 342173938.85,
+      "zopMunicipalContracts": 2322,
+      "zopMunicipalSingleOfferPct": 40.3,
+      "vikWater": {
+        "zopEur": 82950044.45,
+        "contracts": 138,
+        "singleOfferPct": 34.1,
+        "mosvPsovCount": 11,
+        "mosvAvgEnteringUwwtpPct": 66.3,
+        "mosvLowComplianceCount": 5,
+        "topSuppliers": [
+          {
+            "eik": "103533691",
+            "name": "ЕНЕРГО-ПРО ПРОДАЖБИ АД",
+            "eur": 11350679.77
+          },
+          {
+            "eik": "206705510",
+            "name": "ВиК Енерджи груп ЕООД",
+            "eur": 8691961.98
+          },
+          {
+            "eik": "206086428",
+            "name": "Български ВиК холдинг ЕАД",
+            "eur": 7759062.05
+          },
+          {
+            "eik": "130169509",
+            "name": "СТРОЙМОНТАЖ ЕООД",
+            "eur": 5191050.0
+          },
+          {
+            "eik": "103029862",
+            "name": "ХИДРОСТРОЙ АД",
+            "eur": 4211838.45
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 28460025.57,
+        "contracts": 549,
+        "singleOfferPct": 43.2,
+        "topSuppliers": [
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 6034390.26
+          },
+          {
+            "eik": "203283623",
+            "name": "ФЬОНИКС Фарма ЕООД",
+            "eur": 2186964.89
+          },
+          {
+            "eik": "813101815",
+            "name": "Аресгаз ЕАД",
+            "eur": 2122279.47
+          },
+          {
+            "eik": "131268894",
+            "name": "МЕДЕКС ООД",
+            "eur": 1830891.48
+          },
+          {
+            "eik": "131279951",
+            "name": "РОШ БЪЛГАРИЯ ЕООД",
+            "eur": 1547846.24
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 76,
+        "killed2026H1": 6,
+        "injured2026H1": 89,
+        "crashes2025H1": 50,
+        "killed2025H1": 5,
+        "injured2025H1": 62
+      },
+      "registriesCount": {
+        "nkrConcessions": 0,
+        "suniProjects": 0,
+        "kevrLicenses": 6
+      },
+      "telk": {
+        "invSharePct": 22.29,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 2,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Кърджали",
+      "municipalitiesCount": 7,
+      "zopMunicipalEur": 296590756.63,
+      "zopMunicipalContracts": 2795,
+      "zopMunicipalSingleOfferPct": 43.7,
+      "vikWater": {
+        "zopEur": 3313181.64,
+        "contracts": 7,
+        "singleOfferPct": 28.6,
+        "mosvPsovCount": 6,
+        "mosvAvgEnteringUwwtpPct": 79.7,
+        "mosvLowComplianceCount": 2,
+        "topSuppliers": [
+          {
+            "eik": "108686659",
+            "name": "СТИЛМЕД - СА ЕООД",
+            "eur": 1372060.99
+          },
+          {
+            "eik": "818033478",
+            "name": "САВАРОНА ЕООД",
+            "eur": 845441.76
+          },
+          {
+            "eik": "180737640",
+            "name": "Обединение \"КОЗИРОГ- 95 ИВТ\"",
+            "eur": 701242.0
+          },
+          {
+            "eik": "202229537",
+            "name": "ХАДЖИЕВ СТРОЙ ЕООД",
+            "eur": 140836.11
+          },
+          {
+            "eik": "108001767",
+            "name": "ПЪТСТРОЙИНЖЕНЕРИНГ АД",
+            "eur": 50617.9
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 5907406.05,
+        "contracts": 100,
+        "singleOfferPct": 23.0,
+        "topSuppliers": [
+          {
+            "eik": "131285259",
+            "name": "СИТИГАЗ БЪЛГАРИЯ ЕАД",
+            "eur": 331553.86
+          },
+          {
+            "eik": "108009269",
+            "name": "СТИЛ-96 ООД",
+            "eur": 310633.08
+          },
+          {
+            "eik": "040336507",
+            "name": "ТОМБОУ-БЪЛГАРИЯ ЕООД",
+            "eur": 274941.19
+          },
+          {
+            "eik": "126145986",
+            "name": "УИКЕНД ООД",
+            "eur": 256087.94
+          },
+          {
+            "eik": "131085380",
+            "name": "ПЛЪКСИ БЪЛГАРИЯ ЕООД",
+            "eur": 254737.92
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 73,
+        "killed2026H1": 1,
+        "injured2026H1": 86,
+        "crashes2025H1": 55,
+        "killed2025H1": 0,
+        "injured2025H1": 76
+      },
+      "registriesCount": {
+        "nkrConcessions": 0,
+        "suniProjects": 0,
+        "kevrLicenses": 2
+      },
+      "telk": {
+        "invSharePct": 35.76,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 0,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Кюстендил",
+      "municipalitiesCount": 8,
+      "zopMunicipalEur": 256945227.31,
+      "zopMunicipalContracts": 1339,
+      "zopMunicipalSingleOfferPct": 25.8,
+      "vikWater": {
+        "zopEur": 4697380.13,
+        "contracts": 48,
+        "singleOfferPct": 27.1,
+        "mosvPsovCount": 8,
+        "mosvAvgEnteringUwwtpPct": 63.2,
+        "mosvLowComplianceCount": 3,
+        "topSuppliers": [
+          {
+            "eik": "181267161",
+            "name": "ДЗЗД \"АКВА ЛАЙФ\"",
+            "eur": 1140180.9
+          },
+          {
+            "eik": "200010904",
+            "name": "БУЛПЛАН ИНВЕСТ ООД",
+            "eur": 871701.53
+          },
+          {
+            "eik": "819363781",
+            "name": "СТРОИТЕЛНА ФИРМА - РИЛА ЕООД",
+            "eur": 571931.09
+          },
+          {
+            "eik": "109514961",
+            "name": "ПЪТНО ПОДДЪРЖАНЕ КЮСТЕНДИЛ ООД",
+            "eur": 526025.82
+          },
+          {
+            "eik": "102986183",
+            "name": "ПАНАЙОТ ПЕЙЧЕВ ЕООД",
+            "eur": 350930.69
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 426702.73,
+        "contracts": 27,
+        "singleOfferPct": 7.4,
+        "topSuppliers": [
+          {
+            "eik": "831496285",
+            "name": "ПЕТРОЛ АД",
+            "eur": 117911.58
+          },
+          {
+            "eik": "113570147",
+            "name": "Електрохолд Трейд ЕАД",
+            "eur": 71580.98
+          },
+          {
+            "eik": "131085380",
+            "name": "ПЛЪКСИ БЪЛГАРИЯ ЕООД",
+            "eur": 54228.48
+          },
+          {
+            "eik": "121699202",
+            "name": "ЛУКОЙЛ-БЪЛГАРИЯ ЕООД",
+            "eur": 54097.24
+          },
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 38851.15
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 59,
+        "killed2026H1": 4,
+        "injured2026H1": 75,
+        "crashes2025H1": 37,
+        "killed2025H1": 5,
+        "injured2025H1": 38
+      },
+      "registriesCount": {
+        "nkrConcessions": 0,
+        "suniProjects": 0,
+        "kevrLicenses": 6
+      },
+      "telk": {
+        "invSharePct": 19.92,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 3,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Ловеч",
+      "municipalitiesCount": 8,
+      "zopMunicipalEur": 243421227.3,
+      "zopMunicipalContracts": 1505,
+      "zopMunicipalSingleOfferPct": 27.5,
+      "vikWater": {
+        "zopEur": 4493035.45,
+        "contracts": 7,
+        "singleOfferPct": 42.9,
+        "mosvPsovCount": 9,
+        "mosvAvgEnteringUwwtpPct": 63.3,
+        "mosvLowComplianceCount": 4,
+        "topSuppliers": [
+          {
+            "eik": "203337341",
+            "name": "ИНТЕРПОЛИС ЕООД",
+            "eur": 1325906.56
+          },
+          {
+            "eik": "204794962",
+            "name": "Детайл проект ЕООД",
+            "eur": 779796.28
+          },
+          {
+            "eik": "202635363",
+            "name": "БУЛ СТРОЙ КОНСУЛТ-ВАРНА ЕООД",
+            "eur": 158319.4
+          },
+          {
+            "eik": "130131711",
+            "name": "ГБС - ИНФРАСТРУКТУРНО СТРОИТЕЛСТВО АД",
+            "eur": 29483.68
+          },
+          {
+            "eik": "181054206",
+            "name": "СТЕФАН ИВАНОВ СТЕФАНОВ",
+            "eur": 12062.91
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 3311007.41,
+        "contracts": 241,
+        "singleOfferPct": 22.4,
+        "topSuppliers": [
+          {
+            "eik": "040336507",
+            "name": "ТОМБОУ-БЪЛГАРИЯ ЕООД",
+            "eur": 602798.8
+          },
+          {
+            "eik": "831496285",
+            "name": "ПЕТРОЛ АД",
+            "eur": 423684.56
+          },
+          {
+            "eik": "130533432",
+            "name": "ОВЕРГАЗ МРЕЖИ АД",
+            "eur": 391711.21
+          },
+          {
+            "eik": "110528933",
+            "name": "МЕЛИСА ООД",
+            "eur": 199440.49
+          },
+          {
+            "eik": "107544354",
+            "name": "СТЕЛИТ 1 ЕООД",
+            "eur": 162879.0
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 110,
+        "killed2026H1": 12,
+        "injured2026H1": 154,
+        "crashes2025H1": 96,
+        "killed2025H1": 6,
+        "injured2025H1": 132
+      },
+      "registriesCount": {
+        "nkrConcessions": 2,
+        "suniProjects": 0,
+        "kevrLicenses": 7
+      },
+      "telk": {
+        "invSharePct": 22.74,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 6,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Монтана",
+      "municipalitiesCount": 10,
+      "zopMunicipalEur": 275300999.41,
+      "zopMunicipalContracts": 1538,
+      "zopMunicipalSingleOfferPct": 39.3,
+      "vikWater": {
+        "zopEur": 1946008.1,
+        "contracts": 6,
+        "singleOfferPct": 83.3,
+        "mosvPsovCount": 5,
+        "mosvAvgEnteringUwwtpPct": 67.6,
+        "mosvLowComplianceCount": 2,
+        "topSuppliers": [
+          {
+            "eik": "111001688",
+            "name": "ПЪТИНЖЕНЕРИНГ - М АД",
+            "eur": 1111068.45
+          },
+          {
+            "eik": "181233643",
+            "name": "МЕГА КО",
+            "eur": 505156.38
+          },
+          {
+            "eik": "177541382",
+            "name": "ПИМ - ВР 29",
+            "eur": 138048.81
+          },
+          {
+            "eik": "201144735",
+            "name": "СТЕФСТРОЙ 2010 ЕООД",
+            "eur": 136344.5
+          },
+          {
+            "eik": "175288770",
+            "name": "АЛФАСИСТ ИНЖЕНЕРИНГ ООД",
+            "eur": 55389.96
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 229891.11,
+        "contracts": 4,
+        "singleOfferPct": 50.0,
+        "topSuppliers": [
+          {
+            "eik": "831496285",
+            "name": "ПЕТРОЛ АД",
+            "eur": 229871.89
+          },
+          {
+            "eik": "040336507",
+            "name": "ТОМБОУ-БЪЛГАРИЯ ЕООД",
+            "eur": 10.98
+          },
+          {
+            "eik": "202187383",
+            "name": "Кауфланд Сървис ЕООД",
+            "eur": 8.24
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 105,
+        "killed2026H1": 8,
+        "injured2026H1": 139,
+        "crashes2025H1": 104,
+        "killed2025H1": 8,
+        "injured2025H1": 146
+      },
+      "registriesCount": {
+        "nkrConcessions": 0,
+        "suniProjects": 0,
+        "kevrLicenses": 4
+      },
+      "telk": {
+        "invSharePct": 25.25,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 5,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Пазарджик",
+      "municipalitiesCount": 12,
+      "zopMunicipalEur": 453493191.01,
+      "zopMunicipalContracts": 2096,
+      "zopMunicipalSingleOfferPct": 23.5,
+      "vikWater": {
+        "zopEur": 10914503.47,
+        "contracts": 10,
+        "singleOfferPct": 20.0,
+        "mosvPsovCount": 25,
+        "mosvAvgEnteringUwwtpPct": 81.4,
+        "mosvLowComplianceCount": 4,
+        "topSuppliers": [
+          {
+            "eik": "205323041",
+            "name": "Водоснабдяване и канализационни услуги ЕООД",
+            "eur": 271524.33
+          },
+          {
+            "eik": "201332388",
+            "name": "Делчев Инженеринг ООД",
+            "eur": 246639.07
+          },
+          {
+            "eik": "130169509",
+            "name": "СТРОЙМОНТАЖ ЕООД",
+            "eur": 233487.59
+          },
+          {
+            "eik": "203744860",
+            "name": "ТРАКИЯ ГАЗ ПРОЕКТ ЕООД",
+            "eur": 99531.49
+          },
+          {
+            "eik": "200775103",
+            "name": "ПЛАН ИНВЕСТ ПЛОВДИВ ЕООД",
+            "eur": 57724.85
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 37798395.29,
+        "contracts": 438,
+        "singleOfferPct": 39.3,
+        "topSuppliers": [
+          {
+            "eik": "202641035",
+            "name": "ЛИДЕР СТАР ЕООД",
+            "eur": 2617525.67
+          },
+          {
+            "eik": "131268894",
+            "name": "МЕДЕКС ООД",
+            "eur": 2527223.63
+          },
+          {
+            "eik": "112064200",
+            "name": "БУЛФАРМА ООД",
+            "eur": 2521069.93
+          },
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 2179797.03
+          },
+          {
+            "eik": "203283623",
+            "name": "ФЬОНИКС Фарма ЕООД",
+            "eur": 1952886.63
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 100,
+        "killed2026H1": 6,
+        "injured2026H1": 134,
+        "crashes2025H1": 99,
+        "killed2025H1": 7,
+        "injured2025H1": 129
+      },
+      "registriesCount": {
+        "nkrConcessions": 16,
+        "suniProjects": 0,
+        "kevrLicenses": 8
+      },
+      "telk": {
+        "invSharePct": 25.64,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 13,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Перник",
+      "municipalitiesCount": 6,
+      "zopMunicipalEur": 246464243.97,
+      "zopMunicipalContracts": 1191,
+      "zopMunicipalSingleOfferPct": 24.6,
+      "vikWater": {
+        "zopEur": 12941211.54,
+        "contracts": 27,
+        "singleOfferPct": 29.6,
+        "mosvPsovCount": 8,
+        "mosvAvgEnteringUwwtpPct": 64.9,
+        "mosvLowComplianceCount": 3,
+        "topSuppliers": [
+          {
+            "eik": "102851367",
+            "name": "ЕВРОБИЛД ООД",
+            "eur": 3829501.64
+          },
+          {
+            "eik": "109513731",
+            "name": "ТЕЦ - БОБОВ ДОЛ АД",
+            "eur": 1252656.93
+          },
+          {
+            "eik": "204608735",
+            "name": "Булстрой - монтажи ЕООД",
+            "eur": 1173391.25
+          },
+          {
+            "eik": "113580690",
+            "name": "НИВЕЛ СТРОЙ ЕООД",
+            "eur": 1077685.69
+          },
+          {
+            "eik": "203772411",
+            "name": "СОЛИД БИЛД ГРУП ЕООД",
+            "eur": 1059526.75
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 2,
+        "zopEur": 1201321.66,
+        "contracts": 80,
+        "singleOfferPct": 18.8,
+        "topSuppliers": [
+          {
+            "eik": "204253768",
+            "name": "ЕКО ОРЕНДА ЕООД",
+            "eur": 119642.3
+          },
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 117302.24
+          },
+          {
+            "eik": "130526402",
+            "name": "ИДЪНРЕД БЪЛГАРИЯ АД",
+            "eur": 116574.57
+          },
+          {
+            "eik": "830162763",
+            "name": "ЕТ АНРИ-64 - АНДРЕЙ КЕХАЙОВ",
+            "eur": 90328.23
+          },
+          {
+            "eik": "115781068",
+            "name": "САЛИНА 7 ЕООД",
+            "eur": 82829.28
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 32,
+        "killed2026H1": 3,
+        "injured2026H1": 39,
+        "crashes2025H1": 33,
+        "killed2025H1": 2,
+        "injured2025H1": 37
+      },
+      "registriesCount": {
+        "nkrConcessions": 1,
+        "suniProjects": 0,
+        "kevrLicenses": 3
+      },
+      "telk": {
+        "invSharePct": 22.97,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 1,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Плевен",
+      "municipalitiesCount": 11,
+      "zopMunicipalEur": 420392396.91,
+      "zopMunicipalContracts": 1825,
+      "zopMunicipalSingleOfferPct": 29.5,
+      "vikWater": {
+        "zopEur": 22988893.89,
+        "contracts": 14,
+        "singleOfferPct": 21.4,
+        "mosvPsovCount": 18,
+        "mosvAvgEnteringUwwtpPct": 75.2,
+        "mosvLowComplianceCount": 3,
+        "topSuppliers": [
+          {
+            "eik": "202815009",
+            "name": "СТРОЙКОМЕРС ПЛЕВЕН АД",
+            "eur": 153381.85
+          },
+          {
+            "eik": "200031631",
+            "name": "НИТОВ ИНЖЕНЕРИНГ ЕООД",
+            "eur": 92083.67
+          },
+          {
+            "eik": "202756436",
+            "name": "НАДЕЖДА ВИ СТРОЙ ЕООД",
+            "eur": 72172.55
+          },
+          {
+            "eik": "206901995",
+            "name": "ГРАУНД КОНСУЛТ ЕООД",
+            "eur": 3312.15
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 1681781.7,
+        "contracts": 54,
+        "singleOfferPct": 9.3,
+        "topSuppliers": [
+          {
+            "eik": "831496285",
+            "name": "ПЕТРОЛ АД",
+            "eur": 344971.78
+          },
+          {
+            "eik": "130526402",
+            "name": "ИДЪНРЕД БЪЛГАРИЯ АД",
+            "eur": 255645.94
+          },
+          {
+            "eik": "830162763",
+            "name": "ЕТ АНРИ-64 - АНДРЕЙ КЕХАЙОВ",
+            "eur": 186770.67
+          },
+          {
+            "eik": "040336507",
+            "name": "ТОМБОУ-БЪЛГАРИЯ ЕООД",
+            "eur": 184222.68
+          },
+          {
+            "eik": "131085380",
+            "name": "ПЛЪКСИ БЪЛГАРИЯ ЕООД",
+            "eur": 153387.56
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 127,
+        "killed2026H1": 1,
+        "injured2026H1": 160,
+        "crashes2025H1": 130,
+        "killed2025H1": 9,
+        "injured2025H1": 174
+      },
+      "registriesCount": {
+        "nkrConcessions": 1,
+        "suniProjects": 0,
+        "kevrLicenses": 9
+      },
+      "telk": {
+        "invSharePct": 24.16,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 17,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Пловдив",
+      "municipalitiesCount": 18,
+      "zopMunicipalEur": 1189420777.0,
+      "zopMunicipalContracts": 3976,
+      "zopMunicipalSingleOfferPct": 33.8,
+      "vikWater": {
+        "zopEur": 12838605.02,
+        "contracts": 30,
+        "singleOfferPct": 53.3,
+        "mosvPsovCount": 42,
+        "mosvAvgEnteringUwwtpPct": 47.6,
+        "mosvLowComplianceCount": 22,
+        "topSuppliers": [
+          {
+            "eik": "177503086",
+            "name": "\"Дунав - Брезовско\"",
+            "eur": 8600685.64
+          },
+          {
+            "eik": "108568283",
+            "name": "МЕАЦА ЕООД",
+            "eur": 1846669.05
+          },
+          {
+            "eik": "115016602",
+            "name": "ЕВН БЪЛГАРИЯ ТОПЛОФИКАЦИЯ ЕАД",
+            "eur": 559486.11
+          },
+          {
+            "eik": "115010670",
+            "name": "ВОДОСНАБДЯВАНЕ И КАНАЛИЗАЦИЯ ЕООД",
+            "eur": 534572.02
+          },
+          {
+            "eik": "175185521",
+            "name": "ЛАЗАР ДОДОВ-ЛТ ООД",
+            "eur": 383468.91
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 4,
+        "zopEur": 514605256.54,
+        "contracts": 2287,
+        "singleOfferPct": 40.8,
+        "topSuppliers": [
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 90398884.41
+          },
+          {
+            "eik": "175256438",
+            "name": "АЛТА ФАРМАСЮТИКЪЛС ЕООД",
+            "eur": 53033853.45
+          },
+          {
+            "eik": "202318167",
+            "name": "РЕМЕДИ ТРЕЙДИНГ ООД",
+            "eur": 39822045.37
+          },
+          {
+            "eik": "202513217",
+            "name": "ФАРМНЕТ ЕАД",
+            "eur": 36547136.12
+          },
+          {
+            "eik": "825272311",
+            "name": "КАПИТАЛ ФАРМ ЕООД",
+            "eur": 31861907.45
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 288,
+        "killed2026H1": 24,
+        "injured2026H1": 329,
+        "crashes2025H1": 236,
+        "killed2025H1": 15,
+        "injured2025H1": 284
+      },
+      "registriesCount": {
+        "nkrConcessions": 6,
+        "suniProjects": 4,
+        "kevrLicenses": 6
+      },
+      "telk": {
+        "invSharePct": 23.01,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 19,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Разград",
+      "municipalitiesCount": 6,
+      "zopMunicipalEur": 139110099.43,
+      "zopMunicipalContracts": 1296,
+      "zopMunicipalSingleOfferPct": 26.9,
+      "vikWater": {
+        "zopEur": 1106866.44,
+        "contracts": 11,
+        "singleOfferPct": 18.2,
+        "mosvPsovCount": 10,
+        "mosvAvgEnteringUwwtpPct": 75.5,
+        "mosvLowComplianceCount": 2,
+        "topSuppliers": [
+          {
+            "eik": "205502197",
+            "name": "Инженерик ЕООД",
+            "eur": 344494.66
+          },
+          {
+            "eik": "204960708",
+            "name": "ДРЪСТЪР ИНЖЕНЕРИНГ ЕООД",
+            "eur": 313200.09
+          },
+          {
+            "eik": "116586570",
+            "name": "БОНЕВ ООД",
+            "eur": 185653.44
+          },
+          {
+            "eik": "116554073",
+            "name": "ПЕТСТРОЙ ЕООД",
+            "eur": 128882.3
+          },
+          {
+            "eik": "116014376",
+            "name": "ПЪТНО СТРОИТЕЛСТВО АД",
+            "eur": 102245.61
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 16810739.16,
+        "contracts": 262,
+        "singleOfferPct": 29.4,
+        "topSuppliers": [
+          {
+            "eik": "130477290",
+            "name": "ХЕЛМЕД БЪЛГАРИЯ ЕООД",
+            "eur": 4946985.67
+          },
+          {
+            "eik": "200600292",
+            "name": "МАРВЕНА ДИАГНОСТИКА ЕООД",
+            "eur": 1452495.37
+          },
+          {
+            "eik": "121706547",
+            "name": "РСР ООД",
+            "eur": 1275032.7
+          },
+          {
+            "eik": "201416886",
+            "name": "ЕЛЕКТРО МЕД БЪЛГАРИЯ ЕООД",
+            "eur": 928502.31
+          },
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 695603.01
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 50,
+        "killed2026H1": 6,
+        "injured2026H1": 79,
+        "crashes2025H1": 68,
+        "killed2025H1": 4,
+        "injured2025H1": 88
+      },
+      "registriesCount": {
+        "nkrConcessions": 3,
+        "suniProjects": 0,
+        "kevrLicenses": 8
+      },
+      "telk": {
+        "invSharePct": 33.66,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 9,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Русе",
+      "municipalitiesCount": 8,
+      "zopMunicipalEur": 315647476.73,
+      "zopMunicipalContracts": 1871,
+      "zopMunicipalSingleOfferPct": 28.7,
+      "vikWater": {
+        "zopEur": 5269734.91,
+        "contracts": 17,
+        "singleOfferPct": 29.4,
+        "mosvPsovCount": 7,
+        "mosvAvgEnteringUwwtpPct": 100.0,
+        "mosvLowComplianceCount": 0,
+        "topSuppliers": [
+          {
+            "eik": "207500145",
+            "name": "НОЕЛ ИНЖЕНЕРИНГ ЕООД",
+            "eur": 3148500.0
+          },
+          {
+            "eik": "117695162",
+            "name": "ПОЛИС ИНЖЕНЕРИНГ ЕООД",
+            "eur": 474884.19
+          },
+          {
+            "eik": "201741844",
+            "name": "СМАРТ БИЗНЕС КЪМПАНИ ЕООД",
+            "eur": 166332.32
+          },
+          {
+            "eik": "201865614",
+            "name": "ЧВМ Консулт ЕООД",
+            "eur": 99855.3
+          },
+          {
+            "eik": "200435588",
+            "name": "АКВАГРУП ПРОЕКТ ЕООД",
+            "eur": 60352.89
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 167197426.65,
+        "contracts": 366,
+        "singleOfferPct": 35.0,
+        "topSuppliers": [
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 41976979.08
+          },
+          {
+            "eik": "203283623",
+            "name": "ФЬОНИКС Фарма ЕООД",
+            "eur": 28316763.19
+          },
+          {
+            "eik": "202513217",
+            "name": "ФАРМНЕТ ЕАД",
+            "eur": 26852354.41
+          },
+          {
+            "eik": "131279951",
+            "name": "РОШ БЪЛГАРИЯ ЕООД",
+            "eur": 25161411.45
+          },
+          {
+            "eik": "175256438",
+            "name": "АЛТА ФАРМАСЮТИКЪЛС ЕООД",
+            "eur": 22855657.96
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 160,
+        "killed2026H1": 6,
+        "injured2026H1": 200,
+        "crashes2025H1": 184,
+        "killed2025H1": 3,
+        "injured2025H1": 236
+      },
+      "registriesCount": {
+        "nkrConcessions": 2,
+        "suniProjects": 0,
+        "kevrLicenses": 6
+      },
+      "telk": {
+        "invSharePct": 19.33,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 0,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Силистра",
+      "municipalitiesCount": 7,
+      "zopMunicipalEur": 217712045.04,
+      "zopMunicipalContracts": 1204,
+      "zopMunicipalSingleOfferPct": 35.6,
+      "vikWater": {
+        "zopEur": 4934193.28,
+        "contracts": 12,
+        "singleOfferPct": 33.3,
+        "mosvPsovCount": 3,
+        "mosvAvgEnteringUwwtpPct": 79.2,
+        "mosvLowComplianceCount": 1,
+        "topSuppliers": [
+          {
+            "eik": "204736650",
+            "name": "Хидрострой България ЕООД",
+            "eur": 3180213.22
+          },
+          {
+            "eik": "127588059",
+            "name": "ГАРАНТ СТРОЙ ООД",
+            "eur": 1540430.59
+          },
+          {
+            "eik": "200081794",
+            "name": "ПЪТПЕРФЕКТ-Т ЕАД",
+            "eur": 107784.88
+          },
+          {
+            "eik": "202635363",
+            "name": "БУЛ СТРОЙ КОНСУЛТ-ВАРНА ЕООД",
+            "eur": 50924.68
+          },
+          {
+            "eik": "205841009",
+            "name": "ВОДСТРОЙ ТРЕЙД ЕООД",
+            "eur": 32807.67
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 10974867.15,
+        "contracts": 155,
+        "singleOfferPct": 45.8,
+        "topSuppliers": [
+          {
+            "eik": "201090465",
+            "name": "Интермедика Груп ЕООД",
+            "eur": 1278229.7
+          },
+          {
+            "eik": "131268894",
+            "name": "МЕДЕКС ООД",
+            "eur": 1097902.78
+          },
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 682237.4
+          },
+          {
+            "eik": "107564054",
+            "name": "ЕВРОХИМ-ГРУП ООД",
+            "eur": 510831.72
+          },
+          {
+            "eik": "206344743",
+            "name": "БОЛНИЧЕН ТЕХНО-СЕРВИЗ СИЛИСТРА ЕООД",
+            "eur": 357904.32
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 40,
+        "killed2026H1": 4,
+        "injured2026H1": 52,
+        "crashes2025H1": 35,
+        "killed2025H1": 9,
+        "injured2025H1": 42
+      },
+      "registriesCount": {
+        "nkrConcessions": 0,
+        "suniProjects": 0,
+        "kevrLicenses": 3
+      },
+      "telk": {
+        "invSharePct": 40.96,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 13,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Сливен",
+      "municipalitiesCount": 4,
+      "zopMunicipalEur": 268854720.4,
+      "zopMunicipalContracts": 1040,
+      "zopMunicipalSingleOfferPct": 41.4,
+      "vikWater": {
+        "zopEur": 55389817.14,
+        "contracts": 77,
+        "singleOfferPct": 49.4,
+        "mosvPsovCount": 11,
+        "mosvAvgEnteringUwwtpPct": 65.2,
+        "mosvLowComplianceCount": 2,
+        "topSuppliers": [
+          {
+            "eik": "119081953",
+            "name": "ВДХ АД",
+            "eur": 15229102.06
+          },
+          {
+            "eik": "203634531",
+            "name": "ЮНАЙТЕД ПРОПЪРТИ ГРУП ЕООД",
+            "eur": 8126816.14
+          },
+          {
+            "eik": "202274087",
+            "name": "АКВА КОНСТРУКШЪН ЕООД",
+            "eur": 6615810.14
+          },
+          {
+            "eik": "113580690",
+            "name": "НИВЕЛ СТРОЙ ЕООД",
+            "eur": 4492256.38
+          },
+          {
+            "eik": "119004654",
+            "name": "Топлофикация-Сливен-инж.Ангел Ангелов ЕАД",
+            "eur": 1370517.89
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 2,
+        "zopEur": 29065264.47,
+        "contracts": 740,
+        "singleOfferPct": 43.4,
+        "topSuppliers": [
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 2395029.14
+          },
+          {
+            "eik": "131268894",
+            "name": "МЕДЕКС ООД",
+            "eur": 1959099.06
+          },
+          {
+            "eik": "121706547",
+            "name": "РСР ООД",
+            "eur": 1681088.89
+          },
+          {
+            "eik": "200600292",
+            "name": "МАРВЕНА ДИАГНОСТИКА ЕООД",
+            "eur": 1498799.26
+          },
+          {
+            "eik": "121005852",
+            "name": "КОНТАКТ МЕДИКЪЛ ИНТЕРНЕШЪНЪЛ ООД",
+            "eur": 1458175.11
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 80,
+        "killed2026H1": 7,
+        "injured2026H1": 96,
+        "crashes2025H1": 73,
+        "killed2025H1": 5,
+        "injured2025H1": 88
+      },
+      "registriesCount": {
+        "nkrConcessions": 4,
+        "suniProjects": 0,
+        "kevrLicenses": 8
+      },
+      "telk": {
+        "invSharePct": 19.34,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 3,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Смолян",
+      "municipalitiesCount": 10,
+      "zopMunicipalEur": 255095360.32,
+      "zopMunicipalContracts": 1639,
+      "zopMunicipalSingleOfferPct": 40.9,
+      "vikWater": {
+        "zopEur": 8689839.02,
+        "contracts": 10,
+        "singleOfferPct": 40.0,
+        "mosvPsovCount": 11,
+        "mosvAvgEnteringUwwtpPct": 82.5,
+        "mosvLowComplianceCount": 5,
+        "topSuppliers": [
+          {
+            "eik": "115816551",
+            "name": "ЗАПРЯНОВИ - 03 ООД",
+            "eur": 2795174.39
+          },
+          {
+            "eik": "120564924",
+            "name": "АРТСТРОЙ ООД",
+            "eur": 1218478.95
+          },
+          {
+            "eik": "130530653",
+            "name": "МИРИКАЛ ЕООД",
+            "eur": 1010114.51
+          },
+          {
+            "eik": "202844128",
+            "name": "Би енд Джей Груп ЕООД",
+            "eur": 49873.51
+          },
+          {
+            "eik": "205259350",
+            "name": "Супервижън Инженеринг ЕООД",
+            "eur": 49831.02
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 788221.14,
+        "contracts": 49,
+        "singleOfferPct": 18.4,
+        "topSuppliers": [
+          {
+            "eik": "831496285",
+            "name": "ПЕТРОЛ АД",
+            "eur": 279131.65
+          },
+          {
+            "eik": "040336507",
+            "name": "ТОМБОУ-БЪЛГАРИЯ ЕООД",
+            "eur": 77643.64
+          },
+          {
+            "eik": "130948987",
+            "name": "ЕКО БЪЛГАРИЯ ЕАД",
+            "eur": 61985.55
+          },
+          {
+            "eik": "130526402",
+            "name": "ИДЪНРЕД БЪЛГАРИЯ АД",
+            "eur": 57775.99
+          },
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 55878.84
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 41,
+        "killed2026H1": 1,
+        "injured2026H1": 49,
+        "crashes2025H1": 33,
+        "killed2025H1": 2,
+        "injured2025H1": 48
+      },
+      "registriesCount": {
+        "nkrConcessions": 0,
+        "suniProjects": 0,
+        "kevrLicenses": 2
+      },
+      "telk": {
+        "invSharePct": 18.44,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 0,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "София-град",
+      "municipalitiesCount": 23,
+      "zopMunicipalEur": 1932936377.78,
+      "zopMunicipalContracts": 5370,
+      "zopMunicipalSingleOfferPct": 28.5,
+      "vikWater": {
+        "zopEur": 123315230.64,
+        "contracts": 64,
+        "singleOfferPct": 39.1,
+        "mosvPsovCount": 51,
+        "mosvAvgEnteringUwwtpPct": 76.6,
+        "mosvLowComplianceCount": 9,
+        "topSuppliers": [
+          {
+            "eik": "131458468",
+            "name": "РАЙКОМЕРС КОНСТРУКШЪН ЕАД",
+            "eur": 15031403.75
+          },
+          {
+            "eik": "177549009",
+            "name": "ОБЕДИНЕНИЕ \"ВРЪБНИЦА М 2021\"",
+            "eur": 3280409.75
+          },
+          {
+            "eik": "200678992",
+            "name": "ГАЛЧЕВ ИНЖЕНЕРИНГ ООД",
+            "eur": 1786257.94
+          },
+          {
+            "eik": "130169509",
+            "name": "СТРОЙМОНТАЖ ЕООД",
+            "eur": 1625908.18
+          },
+          {
+            "eik": "123682269",
+            "name": "ТРЕЙС ГРУП ХОЛД АД",
+            "eur": 1533364.35
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 20,
+        "zopEur": 345192175.59,
+        "contracts": 2898,
+        "singleOfferPct": 39.7,
+        "topSuppliers": [
+          {
+            "eik": "832018046",
+            "name": "СОЛОМЕД ЕООД",
+            "eur": 29101177.54
+          },
+          {
+            "eik": "121096923",
+            "name": "АГАРТА-ЦМ ЕООД",
+            "eur": 27752640.11
+          },
+          {
+            "eik": "121706547",
+            "name": "РСР ООД",
+            "eur": 23731303.89
+          },
+          {
+            "eik": "175384288",
+            "name": "ВИ ЕНД ДИ СЪРВИСИС ООД",
+            "eur": 17785282.97
+          },
+          {
+            "eik": "203698509",
+            "name": "ОРТОМЕД ТРЕЙДИНГ ООД",
+            "eur": 14768370.2
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 332,
+        "killed2026H1": 21,
+        "injured2026H1": 411,
+        "crashes2025H1": 338,
+        "killed2025H1": 21,
+        "injured2025H1": 390
+      },
+      "registriesCount": {
+        "nkrConcessions": 2,
+        "suniProjects": 7,
+        "kevrLicenses": 27
+      },
+      "telk": {
+        "invSharePct": 24.32,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 97,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "София-област",
+      "municipalitiesCount": 0,
+      "zopMunicipalEur": 0,
+      "zopMunicipalContracts": 0,
+      "zopMunicipalSingleOfferPct": 0.0,
+      "vikWater": {
+        "zopEur": 112151153.56,
+        "contracts": 95,
+        "singleOfferPct": 47.4,
+        "mosvPsovCount": 0,
+        "mosvAvgEnteringUwwtpPct": null,
+        "mosvLowComplianceCount": 0,
+        "topSuppliers": [
+          {
+            "eik": "131458468",
+            "name": "РАЙКОМЕРС КОНСТРУКШЪН ЕАД",
+            "eur": 31325244.02
+          },
+          {
+            "eik": "200678992",
+            "name": "ГАЛЧЕВ ИНЖЕНЕРИНГ ООД",
+            "eur": 13395847.28
+          },
+          {
+            "eik": "040967273",
+            "name": "КОНТИНВЕСТ ООД",
+            "eur": 8071355.9
+          },
+          {
+            "eik": "175329555",
+            "name": "МОНТАЖИ КО ЕООД",
+            "eur": 4244321.08
+          },
+          {
+            "eik": "115345761",
+            "name": "ГБС - ПЛОВДИВ АД",
+            "eur": 2822623.89
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 0.0,
+        "contracts": 0,
+        "singleOfferPct": 0.0,
+        "topSuppliers": []
+      },
+      "roadsSafety": {
+        "crashes2026H1": 81,
+        "killed2026H1": 18,
+        "injured2026H1": 92,
+        "crashes2025H1": 81,
+        "killed2025H1": 8,
+        "injured2025H1": 97
+      },
+      "registriesCount": {
+        "nkrConcessions": 1,
+        "suniProjects": 0,
+        "kevrLicenses": 0
+      },
+      "telk": {
+        "invSharePct": null,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 0,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Стара Загора",
+      "municipalitiesCount": 11,
+      "zopMunicipalEur": 669663358.53,
+      "zopMunicipalContracts": 2704,
+      "zopMunicipalSingleOfferPct": 20.9,
+      "vikWater": {
+        "zopEur": 668552.66,
+        "contracts": 15,
+        "singleOfferPct": 20.0,
+        "mosvPsovCount": 11,
+        "mosvAvgEnteringUwwtpPct": 89.1,
+        "mosvLowComplianceCount": 1,
+        "topSuppliers": [
+          {
+            "eik": "119081953",
+            "name": "ВДХ АД",
+            "eur": 306200.11
+          },
+          {
+            "eik": "204151553",
+            "name": "ЕКО - РАДО 2016 ЕООД",
+            "eur": 168726.32
+          },
+          {
+            "eik": "175442656",
+            "name": "НИКМАН КАНАЛ СЕРВИЗ ЕООД",
+            "eur": 71580.86
+          },
+          {
+            "eik": "123622012",
+            "name": "БАГИРА ООД",
+            "eur": 41414.64
+          },
+          {
+            "eik": "203234544",
+            "name": "СТАРА ЗАГОРА - КАНАЛИ ЕООД",
+            "eur": 37835.6
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 300203139.21,
+        "contracts": 407,
+        "singleOfferPct": 25.8,
+        "topSuppliers": [
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 108145721.6
+          },
+          {
+            "eik": "175256438",
+            "name": "АЛТА ФАРМАСЮТИКЪЛС ЕООД",
+            "eur": 66192860.85
+          },
+          {
+            "eik": "131279951",
+            "name": "РОШ БЪЛГАРИЯ ЕООД",
+            "eur": 49761913.16
+          },
+          {
+            "eik": "203283623",
+            "name": "ФЬОНИКС Фарма ЕООД",
+            "eur": 37476958.72
+          },
+          {
+            "eik": "131268894",
+            "name": "МЕДЕКС ООД",
+            "eur": 14344217.63
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 156,
+        "killed2026H1": 6,
+        "injured2026H1": 204,
+        "crashes2025H1": 189,
+        "killed2025H1": 11,
+        "injured2025H1": 221
+      },
+      "registriesCount": {
+        "nkrConcessions": 0,
+        "suniProjects": 1,
+        "kevrLicenses": 6
+      },
+      "telk": {
+        "invSharePct": 17.08,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 7,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Търговище",
+      "municipalitiesCount": 5,
+      "zopMunicipalEur": 208510056.69,
+      "zopMunicipalContracts": 1256,
+      "zopMunicipalSingleOfferPct": 39.3,
+      "vikWater": {
+        "zopEur": 956576.19,
+        "contracts": 4,
+        "singleOfferPct": 25.0,
+        "mosvPsovCount": 5,
+        "mosvAvgEnteringUwwtpPct": 67.3,
+        "mosvLowComplianceCount": 2,
+        "topSuppliers": [
+          {
+            "eik": "835009611",
+            "name": "ПЪТИНЖЕНЕРИНГСТРОЙ-Т ЕАД",
+            "eur": 647165.36
+          },
+          {
+            "eik": "202620297",
+            "name": "Ий Кей Джей България Кънсълтинг Енджиниърс ЕООД",
+            "eur": 20429.21
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 10769351.21,
+        "contracts": 81,
+        "singleOfferPct": 27.2,
+        "topSuppliers": [
+          {
+            "eik": "203283623",
+            "name": "ФЬОНИКС Фарма ЕООД",
+            "eur": 761135.62
+          },
+          {
+            "eik": "107564054",
+            "name": "ЕВРОХИМ-ГРУП ООД",
+            "eur": 453221.01
+          },
+          {
+            "eik": "125025286",
+            "name": "ЕТ ХИТ - ХРИСТО ИВАНОВ",
+            "eur": 300051.64
+          },
+          {
+            "eik": "201090465",
+            "name": "Интермедика Груп ЕООД",
+            "eur": 283951.07
+          },
+          {
+            "eik": "130517990",
+            "name": "Ка-М Медикъл ЕООД",
+            "eur": 223741.33
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 44,
+        "killed2026H1": 1,
+        "injured2026H1": 49,
+        "crashes2025H1": 36,
+        "killed2025H1": 2,
+        "injured2025H1": 41
+      },
+      "registriesCount": {
+        "nkrConcessions": 2,
+        "suniProjects": 0,
+        "kevrLicenses": 5
+      },
+      "telk": {
+        "invSharePct": 25.36,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 4,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Хасково",
+      "municipalitiesCount": 11,
+      "zopMunicipalEur": 470005007.34,
+      "zopMunicipalContracts": 2446,
+      "zopMunicipalSingleOfferPct": 28.7,
+      "vikWater": {
+        "zopEur": 8056533.75,
+        "contracts": 56,
+        "singleOfferPct": 14.3,
+        "mosvPsovCount": 8,
+        "mosvAvgEnteringUwwtpPct": 86.4,
+        "mosvLowComplianceCount": 1,
+        "topSuppliers": [
+          {
+            "eik": "104637700",
+            "name": "БКС - ГОРНА ОРЯХОВИЦА ЕАД",
+            "eur": 2189123.94
+          },
+          {
+            "eik": "126658138",
+            "name": "ЕВРОПЪТ 2005 ООД",
+            "eur": 1790138.33
+          },
+          {
+            "eik": "126723511",
+            "name": "АТА-СТРОЙ ЕООД",
+            "eur": 1728400.42
+          },
+          {
+            "eik": "126608270",
+            "name": "ВиК - БУНАР ЕООД",
+            "eur": 1498314.29
+          },
+          {
+            "eik": "126066624",
+            "name": "ЕЛЕКТРОСТРОЕЖИ АД",
+            "eur": 381249.91
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 112392319.58,
+        "contracts": 597,
+        "singleOfferPct": 45.2,
+        "topSuppliers": [
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 25567437.78
+          },
+          {
+            "eik": "131279951",
+            "name": "РОШ БЪЛГАРИЯ ЕООД",
+            "eur": 13202488.32
+          },
+          {
+            "eik": "203283623",
+            "name": "ФЬОНИКС Фарма ЕООД",
+            "eur": 8885237.5
+          },
+          {
+            "eik": "131268894",
+            "name": "МЕДЕКС ООД",
+            "eur": 6798382.1
+          },
+          {
+            "eik": "175256438",
+            "name": "АЛТА ФАРМАСЮТИКЪЛС ЕООД",
+            "eur": 6647130.67
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 111,
+        "killed2026H1": 12,
+        "injured2026H1": 120,
+        "crashes2025H1": 96,
+        "killed2025H1": 6,
+        "injured2025H1": 123
+      },
+      "registriesCount": {
+        "nkrConcessions": 36,
+        "suniProjects": 0,
+        "kevrLicenses": 4
+      },
+      "telk": {
+        "invSharePct": 21.02,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 6,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Шумен",
+      "municipalitiesCount": 10,
+      "zopMunicipalEur": 329139141.08,
+      "zopMunicipalContracts": 2099,
+      "zopMunicipalSingleOfferPct": 33.7,
+      "vikWater": {
+        "zopEur": 20485002.14,
+        "contracts": 155,
+        "singleOfferPct": 49.7,
+        "mosvPsovCount": 7,
+        "mosvAvgEnteringUwwtpPct": 92.4,
+        "mosvLowComplianceCount": 1,
+        "topSuppliers": [
+          {
+            "eik": "200907117",
+            "name": "КУМЕР ООД",
+            "eur": 3579075.64
+          },
+          {
+            "eik": "131003401",
+            "name": "МИКРОФОНД ЕАД",
+            "eur": 1291012.0
+          },
+          {
+            "eik": "177495579",
+            "name": "ШУМЕН АКВА",
+            "eur": 891386.27
+          },
+          {
+            "eik": "130923806",
+            "name": "АЛИАКСИС БЪЛГАРИЯ ЕООД",
+            "eur": 853275.94
+          },
+          {
+            "eik": "131309309",
+            "name": "ДМ АРМАТУРЕН ЕООД",
+            "eur": 810214.76
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 139883395.31,
+        "contracts": 882,
+        "singleOfferPct": 38.4,
+        "topSuppliers": [
+          {
+            "eik": "103267194",
+            "name": "СОФАРМА ТРЕЙДИНГ АД",
+            "eur": 28041966.84
+          },
+          {
+            "eik": "131279951",
+            "name": "РОШ БЪЛГАРИЯ ЕООД",
+            "eur": 18649541.38
+          },
+          {
+            "eik": "203283623",
+            "name": "ФЬОНИКС Фарма ЕООД",
+            "eur": 17060735.04
+          },
+          {
+            "eik": "175256438",
+            "name": "АЛТА ФАРМАСЮТИКЪЛС ЕООД",
+            "eur": 14635841.82
+          },
+          {
+            "eik": "131268894",
+            "name": "МЕДЕКС ООД",
+            "eur": 5870509.46
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 41,
+        "killed2026H1": 1,
+        "injured2026H1": 52,
+        "crashes2025H1": 61,
+        "killed2025H1": 3,
+        "injured2025H1": 72
+      },
+      "registriesCount": {
+        "nkrConcessions": 8,
+        "suniProjects": 3,
+        "kevrLicenses": 3
+      },
+      "telk": {
+        "invSharePct": 27.08,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 3,
+        "prbRegisteredCrimesSample": 0
+      }
+    },
+    {
+      "oblast": "Ямбол",
+      "municipalitiesCount": 5,
+      "zopMunicipalEur": 231391555.2,
+      "zopMunicipalContracts": 1730,
+      "zopMunicipalSingleOfferPct": 37.9,
+      "vikWater": {
+        "zopEur": 1759074.94,
+        "contracts": 37,
+        "singleOfferPct": 73.0,
+        "mosvPsovCount": 3,
+        "mosvAvgEnteringUwwtpPct": 99.6,
+        "mosvLowComplianceCount": 0,
+        "topSuppliers": [
+          {
+            "eik": "128031110",
+            "name": "АВС - ИНЖЕНЕРИНГ - Н ООД",
+            "eur": 470388.02
+          },
+          {
+            "eik": "128508945",
+            "name": "СВОИ - 2000 ООД",
+            "eur": 340208.51
+          },
+          {
+            "eik": "128560059",
+            "name": "ИМСТИ ЕООД",
+            "eur": 303526.72
+          },
+          {
+            "eik": "128046677",
+            "name": "ИНЕРТНИ МАТЕРИАЛИ - ЯМБОЛ АД",
+            "eur": 127822.97
+          },
+          {
+            "eik": "207383496",
+            "name": "ЛЕО-БЕТОНОВИ ПРОДУКТИ ЕООД",
+            "eur": 127822.97
+          }
+        ]
+      },
+      "hospitalsPharma": {
+        "stateHospitalsCount": 1,
+        "zopEur": 46828415.15,
+        "contracts": 456,
+        "singleOfferPct": 40.1,
+        "topSuppliers": [
+          {
+            "eik": "201341799",
+            "name": "Тодоров и син 99 ООД",
+            "eur": 12861846.39
+          },
+          {
+            "eik": "181114977",
+            "name": "ПАРТНЬОРИ ЗА НОВА БОЛНИЦА - ГР.ЯМБОЛ ДЗЗД",
+            "eur": 4985768.19
+          },
+          {
+            "eik": "121706547",
+            "name": "РСР ООД",
+            "eur": 2404008.64
+          },
+          {
+            "eik": "832018046",
+            "name": "СОЛОМЕД ЕООД",
+            "eur": 2049564.63
+          },
+          {
+            "eik": "201090465",
+            "name": "Интермедика Груп ЕООД",
+            "eur": 1802048.21
+          }
+        ]
+      },
+      "roadsSafety": {
+        "crashes2026H1": 37,
+        "killed2026H1": 7,
+        "injured2026H1": 46,
+        "crashes2025H1": 24,
+        "killed2025H1": 1,
+        "injured2025H1": 31
+      },
+      "registriesCount": {
+        "nkrConcessions": 1,
+        "suniProjects": 0,
+        "kevrLicenses": 7
+      },
+      "telk": {
+        "invSharePct": 18.69,
+        "invPer1000": null,
+        "anomalyZ": null
+      },
+      "impunityFunnel": {
+        "adfiProsecutorReports": 6,
+        "prbRegisteredCrimesSample": 3
+      }
+    }
+  ]
+}

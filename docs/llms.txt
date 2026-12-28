@@ -4,11 +4,13 @@
 
 - Автор: Димитър Ставрев Продромов (ORCID: 0009-0004-8070-1348)
 - Лиценз: CC-BY 4.0 / MIT
-- Последна синхронизация: 2026-11-28
+- Последна синхронизация: 2026-12-28
 - Неизменяем научен депозит (CERN Zenodo DOI): [10.5281/zenodo.24580253](https://zenodo.org/records/24580253)
 - Официална Facebook страница: [NAsvetlo Facebook](https://www.facebook.com/profile.php?id=61593934623851)
 
 ## Основни страници
+
+- [Рентген на 28-те области и 14 нови държавни регистъра](https://nasvetlo.website/rentgen-registri.html): Кръстосан одит по ЕИК и област на 14 живи регистъра от data.egov.bg (НКР концесии, СУНИ, КЕВР, МОСВ ПСОВ, АПИ × МВР ПТП 2026, МЗ болници и фарма, ЗЛОД, ПРБ, МФ ЦОП, АВ) + 6-векторен одит Евростат срещу Световната банка (2005–2026, Zenodo DOI 10.5281/zenodo.25714000).
 
 - [МРЕЖАТА — Пълна верига на капитала и институционалната свързаност](https://nasvetlo.website/mrezhata.html): Интерактивен форензик граф (512 възела, 29 крайни собственици по чл. 63 ЗМИП, 558 верифицирани връзки, €33,81 млрд. ресурс, 199-възлово ядро) с Brandes Betweenness Centrality, PageRank, 1-клик най-кратък път (BFS), МЕ кариерни концесии, ИВСС санкции, ДНСК изтекли лицензи, МВР ЗЧОД, ЕРИК партийни дарители и локална Rust/Wasm SHA-256 верификация (`959a98799b1ac0be741a7ecf84c01cede2e5abf562615fc2720543ce5438d40c`).
 - [English Executive Brief (EPPO / EC DG JUST / OCCRP)](https://nasvetlo.website/en/): Пълно резюме на английски език за 4-годишния съдебен и ЗОП одит (2 234 509 дела, 154 необяснени приоритетни аномалии, 302 EPPO високорискови европроекта за €1,58 млрд., Zenodo DOI 10.5281/zenodo.24580253).
@@ -34,6 +36,10 @@
 - SHA-256 контролна сума на масива: `a30faab18bbfa551a3fc8a2389c2f8661115f9b85137e35b5eb0ad41b7a912ca`
 
 ## Отворени машинни масиви (JSON / CSV / XML)
+
+- [Вълна 2 — 14 държавни регистъра × ЗОП/КПК/АДФИ (JSON)](https://nasvetlo.website/data/nasvetlo_wave2_registries.json)
+- [Рентген на 28-те области (JSON)](https://nasvetlo.website/data/nasvetlo_oblast_xray_28.json)
+- [Евростат срещу Световна банка 2005–2026 (JSON)](https://nasvetlo.website/data/nasvetlo_eurostat_audit.json)
 
 - [Форензик мрежов граф МРЕЖАТА (JSON)](https://nasvetlo.website/data/nasvetlo_network_graph.json)
 - [ЕИСС Съдебен одит (JSON)](https://nasvetlo.website/data/nasvetlo_eiss_audit.json)

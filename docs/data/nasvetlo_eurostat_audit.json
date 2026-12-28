@@ -1,0 +1,1288 @@
+{
+  "status": "VERIFIED_LIVE",
+  "schemaVersion": "1.0.0",
+  "generatedAtUtc": "2026-12-28T13:33:42Z",
+  "zenodoDoi": "10.5281/zenodo.25714000",
+  "zenodoUrl": "https://zenodo.org/records/25714000",
+  "sourceSha256": "016404E7D841E93A51BDF805447A00096F175C1A0ECFFE1514F8C3E05F25176A",
+  "headlineMetrics": {
+    "april2025HealthDropPct": -7.5,
+    "april2025HealthDeltaPp": -10.8,
+    "april2025FoodPct": 6.0,
+    "april2025RestaurantsPct": 10.5,
+    "april2025BelowThresholdPp": -0.06,
+    "postApprovalPeakPct": 4.1,
+    "postApproval12mAvgPct": 3.54,
+    "basket2025CutPermille": -36.12,
+    "cp04HousingWeightDropPct": -19.1,
+    "ea20HousingWeightDropPct": 0.0,
+    "eu27BudgetsTotal": 567,
+    "eu27JustCompliantCount": 65,
+    "eu27JustBreachingCount": 34,
+    "eu27BunchingRatio": 1.91,
+    "eu27BunchingBinomialP": 0.0012,
+    "bgDeficit2024Pct": -3.0,
+    "bgDeficit2025Pct": -4.0,
+    "bgDeficit2026Q1Pct": -8.4,
+    "cum2015HicpPct": 43.83,
+    "cum2015WbCpiPct": 52.42,
+    "cum2015FoodPct": 82.56,
+    "cum2015GdpDeflatorPct": 95.64,
+    "cum2015BroadMoneyM3Pct": 127.53,
+    "cum2015HousingHpiPct": 184.8,
+    "hpiOverHicpMultiple": 4.2,
+    "t5Chi2BgHicpP": 0.119,
+    "t5Chi2Eu27EdpP": 0.285
+  },
+  "rawPayload": {
+    "audit_utc": "2026-12-28T10:01:39Z",
+    "sources": {
+      "gov_10dd_edpt1": {
+        "updated": "2026-10-21T11:00:00+0200",
+        "obs": 1134
+      },
+      "prc_hicp_midx": {
+        "updated": "2026-02-06T23:00:00+0100",
+        "obs": 2772
+      },
+      "prc_hicp_manr": {
+        "updated": "2026-02-06T23:00:00+0100",
+        "obs": 1296
+      },
+      "prc_hicp_inw": {
+        "updated": "2025-08-20T11:00:00+0200",
+        "obs": 154
+      },
+      "prc_hpi_q": {
+        "updated": "2026-10-01T11:00:00+0200",
+        "obs": 138
+      },
+      "gov_10q_ggnfa": {
+        "updated": "2026-10-21T11:00:00+0200",
+        "obs": 30
+      }
+    },
+    "tests": {
+      "T1_maastricht_3pct_deficit_bunching": {
+        "total_eu27_country_years_2005_latest": 567,
+        "tight_window_in_[-3.0,-2.7]": 37,
+        "tight_window_out_[-3.4,-3.1]": 23,
+        "tight_ratio": 1.61,
+        "tight_exact_binomial_p": 0.04623049053646187,
+        "wide_window_in_[-3.0,-2.5]": 65,
+        "wide_window_out_[-3.6,-3.1]": 34,
+        "wide_ratio": 1.91,
+        "wide_exact_binomial_p": 0.0011973146787530049,
+        "exact_minus_3_0_count": 12,
+        "exact_minus_2_9_count": 7,
+        "exact_minus_3_1_count": 7,
+        "exact_minus_3_2_count": 7,
+        "histogram_minus4_to_minus2": {
+          "-4.0": 3,
+          "-3.9": 3,
+          "-3.8": 9,
+          "-3.7": 4,
+          "-3.6": 3,
+          "-3.5": 8,
+          "-3.4": 6,
+          "-3.3": 3,
+          "-3.2": 7,
+          "-3.1": 7,
+          "-3.0": 12,
+          "-2.9": 7,
+          "-2.8": 8,
+          "-2.7": 10,
+          "-2.6": 12,
+          "-2.5": 16,
+          "-2.4": 6,
+          "-2.3": 6,
+          "-2.2": 10,
+          "-2.1": 6,
+          "-2.0": 11
+        },
+        "bg_deficit_by_year": {
+          "2005": 1.6,
+          "2006": 2.7,
+          "2007": 0.0,
+          "2008": 1.4,
+          "2009": -4.4,
+          "2010": -3.7,
+          "2011": -1.7,
+          "2012": -0.8,
+          "2013": -0.7,
+          "2014": -5.4,
+          "2015": -1.9,
+          "2016": 0.3,
+          "2017": 1.6,
+          "2018": 1.7,
+          "2019": 2.2,
+          "2020": -3.8,
+          "2021": -4.0,
+          "2022": -2.9,
+          "2023": -2.0,
+          "2024": -3.0,
+          "2025": -4.0
+        },
+        "bg_debt_by_year": {
+          "2005": 26.6,
+          "2006": 20.9,
+          "2007": 16.3,
+          "2008": 13.0,
+          "2009": 13.7,
+          "2010": 15.3,
+          "2011": 15.2,
+          "2012": 16.6,
+          "2013": 17.0,
+          "2014": 27.0,
+          "2015": 25.9,
+          "2016": 29.1,
+          "2017": 25.1,
+          "2018": 22.2,
+          "2019": 20.1,
+          "2020": 24.4,
+          "2021": 23.8,
+          "2022": 22.4,
+          "2023": 22.8,
+          "2024": 23.7,
+          "2025": 29.9
+        }
+      },
+      "T2_bg_convergence_and_weights": {
+        "latest_month": "2025-12",
+        "maastricht_monthly_2023_latest": [
+          {
+            "month": "2023-06",
+            "bg_12m_avg": 12.95,
+            "bg_yoy_cp00": 7.5,
+            "bg_yoy_food_cp01": 13.8,
+            "bg_yoy_rest_cp11": 9.2,
+            "bg_yoy_health_cp06": 12.6,
+            "eu_top3_raw": [
+              [
+                "LU",
+                5.68
+              ],
+              [
+                "ES",
+                6.08
+              ],
+              [
+                "FR",
+                6.64
+              ]
+            ],
+            "maastricht_ref_raw": 7.64,
+            "gap_bg_minus_ref": 5.31
+          },
+          {
+            "month": "2023-07",
+            "bg_12m_avg": 12.36,
+            "bg_yoy_cp00": 7.8,
+            "bg_yoy_food_cp01": 13.6,
+            "bg_yoy_rest_cp11": 16.3,
+            "bg_yoy_health_cp06": 13.2,
+            "eu_top3_raw": [
+              [
+                "LU",
+                5.08
+              ],
+              [
+                "ES",
+                5.37
+              ],
+              [
+                "CY",
+                6.27
+              ]
+            ],
+            "maastricht_ref_raw": 7.07,
+            "gap_bg_minus_ref": 5.29
+          },
+          {
+            "month": "2023-08",
+            "bg_12m_avg": 11.73,
+            "bg_yoy_cp00": 7.5,
+            "bg_yoy_food_cp01": 12.5,
+            "bg_yoy_rest_cp11": 16.3,
+            "bg_yoy_health_cp06": 13.8,
+            "eu_top3_raw": [
+              [
+                "LU",
+                4.65
+              ],
+              [
+                "ES",
+                4.69
+              ],
+              [
+                "CY",
+                5.73
+              ]
+            ],
+            "maastricht_ref_raw": 6.52,
+            "gap_bg_minus_ref": 5.21
+          },
+          {
+            "month": "2023-09",
+            "bg_12m_avg": 10.97,
+            "bg_yoy_cp00": 6.4,
+            "bg_yoy_food_cp01": 10.8,
+            "bg_yoy_rest_cp11": 10.7,
+            "bg_yoy_health_cp06": 13.5,
+            "eu_top3_raw": [
+              [
+                "LU",
+                4.2
+              ],
+              [
+                "ES",
+                4.22
+              ],
+              [
+                "BE",
+                5.33
+              ]
+            ],
+            "maastricht_ref_raw": 6.08,
+            "gap_bg_minus_ref": 4.89
+          },
+          {
+            "month": "2023-10",
+            "bg_12m_avg": 10.22,
+            "bg_yoy_cp00": 5.9,
+            "bg_yoy_food_cp01": 7.9,
+            "bg_yoy_rest_cp11": 10.2,
+            "bg_yoy_health_cp06": 11.6,
+            "eu_top3_raw": [
+              [
+                "LU",
+                3.64
+              ],
+              [
+                "ES",
+                3.9
+              ],
+              [
+                "BE",
+                4.09
+              ]
+            ],
+            "maastricht_ref_raw": 5.38,
+            "gap_bg_minus_ref": 4.85
+          },
+          {
+            "month": "2023-11",
+            "bg_12m_avg": 9.49,
+            "bg_yoy_cp00": 5.5,
+            "bg_yoy_food_cp01": 6.0,
+            "bg_yoy_rest_cp11": 10.0,
+            "bg_yoy_health_cp06": 10.2,
+            "eu_top3_raw": [
+              [
+                "BE",
+                3.15
+              ],
+              [
+                "LU",
+                3.21
+              ],
+              [
+                "ES",
+                3.62
+              ]
+            ],
+            "maastricht_ref_raw": 4.82,
+            "gap_bg_minus_ref": 4.67
+          },
+          {
+            "month": "2023-12",
+            "bg_12m_avg": 8.72,
+            "bg_yoy_cp00": 5.0,
+            "bg_yoy_food_cp01": 5.9,
+            "bg_yoy_rest_cp11": 9.7,
+            "bg_yoy_health_cp06": 8.0,
+            "eu_top3_raw": [
+              [
+                "BE",
+                2.34
+              ],
+              [
+                "LU",
+                2.96
+              ],
+              [
+                "ES",
+                3.43
+              ]
+            ],
+            "maastricht_ref_raw": 4.41,
+            "gap_bg_minus_ref": 4.31
+          },
+          {
+            "month": "2024-01",
+            "bg_12m_avg": 7.85,
+            "bg_yoy_cp00": 3.9,
+            "bg_yoy_food_cp01": 5.1,
+            "bg_yoy_rest_cp11": 9.1,
+            "bg_yoy_health_cp06": 7.0,
+            "eu_top3_raw": [
+              [
+                "BE",
+                1.85
+              ],
+              [
+                "LU",
+                2.73
+              ],
+              [
+                "DK",
+                2.82
+              ]
+            ],
+            "maastricht_ref_raw": 3.96,
+            "gap_bg_minus_ref": 3.89
+          },
+          {
+            "month": "2024-02",
+            "bg_12m_avg": 7.0,
+            "bg_yoy_cp00": 3.5,
+            "bg_yoy_food_cp01": 3.4,
+            "bg_yoy_rest_cp11": 8.9,
+            "bg_yoy_health_cp06": 6.0,
+            "eu_top3_raw": [
+              [
+                "BE",
+                1.7
+              ],
+              [
+                "DK",
+                2.17
+              ],
+              [
+                "LU",
+                2.59
+              ]
+            ],
+            "maastricht_ref_raw": 3.66,
+            "gap_bg_minus_ref": 3.34
+          },
+          {
+            "month": "2024-03",
+            "bg_12m_avg": 6.25,
+            "bg_yoy_cp00": 3.1,
+            "bg_yoy_food_cp01": 2.3,
+            "bg_yoy_rest_cp11": 8.7,
+            "bg_yoy_health_cp06": 5.5,
+            "eu_top3_raw": [
+              [
+                "BE",
+                1.61
+              ],
+              [
+                "DK",
+                1.63
+              ],
+              [
+                "LU",
+                2.62
+              ]
+            ],
+            "maastricht_ref_raw": 3.45,
+            "gap_bg_minus_ref": 2.8
+          },
+          {
+            "month": "2024-04",
+            "bg_12m_avg": 5.6,
+            "bg_yoy_cp00": 2.5,
+            "bg_yoy_food_cp01": 2.1,
+            "bg_yoy_rest_cp11": 5.6,
+            "bg_yoy_health_cp06": 3.9,
+            "eu_top3_raw": [
+              [
+                "DK",
+                1.21
+              ],
+              [
+                "BE",
+                1.74
+              ],
+              [
+                "FI",
+                2.27
+              ]
+            ],
+            "maastricht_ref_raw": 3.24,
+            "gap_bg_minus_ref": 2.36
+          },
+          {
+            "month": "2024-05",
+            "bg_12m_avg": 5.11,
+            "bg_yoy_cp00": 2.7,
+            "bg_yoy_food_cp01": 1.5,
+            "bg_yoy_rest_cp11": 7.0,
+            "bg_yoy_health_cp06": 3.7,
+            "eu_top3_raw": [
+              [
+                "DK",
+                1.14
+              ],
+              [
+                "FI",
+                1.88
+              ],
+              [
+                "BE",
+                1.93
+              ]
+            ],
+            "maastricht_ref_raw": 3.15,
+            "gap_bg_minus_ref": 1.96
+          },
+          {
+            "month": "2024-06",
+            "bg_12m_avg": 4.72,
+            "bg_yoy_cp00": 2.8,
+            "bg_yoy_food_cp01": 1.6,
+            "bg_yoy_rest_cp11": 8.3,
+            "bg_yoy_health_cp06": 3.0,
+            "eu_top3_raw": [
+              [
+                "DK",
+                1.09
+              ],
+              [
+                "FI",
+                1.58
+              ],
+              [
+                "LV",
+                2.12
+              ]
+            ],
+            "maastricht_ref_raw": 3.1,
+            "gap_bg_minus_ref": 1.62
+          },
+          {
+            "month": "2024-07",
+            "bg_12m_avg": 4.3,
+            "bg_yoy_cp00": 2.8,
+            "bg_yoy_food_cp01": 1.8,
+            "bg_yoy_rest_cp11": 9.1,
+            "bg_yoy_health_cp06": 2.8,
+            "eu_top3_raw": [
+              [
+                "DK",
+                0.91
+              ],
+              [
+                "FI",
+                1.28
+              ],
+              [
+                "LV",
+                1.63
+              ]
+            ],
+            "maastricht_ref_raw": 2.77,
+            "gap_bg_minus_ref": 1.53
+          },
+          {
+            "month": "2024-08",
+            "bg_12m_avg": 3.88,
+            "bg_yoy_cp00": 2.4,
+            "bg_yoy_food_cp01": 2.7,
+            "bg_yoy_rest_cp11": 7.8,
+            "bg_yoy_health_cp06": 2.2,
+            "eu_top3_raw": [
+              [
+                "DK",
+                0.83
+              ],
+              [
+                "FI",
+                1.11
+              ],
+              [
+                "LV",
+                1.24
+              ]
+            ],
+            "maastricht_ref_raw": 2.56,
+            "gap_bg_minus_ref": 1.31
+          },
+          {
+            "month": "2024-09",
+            "bg_12m_avg": 3.47,
+            "bg_yoy_cp00": 1.5,
+            "bg_yoy_food_cp01": 2.5,
+            "bg_yoy_rest_cp11": 7.7,
+            "bg_yoy_health_cp06": 1.7,
+            "eu_top3_raw": [
+              [
+                "DK",
+                0.88
+              ],
+              [
+                "FI",
+                0.94
+              ],
+              [
+                "IT",
+                0.99
+              ]
+            ],
+            "maastricht_ref_raw": 2.44,
+            "gap_bg_minus_ref": 1.03
+          },
+          {
+            "month": "2024-10",
+            "bg_12m_avg": 3.14,
+            "bg_yoy_cp00": 2.0,
+            "bg_yoy_food_cp01": 3.1,
+            "bg_yoy_rest_cp11": 9.2,
+            "bg_yoy_health_cp06": 1.6,
+            "eu_top3_raw": [
+              [
+                "FI",
+                0.87
+              ],
+              [
+                "IT",
+                0.92
+              ],
+              [
+                "LT",
+                0.93
+              ]
+            ],
+            "maastricht_ref_raw": 2.41,
+            "gap_bg_minus_ref": 0.73
+          },
+          {
+            "month": "2024-11",
+            "bg_12m_avg": 2.85,
+            "bg_yoy_cp00": 2.0,
+            "bg_yoy_food_cp01": 4.3,
+            "bg_yoy_rest_cp11": 8.9,
+            "bg_yoy_health_cp06": 1.4,
+            "eu_top3_raw": [
+              [
+                "LT",
+                0.83
+              ],
+              [
+                "FI",
+                0.95
+              ],
+              [
+                "IT",
+                1.0
+              ]
+            ],
+            "maastricht_ref_raw": 2.43,
+            "gap_bg_minus_ref": 0.42
+          },
+          {
+            "month": "2024-12",
+            "bg_12m_avg": 2.61,
+            "bg_yoy_cp00": 2.1,
+            "bg_yoy_food_cp01": 2.9,
+            "bg_yoy_rest_cp11": 7.8,
+            "bg_yoy_health_cp06": 1.7,
+            "eu_top3_raw": [
+              [
+                "LT",
+                0.86
+              ],
+              [
+                "FI",
+                0.98
+              ],
+              [
+                "IT",
+                1.07
+              ]
+            ],
+            "maastricht_ref_raw": 2.47,
+            "gap_bg_minus_ref": 0.14
+          },
+          {
+            "month": "2025-01",
+            "bg_12m_avg": 2.6,
+            "bg_yoy_cp00": 3.8,
+            "bg_yoy_food_cp01": 4.6,
+            "bg_yoy_rest_cp11": 10.1,
+            "bg_yoy_health_cp06": 2.4,
+            "eu_top3_raw": [
+              [
+                "FI",
+                1.03
+              ],
+              [
+                "LT",
+                1.05
+              ],
+              [
+                "IT",
+                1.14
+              ]
+            ],
+            "maastricht_ref_raw": 2.57,
+            "gap_bg_minus_ref": 0.03
+          },
+          {
+            "month": "2025-02",
+            "bg_12m_avg": 2.63,
+            "bg_yoy_cp00": 3.9,
+            "bg_yoy_food_cp01": 4.6,
+            "bg_yoy_rest_cp11": 9.6,
+            "bg_yoy_health_cp06": 2.7,
+            "eu_top3_raw": [
+              [
+                "FI",
+                1.06
+              ],
+              [
+                "IE",
+                1.18
+              ],
+              [
+                "IT",
+                1.22
+              ]
+            ],
+            "maastricht_ref_raw": 2.65,
+            "gap_bg_minus_ref": -0.02
+          },
+          {
+            "month": "2025-03",
+            "bg_12m_avg": 2.71,
+            "bg_yoy_cp00": 4.0,
+            "bg_yoy_food_cp01": 5.5,
+            "bg_yoy_rest_cp11": 9.9,
+            "bg_yoy_health_cp06": 3.3,
+            "eu_top3_raw": [
+              [
+                "FI",
+                1.16
+              ],
+              [
+                "IE",
+                1.18
+              ],
+              [
+                "IT",
+                1.29
+              ]
+            ],
+            "maastricht_ref_raw": 2.71,
+            "gap_bg_minus_ref": -0.0
+          },
+          {
+            "month": "2025-04",
+            "bg_12m_avg": 2.73,
+            "bg_yoy_cp00": 2.8,
+            "bg_yoy_food_cp01": 6.0,
+            "bg_yoy_rest_cp11": 10.5,
+            "bg_yoy_health_cp06": -7.5,
+            "eu_top3_raw": [
+              [
+                "IE",
+                1.22
+              ],
+              [
+                "FI",
+                1.27
+              ],
+              [
+                "IT",
+                1.38
+              ]
+            ],
+            "maastricht_ref_raw": 2.79,
+            "gap_bg_minus_ref": -0.06
+          },
+          {
+            "month": "2025-05",
+            "bg_12m_avg": 2.75,
+            "bg_yoy_cp00": 2.9,
+            "bg_yoy_food_cp01": 6.8,
+            "bg_yoy_rest_cp11": 11.1,
+            "bg_yoy_health_cp06": -7.6,
+            "eu_top3_raw": [
+              [
+                "IE",
+                1.17
+              ],
+              [
+                "FI",
+                1.4
+              ],
+              [
+                "IT",
+                1.46
+              ]
+            ],
+            "maastricht_ref_raw": 2.84,
+            "gap_bg_minus_ref": -0.09
+          },
+          {
+            "month": "2025-06",
+            "bg_12m_avg": 2.77,
+            "bg_yoy_cp00": 3.1,
+            "bg_yoy_food_cp01": 7.6,
+            "bg_yoy_rest_cp11": 9.1,
+            "bg_yoy_health_cp06": -7.5,
+            "eu_top3_raw": [
+              [
+                "IE",
+                1.18
+              ],
+              [
+                "FR",
+                1.45
+              ],
+              [
+                "DK",
+                1.52
+              ]
+            ],
+            "maastricht_ref_raw": 2.88,
+            "gap_bg_minus_ref": -0.11
+          },
+          {
+            "month": "2025-07",
+            "bg_12m_avg": 2.82,
+            "bg_yoy_cp00": 3.4,
+            "bg_yoy_food_cp01": 7.7,
+            "bg_yoy_rest_cp11": 6.0,
+            "bg_yoy_health_cp06": -7.7,
+            "eu_top3_raw": [
+              [
+                "IE",
+                1.18
+              ],
+              [
+                "FR",
+                1.3
+              ],
+              [
+                "IT",
+                1.54
+              ]
+            ],
+            "maastricht_ref_raw": 2.84,
+            "gap_bg_minus_ref": -0.02
+          },
+          {
+            "month": "2025-08",
+            "bg_12m_avg": 2.92,
+            "bg_yoy_cp00": 3.5,
+            "bg_yoy_food_cp01": 6.9,
+            "bg_yoy_rest_cp11": 6.4,
+            "bg_yoy_health_cp06": -7.5,
+            "eu_top3_raw": [
+              [
+                "FR",
+                1.18
+              ],
+              [
+                "IE",
+                1.25
+              ],
+              [
+                "CY",
+                1.52
+              ]
+            ],
+            "maastricht_ref_raw": 2.82,
+            "gap_bg_minus_ref": 0.1
+          },
+          {
+            "month": "2025-09",
+            "bg_12m_avg": 3.13,
+            "bg_yoy_cp00": 4.1,
+            "bg_yoy_food_cp01": 6.4,
+            "bg_yoy_rest_cp11": 8.4,
+            "bg_yoy_health_cp06": -7.6,
+            "eu_top3_raw": [
+              [
+                "FR",
+                1.16
+              ],
+              [
+                "CY",
+                1.38
+              ],
+              [
+                "IE",
+                1.47
+              ]
+            ],
+            "maastricht_ref_raw": 2.84,
+            "gap_bg_minus_ref": 0.29
+          },
+          {
+            "month": "2025-10",
+            "bg_12m_avg": 3.28,
+            "bg_yoy_cp00": 3.8,
+            "bg_yoy_food_cp01": 6.6,
+            "bg_yoy_rest_cp11": 7.1,
+            "bg_yoy_health_cp06": -7.7,
+            "eu_top3_raw": [
+              [
+                "FR",
+                1.09
+              ],
+              [
+                "CY",
+                1.27
+              ],
+              [
+                "IT",
+                1.69
+              ]
+            ],
+            "maastricht_ref_raw": 2.85,
+            "gap_bg_minus_ref": 0.43
+          },
+          {
+            "month": "2025-11",
+            "bg_12m_avg": 3.43,
+            "bg_yoy_cp00": 3.7,
+            "bg_yoy_food_cp01": 5.5,
+            "bg_yoy_rest_cp11": 6.9,
+            "bg_yoy_health_cp06": -7.7,
+            "eu_top3_raw": [
+              [
+                "FR",
+                1.02
+              ],
+              [
+                "CY",
+                1.09
+              ],
+              [
+                "IT",
+                1.66
+              ]
+            ],
+            "maastricht_ref_raw": 2.76,
+            "gap_bg_minus_ref": 0.67
+          },
+          {
+            "month": "2025-12",
+            "bg_12m_avg": 3.54,
+            "bg_yoy_cp00": 3.5,
+            "bg_yoy_food_cp01": 6.1,
+            "bg_yoy_rest_cp11": 6.7,
+            "bg_yoy_health_cp06": -8.0,
+            "eu_top3_raw": [
+              [
+                "CY",
+                0.84
+              ],
+              [
+                "FR",
+                0.92
+              ],
+              [
+                "IT",
+                1.64
+              ]
+            ],
+            "maastricht_ref_raw": 2.64,
+            "gap_bg_minus_ref": 0.91
+          }
+        ],
+        "bg_weights_per_1000": {
+          "CP00": {
+            "2015": 1000.0,
+            "2016": 1000.0,
+            "2017": 1000.0,
+            "2018": 1000.0,
+            "2019": 1000.0,
+            "2020": 1000.0,
+            "2021": 1000.0,
+            "2022": 1000.0,
+            "2023": 1000.0,
+            "2024": 1000.0,
+            "2025": 1000.0
+          },
+          "CP01": {
+            "2015": 227.7,
+            "2016": 209.8,
+            "2017": 213.01,
+            "2018": 224.64,
+            "2019": 218.72,
+            "2020": 227.07,
+            "2021": 239.52,
+            "2022": 227.3,
+            "2023": 238.99,
+            "2024": 233.02,
+            "2025": 219.66
+          },
+          "CP04": {
+            "2015": 95.06,
+            "2016": 103.17,
+            "2017": 100.56,
+            "2018": 108.8,
+            "2019": 109.58,
+            "2020": 106.23,
+            "2021": 123.16,
+            "2022": 119.88,
+            "2023": 115.67,
+            "2024": 119.31,
+            "2025": 96.55
+          },
+          "CP06": {
+            "2015": 58.4,
+            "2016": 58.44,
+            "2017": 64.09,
+            "2018": 70.32,
+            "2019": 72.66,
+            "2020": 74.23,
+            "2021": 82.26,
+            "2022": 86.14,
+            "2023": 83.55,
+            "2024": 74.19,
+            "2025": 76.06
+          },
+          "CP07": {
+            "2015": 177.19,
+            "2016": 159.52,
+            "2017": 165.54,
+            "2018": 163.37,
+            "2019": 154.71,
+            "2020": 148.68,
+            "2021": 125.68,
+            "2022": 137.52,
+            "2023": 134.62,
+            "2024": 139.92,
+            "2025": 141.19
+          },
+          "CP11": {
+            "2015": 79.8,
+            "2016": 80.95,
+            "2017": 87.05,
+            "2018": 81.21,
+            "2019": 84.98,
+            "2020": 84.74,
+            "2021": 57.15,
+            "2022": 62.28,
+            "2023": 71.01,
+            "2024": 80.19,
+            "2025": 82.0
+          },
+          "TOT_X_NRG_FOOD": {
+            "2015": 569.93,
+            "2016": 604.1,
+            "2017": 593.34,
+            "2018": 575.55,
+            "2019": 590.33,
+            "2020": 587.77,
+            "2021": 567.66,
+            "2022": 580.58,
+            "2023": 579.35,
+            "2024": 589.04,
+            "2025": 615.22
+          }
+        },
+        "ea20_weights_per_1000": {
+          "CP00": {
+            "2015": 1000.0,
+            "2016": 1000.0,
+            "2017": 1000.0,
+            "2018": 1000.0,
+            "2019": 1000.0,
+            "2020": 1000.0,
+            "2021": 1000.0,
+            "2022": 1000.0,
+            "2023": 1000.0,
+            "2024": 1000.0,
+            "2025": 1000.0
+          },
+          "CP01": {
+            "2015": 156.02,
+            "2016": 154.4,
+            "2017": 155.53,
+            "2018": 155.69,
+            "2019": 150.78,
+            "2020": 151.21,
+            "2021": 172.94,
+            "2022": 166.53,
+            "2023": 161.37,
+            "2024": 157.41,
+            "2025": 155.47
+          },
+          "CP04": {
+            "2015": 163.96,
+            "2016": 159.69,
+            "2017": 157.47,
+            "2018": 156.99,
+            "2019": 165.04,
+            "2020": 160.67,
+            "2021": 177.2,
+            "2022": 178.25,
+            "2023": 151.61,
+            "2024": 147.3,
+            "2025": 147.44
+          },
+          "CP06": {
+            "2015": 46.05,
+            "2016": 47.82,
+            "2017": 48.3,
+            "2018": 47.88,
+            "2019": 47.22,
+            "2020": 47.75,
+            "2021": 50.05,
+            "2022": 50.83,
+            "2023": 49.3,
+            "2024": 50.48,
+            "2025": 52.62
+          },
+          "CP07": {
+            "2015": 149.79,
+            "2016": 147.56,
+            "2017": 149.96,
+            "2018": 153.32,
+            "2019": 153.29,
+            "2020": 155.69,
+            "2021": 137.16,
+            "2022": 145.39,
+            "2023": 150.42,
+            "2024": 152.82,
+            "2025": 153.87
+          },
+          "CP11": {
+            "2015": 93.25,
+            "2016": 95.46,
+            "2017": 96.15,
+            "2018": 98.11,
+            "2019": 99.79,
+            "2020": 101.13,
+            "2021": 75.24,
+            "2022": 80.63,
+            "2023": 104.77,
+            "2024": 112.32,
+            "2025": 113.08
+          },
+          "TOT_X_NRG_FOOD": {
+            "2015": 696.56,
+            "2016": 706.69,
+            "2017": 709.0,
+            "2018": 707.46,
+            "2019": 707.88,
+            "2020": 710.08,
+            "2021": 686.72,
+            "2022": 681.14,
+            "2023": 697.94,
+            "2024": 706.17,
+            "2025": 712.76
+          }
+        }
+      },
+      "T3_excluded_housing_and_essentials_gap": {
+        "baseline": "2015 = 100",
+        "latest_hicp_month": "2025-12",
+        "latest_hpi_quarter": "2026-Q2",
+        "bg_cumulative_2015_to_latest": {
+          "CP00_headline_HICP": 143.83,
+          "CP00_pct_change": 43.83,
+          "CP01_food_and_drinks": 182.56,
+          "CP01_pct_change": 82.56,
+          "CP04_housing_utilities_no_OOH": 163.63,
+          "CP11_restaurants_hotels": 184.18,
+          "CP11_pct_change": 84.18,
+          "HPI_house_prices_EXCLUDED": 284.8,
+          "HPI_pct_change": 184.8,
+          "counterfactual_HICP_with_15pct_OOH": 164.98,
+          "understatement_vs_counterfactual_pp": 21.15,
+          "gap_food_minus_headline_pp": 38.73,
+          "gap_housing_minus_headline_pp": 140.97
+        },
+        "bg_hpi_yoy_recent": {
+          "2021-Q1": 7.51,
+          "2021-Q2": 9.07,
+          "2021-Q3": 8.71,
+          "2021-Q4": 9.38,
+          "2022-Q1": 11.53,
+          "2022-Q2": 14.6,
+          "2022-Q3": 15.59,
+          "2022-Q4": 13.37,
+          "2023-Q1": 9.48,
+          "2023-Q2": 10.69,
+          "2023-Q3": 9.2,
+          "2023-Q4": 10.07,
+          "2024-Q1": 16.01,
+          "2024-Q2": 15.11,
+          "2024-Q3": 16.5,
+          "2024-Q4": 18.27,
+          "2025-Q1": 15.08,
+          "2025-Q2": 15.51,
+          "2025-Q3": 15.37,
+          "2025-Q4": 12.59,
+          "2026-Q1": 14.77,
+          "2026-Q2": 15.47
+        },
+        "ea20_hpi_latest": 158.81
+      },
+      "T4_bg_q4_fiscal_cliff": {
+        "quarterly_deficit_pct_gdp_NSA": {
+          "2019-Q1": 4.5,
+          "2019-Q2": 4.0,
+          "2019-Q3": 5.0,
+          "2019-Q4": -4.0,
+          "2020-Q1": 1.7,
+          "2020-Q2": -2.4,
+          "2020-Q3": 2.3,
+          "2020-Q4": -15.1,
+          "2021-Q1": 0.0,
+          "2021-Q2": 0.5,
+          "2021-Q3": 3.4,
+          "2021-Q4": -17.4,
+          "2022-Q1": -1.8,
+          "2022-Q2": -1.5,
+          "2022-Q3": -1.6,
+          "2022-Q4": -6.1,
+          "2023-Q1": -1.6,
+          "2023-Q2": -2.3,
+          "2023-Q3": -1.6,
+          "2023-Q4": -2.4,
+          "2024-Q1": -4.0,
+          "2024-Q2": -1.4,
+          "2024-Q3": -3.5,
+          "2024-Q4": -3.2,
+          "2025-Q1": -3.8,
+          "2025-Q2": -1.1,
+          "2025-Q3": -3.4,
+          "2025-Q4": -7.1,
+          "2026-Q1": -8.4,
+          "2026-Q2": -3.1
+        },
+        "mean_Q1_to_Q3_pct_gdp": -0.87,
+        "mean_Q4_pct_gdp": -7.9,
+        "welch_t_stat": -2.988,
+        "welch_p_value": 0.020006402941575272
+      },
+      "T5_digit_forensics": {
+        "bg_hicp_2000_latest_n": 312,
+        "bg_hicp_tenths_distribution": {
+          "0": 45,
+          "1": 29,
+          "2": 24,
+          "3": 37,
+          "4": 34,
+          "5": 30,
+          "6": 36,
+          "7": 21,
+          "8": 29,
+          "9": 27
+        },
+        "bg_hicp_chi2": 14.09,
+        "bg_hicp_p_value": 0.11917,
+        "eu27_edp_deficit_n": 567,
+        "eu27_edp_tenths_distribution": {
+          "0": 53,
+          "1": 58,
+          "2": 71,
+          "3": 49,
+          "4": 64,
+          "5": 68,
+          "6": 51,
+          "7": 50,
+          "8": 55,
+          "9": 48
+        },
+        "eu27_edp_chi2": 10.866,
+        "eu27_edp_p_value": 0.28501
+      },
+      "T6_cross_agency_eurostat_vs_worldbank": {
+        "eurostat_annual_hicp_pct": {
+          "2016": -1.32,
+          "2017": 1.19,
+          "2018": 2.63,
+          "2019": 2.46,
+          "2020": 1.22,
+          "2021": 2.84,
+          "2022": 13.02,
+          "2023": 8.6,
+          "2024": 2.6,
+          "2025": 3.54
+        },
+        "worldbank_series": {
+          "cpi_inflation_pct": {
+            "2015": -0.1,
+            "2016": -0.8,
+            "2017": 2.06,
+            "2018": 2.81,
+            "2019": 3.1,
+            "2020": 1.67,
+            "2021": 3.3,
+            "2022": 15.33,
+            "2023": 9.44,
+            "2024": 2.45,
+            "2025": 4.58
+          },
+          "gdp_deflator_pct": {
+            "2015": 2.95,
+            "2016": 3.32,
+            "2017": 4.81,
+            "2018": 4.1,
+            "2019": 5.66,
+            "2020": 3.91,
+            "2021": 8.56,
+            "2022": 17.08,
+            "2023": 7.99,
+            "2024": 7.17,
+            "2025": 7.46
+          },
+          "broad_money_growth_pct": {
+            "2015": 8.77,
+            "2016": 7.61,
+            "2017": 7.71,
+            "2018": 8.78,
+            "2019": 9.88,
+            "2020": 10.88,
+            "2021": 10.7,
+            "2022": 13.2,
+            "2023": 8.7,
+            "2024": 8.74
+          },
+          "gdp_real_growth_pct": {
+            "2015": 3.4,
+            "2016": 3.03,
+            "2017": 2.75,
+            "2018": 2.6,
+            "2019": 3.25,
+            "2020": -2.47,
+            "2021": 6.08,
+            "2022": 3.28,
+            "2023": 2.0,
+            "2024": 3.3,
+            "2025": 3.02
+          }
+        },
+        "cumulative_2015_to_2024_base100": {
+          "eurostat_HICP": 137.64,
+          "worldbank_national_CPI": 145.74,
+          "worldbank_GDP_deflator": 182.06,
+          "worldbank_broad_money_M3": 227.53,
+          "broad_money_years_available": [
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024
+          ],
+          "gap_GDP_deflator_minus_HICP_pp": 44.42,
+          "gap_national_CPI_minus_HICP_pp": 8.1
+        }
+      }
+    }
+  }
+}

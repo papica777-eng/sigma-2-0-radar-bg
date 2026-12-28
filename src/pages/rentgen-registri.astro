@@ -1,0 +1,379 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import wave2Raw from '../../docs/data/nasvetlo_wave2_registries.json';
+import xrayRaw from '../../docs/data/nasvetlo_oblast_xray_28.json';
+import eurostatRaw from '../../docs/data/nasvetlo_eurostat_audit.json';
+
+const w2 = wave2Raw as any;
+const xr = xrayRaw as any;
+const eu = eurostatRaw as any;
+
+const sum = w2.summary || {};
+const feedsObj = w2.feeds || {};
+const feedKeys = Object.keys(feedsObj);
+const FEED_LABELS: Record<string, string> = {
+  nkr_concessions: 'НКР · Концесии',
+  suni_investments: 'СУНИ · Инвестиции',
+  kevr_licenses: 'КЕВР · Лицензии',
+  mosv_psov_water: 'МОСВ · ПСОВ',
+  api_roads_rpm: 'АПИ · Пътна мрежа',
+  mvr_ptp_2026: 'МВР · Тежки ПТП 2026',
+  mzh_hunting: 'МЗХ · Ловни (ЗЛОД)',
+  prb_crimes_status: 'ПРБ · Престъпления',
+  mz_state_hospitals: 'МЗ · Държ. болници',
+  mz_narcotic_pharma: 'МЗ · Фарма едро',
+  mz_mineral_waters: 'МЗ · Мин. води',
+  kzk_sebra_2025: 'КЗК · СЕБРА 2025',
+  mf_cop_contracts_2025: 'МФ · ЦОП 2025',
+  av_liquidators: 'АВ · Ликвидатори',
+};
+const multiRadar: any[] = Array.isArray(w2.multiRadarLeaderboard) ? w2.multiRadarLeaderboard : [];
+const oblasts: any[] = Array.isArray(xr.oblasts) ? xr.oblasts : [];
+const nat = xr.nationalTotals || {};
+const euM = eu.headlineMetrics || {};
+const asOf = String(w2.asOfDate || '2026-12-28');
+
+const fmtEur = (v: number) => {
+  const n = Number(v || 0);
+  if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + ' млрд. €';
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace('.', ',') + ' млн. €';
+  return Math.round(n).toLocaleString('bg-BG') + ' €';
+};
+const fmtInt = (v: number) => Number(v || 0).toLocaleString('bg-BG');
+
+const defaultOblast = oblasts.find((o) => o.oblast === 'Бургас') || oblasts[0] || {};
+---
+
+<BaseLayout
+  title="NAsvetlo — Рентген на 28-те области, 14 нови държавни регистъра и Евростат одит"
+  description={`Интерактивен граждански рентген на всички 28 области в България: 14 нови отворени държавни регистъра от data.egov.bg (НКР концесии, СУНИ, КЕВР, МОСВ ПСОВ, АПИ × МВР ПТП 2026, МЗ болници и фарма, ЗЛОД, ПРБ/ЕИСПП, СЕБРА) + 6-векторен одит Евростат срещу Световна банка (2005–2026).`}
+  asOf={asOf}
+  subpage={true}
+  canonicalPath="/rentgen-registri.html"
+  subpageSyncHref="data/nasvetlo_wave2_registries.json"
+>
+  <section class="w2-hero" id="top">
+    <div class="inv-kicker-row">
+      <span class="inv-kicker">
+        <span>НАСВЕТЛО ВЪЛНА 2 · 28-ОБЛАСТЕН РЕНТГЕН × 14 НОВИ ДЪРЖАВНИ РЕГИСТЪРА × ЕВРОСТАТ</span>
+      </span>
+      <span class="mono" style="font-size:0.74rem;color:var(--ink-muted);">
+        Актуализирано: {asOf} · SHA-256 Провенанс · 0 лични данни (GDPR)
+      </span>
+    </div>
+    <h1 class="w2-hero-title">Рентген на 28-те области &amp; 14 нови държавни регистъра</h1>
+    <p class="w2-hero-sub">
+      Детерминистично кръстосване по 9-цифрен ЕИК, точно правно наименование и област между <strong>{fmtInt(sum.verifiedLiveFeeds || 14)} живи отворени регистъра</strong> от <code>data.egov.bg</code> (Концесии НКР, СУНИ, КЕВР лицензии, МОСВ ПСОВ, АПИ РПМ × МВР ПТП 2026, МЗ болници и фарма, ЗЛОД ловни стопанства, ПРБ/ЕИСПП, МФ ЦОП, АВ ликвидатори) срещу 206 907 договора по ЗОП, 571 лица по КПК и 410 доклада АДФИ → Прокуратура.
+    </p>
+    <div class="inv-nav-actions">
+      <a href="#oblastXray" class="btn topbar-btn-inv">1. Рентген на МОЯТА област (28)</a>
+      <a href="#wave2Registries" class="btn topbar-btn">2. 14 Нови Регистъра</a>
+      <a href="#eurostatAudit" class="btn topbar-btn">3. Евростат vs Световна банка</a>
+      <a href="#multiRadar" class="btn topbar-btn">4. Мулти-радарни фирми ({fmtInt(sum.multiRadarCompaniesCount)})</a>
+    </div>
+  </section>
+
+  <section class="w2-kpi-grid" aria-label="Ключови национални показатели Вълна 2">
+    <div class="w2-kpi is-navy">
+      <div class="w2-kpi-val">{fmtInt(sum.verifiedLiveFeeds || 14)} / {fmtInt(sum.totalWave2FeedsAttempted || 14)}</div>
+      <div class="w2-kpi-lbl">Живи официални масива (Вълна 2)</div>
+      <div class="w2-kpi-sub">{fmtInt(sum.totalWave2Rows || 0)} записа · SHA-256 проверени</div>
+    </div>
+    <div class="w2-kpi is-crimson">
+      <div class="w2-kpi-val">{fmtEur(feedsObj.mz_narcotic_pharma?.matchedZopEur || 0)}</div>
+      <div class="w2-kpi-lbl">МЗ Фарма търговци на едро × ЗОП</div>
+      <div class="w2-kpi-sub">{fmtInt(feedsObj.mz_narcotic_pharma?.matchedZopCompanies || 0)} лицензирани доставчици по ЦАИС</div>
+    </div>
+    <div class="w2-kpi is-amber">
+      <div class="w2-kpi-val">{fmtEur(feedsObj.kevr_licenses?.matchedZopEur || 0)}</div>
+      <div class="w2-kpi-lbl">КЕВР лицензианти (Енергия/ВиК) × ЗОП</div>
+      <div class="w2-kpi-sub">{fmtInt(feedsObj.kevr_licenses?.matchedZopCompanies || 0)} фирми · {fmtInt(feedsObj.kevr_licenses?.matchedKpkCompanies || 0)} с КПК свързаност</div>
+    </div>
+    <div class="w2-kpi is-emerald">
+      <div class="w2-kpi-val">{fmtEur(nat.vikWaterZopEur || 0)}</div>
+      <div class="w2-kpi-lbl">ВиК &amp; Водни цикли по ЗОП (28 области)</div>
+      <div class="w2-kpi-sub">Болници ЗОП: {fmtEur(nat.hospitalsZopEur || 0)} · АПИ: {fmtEur(sum.apiRoadsTotalZopEur || 0)}</div>
+    </div>
+  </section>
+
+  <!-- SECTION A: 1-CLICK 28-OBLAST X-RAY -->
+  <section class="w2-panel" id="oblastXray">
+    <div class="w2-panel-head">
+      <h2>1. Рентген на МОЯТА област (Всички 28 области на един екран)</h2>
+      <span class="mono" style="font-size:0.78rem;color:var(--ink-muted);">Избери област за мигновено кръстосване на 8 сектора</span>
+    </div>
+
+    <div class="w2-controls">
+      <label for="w2OblastSelect" style="font-weight:600;font-size:0.88rem;">Област:</label>
+      <select id="w2OblastSelect" class="w2-select" aria-label="Избери област">
+        {oblasts.map((o) => (
+          <option value={o.oblast} selected={o.oblast === defaultOblast.oblast}>обл. {o.oblast}</option>
+        ))}
+      </select>
+      <a href="obshtini.html" class="btn topbar-btn">Виж картата на 265 общини &rarr;</a>
+    </div>
+
+    <div id="w2XrayCards" class="w2-xray-grid">
+      <div class="w2-xray-card">
+        <h3>1. Общински ЗОП &amp; 1 оферта</h3>
+        <div class="w2-metric-row"><span>Общини в областта</span><strong>{fmtInt(defaultOblast.municipalitiesCount)}</strong></div>
+        <div class="w2-metric-row"><span>Общински ЗОП</span><strong>{fmtEur(defaultOblast.zopMunicipalEur)}</strong></div>
+        <div class="w2-metric-row"><span>Дял с 1 оферта</span><strong>{defaultOblast.zopMunicipalSingleOfferPct}%</strong></div>
+      </div>
+      <div class="w2-xray-card">
+        <h3>2. ВиК, Водни цикли &amp; МОСВ ПСОВ</h3>
+        <div class="w2-metric-row"><span>ВиК / ПСОВ по ЗОП</span><strong>{fmtEur(defaultOblast.vikWater?.zopEur)}</strong></div>
+        <div class="w2-metric-row"><span>Дял 1 оферта (ВиК)</span><strong>{defaultOblast.vikWater?.singleOfferPct}%</strong></div>
+        <div class="w2-metric-row"><span>ПСОВ обекти (МОСВ)</span><strong>{fmtInt(defaultOblast.vikWater?.mosvPsovCount)}</strong></div>
+      </div>
+      <div class="w2-xray-card">
+        <h3>3. Болници &amp; Фарма ЗОП</h3>
+        <div class="w2-metric-row"><span>Държавни болници (&gt;50%)</span><strong>{fmtInt(defaultOblast.hospitalsPharma?.stateHospitalsCount)}</strong></div>
+        <div class="w2-metric-row"><span>Болнични поръчки ЗОП</span><strong>{fmtEur(defaultOblast.hospitalsPharma?.zopEur)}</strong></div>
+        <div class="w2-metric-row"><span>Дял 1 оферта (Болници)</span><strong>{defaultOblast.hospitalsPharma?.singleOfferPct}%</strong></div>
+      </div>
+      <div class="w2-xray-card">
+        <h3>4. Пътища &amp; МВР Тежки ПТП (H1 2026)</h3>
+        <div class="w2-metric-row"><span>Тежки ПТП (H1 2026)</span><strong>{fmtInt(defaultOblast.roadsSafety?.crashes2026H1)}</strong></div>
+        <div class="w2-metric-row"><span>Загинали (H1 2026)</span><strong>{fmtInt(defaultOblast.roadsSafety?.killed2026H1)}</strong></div>
+        <div class="w2-metric-row"><span>Ранени (H1 2026)</span><strong>{fmtInt(defaultOblast.roadsSafety?.injured2026H1)}</strong></div>
+      </div>
+      <div class="w2-xray-card">
+        <h3>5. Концесии (НКР), СУНИ &amp; КЕВР</h3>
+        <div class="w2-metric-row"><span>Концесии (НКР)</span><strong>{fmtInt(defaultOblast.registriesCount?.nkrConcessions)}</strong></div>
+        <div class="w2-metric-row"><span>СУНИ проекти</span><strong>{fmtInt(defaultOblast.registriesCount?.suniProjects)}</strong></div>
+        <div class="w2-metric-row"><span>КЕВР лицензии</span><strong>{fmtInt(defaultOblast.registriesCount?.kevrLicenses)}</strong></div>
+      </div>
+      <div class="w2-xray-card">
+        <h3>6. Фуния на контрола (АДФИ / ПРБ / ТЕЛК)</h3>
+        <div class="w2-metric-row"><span>АДФИ → Прокуратура</span><strong>{fmtInt(defaultOblast.impunityFunnel?.adfiProsecutorReports)}</strong></div>
+        <div class="w2-metric-row"><span>ТЕЛК дял пенсии</span><strong>{defaultOblast.telk?.invSharePct ?? '—'}%</strong></div>
+        <div class="w2-metric-row"><span>ТЕЛК Z-score</span><strong>{defaultOblast.telk?.anomalyZ ?? '—'}</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION B: 14 NEW OFFICIAL REGISTRIES -->
+  <section class="w2-panel" id="wave2Registries">
+    <div class="w2-panel-head">
+      <h2>2. Извлечени и навързани държавни регистри (14 нови източника)</h2>
+      <span class="mono" style="font-size:0.78rem;color:var(--ink-muted);">Източник: data.egov.bg (CC0 / CC-BY 4.0) × ЦАИС ЕОП</span>
+    </div>
+
+    <div class="w2-tabs" id="w2FeedTabs" role="tablist">
+      {feedKeys.map((fk) => (
+        <button type="button" class={`w2-tab-btn${fk === 'kevr_licenses' ? ' is-active' : ''}`} data-feed-key={fk}>
+          {FEED_LABELS[fk] || feedsObj[fk].agency} ({fmtInt(feedsObj[fk].totalRows || 0)})
+        </button>
+      ))}
+    </div>
+
+    <div class="w2-controls">
+      <input type="search" id="w2FeedSearch" class="w2-search" placeholder="Търси по ЕИК или име на фирма в избрания регистър..." />
+    </div>
+
+    <div id="w2FeedMeta" style="margin-bottom:12px;font-size:0.84rem;color:var(--ink-muted);"></div>
+    <div class="w2-table-wrap">
+      <table class="w2-table">
+        <thead>
+          <tr>
+            <th>ЕИК</th>
+            <th>Изпълнител</th>
+            <th>ЗОП Общо (€)</th>
+            <th>Договори</th>
+            <th>1 оферта</th>
+            <th>КПК / АДФИ</th>
+            <th>Детайл от регистъра</th>
+          </tr>
+        </thead>
+        <tbody id="w2FeedTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION C: EUROSTAT VS WORLD BANK 6-VECTOR AUDIT -->
+  <section class="w2-panel" id="eurostatAudit">
+    <div class="w2-panel-head">
+      <h2>3. Кръстосан одит: Евростат срещу Световната банка (2005–2026)</h2>
+      <a href={eu.zenodoUrl || 'https://zenodo.org/records/25714000'} target="_blank" rel="noopener noreferrer" class="btn topbar-btn">
+        CERN Zenodo DOI: {eu.zenodoDoi || '10.5281/zenodo.25714000'} &nearr;
+      </a>
+    </div>
+
+    <div class="w2-eurostat-grid">
+      <div class="w2-eurostat-card">
+        <div class="w2-eu-num">{euM.april2025HealthDropPct ?? -7.5}%</div>
+        <div class="w2-eu-title">Април 2025 — „Здравната дупка“ (CP06)</div>
+        <p>В месеца на оценката за Еврозоната храните са +{euM.april2025FoodPct ?? 6.0}%, ресторантите +{euM.april2025RestaurantsPct ?? 10.5}%, но здравеопазването пада с {euM.april2025HealthDeltaPp ?? -10.8} пр. п., сваляйки HICP с {euM.april2025BelowThresholdPp ?? -0.06} под прага. След одобрението инфлацията скача до {euM.postApprovalPeakPct ?? 4.1}%.</p>
+      </div>
+      <div class="w2-eurostat-card">
+        <div class="w2-eu-num">{euM.basket2025CutPermille ?? -36.12}‰</div>
+        <div class="w2-eu-title">Рязане на кошницата за 2025 г. (prc_hicp_inw)</div>
+        <p>Теглата на храните (CP01) и жилищата/комуналните (CP04) са орязани с {euM.basket2025CutPermille ?? -36.12}‰ за 1 година (CP04 пада с {euM.cp04HousingWeightDropPct ?? -19.1}% при {euM.ea20HousingWeightDropPct ?? 0}% промяна в Еврозоната EA20).</p>
+      </div>
+      <div class="w2-eurostat-card">
+        <div class="w2-eu-num">+{euM.cum2015HousingHpiPct ?? 184.8}%</div>
+        <div class="w2-eu-title">Изключените жилища vs HICP (+{euM.cum2015HicpPct ?? 43.83}%)</div>
+        <p>При база 2015 = 100: HICP е +{euM.cum2015HicpPct ?? 43.83}%, храните +{euM.cum2015FoodPct ?? 82.56}%, БВП дефлаторът +{euM.cum2015GdpDeflatorPct ?? 95.64}%, широките пари M3 +{euM.cum2015BroadMoneyM3Pct ?? 127.53}%, а жилищата HPI са {euM.hpiOverHicpMultiple ?? 4.2}&times; над HICP.</p>
+      </div>
+      <div class="w2-eurostat-card">
+        <div class="w2-eu-num">p = {euM.eu27BunchingBinomialP ?? 0.0012}</div>
+        <div class="w2-eu-title">Маастрихтска стена -3.0% (567 бюджета ЕС27)</div>
+        <p>65 бюджета точно в норма [-3.0%..-2.5%] срещу 34 над прага (1.91&times;). България завършва 2024 г. на точно {euM.bgDeficit2024Pct ?? -3.0}%, а след одобрението удря {euM.bgDeficit2025Pct ?? -4.0}% (2025) и {euM.bgDeficit2026Q1Pct ?? -8.4}% (2026-Q1).</p>
+      </div>
+    </div>
+    <p style="font-size:0.8rem;color:var(--ink-muted);margin:0;">
+      <strong>Контролен тест (T5):</strong> &chi;&sup2; на десетите след запетаята преминава (p = {euM.t5Chi2BgHicpP ?? 0.119} BG HICP; p = {euM.t5Chi2Eu27EdpP ?? 0.285} EU27 EDP) — индикатор за структурен методологичен и прагов инженеринг.
+    </p>
+  </section>
+
+  <!-- SECTION D: MULTI-RADAR LEADERBOARD + DOWNLOADS -->
+  <section class="w2-panel" id="multiRadar">
+    <div class="w2-panel-head">
+      <h2>4. Мулти-радарни фирми (Засечени в &ge; 2 независими регистъра)</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="data/nasvetlo_wave2_registries.json" download class="btn topbar-btn">Wave-2 JSON &darr;</a>
+        <a href="data/nasvetlo_oblast_xray_28.json" download class="btn topbar-btn">28 Области JSON &darr;</a>
+        <a href="data/nasvetlo_eurostat_audit.json" download class="btn topbar-btn">Евростат JSON &darr;</a>
+      </div>
+    </div>
+
+    <div class="w2-table-wrap">
+      <table class="w2-table">
+        <thead>
+          <tr>
+            <th>ЕИК</th>
+            <th>Компания</th>
+            <th>Брой радари</th>
+            <th>ЗОП Общо (€)</th>
+            <th>1 оферта</th>
+            <th>Засечени регистри</th>
+          </tr>
+        </thead>
+        <tbody>
+          {multiRadar.slice(0, 30).map((r) => (
+            <tr>
+              <td class="mono">
+                {r.hasFirmaDossier ? <a href={`firma/${r.eik}.html`}>{r.eik}</a> : r.eik}
+              </td>
+              <td><strong>{r.name}</strong></td>
+              <td><span class="w2-badge is-crit">{r.radarCount} радара</span></td>
+              <td class="mono">{fmtEur(r.zopEur)}</td>
+              <td class="mono">{r.singleOfferPct}%</td>
+              <td>
+                {(r.radars || []).map((tag: string) => <span class="w2-badge">{tag}</span>)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:14px 0 0;font-size:0.78rem;color:var(--ink-muted);">
+      <strong>Методологична и правна бележка:</strong> Всички данни са извлечени автоматично от официални отворени държавни регистри (<code>data.egov.bg</code>, ЦАИС ЕОП, Евростат, Световна банка) при стриктно спазване на GDPR (нулеви лични данни/ЕГН). Показаните съвпадения представляват обективни статистически индикатори за граждански контрол и не представляват съдебно установена вина.
+    </p>
+  </section>
+
+  <script is:inline define:vars={{ oblastsData: oblasts, feedsData: feedsObj }}>
+    (function () {
+      const fmtEur = (v) => {
+        const n = Number(v || 0);
+        if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + ' млрд. €';
+        if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace('.', ',') + ' млн. €';
+        return Math.round(n).toLocaleString('bg-BG') + ' €';
+      };
+      const fmtInt = (v) => Number(v || 0).toLocaleString('bg-BG');
+
+      // 1. 28-Oblast X-Ray interactive switcher
+      const sel = document.getElementById('w2OblastSelect');
+      const cardsWrap = document.getElementById('w2XrayCards');
+      function renderOblast(name) {
+        const o = oblastsData.find((x) => x.oblast === name) || oblastsData[0];
+        if (!o || !cardsWrap) return;
+        const vikSup = (o.vikWater?.topSuppliers || []).slice(0, 2).map((s) => `${s.name} (${fmtEur(s.eur)})`).join('; ') || '—';
+        const hospSup = (o.hospitalsPharma?.topSuppliers || []).slice(0, 2).map((s) => `${s.name} (${fmtEur(s.eur)})`).join('; ') || '—';
+        cardsWrap.innerHTML = `
+          <div class="w2-xray-card">
+            <h3>1. Общински ЗОП &amp; 1 оферта</h3>
+            <div class="w2-metric-row"><span>Общини в областта</span><strong>${fmtInt(o.municipalitiesCount)}</strong></div>
+            <div class="w2-metric-row"><span>Общински ЗОП</span><strong>${fmtEur(o.zopMunicipalEur)}</strong></div>
+            <div class="w2-metric-row"><span>Дял с 1 оферта</span><strong>${o.zopMunicipalSingleOfferPct}%</strong></div>
+          </div>
+          <div class="w2-xray-card">
+            <h3>2. ВиК, Водни цикли &amp; МОСВ ПСОВ</h3>
+            <div class="w2-metric-row"><span>ВиК / ПСОВ по ЗОП</span><strong>${fmtEur(o.vikWater?.zopEur)}</strong></div>
+            <div class="w2-metric-row"><span>Дял 1 оферта (ВиК)</span><strong>${o.vikWater?.singleOfferPct}%</strong></div>
+            <div class="w2-metric-row"><span>ПСОВ обекти (МОСВ)</span><strong>${fmtInt(o.vikWater?.mosvPsovCount)}</strong></div>
+            <div class="w2-metric-row"><span>Топ доставчици</span><strong style="font-size:0.72rem;text-align:right;">${vikSup}</strong></div>
+          </div>
+          <div class="w2-xray-card">
+            <h3>3. Болници &amp; Фарма ЗОП</h3>
+            <div class="w2-metric-row"><span>Държавни болници (&gt;50%)</span><strong>${fmtInt(o.hospitalsPharma?.stateHospitalsCount)}</strong></div>
+            <div class="w2-metric-row"><span>Болнични поръчки ЗОП</span><strong>${fmtEur(o.hospitalsPharma?.zopEur)}</strong></div>
+            <div class="w2-metric-row"><span>Дял 1 оферта (Болници)</span><strong>${o.hospitalsPharma?.singleOfferPct}%</strong></div>
+            <div class="w2-metric-row"><span>Топ доставчици</span><strong style="font-size:0.72rem;text-align:right;">${hospSup}</strong></div>
+          </div>
+          <div class="w2-xray-card">
+            <h3>4. Пътища &amp; МВР Тежки ПТП (H1 2026)</h3>
+            <div class="w2-metric-row"><span>Тежки ПТП (H1 2026)</span><strong>${fmtInt(o.roadsSafety?.crashes2026H1)}</strong></div>
+            <div class="w2-metric-row"><span>Загинали (H1 2026)</span><strong>${fmtInt(o.roadsSafety?.killed2026H1)}</strong></div>
+            <div class="w2-metric-row"><span>Ранени (H1 2026)</span><strong>${fmtInt(o.roadsSafety?.injured2026H1)}</strong></div>
+          </div>
+          <div class="w2-xray-card">
+            <h3>5. Концесии (НКР), СУНИ &amp; КЕВР</h3>
+            <div class="w2-metric-row"><span>Концесии (НКР)</span><strong>${fmtInt(o.registriesCount?.nkrConcessions)}</strong></div>
+            <div class="w2-metric-row"><span>СУНИ проекти</span><strong>${fmtInt(o.registriesCount?.suniProjects)}</strong></div>
+            <div class="w2-metric-row"><span>КЕВР лицензии</span><strong>${fmtInt(o.registriesCount?.kevrLicenses)}</strong></div>
+          </div>
+          <div class="w2-xray-card">
+            <h3>6. Фуния на контрола (АДФИ / ПРБ / ТЕЛК)</h3>
+            <div class="w2-metric-row"><span>АДФИ → Прокуратура</span><strong>${fmtInt(o.impunityFunnel?.adfiProsecutorReports)}</strong></div>
+            <div class="w2-metric-row"><span>ТЕЛК дял пенсии</span><strong>${o.telk?.invSharePct ?? '—'}%</strong></div>
+            <div class="w2-metric-row"><span>ТЕЛК Z-score</span><strong>${o.telk?.anomalyZ ?? '—'}</strong></div>
+          </div>
+        `;
+      }
+      if (sel) sel.addEventListener('change', () => renderOblast(sel.value));
+
+      // 2. 14-Registry Tab Explorer
+      let activeKey = 'kevr_licenses';
+      const tabs = document.querySelectorAll('#w2FeedTabs .w2-tab-btn');
+      const searchEl = document.getElementById('w2FeedSearch');
+      const metaEl = document.getElementById('w2FeedMeta');
+      const tbodyEl = document.getElementById('w2FeedTbody');
+
+      function renderFeed() {
+        const f = feedsData[activeKey];
+        if (!f || !tbodyEl || !metaEl) return;
+        const q = (searchEl?.value || '').trim().toLowerCase();
+        metaEl.innerHTML = `<strong>${f.title}</strong> · Редове: <code>${fmtInt(f.totalRows)}</code> · Засечени ЗОП фирми: <code>${fmtInt(f.matchedZopCompanies)}</code> (${fmtEur(f.matchedZopEur)}) · <a href="${f.downloadUrl}" target="_blank" rel="noopener noreferrer">Официален CSV (data.egov.bg) &nearr;</a>`;
+        const rows = (f.topMatched || []).filter((r) => !q || String(r.eik).includes(q) || String(r.name || '').toLowerCase().includes(q));
+        if (!rows.length) {
+          tbodyEl.innerHTML = `<tr><td colspan="7" style="color:#64748b;">Този регистър е агрегиран по области/обекти (вж. Секция 1 „Рентген на 28-те области“) или няма съвпадение за „${q}“.</td></tr>`;
+          return;
+        }
+        tbodyEl.innerHTML = rows.map((r) => `
+          <tr>
+            <td class="mono">${r.hasFirmaDossier ? `<a href="firma/${r.eik}.html">${r.eik}</a>` : r.eik}</td>
+            <td><strong>${r.name || '—'}</strong></td>
+            <td class="mono">${fmtEur(r.zopEur)}</td>
+            <td class="mono">${fmtInt(r.zopContracts)}</td>
+            <td class="mono">${r.singleOfferPct}%</td>
+            <td>${(r.kpkOfficials || []).length ? `<span class="w2-badge is-crit">КПК: ${r.kpkOfficials.length}</span>` : ''}${r.adfiReports ? `<span class="w2-badge is-warn">АДФИ: ${r.adfiReports}</span>` : ''}</td>
+            <td style="font-size:0.76rem;color:#475569;">${String(r.sampleDetail || '').slice(0, 120)}</td>
+          </tr>
+        `).join('');
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabs.forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          activeKey = btn.getAttribute('data-feed-key') || 'kevr_licenses';
+          renderFeed();
+        });
+      });
+      if (searchEl) searchEl.addEventListener('input', renderFeed);
+      renderFeed();
+    })();
+  </script>
+</BaseLayout>

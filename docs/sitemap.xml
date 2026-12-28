@@ -58,6 +58,12 @@
     <priority>0.95</priority>
   </url>
   <url>
+    <loc>https://nasvetlo.website/rentgen-registri.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
     <loc>https://nasvetlo.website/telk-skener.html</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>
