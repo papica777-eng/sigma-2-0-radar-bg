@@ -235,7 +235,7 @@ const jsonLd = JSON.stringify({
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,wght@0,600;0,700;1,600&display=optional" rel="stylesheet" />
-  <link rel="stylesheet" href={`${assetPrefix}sigma3/styles.css?v=20261228w2`} />
+  <link rel="stylesheet" href={`${assetPrefix}sigma3/styles.css?v=20261228ux`} />
 </head>
 <body>
 
@@ -246,48 +246,30 @@ const jsonLd = JSON.stringify({
     </div>
 
     <div class="topbar-center">
-      {subpage ? (
-        <nav class="topbar-section-nav" aria-label="Раздели на NAsvetlo">
-          <a href={assetPrefix || './'} class="topbar-home-pill" title="Към главната платформа NAsvetlo">&larr; Начало</a>
-          <a href={`${assetPrefix}obshtini.html`} class={`topbar-section-pill is-svetlina${canonicalPath === '/obshtini.html' || canonicalPath.startsWith('/obshtina/') ? ' is-current' : ''}`} title="Касичката на Моята Община — Всички 265 общини в България">
-            <span>265 Общини</span>
-          </a>
-          <a href={`${assetPrefix}firmi.html`} class={`topbar-section-pill is-mrezhata${canonicalPath === '/firmi.html' || canonicalPath.startsWith('/firma/') ? ' is-current' : ''}`} title="Топ 500 фирми по ЗОП — ЕИК досиета, ЗМИП собственици, ДЗЗД и КПК свързаност">
-            <span>500 Фирми</span>
-          </a>
-          <a href={`${assetPrefix}adfi-prokuratura.html`} class={`topbar-section-pill is-razsledvaniya${canonicalPath === '/adfi-prokuratura.html' ? ' is-current' : ''}`} title="АДФИ → Прокуратура: Радар на мълчанието и Анонимна кутия за сигнали">
-            <span>АДФИ Радар</span>
-          </a>
-          <a href={`${assetPrefix}rentgen-registri.html`} class={`topbar-section-pill is-svetlina${canonicalPath === '/rentgen-registri.html' ? ' is-current' : ''}`} title="Рентген на 28-те области + 14 нови държавни регистъра + Евростат одит">
-            <span>Рентген 28</span>
-          </a>
-          <a href={`${assetPrefix}dariteli-vlast.html`} class={`topbar-section-pill is-razsledvaniya${canonicalPath === '/dariteli-vlast.html' ? ' is-current' : ''}`} title="КПК декларации, конфликт на интереси и партийни дарители (ЕРИК)">
-            <span>КПК &amp; Дарители</span>
-          </a>
-          <a href={`${assetPrefix}mrezhata.html`} class={`topbar-section-pill is-mrezhata${canonicalPath === '/mrezhata.html' ? ' is-current' : ''}`} title="МРЕЖАТА — Пълна верига на капитала и институционалната свързаност">
-            <img src={`${assetPrefix}sigma3/emblem-mrezhata-sm.webp?v=20261128i`} alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
-            <span>МРЕЖАТА</span>
-          </a>
-          <a href={`${assetPrefix}razsledvaniya.html`} class={`topbar-section-pill is-razsledvaniya${canonicalPath === '/razsledvaniya.html' ? ' is-current' : ''}`} title="Разследвания — Кръстосани проверки по 22 държавни регистъра">
-            <img src={`${assetPrefix}sigma3/emblem-razsledvaniya-sm.webp?v=20261128i`} alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
-            <span>Разследвания</span>
-          </a>
-          <a href={`${assetPrefix}ot-mrak-kam-svetlina.html`} class={`topbar-section-pill is-svetlina${canonicalPath === '/ot-mrak-kam-svetlina.html' ? ' is-current' : ''}`} title={`От мрак към светлина — Съдебен одит на ${eissCasesFmt} дела в ЕИСС`}>
-            <img src={`${assetPrefix}sigma3/emblem-svetlina-sm.webp?v=20261128i`} alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
-            <span>Съдебен одит</span>
-          </a>
-          <a href={`${assetPrefix}telk-skener.html`} class={`topbar-section-pill is-telk${canonicalPath === '/telk-skener.html' ? ' is-current' : ''}`} title="ТЕЛК Скенер — Суверенна проверка на експертни решения">
-            <img src={`${assetPrefix}sigma3/emblem-telk-sm.webp?v=20261128i`} alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
-            <span>ТЕЛК Скенер</span>
-          </a>
-        </nav>
-      ) : (
-        <button type="button" class="btn-cmd-center" id="openCmdPaletteBtn" title="Бързо глобално търсене (Ctrl+K)">
-          <span class="cmd-search-icon" aria-hidden="true">⌕</span>
-          <span class="cmd-search-label">Търсене (22 343)</span>
-          <kbd>Ctrl K</kbd>
-        </button>
-      )}
+      <nav class="nav-primary" aria-label="Основна навигация на NAsvetlo">
+        {subpage && (
+          <a href={assetPrefix || './'} class="nav-link nav-home" title="Към началото на NAsvetlo">&larr; Начало</a>
+        )}
+        <a href={`${assetPrefix}obshtini.html`} class={`nav-link${canonicalPath === '/obshtini.html' || canonicalPath.startsWith('/obshtina/') ? ' is-current' : ''}`} title="Касичката на Моята Община — Всички 265 общини в България">265 Общини</a>
+        <a href={`${assetPrefix}firmi.html`} class={`nav-link${canonicalPath === '/firmi.html' || canonicalPath.startsWith('/firma/') ? ' is-current' : ''}`} title="Топ 500 фирми по ЗОП — ЕИК досиета, ЗМИП собственици и ДЗЗД">500 Фирми</a>
+        <a href={`${assetPrefix}rentgen-registri.html`} class={`nav-link is-accent${canonicalPath === '/rentgen-registri.html' ? ' is-current' : ''}`} title="Рентген на 28-те области + 14 нови държавни регистъра + Евростат одит">Рентген 28</a>
+        <a href={`${assetPrefix}ot-mrak-kam-svetlina.html`} class={`nav-link${canonicalPath === '/ot-mrak-kam-svetlina.html' ? ' is-current' : ''}`} title={`От мрак към светлина — Съдебен одит на ${eissCasesFmt} дела в ЕИСС`}>Съдебен одит</a>
+        <a href={`${assetPrefix}mrezhata.html`} class={`nav-link${canonicalPath === '/mrezhata.html' ? ' is-current' : ''}`} title="МРЕЖАТА — Пълна верига на капитала и институционалната свързаност">МРЕЖАТА</a>
+
+        <details class="nav-more">
+          <summary class="nav-link nav-more-btn">Още <span aria-hidden="true">▾</span></summary>
+          <div class="nav-more-menu" role="menu">
+            <a role="menuitem" href={`${assetPrefix}adfi-prokuratura.html`} class={canonicalPath === '/adfi-prokuratura.html' ? 'is-current' : ''}>АДФИ &rarr; Прокуратура</a>
+            <a role="menuitem" href={`${assetPrefix}dariteli-vlast.html`} class={canonicalPath === '/dariteli-vlast.html' ? 'is-current' : ''}>КПК &amp; Дарители (571)</a>
+            <a role="menuitem" href={`${assetPrefix}razsledvaniya.html`} class={canonicalPath === '/razsledvaniya.html' ? 'is-current' : ''}>Разследвания</a>
+            <a role="menuitem" href={`${assetPrefix}telk-skener.html`} class={canonicalPath === '/telk-skener.html' ? 'is-current' : ''}>ТЕЛК Скенер</a>
+            <a role="menuitem" href={`${assetPrefix}letishte-sofiya-koncesiya.html`} class={canonicalPath === '/letishte-sofiya-koncesiya.html' ? 'is-current' : ''}>Летище София (Концесия)</a>
+            <div class="nav-more-sep" aria-hidden="true"></div>
+            <a role="menuitem" href={`${assetPrefix}adfi-prokuratura.html#signal`}>Анонимен сигнал (Zero-IP)</a>
+            <a role="menuitem" href="/en/">English Brief (EPPO / EU)</a>
+          </div>
+        </details>
+      </nav>
     </div>
 
     <div class="topbar-right">
@@ -298,81 +280,40 @@ const jsonLd = JSON.stringify({
         </>
       ) : (
         <>
-          <button type="button" class="btn topbar-btn-ai" id="quickOpenOracleBtn">AI Асистент</button>
-          <button type="button" class="btn topbar-btn" id="densityToggleBtn" title="Превключи между компактен одиторски изглед и презентационен изглед">Одиторски изглед</button>
+          <button type="button" class="btn-cmd-center is-compact" id="openCmdPaletteBtn" title="Бързо глобално търсене (Ctrl+K)">
+            <span class="cmd-search-icon" aria-hidden="true">⌕</span>
+            <span class="cmd-search-label">Търси</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button type="button" class="btn topbar-btn-ai" id="quickOpenOracleBtn">AI</button>
+          <button type="button" class="btn topbar-btn" id="densityToggleBtn" title="Превключи между компактен одиторски изглед и презентационен изглед">Одит</button>
           <button type="button" class="btn topbar-btn topbar-btn-theme" id="themeToggleBtn" title="Превключи между Светъл и Тъмен режим">Тъмен режим</button>
-          <a href="telk-skener.html" class="topbar-section-pill topbar-btn-telk is-telk" title="ТЕЛК Скенер — Суверенна проверка на експертни решения и 28-областен НОИ радар">
-            <img src="sigma3/emblem-telk-sm.webp?v=20261128i" alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
-            <span>ТЕЛК Скенер</span>
-          </a>
-          <a href="ot-mrak-kam-svetlina.html" class="topbar-section-pill topbar-btn-svetlina is-svetlina" title={`От мрак към светлина — алгоритмичен одит на ${eissCasesFmt} дела в ЕИСС и 28-областен съдебен радар`}>
-            <img src="sigma3/emblem-svetlina-sm.webp?v=20261128i" alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
-            <span>От мрак към светлина</span>
-          </a>
-          <a href="mrezhata.html" class="topbar-section-pill topbar-btn-mrezhata is-mrezhata" title="МРЕЖАТА — Пълна верига на капитала: ДЗЗД, холдинги, ЗМИП собственици, съдии и КПК">
-            <img src="sigma3/emblem-mrezhata-sm.webp?v=20261128i" alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
-            <span>МРЕЖАТА</span>
-          </a>
-          <a href="razsledvaniya.html" class="topbar-section-pill topbar-btn-inv is-razsledvaniya" title="Кръстосани разследвания по държавни регистри и Индекс на институционалната прозрачност">
-            <img src="sigma3/emblem-razsledvaniya-sm.webp?v=20261128i" alt="" width="24" height="24" decoding="async" class="topbar-emblem" />
-            <span>Разследвания</span>
-          </a>
         </>
       )}
     </div>
   </div>
 </header>
 
-<div class="info-subbar">
+<div class="info-subbar is-slim">
   <div class="info-subbar-inner">
     <div class="info-subbar-meta">
-      <span class="civic-positioning-tag">Независима гражданска платформа върху отворените данни (CC-BY 4.0) на МИДТ / СИГМА 2.0</span>
+      <span class="civic-positioning-tag">Независима гражданска платформа (CC-BY 4.0) · МИДТ / СИГМА 2.0</span>
       <span class="info-subbar-sep" aria-hidden="true">·</span>
       <a class="info-subbar-sync" id="syncSubtitle" href={subpage ? `${assetPrefix}${subpageSyncHref}` : 'data/sigma3_judicial_6.json'} target="_blank" rel="noopener" title="Преглед на актуалния JSON лог на последната синхронизация">Синхронизация: {asOf}</a>
     </div>
     <div class="info-subbar-links">
       <span class="info-subbar-visits" id="nasvetloVisitCounter" title="Общ постоянен брой посещения на nasvetlo.website (не се занулява)" hidden style="display:none;"></span>
       <span class="info-subbar-sep" id="nasvetloVisitSep" aria-hidden="true" hidden style="display:none;"></span>
-      <a class="subbar-link subbar-fb-link" href="https://www.facebook.com/1243583902180165" target="_blank" rel="noopener noreferrer" title="Последвай официалната Facebook страница на NAsvetlo" style="display:inline-flex;align-items:center;gap:4px;color:#1152b0;font-weight:700;">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/></svg>
-        <span>Facebook</span>
-      </a>
-      <a class="subbar-link" href={`${assetPrefix}obshtini.html`} style="display:inline-flex;align-items:center;gap:4px;color:#1e3a8a;font-weight:700;background:rgba(30,58,138,0.08);padding:2px 8px;border-radius:4px;border:1px solid rgba(30,58,138,0.28);" title="Провери обществените поръчки и водещите изпълнители в своята община (265 общини)">
-        <span>265 Общини</span>
-      </a>
-      <a class="subbar-link" href={`${assetPrefix}firmi.html`} style="display:inline-flex;align-items:center;gap:4px;color:#6b21a8;font-weight:700;background:rgba(107,33,168,0.08);padding:2px 8px;border-radius:4px;border:1px solid rgba(107,33,168,0.28);" title="Единно досие по ЕИК, ЗМИП собственик, ДЗЗД и политическа свързаност (Топ 500)">
-        <span>500 Фирми</span>
-      </a>
-      <a class="subbar-link" href={`${assetPrefix}adfi-prokuratura.html`} style="display:inline-flex;align-items:center;gap:4px;color:#991b1b;font-weight:700;background:rgba(185,28,28,0.08);padding:2px 8px;border-radius:4px;border:1px solid rgba(185,28,28,0.28);" title="Радар на докладите на АДФИ към Прокуратурата (чл. 5, ал. 1, т. 5 ЗДФИ)">
-        <span>АДФИ → Прокуратура</span>
-      </a>
-      <a class="subbar-link" href={`${assetPrefix}rentgen-registri.html`} style="display:inline-flex;align-items:center;gap:4px;color:#0f766e;font-weight:700;background:rgba(15,118,110,0.09);padding:2px 8px;border-radius:4px;border:1px solid rgba(15,118,110,0.3);" title="Рентген на 28-те области + 14 нови държавни регистъра + Евростат одит">
-        <span>Рентген 28</span>
-      </a>
-      <a class="subbar-link" href={`${assetPrefix}dariteli-vlast.html`} style="display:inline-flex;align-items:center;gap:4px;color:#9a3412;font-weight:700;background:rgba(194,65,12,0.08);padding:2px 8px;border-radius:4px;border:1px solid rgba(194,65,12,0.28);" title="571 политически свързани лица (КПК) и партийни дарители (ЕРИК) в ЗОП">
-        <span>КПК &amp; Дарители</span>
-      </a>
-      <a class="subbar-link" href={`${assetPrefix}adfi-prokuratura.html#signal`} style="display:inline-flex;align-items:center;gap:4px;color:#065f46;font-weight:700;background:rgba(5,150,105,0.1);padding:2px 8px;border-radius:4px;border:1px solid rgba(5,150,105,0.32);" title="Изпрати анонимен сигнал или документ без записване на IP адрес">
-        <span>Подай анонимен сигнал</span>
-      </a>
-      <a class="subbar-link subbar-pro-link" href={`${assetPrefix}#podkrepa`} style="display:inline-flex;align-items:center;gap:4px;color:#b91c1c;font-weight:700;background:rgba(185,28,28,0.08);padding:2px 8px;border-radius:4px;border:1px solid rgba(185,28,28,0.25);">
-        <span>Подкрепи разследванията</span>
-      </a>
+      <a class="subbar-link is-signal" href={`${assetPrefix}adfi-prokuratura.html#signal`} title="Изпрати анонимен сигнал или документ без записване на IP адрес">Анонимен сигнал</a>
+      <a class="subbar-link is-support" href={`${assetPrefix}#podkrepa`}>Подкрепи</a>
+      <a class="subbar-link" href="https://www.facebook.com/1243583902180165" target="_blank" rel="noopener noreferrer" title="Последвай официалната Facebook страница на NAsvetlo">Facebook</a>
       {subpage ? (
         <>
-          <a class="subbar-link subbar-mrezha-link" href={`${assetPrefix}mrezhata.html`} style="color:#b91c1c;font-weight:700;">МРЕЖАТА (Граф)</a>
-          <a class="subbar-link" href="/en/">EN · EPPO Brief</a>
-          <a class="subbar-link" href={`${assetPrefix}data/nasvetlo_obshtini_index.json`} download>265 Общини JSON</a>
-          <a class="subbar-link" href={`${assetPrefix}data/nasvetlo_network_graph.json`} download>Мрежата JSON</a>
+          <a class="subbar-link" href="/en/">EN</a>
           <a class="subbar-link" href="https://sigma.midt.bg" target="_blank" rel="noopener">СИГМА 2.0 ↗</a>
         </>
       ) : (
-        <>
-          <a class="subbar-link" href="/en/">EN · EPPO Brief</a>
-          <button type="button" class="subbar-link-btn" id="quickOpenProposalBtn">Архитектура &amp; Методология</button>
-          <a class="subbar-link" href="data/SIGMA_2_0_ALL_OFFICIALS_571.csv" download>CSV</a>
-          <a class="subbar-link" href="https://sigma.midt.bg" target="_blank" rel="noopener">СИГМА 2.0 ↗</a>
-        </>
+        <button type="button" class="subbar-link-btn" id="quickOpenProposalBtn">Методология</button>
       )}
     </div>
   </div>
@@ -439,6 +380,22 @@ const jsonLd = JSON.stringify({
         keepalive: true
       }).catch(function () {});
     } catch (e) {}
+  })();
+</script>
+<script is:inline>
+  (function () {
+    document.addEventListener('click', function (e) {
+      document.querySelectorAll('details.nav-more[open]').forEach(function (el) {
+        if (!el.contains(e.target)) el.removeAttribute('open');
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('details.nav-more[open]').forEach(function (el) {
+          el.removeAttribute('open');
+        });
+      }
+    });
   })();
 </script>
 </body>

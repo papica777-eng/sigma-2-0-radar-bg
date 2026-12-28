@@ -1,28 +1,29 @@
 // =============================================================================
 // NAsvetlo Wave-2 — 28-Oblast X-Ray + 14 Live Registries + Eurostat Cross-Audit
+// Full Light & Dark Mode ([data-theme="dark"]) via Swiss Editorial tokens
 // =============================================================================
 
 .w2-hero {
   margin: 0 0 24px;
   padding: 26px 28px;
-  border-radius: 16px;
-  border: 1px solid rgba(30, 58, 138, 0.18);
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.03), rgba(30, 58, 138, 0.06));
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
 }
 
 .w2-hero-title {
   margin: 10px 0 8px;
-  font-family: 'Newsreader', Georgia, serif;
+  font-family: var(--font-serif);
   font-size: clamp(1.65rem, 3vw, 2.25rem);
   line-height: 1.15;
-  color: var(--ink, #0f172a);
+  color: var(--ink);
 }
 
 .w2-hero-sub {
   margin: 0 0 16px;
   font-size: 0.96rem;
   line-height: 1.55;
-  color: var(--ink-muted, #475569);
+  color: var(--ink-secondary);
   max-width: 82ch;
 }
 
@@ -35,44 +36,42 @@
 
 .w2-kpi {
   padding: 16px 18px;
-  border-radius: 12px;
-  background: var(--card, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
 
-  &.is-crimson { border-top: 3px solid #dc2626; }
-  &.is-navy { border-top: 3px solid #1e3a8a; }
-  &.is-amber { border-top: 3px solid #d97706; }
-  &.is-emerald { border-top: 3px solid #059669; }
+  &.is-crimson { border-top: 3px solid var(--crimson); }
+  &.is-navy { border-top: 3px solid var(--border-strong); }
+  &.is-amber { border-top: 3px solid var(--ochre); }
+  &.is-emerald { border-top: 3px solid var(--teal); }
 }
 
 .w2-kpi-val {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 1.45rem;
   font-weight: 700;
-  color: var(--ink, #0f172a);
+  color: var(--ink);
 }
 
 .w2-kpi-lbl {
   font-size: 0.84rem;
   font-weight: 600;
   margin-top: 4px;
-  color: var(--ink, #1e293b);
+  color: var(--ink);
 }
 
 .w2-kpi-sub {
   font-size: 0.76rem;
-  color: var(--ink-muted, #64748b);
+  color: var(--ink-muted);
   margin-top: 2px;
 }
 
 .w2-panel {
-  background: var(--card, #ffffff);
-  border: 1px solid var(--border, #e2e8f0);
-  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
   padding: 22px 24px;
   margin-bottom: 24px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
 .w2-panel-head {
@@ -85,8 +84,9 @@
 
   h2 {
     margin: 0;
-    font-family: 'Newsreader', Georgia, serif;
+    font-family: var(--font-serif);
     font-size: 1.38rem;
+    color: var(--ink);
   }
 }
 
@@ -102,10 +102,10 @@
 .w2-search {
   padding: 9px 13px;
   border-radius: 8px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border);
   font-size: 0.9rem;
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--surface-alt);
+  color: var(--ink);
 }
 
 .w2-search {
@@ -122,14 +122,14 @@
 .w2-xray-card {
   padding: 15px 16px;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
 
   h3 {
     margin: 0 0 8px;
     font-size: 0.92rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--ink);
   }
 }
 
@@ -137,15 +137,16 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding: 4px 0;
+  padding: 5px 0;
   font-size: 0.82rem;
-  border-bottom: 1px dashed #e2e8f0;
+  color: var(--ink-secondary);
+  border-bottom: 1px dashed var(--border);
 
   &:last-child { border-bottom: 0; }
 
   strong {
-    font-family: 'IBM Plex Mono', monospace;
-    color: #0f172a;
+    font-family: var(--font-mono);
+    color: var(--ink);
   }
 }
 
@@ -159,18 +160,22 @@
 .w2-tab-btn {
   padding: 7px 12px;
   border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
-  color: #1e293b;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
 
   &.is-active {
-    background: #1e3a8a;
-    color: #ffffff;
-    border-color: #1e3a8a;
+    background: var(--crimson);
+    color: #fff;
+    border-color: var(--crimson);
   }
 }
 
@@ -182,19 +187,20 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 0.83rem;
+  color: var(--ink);
 
   th,
   td {
     padding: 9px 10px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--border);
     text-align: left;
     vertical-align: top;
   }
 
   th {
-    background: #f1f5f9;
+    background: var(--surface-alt);
     font-weight: 700;
-    color: #0f172a;
+    color: var(--ink);
     white-space: nowrap;
   }
 }
@@ -203,16 +209,17 @@
   display: inline-block;
   padding: 2px 7px;
   border-radius: 6px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 600;
-  background: #e2e8f0;
-  color: #0f172a;
+  background: var(--surface-alt);
+  color: var(--ink);
+  border: 1px solid var(--border);
   margin: 2px 4px 2px 0;
 
-  &.is-warn { background: #fef3c7; color: #92400e; }
-  &.is-crit { background: #fee2e2; color: #991b1b; }
-  &.is-ok { background: #dcfce7; color: #166534; }
+  &.is-warn { background: var(--ochre-bg); color: var(--ochre); border-color: var(--ochre-border); }
+  &.is-crit { background: var(--crimson-bg); color: var(--crimson); border-color: var(--crimson-border); }
+  &.is-ok { background: var(--teal-bg); color: var(--teal); border-color: var(--teal-border); }
 }
 
 .w2-eurostat-grid {
@@ -225,26 +232,27 @@
 .w2-eurostat-card {
   padding: 16px;
   border-radius: 10px;
-  border: 1px solid #fecaca;
-  background: linear-gradient(180deg, #fff5f5, #ffffff);
+  border: 1px solid var(--crimson-border);
+  background: var(--crimson-bg);
 
   .w2-eu-num {
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 1.4rem;
     font-weight: 700;
-    color: #b91c1c;
+    color: var(--crimson);
   }
 
   .w2-eu-title {
     font-weight: 700;
     font-size: 0.88rem;
     margin: 4px 0;
+    color: var(--ink);
   }
 
   p {
     margin: 0;
     font-size: 0.8rem;
     line-height: 1.45;
-    color: #475569;
+    color: var(--ink-secondary);
   }
 }

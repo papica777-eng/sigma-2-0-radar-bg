@@ -175,7 +175,7 @@ const defaultOblast = oblasts.find((o) => o.oblast === 'Бургас') || oblast
     <div id="w2FeedMeta" style="margin-bottom:12px;font-size:0.84rem;color:var(--ink-muted);"></div>
     <div class="w2-table-wrap">
       <table class="w2-table">
-        <thead>
+        <thead id="w2FeedThead">
           <tr>
             <th>ЕИК</th>
             <th>Изпълнител</th>
@@ -339,29 +339,55 @@ const defaultOblast = oblasts.find((o) => o.oblast === 'Бургас') || oblast
       const tabs = document.querySelectorAll('#w2FeedTabs .w2-tab-btn');
       const searchEl = document.getElementById('w2FeedSearch');
       const metaEl = document.getElementById('w2FeedMeta');
+      const theadEl = document.getElementById('w2FeedThead');
       const tbodyEl = document.getElementById('w2FeedTbody');
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
       function renderFeed() {
         const f = feedsData[activeKey];
-        if (!f || !tbodyEl || !metaEl) return;
+        if (!f || !tbodyEl || !metaEl || !theadEl) return;
         const q = (searchEl?.value || '').trim().toLowerCase();
-        metaEl.innerHTML = `<strong>${f.title}</strong> · Редове: <code>${fmtInt(f.totalRows)}</code> · Засечени ЗОП фирми: <code>${fmtInt(f.matchedZopCompanies)}</code> (${fmtEur(f.matchedZopEur)}) · <a href="${f.downloadUrl}" target="_blank" rel="noopener noreferrer">Официален CSV (data.egov.bg) &nearr;</a>`;
-        const rows = (f.topMatched || []).filter((r) => !q || String(r.eik).includes(q) || String(r.name || '').toLowerCase().includes(q));
-        if (!rows.length) {
-          tbodyEl.innerHTML = `<tr><td colspan="7" style="color:#64748b;">Този регистър е агрегиран по области/обекти (вж. Секция 1 „Рентген на 28-те области“) или няма съвпадение за „${q}“.</td></tr>`;
-          return;
+        const topMatched = f.topMatched || [];
+        const pubRecs = f.publicRecords || [];
+        const useZopMode = topMatched.length >= 5 || !pubRecs.length;
+
+        if (useZopMode) {
+          metaEl.innerHTML = `<strong>${esc(f.title)}</strong> · Редове: <code>${fmtInt(f.totalRows)}</code> · Засечени ЗОП фирми: <code>${fmtInt(f.matchedZopCompanies)}</code> (${fmtEur(f.matchedZopEur)}) · <a href="${esc(f.downloadUrl)}" target="_blank" rel="noopener noreferrer">Официален CSV (data.egov.bg) &nearr;</a>`;
+          theadEl.innerHTML = '<tr><th>ЕИК</th><th>Изпълнител</th><th>ЗОП Общо (€)</th><th>Договори</th><th>1 оферта</th><th>КПК / АДФИ</th><th>Детайл от регистъра</th></tr>';
+          const rows = topMatched.filter((r) => !q || String(r.eik).includes(q) || String(r.name || '').toLowerCase().includes(q));
+          if (!rows.length) {
+            tbodyEl.innerHTML = `<tr><td colspan="7" style="color:var(--ink-muted);">Няма съвпадение за „${esc(q)}“ в този регистър.</td></tr>`;
+            return;
+          }
+          tbodyEl.innerHTML = rows.map((r) => `
+            <tr>
+              <td class="mono">${r.hasFirmaDossier ? `<a href="firma/${esc(r.eik)}.html">${esc(r.eik)}</a>` : esc(r.eik)}</td>
+              <td><strong>${esc(r.name || '—')}</strong></td>
+              <td class="mono">${fmtEur(r.zopEur)}</td>
+              <td class="mono">${fmtInt(r.zopContracts)}</td>
+              <td class="mono">${r.singleOfferPct}%</td>
+              <td>${(r.kpkOfficials || []).length ? `<span class="w2-badge is-crit">КПК: ${r.kpkOfficials.length}</span>` : ''}${r.adfiReports ? `<span class="w2-badge is-warn">АДФИ: ${r.adfiReports}</span>` : ''}</td>
+              <td style="font-size:0.76rem;color:var(--ink-muted);">${esc(String(r.sampleDetail || '').slice(0, 120))}</td>
+            </tr>
+          `).join('');
+        } else {
+          const cols = f.publicColumns || ['Обект / Показател', 'Категория', 'Стойност', 'Детайл'];
+          metaEl.innerHTML = `<strong>${esc(f.title)}</strong> · Общо редове: <code>${fmtInt(f.totalRows)}</code> · Публичен преглед: <code>${fmtInt(pubRecs.length)}</code> записа · <a href="${esc(f.downloadUrl)}" target="_blank" rel="noopener noreferrer">Официален CSV (data.egov.bg) &nearr;</a>`;
+          theadEl.innerHTML = `<tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr>`;
+          const rows = pubRecs.filter((r) => !q || [r.col1, r.col2, r.col3, r.col4].some((v) => String(v || '').toLowerCase().includes(q)));
+          if (!rows.length) {
+            tbodyEl.innerHTML = `<tr><td colspan="4" style="color:var(--ink-muted);">Няма съвпадение за „${esc(q)}“ в този регистър.</td></tr>`;
+            return;
+          }
+          tbodyEl.innerHTML = rows.map((r) => `
+            <tr>
+              <td><strong>${esc(r.col1 || '—')}</strong></td>
+              <td>${esc(r.col2 || '—')}</td>
+              <td class="mono">${esc(r.col3 || '—')}</td>
+              <td style="font-size:0.78rem;color:var(--ink-secondary);">${esc(r.col4 || '—')}</td>
+            </tr>
+          `).join('');
         }
-        tbodyEl.innerHTML = rows.map((r) => `
-          <tr>
-            <td class="mono">${r.hasFirmaDossier ? `<a href="firma/${r.eik}.html">${r.eik}</a>` : r.eik}</td>
-            <td><strong>${r.name || '—'}</strong></td>
-            <td class="mono">${fmtEur(r.zopEur)}</td>
-            <td class="mono">${fmtInt(r.zopContracts)}</td>
-            <td class="mono">${r.singleOfferPct}%</td>
-            <td>${(r.kpkOfficials || []).length ? `<span class="w2-badge is-crit">КПК: ${r.kpkOfficials.length}</span>` : ''}${r.adfiReports ? `<span class="w2-badge is-warn">АДФИ: ${r.adfiReports}</span>` : ''}</td>
-            <td style="font-size:0.76rem;color:#475569;">${String(r.sampleDetail || '').slice(0, 120)}</td>
-          </tr>
-        `).join('');
       }
 
       tabs.forEach((btn) => {

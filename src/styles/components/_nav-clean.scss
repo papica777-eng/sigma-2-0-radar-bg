@@ -1,0 +1,229 @@
+// =============================================================================
+// NAsvetlo Clean Unified Navigation, Slim Subbar & 4-Card Homepage Entry Grid
+// =============================================================================
+
+.nav-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-family: var(--font-sans);
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.08);
+    text-decoration: none;
+  }
+
+  &.is-current {
+    color: #fff;
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+
+  &.is-accent {
+    color: #5eead4;
+  }
+
+  &.nav-home {
+    color: #94a3b8;
+    border-color: rgba(148, 163, 184, 0.22);
+    margin-right: 4px;
+  }
+}
+
+.nav-more {
+  position: relative;
+
+  summary {
+    list-style: none;
+    &::-webkit-details-marker { display: none; }
+  }
+
+  &[open] > summary {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
+.nav-more-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  a {
+    display: block;
+    padding: 8px 11px;
+    border-radius: 6px;
+    color: #e2e8f0;
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover,
+    &.is-current {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fff;
+      text-decoration: none;
+    }
+  }
+}
+
+.nav-more-sep {
+  height: 1px;
+  background: #334155;
+  margin: 4px 6px;
+}
+
+.btn-cmd-center.is-compact {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  min-width: auto;
+}
+
+.info-subbar.is-slim {
+  .subbar-link.is-signal {
+    color: var(--teal);
+    font-weight: 700;
+  }
+  .subbar-link.is-support {
+    color: var(--crimson);
+    font-weight: 700;
+  }
+}
+
+/* Homepage 4-Card Guided Entry Grid */
+.home-start-section {
+  margin: 24px 0 28px;
+}
+
+.home-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.28rem;
+    color: var(--ink);
+  }
+
+  span {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  &.is-compact {
+    margin-top: 8px;
+    margin-bottom: 10px;
+  }
+}
+
+.home-start-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1060px) {
+  .home-start-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .home-start-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.home-start-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 18px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    background: var(--surface-alt);
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  &.is-navy { border-top: 3px solid var(--border-strong); }
+  &.is-teal { border-top: 3px solid var(--teal); }
+  &.is-ochre { border-top: 3px solid var(--ochre); }
+  &.is-crimson { border-top: 3px solid var(--crimson); }
+
+  .home-card-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  h3 {
+    margin: 2px 0 0;
+    font-family: var(--font-serif);
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--ink-secondary);
+    flex: 1 1 auto;
+  }
+
+  .home-card-cta {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--crimson);
+  }
+}
