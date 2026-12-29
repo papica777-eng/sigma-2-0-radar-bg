@@ -32,6 +32,8 @@
     hopDepth: 1,
     pinnedNode: null, // { nid, kind, id, label } | null
     fullscreen: false,
+    leftCollapsed: true,
+    rightCollapsed: true,
     graphMeta: { w: 1120, h: 660, nodes: [], edges: [], nodeMap: {} },
     dragNode: null,
     minRadars: 3,
@@ -1135,6 +1137,94 @@
       });
     });
     if (state.userInteracted) flashInspector(box);
+    var dockName = box.querySelector('.simb-inspector-name');
+    var dockEnt = document.getElementById('simbRightDockEntity');
+    if (dockEnt && dockName) {
+      dockEnt.textContent = trunc(dockName.textContent || '', 20);
+    }
+    if (state.userInteracted && state.rightCollapsed) {
+      var rDock = document.getElementById('simbRightDockBtn');
+      if (rDock && rDock.classList) {
+        rDock.classList.remove('is-updated');
+        void rDock.offsetWidth;
+        rDock.classList.add('is-updated');
+      }
+    }
+  }
+
+  // ==========================================================================
+  // COLLAPSIBLE DUAL SIDE RAILS (Center Stage Accent)
+  // ==========================================================================
+  var RAIL_STORAGE_KEY = 'nasvetlo_simb_rails_v1';
+
+  function isDesktopRailViewport() {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+    return window.matchMedia('(min-width: 1161px)').matches;
+  }
+
+  function loadSavedRails() {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      var raw = localStorage.getItem(RAIL_STORAGE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.left === 'boolean') state.leftCollapsed = parsed.left;
+      if (parsed && typeof parsed.right === 'boolean') state.rightCollapsed = parsed.right;
+    } catch (e) {}
+  }
+
+  function saveRails() {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(RAIL_STORAGE_KEY, JSON.stringify({
+        left: !!state.leftCollapsed,
+        right: !!state.rightCollapsed
+      }));
+    } catch (e) {}
+  }
+
+  function syncRailLayout() {
+    var cockpit = document.getElementById('simbCockpit');
+    if (!cockpit) return;
+    var desktop = isDesktopRailViewport();
+    var lCol = desktop && !!state.leftCollapsed;
+    var rCol = desktop && !!state.rightCollapsed;
+
+    cockpit.classList.toggle('is-left-collapsed', lCol);
+    cockpit.classList.toggle('is-right-collapsed', rCol);
+
+    var lBody = document.getElementById('simbLeftRailBody');
+    var rBody = document.getElementById('simbRightRailBody');
+    if (lBody) lBody.inert = lCol;
+    if (rBody) rBody.inert = rCol;
+
+    var lDock = document.getElementById('simbLeftDockBtn');
+    var rDock = document.getElementById('simbRightDockBtn');
+    if (lDock) lDock.setAttribute('aria-expanded', lCol ? 'false' : 'true');
+    if (rDock) rDock.setAttribute('aria-expanded', rCol ? 'false' : 'true');
+
+    var lTop = document.getElementById('simbToggleLeftBtn');
+    var rTop = document.getElementById('simbToggleRightBtn');
+    if (lTop) lTop.setAttribute('aria-pressed', lCol ? 'false' : 'true');
+    if (rTop) rTop.setAttribute('aria-pressed', rCol ? 'false' : 'true');
+  }
+
+  function setRailCollapsed(side, collapsed, opts) {
+    opts = opts || {};
+    if (side === 'left') state.leftCollapsed = !!collapsed;
+    else if (side === 'right') state.rightCollapsed = !!collapsed;
+    if (!opts.skipSave) saveRails();
+    syncRailLayout();
+    if (!opts.silent) {
+      var sideTxt = side === 'left' ? 'Лявата лента с филтри' : 'Дясната лента с рентген';
+      announceGraphStatus(sideTxt + (collapsed ? ' е прибрана.' : ' е отворена.'));
+    }
+    if (opts.focusTarget) {
+      var el = document.getElementById(opts.focusTarget);
+      if (el && el.focus) {
+        try { el.focus(); } catch (e) {}
+      }
+    }
   }
 
   // ==========================================================================
@@ -3533,6 +3623,9 @@
         if (ev.target && ev.target.closest('a')) return;
         state.userInteracted = true;
         renderInspector(tr.getAttribute('data-entity-kind'), tr.getAttribute('data-entity-id'));
+        if (state.rightCollapsed && isDesktopRailViewport()) {
+          setRailCollapsed('right', false, { silent: true });
+        }
       });
     });
   }
@@ -3688,6 +3781,9 @@
         btn.addEventListener('click', function () {
           state.userInteracted = true;
           renderInspector(btn.getAttribute('data-hit-kind'), btn.getAttribute('data-hit-id'));
+          if (state.rightCollapsed && isDesktopRailViewport()) {
+            setRailCollapsed('right', false, { silent: true });
+          }
         });
       });
     }
@@ -3744,6 +3840,8 @@
 
   function init() {
     initTheme();
+    loadSavedRails();
+    syncRailLayout();
     syncStickyOffset();
     var topbarEl = document.querySelector('.topbar');
     if (topbarEl && window.ResizeObserver) {
@@ -3752,7 +3850,32 @@
         ro.observe(topbarEl);
       } catch (e) {}
     }
-    window.addEventListener('resize', syncStickyOffset);
+    window.addEventListener('resize', function () {
+      syncStickyOffset();
+      syncRailLayout();
+    });
+
+    // Dual Collapsible Side Rails bindings
+    var lDockBtn = document.getElementById('simbLeftDockBtn');
+    var lColBtn = document.getElementById('simbLeftCollapseBtn');
+    var lTogBtn = document.getElementById('simbToggleLeftBtn');
+    var rDockBtn = document.getElementById('simbRightDockBtn');
+    var rColBtn = document.getElementById('simbRightCollapseBtn');
+    var rTogBtn = document.getElementById('simbToggleRightBtn');
+    var focusInspBtn = document.getElementById('simbFocusInspectBtn');
+
+    if (lDockBtn) lDockBtn.addEventListener('click', function () { setRailCollapsed('left', false, { focusTarget: 'simbSearchInput' }); });
+    if (lColBtn) lColBtn.addEventListener('click', function () { setRailCollapsed('left', true, { focusTarget: 'simbLeftDockBtn' }); });
+    if (lTogBtn) lTogBtn.addEventListener('click', function () { setRailCollapsed('left', !state.leftCollapsed); });
+    if (rDockBtn) rDockBtn.addEventListener('click', function () { setRailCollapsed('right', false); });
+    if (rColBtn) rColBtn.addEventListener('click', function () { setRailCollapsed('right', true, { focusTarget: 'simbRightDockBtn' }); });
+    if (rTogBtn) rTogBtn.addEventListener('click', function () { setRailCollapsed('right', !state.rightCollapsed); });
+    if (focusInspBtn) {
+      focusInspBtn.addEventListener('click', function () {
+        if (state.pinnedNode) renderInspector(state.pinnedNode.kind, state.pinnedNode.id);
+        setRailCollapsed('right', false);
+      });
+    }
 
     // Single global pointer listeners prevent stuck graph drags outside SVG bounds
     window.addEventListener('pointermove', function (ev) {
@@ -3812,11 +3935,21 @@
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', endDrag);
 
-    // Keyboard shortcuts for graph exploration (Escape clears focus/fullscreen, +/-/0 zoom, F fullscreen)
+    // Keyboard shortcuts for rails ([ / ]) and graph exploration (Escape, +/-/0, F)
     window.addEventListener('keydown', function (ev) {
-      if (state.activeTab !== 'graph' || state.graphMode === 'matrix') return;
       var tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (ev.key === '[') {
+        ev.preventDefault();
+        setRailCollapsed('left', !state.leftCollapsed);
+        return;
+      }
+      if (ev.key === ']') {
+        ev.preventDefault();
+        setRailCollapsed('right', !state.rightCollapsed);
+        return;
+      }
+      if (state.activeTab !== 'graph' || state.graphMode === 'matrix') return;
       if (ev.key === 'Escape') {
         if (state.fullscreen) {
           state.fullscreen = false;
@@ -4247,9 +4380,12 @@
         }
         applyFilters();
         var sCnt = document.getElementById('simbSearchCount');
+        var totalObj = getCorps().length + getPeople().length + getCatalog().length + state.nhifIdx.hospList.length + state.nhifIdx.unmatchedList.length + state.nhifIdx.pharmaList.length;
         if (sCnt && !(document.getElementById('simbSearchInput') && document.getElementById('simbSearchInput').value.trim().length >= 2)) {
-          sCnt.textContent = fmtInt(getCorps().length + getPeople().length + getCatalog().length + state.nhifIdx.hospList.length + state.nhifIdx.unmatchedList.length + state.nhifIdx.pharmaList.length) + ' об.';
+          sCnt.textContent = fmtInt(totalObj) + ' об.';
         }
+        var lDockCnt = document.getElementById('simbLeftDockCount');
+        if (lDockCnt) lDockCnt.textContent = fmtInt(totalObj);
       })
       .catch(function () {
         var sCnt = document.getElementById('simbSearchCount');

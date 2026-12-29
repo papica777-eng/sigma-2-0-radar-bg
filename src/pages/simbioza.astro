@@ -490,11 +490,29 @@ const simbJsonLd = JSON.stringify({
       </div>
     </section>
 
-    <!-- 3-COLUMN INTELLIGENCE COCKPIT -->
-    <div class="simb-cockpit">
+    <!-- 3-COLUMN INTELLIGENCE COCKPIT (Dual Collapsible Rails — Center Stage Accent) -->
+    <div class="simb-cockpit is-left-collapsed is-right-collapsed" id="simbCockpit">
       <!-- LEFT SIDEBAR: Search, Section Navigation, Reactive Filters, Top Hubs -->
-      <aside class="simb-sidebar-left" aria-label="Навигация, търсене и филтри">
-        <div class="simb-rail-card">
+      <aside class="simb-sidebar-left" id="simbLeftRail" aria-label="Навигация, търсене и филтри">
+        <button
+          type="button"
+          class="simb-dock-strip is-left"
+          id="simbLeftDockBtn"
+          aria-expanded="false"
+          aria-controls="simbLeftRailBody"
+          title="Отвори лявата лента: Търсене, Филтри и Топ хъбове ([)"
+        >
+          <span class="simb-dock-chev" aria-hidden="true">&raquo;</span>
+          <span class="simb-dock-label">Търсене · Филтри · Хъбове</span>
+          <span class="simb-dock-pill" id="simbLeftDockCount">{fmtInt(corps.length + people.length + catalog.length)}</span>
+        </button>
+
+        <div class="simb-rail-body" id="simbLeftRailBody">
+          <div class="simb-rail-collapse-bar">
+            <span class="simb-rail-bar-title">Навигация &amp; филтри</span>
+            <button type="button" class="simb-rail-collapse-btn" id="simbLeftCollapseBtn" aria-label="Прибери лявата лента" title="Прибери лявата лента ([)">&laquo; Прибери</button>
+          </div>
+          <div class="simb-rail-card">
           <div class="simb-rail-title">
             <span>Бърз рентген</span>
             <span class="simb-rail-count" id="simbSearchCount">{fmtInt(corps.length + people.length + catalog.length)} об.</span>
@@ -577,6 +595,7 @@ const simbJsonLd = JSON.stringify({
             ))}
           </div>
         </div>
+        </div>
       </aside>
 
       <!-- CENTER WORKSPACE: Single-Row Accessible Tabs + Bounded Panels -->
@@ -604,6 +623,10 @@ const simbJsonLd = JSON.stringify({
             <button type="button" role="tab" class="simb-tab" id="tab-catalog" data-tab="catalog" aria-controls="panel-catalog" aria-selected="false" tabindex="-1">
               Регистри <span class="simb-tab-cnt">{catalog.length}</span>
             </button>
+          </div>
+          <div class="simb-rail-toggles" role="group" aria-label="Странични панели">
+            <button type="button" class="simb-rail-toggle-btn" id="simbToggleLeftBtn" aria-pressed="false" aria-controls="simbLeftRailBody" title="Покажи или прибери лявата лента с филтри ([)">◧ Филтри</button>
+            <button type="button" class="simb-rail-toggle-btn" id="simbToggleRightBtn" aria-pressed="false" aria-controls="simbRightRailBody" title="Покажи или прибери рентген инспектора (])">Рентген ◨</button>
           </div>
         </div>
 
@@ -647,6 +670,7 @@ const simbJsonLd = JSON.stringify({
                 <div class="simb-focus-bar" id="simbFocusBar" hidden>
                   <span class="simb-focus-dot" aria-hidden="true"></span>
                   <span class="simb-focus-text" id="simbFocusText">Фокус</span>
+                  <button type="button" class="simb-focus-act is-inspect" id="simbFocusInspectBtn" title="Отвори пълното рентген досие вдясно (])">Рентген ↗</button>
                   <button type="button" class="simb-focus-act" id="simbFocusRadialBtn" title="Центрирай в радиална карта">Радиална</button>
                   <button type="button" class="simb-focus-act is-clear" id="simbFocusClearBtn" title="Изчисти заключения фокус (Esc)">Изчисти ×</button>
                 </div>
@@ -1635,8 +1659,27 @@ const simbJsonLd = JSON.stringify({
       </section>
 
       <!-- RIGHT SIDEBAR: Contextual X-Ray Inspector + SHA-256 Provenance -->
-      <aside class="simb-sidebar-right" aria-label="Рентген инспектор и провенанс">
-        <div class="simb-rail-card" id="simbInspector" aria-live="polite">
+      <aside class="simb-sidebar-right" id="simbRightRail" aria-label="Рентген инспектор и провенанс">
+        <button
+          type="button"
+          class="simb-dock-strip is-right"
+          id="simbRightDockBtn"
+          aria-expanded="false"
+          aria-controls="simbRightRailBody"
+          title="Отвори рентген инспектора и SHA-256 провенанс (])"
+        >
+          <span class="simb-dock-chev" aria-hidden="true">&laquo;</span>
+          <span class="simb-dock-dot" aria-hidden="true"></span>
+          <span class="simb-dock-label">Рентген досие · SHA-256</span>
+          <span class="simb-dock-entity" id="simbRightDockEntity">{trunc(defCorp.name, 20)}</span>
+        </button>
+
+        <div class="simb-rail-body" id="simbRightRailBody">
+          <div class="simb-rail-collapse-bar">
+            <button type="button" class="simb-rail-collapse-btn" id="simbRightCollapseBtn" aria-label="Прибери дясната лента" title="Прибери дясната лента (])">Прибери &raquo;</button>
+            <span class="simb-rail-bar-title">Рентген &amp; SHA-256</span>
+          </div>
+          <div class="simb-rail-card" id="simbInspector" aria-live="polite">
           <span class="simb-inspector-kind">ФИРМА · {defCorp.radarsCount} РАДАРА</span>
           <h3 class="simb-inspector-name">{defCorp.name}</h3>
           <div class="simb-inspector-eik-row">
@@ -1693,6 +1736,7 @@ const simbJsonLd = JSON.stringify({
             <a href="data/nasvetlo_wave3_symbiosis.json" download class="simb-insp-btn">JSON &darr;</a>
             <a href="mrezhata.html" class="simb-insp-btn">МРЕЖАТА ↗</a>
           </div>
+        </div>
         </div>
       </aside>
     </div>
