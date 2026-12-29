@@ -253,7 +253,7 @@ function wrapPrintHtml(title, bodyHtml) {
 </head>
 <body>
   <div class="doc-hdr">
-    <span>NASVETLO.WEBSITE · OPEN DATA AUDIT</span>
+    <span><strong>В ИМЕТО НА НАРОДА</strong> &middot; NASVETLO.WEBSITE &middot; OPEN DATA AUDIT</span>
     <span>CERN ZENODO DOI: 10.5281/zenodo.24580253</span>
   </div>
   ${bodyHtml}
@@ -321,10 +321,12 @@ try {
       body { background: #fff !important; color: #0f172a !important; }
       .en-topbar, #enThemeToggle, .svet-wasm-calc, #svetRunWasmVerifyBtn { display: none !important; }
       .svetlina-compact-scroll { max-height: none !important; overflow: visible !important; }
+      .v-imeto-banner { font-family: Arial, sans-serif; font-weight: 700; font-size: 9.5pt; color: #b91c1c; border-bottom: 2px solid #b91c1c; padding-bottom: 5px; margin-bottom: 10px; display: flex; justify-content: space-between; }
       ${cssRaw}
     </style>`;
     const inlineEn = enHtml
       .replace(/<link[^>]+href="\/sigma3\/styles\.css[^"]*"[^>]*>/i, printInject)
+      .replace(/<body([^>]*)>/i, '<body$1><div class="v-imeto-banner"><span>В ИМЕТО НА НАРОДА · IN THE NAME OF THE PEOPLE · NASVETLO.WEBSITE</span><span>CC-BY 4.0 · 0 EGN</span></div>')
       .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
     const tmpEn = path.join(tmpDir, 'en_print.html');
     fs.writeFileSync(tmpEn, inlineEn, 'utf8');
