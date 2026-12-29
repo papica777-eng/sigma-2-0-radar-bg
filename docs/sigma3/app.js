@@ -1064,7 +1064,7 @@
     const host = document.getElementById('oblastSectorXrayHost');
     if (!host) return;
     if (!state.oblastSectors || !state.oblastSectorsByNuts3.size) {
-      host.innerHTML = `<div class="loading">Зареждане на 7-сферния корупционен рентген по области (200 338 договора × 22 регистъра)…</div>`;
+      host.innerHTML = `<div class="loading">Зареждане на 7-сферния корупционен рентген по области (206 907 договора × 52 регистъра)…</div>`;
       ensureOblastSectorsLoaded();
       return;
     }
@@ -1910,6 +1910,8 @@
   // PERMANENT, NEVER-RESETTING VISIT COUNTER (Cloudflare Worker + D1 SQLite)
   // ---------------------------------------------------------------------------
   function initVisitCounter() {
+    if (window.__nasvetloVisitsInit || window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') return;
+    window.__nasvetloVisitsInit = true;
     const ENDPOINT = 'https://nasvetlo-visits.anchialo-v2.workers.dev';
     const SESSION_KEY = 'nasvetlo_visit_counted_v1';
     const FLOOR_KEY = 'nasvetlo_visit_floor_v1';

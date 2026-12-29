@@ -1,6 +1,7 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import eissAuditRaw from '../../docs/data/nasvetlo_eiss_audit.json';
 import j6Raw from '../../docs/data/sigma3_judicial_6.json';
@@ -783,7 +784,10 @@ const extraRedFlagsList = allRedFlagsList
   caseRef: rf.caseRef || '',
 }));
 
-const RAW_FILE_SHA256 = 'b6a49ec4644042f43657c10d413e5d055cb3f1e04b57fa3595565999fdec2bc3';
+const rawAuditBuf = fs.readFileSync(path.resolve('docs/data/nasvetlo_eiss_audit.json'));
+const RAW_FILE_SHA256 = crypto.createHash('sha256').update(rawAuditBuf).digest('hex');
+const rawFileMbBg = (rawAuditBuf.length / 1048576).toFixed(2).replace('.', ',');
+const testsRunTotal = Number(u.testsRun || 91295);
 
 fs.writeFileSync(
   path.resolve('docs/data/svetlina_runtime_payload.json'),
@@ -801,9 +805,9 @@ const graphPayloadJson = JSON.stringify({
   zenodoDoi: '10.5281/zenodo.24580253',
   zenodoUrl: 'https://zenodo.org/records/24580253',
   datasetSha256:
-    datasetSha256 || 'a30faab18bbfa551a3fc8a2389c2f8661115f9b85137e35b5eb0ad41b7a912ca',
+    datasetSha256 || 'd00caa93b4622076bc6f6b07d96ea110dc8a96912b27bbd949981e3ab8e44b00',
   fileSha256: RAW_FILE_SHA256,
-  runtimePayloadUrl: 'data/svetlina_runtime_payload.json?v=20261201a',
+  runtimePayloadUrl: 'data/svetlina_runtime_payload.json?v=20261229d',
   universeMeta: {
     casesFmt: totalCasesFmt,
     judgesFmt: totalJudgesFmt,
@@ -811,7 +815,9 @@ const graphPayloadJson = JSON.stringify({
     redTotal: allRedFlagsList.length,
     unexplainedTotal: unexplainedRedTotal,
     multiYearTotal: multiYearPersistent.length,
+    multiYearUnexpTotal: multiYearUnexplainedTotal,
     lawyerFlagsTotal: lawyerJudgeFlags.length,
+    testsFmt: fmtInt(testsRunTotal),
     yearRange: yearRangeLabel,
   },
   sectors: ministrySectors,
@@ -918,7 +924,7 @@ const extraJsonLd = JSON.stringify({
   asOf={asOf}
   subpage={true}
   canonicalPath="/ot-mrak-kam-svetlina.html"
-  subpageScript="sigma3/ot_mrak_kam_svetlina.js?v=20261201a"
+  subpageScript="sigma3/ot_mrak_kam_svetlina.js?v=20261229d"
   subpageSyncHref="data/nasvetlo_eiss_audit.json"
   extraJsonLd={extraJsonLd}
   ogImage="https://nasvetlo.website/sigma3/og-svetlina-bg.png?v=20261229c"
@@ -963,7 +969,7 @@ const extraJsonLd = JSON.stringify({
         <div class="svetlina-meta-pills">
           <span>ЕПЕП / ЕИСС: {totalCasesFmt} дела ({yearRangeLabel})</span>
           <span>Метод: биномен тест · Benjamini–Hochberg FDR</span>
-          <span>Ниво 1–5: {unexplainedRedTotal} необяснени · 9 необяснени многогодишни ({multiYearPersistent.length} общо)</span>
+          <span>Ниво 1–5: {unexplainedRedTotal} необяснени · {multiYearUnexplainedTotal} необяснени многогодишни ({multiYearPersistent.length} общо)</span>
           <span>GDPR: без ЕГН и лични данни на физически лица</span>
         </div>
       </div>
@@ -2112,7 +2118,7 @@ const extraJsonLd = JSON.stringify({
             <div>
               <strong>Локална криптографска и статистическа проверка (SHA-256)</strong>
               <div class="muted" style="font-size:0.76rem;">
-                Изтегля суровия 3,74 MB одитен JSON директно в браузъра, проверява SHA-256 (FIPS 180-4), сканира за 0 ЕГН и преизчислява точната биномна вероятност на всички {allRedFlagsList.length} RED флага.
+                Изтегля суровия {rawFileMbBg} MB одитен JSON директно в браузъра, проверява SHA-256 (FIPS 180-4), сканира за 0 ЕГН и преизчислява точната биномна вероятност на всички {allRedFlagsList.length} RED флага.
               </div>
             </div>
             <button type="button" class="btn btn-dark" id="svetRunWasmVerifyBtn">
@@ -2125,7 +2131,7 @@ const extraJsonLd = JSON.stringify({
             <label>k <input type="number" id="svetCalcK" value="345" min="1" /></label>
             <label>n <input type="number" id="svetCalcN" value="789" min="1" /></label>
             <label>Очаквано <input type="number" id="svetCalcExp" value="60.69" step="0.01" min="0.01" /></label>
-            <label>Тестове <input type="number" id="svetCalcTests" value="62166" min="1" /></label>
+            <label>Тестове <input type="number" id="svetCalcTests" value={testsRunTotal} min="1" /></label>
             <button type="button" class="btn" id="svetCalcRunBtn">Изчисли p &amp; q</button>
           </div>
           <div id="svetCalcOut" hidden></div>
@@ -2149,7 +2155,7 @@ const extraJsonLd = JSON.stringify({
         <div class="glossary-card">
           <div class="glossary-term">FDR q &lt; 0,01 <span class="glossary-badge">Статистически праг</span></div>
           <div class="glossary-desc">
-            <strong>False Discovery Rate (Benjamini–Hochberg q-стойност).</strong> При паралелното провеждане на 62 166 биномни теста в цялата страна, стандартният статистически праг p &lt; 0,05 би довел до хиляди фалшиви тревоги. Математическата корекция по Бенджамини–Хохберг контролира дела на фалшивите открития. Прагът q &lt; 0,01 гарантира, че вероятността аномалията да се дължи на чиста случайност е строго под 1%.
+            <strong>False Discovery Rate (Benjamini–Hochberg q-стойност).</strong> При паралелното провеждане на {fmtInt(testsRunTotal)} биномни теста в цялата страна, стандартният статистически праг p &lt; 0,05 би довел до хиляди фалшиви тревоги. Математическата корекция по Бенджамини–Хохберг контролира дела на фалшивите открития. Прагът q &lt; 0,01 гарантира, че вероятността аномалията да се дължи на чиста случайност е строго под 1%.
           </div>
         </div>
 
@@ -2262,5 +2268,5 @@ const extraJsonLd = JSON.stringify({
 
   <script type="application/json" id="svetlinaGraphPayload" set:html={graphPayloadJson}></script>
   <script is:inline src="sigma3/nasvetlo_graph_pro.js?v=20261201a"></script>
-  <script defer src="sigma3/nasvetlo_verifier.js?v=20261127c"></script>
+  <script defer src="sigma3/nasvetlo_verifier.js?v=20261229d"></script>
 </BaseLayout>

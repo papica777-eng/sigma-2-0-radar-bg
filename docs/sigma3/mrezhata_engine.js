@@ -74,6 +74,8 @@
     }
 
     // Visit Counter Parity
+    if (window.__nasvetloVisitsInit || window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') return;
+    window.__nasvetloVisitsInit = true;
     var ENDPOINT = 'https://nasvetlo-visits.anchialo-v2.workers.dev';
     var wrap = document.getElementById('nasvetloVisitCounter');
     var sepEl = document.getElementById('nasvetloVisitSep');

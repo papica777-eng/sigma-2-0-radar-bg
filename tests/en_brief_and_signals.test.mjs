@@ -15,7 +15,7 @@ const FORBIDDEN_PATTERNS = [
   /Поля Занева/i,
 ];
 
-test('English executive brief (/en/ and /en.html) is synced with Zenodo DOI and verified 4-year metrics', () => {
+test('English executive brief (/en/ and /en.html) is synced with Zenodo DOI and verified 6-year metrics', () => {
   const enIndexPath = path.join(root, 'docs', 'en', 'index.html');
   const enHtmlPath = path.join(root, 'docs', 'en.html');
   assert.ok(fs.existsSync(enIndexPath), 'docs/en/index.html must exist');
@@ -23,12 +23,12 @@ test('English executive brief (/en/ and /en.html) is synced with Zenodo DOI and 
 
   const html = fs.readFileSync(enIndexPath, 'utf8');
   assert.match(html, /<html lang="en"/);
-  assert.match(html, /href="\/sigma3\/styles\.css\?v=20261127[a-z]"/);
+  assert.match(html, /href="\/sigma3\/styles\.css\?v=2026\d{4}[a-z]"/);
   assert.match(html, /10\.5281\/zenodo\.24580253/);
-  assert.match(html, /a30faab18bbfa551a3fc8a2389c2f8661115f9b85137e35b5eb0ad41b7a912ca/);
-  assert.match(html, /2,234,509/);
-  assert.match(html, /869/);
-  assert.match(html, /154/);
+  assert.match(html, /d00caa93b4622076bc6f6b07d96ea110dc8a96912b27bbd949981e3ab8e44b00/);
+  assert.match(html, /3,288,453/);
+  assert.match(html, /1,460/);
+  assert.match(html, /310/);
   assert.match(html, /EPPO-Relevant EU Fund Contracts/i);
 
   const visibleText = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
@@ -46,8 +46,8 @@ test('ot-mrak-kam-svetlina has 1-click signal generator modal, Zenodo DOI badge,
   const js = fs.readFileSync(jsPath, 'utf8');
   const css = fs.readFileSync(cssPath, 'utf8');
 
-  assert.match(html, /sigma3\/ot_mrak_kam_svetlina\.js\?v=20261127[a-z]/);
-  assert.match(html, /sigma3\/styles\.css\?v=202611\d{2}[a-z]/);
+  assert.match(html, /sigma3\/ot_mrak_kam_svetlina\.js\?v=2026\d{4}[a-z]/);
+  assert.match(html, /sigma3\/styles\.css\?v=2026\d{4}[a-z]/);
   assert.match(html, /id="svetSignalModal"/);
   assert.match(html, /id="svetSignalBackdrop"/);
   assert.match(html, /id="svetSignalCancelBtn"/);
@@ -86,7 +86,7 @@ test('SEO feeds (sitemap.xml, feed.xml, llms.txt) list /en/ and CERN Zenodo DOI'
   const llms = fs.readFileSync(path.join(root, 'docs', 'llms.txt'), 'utf8');
 
   assert.match(sitemap, /https:\/\/nasvetlo\.website\/en\//);
-  assert.match(sitemap, /2026-11-27/);
+  assert.match(sitemap, /2026-12-29/);
   assert.match(feed, /10\.5281\/zenodo\.24580253/);
   assert.match(feed, /https:\/\/nasvetlo\.website\/en\//);
   assert.match(llms, /10\.5281\/zenodo\.24580253/);

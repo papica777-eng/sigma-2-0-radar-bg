@@ -50,6 +50,8 @@
   }
 
   function initVisitCounter() {
+    if (window.__nasvetloVisitsInit || window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') return;
+    window.__nasvetloVisitsInit = true;
     const ENDPOINT = 'https://nasvetlo-visits.anchialo-v2.workers.dev';
     const wrap = document.getElementById('nasvetloVisitCounter');
     const sepEl = document.getElementById('nasvetloVisitSep');

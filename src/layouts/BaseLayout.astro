@@ -6,6 +6,7 @@ import adm50Raw from '../../docs/data/nasvetlo_50_admins.json';
 import invRaw from '../../docs/data/nasvetlo_investigations.json';
 import telkRaw from '../../docs/data/nasvetlo_telk_radar.json';
 import eissAuditRaw from '../../docs/data/nasvetlo_eiss_audit.json';
+import simbRaw from '../../docs/data/nasvetlo_wave3_symbiosis.json';
 
 interface Props {
   title?: string;
@@ -24,24 +25,28 @@ interface Props {
   anonymousAuthor?: boolean;
 }
 
+const simbSum = (simbRaw as any).summary || {};
+const simbRegCount = Number(simbSum.totalCatalogRegisters || ((simbRaw as any).masterRegistryCatalog || []).length || 52);
+
 const defaultAsOf = [
   String((j6Raw as any).generatedAtUtc || '').slice(0, 10),
   String((adm50Raw as any).generatedAtUtc || '').slice(0, 10),
   String((invRaw as any).generatedAtUtc || '').slice(0, 10),
   String((telkRaw as any).generatedAtUtc || '').slice(0, 10),
   String((eissAuditRaw as any).generatedAtUtc || '').slice(0, 10),
-  '2026-11-26',
-].filter(Boolean).sort().pop() || '2026-11-26';
+  String((simbRaw as any).asOfDate || '').slice(0, 10),
+  '2026-12-29',
+].filter(Boolean).sort().pop() || '2026-12-29';
 const {
   title = 'NAsvetlo — Независима гражданска платформа за прозрачност на обществените поръчки',
-  description = 'NAsvetlo (nasvetlo.website) — Независима гражданска платформа, изградена върху отворените данни (CC-BY 4.0) на МИДТ / СИГМА 2.0: €53,22 млрд. (206 907 договора), 4 344 възложители, 17 428 изпълнители, 571 свързани лица, +€1,92 млрд. скрити ДЗЗД, 28-областен атлас, картелна лаборатория, Закон на Бенфорд и жив AI асистент.',
+  description = 'NAsvetlo (nasvetlo.website) — Независима гражданска платформа върху отворените данни (CC-BY 4.0) на МИДТ / СИГМА 2.0 и 52 публични регистъра: €53,22 млрд. (206 907 договора), 3 288 453 съдебни дела в ЕИСС, НЗОК/ЕЕОФ болници и фарма (€7,73 млрд. ЗОП), 571 свързани лица, +€1,92 млрд. скрити ДЗЗД и 28-областен атлас.',
   asOf = defaultAsOf,
   subpage = false,
   canonicalPath = '/',
-  subpageScript = 'sigma3/razsledvaniya.js?v=20261123c',
+  subpageScript = '',
   subpageSyncHref = 'data/nasvetlo_investigations.json',
   extraJsonLd = '',
-  ogImage = 'https://nasvetlo.website/sigma3/og-card.png?v=20261229',
+  ogImage = 'https://nasvetlo.website/sigma3/og-card.png?v=20261229d',
   ogImageAlt = '',
   assetPrefix = '',
   enAlternateUrl = '',
@@ -100,7 +105,7 @@ const jsonLd = JSON.stringify({
       '@type': 'Dataset',
       '@id': `${canonicalUrl}#dataset`,
       name: 'NAsvetlo — Отворен одитен масив за обществени поръчки и публични регистри в България (€53,22 млрд., 206 907 договора)',
-      description: 'Кръстосан граждански одитен масив върху отворените данни (CC-BY 4.0) на МИДТ / СИГМА 2.0, АОП / ЦАИС ЕОП, Сметна палата и ЕРИК, КПК, АДФИ, КЗК, ВСС (ЕПЕП/ЕИСС), ВАС, ТРРЮЛНЦ, НОИ и НСИ.',
+      description: 'Кръстосан граждански одитен масив върху 52 публични регистъра (CC-BY 4.0): МИДТ / СИГМА 2.0, АОП / ЦАИС ЕОП, Сметна палата и ЕРИК, КПК, АДФИ, КЗК, ВСС (ЕПЕП/ЕИСС), ВАС, ИВСС, ТРРЮЛНЦ, НЗОК, МЗ (ЕЕОФ), НЗИС, ИСУН 2027, АППК, ЦПРС, СЕМ, ЕС VIES, НОИ и НСИ.',
       url: canonicalUrl,
       identifier: 'https://doi.org/10.5281/zenodo.24580253',
       sameAs: 'https://zenodo.org/records/24580253',
@@ -134,7 +139,13 @@ const jsonLd = JSON.stringify({
           '@type': 'DataDownload',
           encodingFormat: 'application/json',
           contentUrl: 'https://nasvetlo.website/data/nasvetlo_wave3_symbiosis.json',
-          name: 'NAsvetlo Вълна 3 — Симбиозата на светло (45+ публични регистъра × Имена × ЕИК)',
+          name: `NAsvetlo Вълна 3 — Симбиозата на светло (${simbRegCount} публични регистъра · 9 стълба × Имена × ЕИК)`,
+        },
+        {
+          '@type': 'DataDownload',
+          encodingFormat: 'application/json',
+          contentUrl: 'https://nasvetlo.website/data/nasvetlo_nhif_symbiosis.json',
+          name: 'NAsvetlo Стълб 9 — Верига НЗОК × МЗ ЕЕОФ × Болничен ЗОП (€7,73 млрд.) × Фарма дистрибутори',
         },
         {
           '@type': 'DataDownload',
@@ -152,7 +163,7 @@ const jsonLd = JSON.stringify({
           '@type': 'DataDownload',
           encodingFormat: 'application/json',
           contentUrl: 'https://nasvetlo.website/data/nasvetlo_oblast_sectors.json',
-          name: 'NAsvetlo — Национален корупционен радар по 28 области и 7 сфери (200 338 договора × 22 регистъра)',
+          name: `NAsvetlo — Национален корупционен радар по 28 области и 7 сфери (206 907 договора × ${simbRegCount} регистъра)`,
         },
         {
           '@type': 'DataDownload',
@@ -256,7 +267,7 @@ const jsonLd = JSON.stringify({
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,wght@0,600;0,700;1,600&display=optional" rel="stylesheet" />
-  <link rel="stylesheet" href={`${assetPrefix}sigma3/styles.css?v=20261229a`} />
+  <link rel="stylesheet" href={`${assetPrefix}sigma3/styles.css?v=20261229d`} />
 </head>
 <body>
 
@@ -271,24 +282,26 @@ const jsonLd = JSON.stringify({
         {subpage && (
           <a href={assetPrefix || './'} class="nav-link nav-home" title="Към началото на NAsvetlo">&larr; Начало</a>
         )}
-        <a href={`${assetPrefix}obshtini.html`} class={`nav-link${canonicalPath === '/obshtini.html' || canonicalPath.startsWith('/obshtina/') ? ' is-current' : ''}`} title="Касичката на Моята Община — Всички 265 общини в България">265 Общини</a>
-        <a href={`${assetPrefix}firmi.html`} class={`nav-link${canonicalPath === '/firmi.html' || canonicalPath.startsWith('/firma/') ? ' is-current' : ''}`} title="Топ 500 фирми по ЗОП — ЕИК досиета, ЗМИП собственици и ДЗЗД">500 Фирми</a>
-        <a href={`${assetPrefix}rentgen-registri.html`} class={`nav-link is-accent${canonicalPath === '/rentgen-registri.html' ? ' is-current' : ''}`} title="Рентген на 28-те области + 14 нови държавни регистъра + Евростат одит">Рентген 28</a>
-        <a href={`${assetPrefix}ot-mrak-kam-svetlina.html`} class={`nav-link${canonicalPath === '/ot-mrak-kam-svetlina.html' ? ' is-current' : ''}`} title={`От мрак към светлина — Съдебен одит на ${eissCasesFmt} дела в ЕИСС`}>Съдебен одит</a>
-        <a href={`${assetPrefix}mrezhata.html`} class={`nav-link${canonicalPath === '/mrezhata.html' ? ' is-current' : ''}`} title="МРЕЖАТА — Пълна верига на капитала и институционалната свързаност">МРЕЖАТА</a>
+        <a href={`${assetPrefix}simbioza.html`} class={`nav-link is-symb${canonicalPath === '/simbioza.html' ? ' is-current' : ''}`} aria-current={canonicalPath === '/simbioza.html' ? 'page' : undefined} title={`СИМБИОЗАТА НА СВЕТЛО — ${simbRegCount} публични регистъра, НЗОК, болници, фарма, ИСУН, АППК, ЦПРС, КПК и ИВСС`}>Симбиоза ({simbRegCount})</a>
+        <a href={`${assetPrefix}obshtini.html`} class={`nav-link${canonicalPath === '/obshtini.html' || canonicalPath.startsWith('/obshtina/') ? ' is-current' : ''}`} aria-current={canonicalPath === '/obshtini.html' || canonicalPath.startsWith('/obshtina/') ? 'page' : undefined} title="Касичката на Моята Община — Всички 265 общини в България">265 Общини</a>
+        <a href={`${assetPrefix}firmi.html`} class={`nav-link${canonicalPath === '/firmi.html' || canonicalPath.startsWith('/firma/') ? ' is-current' : ''}`} aria-current={canonicalPath === '/firmi.html' || canonicalPath.startsWith('/firma/') ? 'page' : undefined} title="Топ 500 фирми по ЗОП — ЕИК досиета, ЗМИП собственици и ДЗЗД">500 Фирми</a>
+        <a href={`${assetPrefix}rentgen-registri.html`} class={`nav-link is-accent${canonicalPath === '/rentgen-registri.html' ? ' is-current' : ''}`} aria-current={canonicalPath === '/rentgen-registri.html' ? 'page' : undefined} title="Рентген на 28-те области + 14 нови държавни регистъра + Евростат одит">Рентген 28</a>
+        <a href={`${assetPrefix}ot-mrak-kam-svetlina.html`} class={`nav-link${canonicalPath === '/ot-mrak-kam-svetlina.html' ? ' is-current' : ''}`} aria-current={canonicalPath === '/ot-mrak-kam-svetlina.html' ? 'page' : undefined} title={`От мрак към светлина — Съдебен одит на ${eissCasesFmt} дела в ЕИСС`}>Съдебен одит</a>
+        <a href={`${assetPrefix}mrezhata.html`} class={`nav-link${canonicalPath === '/mrezhata.html' ? ' is-current' : ''}`} aria-current={canonicalPath === '/mrezhata.html' ? 'page' : undefined} title="МРЕЖАТА — Пълна верига на капитала и институционалната свързаност">МРЕЖАТА</a>
 
         <details class="nav-more">
           <summary class="nav-link nav-more-btn">Още <span aria-hidden="true">▾</span></summary>
-          <div class="nav-more-menu" role="menu">
-            <a role="menuitem" href={`${assetPrefix}simbioza.html`} class={canonicalPath === '/simbioza.html' ? 'is-current' : ''}>Симбиоза (45+ рег.)</a>
-            <a role="menuitem" href={`${assetPrefix}adfi-prokuratura.html`} class={canonicalPath === '/adfi-prokuratura.html' ? 'is-current' : ''}>АДФИ &rarr; Прокуратура</a>
-            <a role="menuitem" href={`${assetPrefix}dariteli-vlast.html`} class={canonicalPath === '/dariteli-vlast.html' ? 'is-current' : ''}>КПК &amp; Дарители (571)</a>
-            <a role="menuitem" href={`${assetPrefix}razsledvaniya.html`} class={canonicalPath === '/razsledvaniya.html' ? 'is-current' : ''}>Разследвания</a>
-            <a role="menuitem" href={`${assetPrefix}telk-skener.html`} class={canonicalPath === '/telk-skener.html' ? 'is-current' : ''}>ТЕЛК Скенер</a>
-            <a role="menuitem" href={`${assetPrefix}letishte-sofiya-koncesiya.html`} class={canonicalPath === '/letishte-sofiya-koncesiya.html' ? 'is-current' : ''}>Летище София (Концесия)</a>
+          <div class="nav-more-menu">
+            <a href={`${assetPrefix}simbioza.html`} class={canonicalPath === '/simbioza.html' ? 'is-current' : ''} aria-current={canonicalPath === '/simbioza.html' ? 'page' : undefined}>Симбиоза ({simbRegCount} рег.)</a>
+            <a href={`${assetPrefix}adfi-prokuratura.html`} class={canonicalPath === '/adfi-prokuratura.html' ? 'is-current' : ''} aria-current={canonicalPath === '/adfi-prokuratura.html' ? 'page' : undefined}>АДФИ &rarr; Прокуратура</a>
+            <a href={`${assetPrefix}dariteli-vlast.html`} class={canonicalPath === '/dariteli-vlast.html' ? 'is-current' : ''} aria-current={canonicalPath === '/dariteli-vlast.html' ? 'page' : undefined}>КПК &amp; Дарители (571)</a>
+            <a href={`${assetPrefix}razsledvaniya.html`} class={canonicalPath === '/razsledvaniya.html' ? 'is-current' : ''} aria-current={canonicalPath === '/razsledvaniya.html' ? 'page' : undefined}>Разследвания</a>
+            <a href={`${assetPrefix}telk-skener.html`} class={canonicalPath === '/telk-skener.html' ? 'is-current' : ''} aria-current={canonicalPath === '/telk-skener.html' ? 'page' : undefined}>ТЕЛК Скенер</a>
+            <a href={`${assetPrefix}ezdrave-telk.html`} class={canonicalPath === '/ezdrave-telk.html' ? 'is-current' : ''} aria-current={canonicalPath === '/ezdrave-telk.html' ? 'page' : undefined}>еЗдраве ТЕЛК (Демо)</a>
+            <a href={`${assetPrefix}letishte-sofiya-koncesiya.html`} class={canonicalPath === '/letishte-sofiya-koncesiya.html' ? 'is-current' : ''} aria-current={canonicalPath === '/letishte-sofiya-koncesiya.html' ? 'page' : undefined}>Летище София (Концесия)</a>
             <div class="nav-more-sep" aria-hidden="true"></div>
-            <a role="menuitem" href={`${assetPrefix}adfi-prokuratura.html#signal`}>Анонимен сигнал (Zero-IP)</a>
-            <a role="menuitem" href="/en/">English Brief (EPPO / EU)</a>
+            <a href={`${assetPrefix}adfi-prokuratura.html#signal`}>Анонимен сигнал (Zero-IP)</a>
+            <a href="/en/">English Brief (EPPO / EU)</a>
           </div>
         </details>
       </nav>
@@ -346,14 +359,17 @@ const jsonLd = JSON.stringify({
 </main>
 
 <footer class="site-footer">
-  <span><strong>NAsvetlo</strong> (<a href="https://nasvetlo.website">nasvetlo.website</a>) · Независима гражданска платформа, изградена върху отворените данни (CC-BY 4.0) на МИДТ / СИГМА 2.0 и първичните регистри (2026): АОП / ЦАИС ЕОП, Сметна палата &amp; ЕРИК, КПК, АДФИ, КЗК, ВСС — ЕПЕП / ЕИСС &amp; ВАС, ТРРЮЛНЦ, EPPO · Карта: GISCO NUTS 2021 © EuroGeographics</span>
+  <span><strong>NAsvetlo</strong> (<a href="https://nasvetlo.website">nasvetlo.website</a>) · Независима гражданска платформа върху отворените данни (CC-BY 4.0) на МИДТ / СИГМА 2.0 и {simbRegCount} публични регистъра (2026): АОП / ЦАИС ЕОП, НЗОК / МЗ ЕЕОФ / НЗИС, ИСУН 2027, АППК, ЦПРС, Сметна палата &amp; ЕРИК, КПК, АДФИ, КЗК, ВСС — ЕПЕП / ЕИСС &amp; ИВСС, ВАС, СЕМ, ТРРЮЛНЦ, ЕС VIES &amp; EPPO · Карта: GISCO NUTS 2021 © EuroGeographics</span>
   <span style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
     <span class="footer-visits" id="nasvetloFooterVisits" title="Постоянен брояч на посещенията (без нулиране)" hidden style="display:none;"></span>
-    <a href={`${assetPrefix}simbioza.html`}>Симбиоза (46 рег.)</a>
+    <a href={`${assetPrefix}simbioza.html`}>Симбиоза ({simbRegCount} рег.)</a>
     <a href={`${assetPrefix}ot-mrak-kam-svetlina.html`}>От мрак към светлина</a>
+    <a href={`${assetPrefix}mrezhata.html`}>МРЕЖАТА</a>
     <a href={`${assetPrefix}obshtini.html`}>265 Общини</a>
     <a href={`${assetPrefix}firmi.html`}>500 Фирми (ЕИК)</a>
+    <a href={`${assetPrefix}razsledvaniya.html`}>Разследвания</a>
     <a href={`${assetPrefix}dariteli-vlast.html`}>КПК &amp; Дарители</a>
+    <a href={`${assetPrefix}telk-skener.html`}>ТЕЛК Скенер</a>
     <a href={`${assetPrefix}letishte-sofiya-koncesiya.html`}>Летище София</a>
     <a href={`${assetPrefix}adfi-prokuratura.html`}>АДФИ → Прокуратура</a>
     <a href={`${assetPrefix}rentgen-registri.html`}>Рентген 28 (14 регистъра)</a>
@@ -374,7 +390,7 @@ const jsonLd = JSON.stringify({
 </footer>
 
 {subpage ? (
-  <script is:inline src={`${assetPrefix}${subpageScript}`}></script>
+  subpageScript ? <script is:inline src={`${assetPrefix}${subpageScript}`}></script> : null
 ) : (
   <>
     <ModalsAndDrawer />
@@ -402,6 +418,63 @@ const jsonLd = JSON.stringify({
         body: payload,
         keepalive: true
       }).catch(function () {});
+    } catch (e) {}
+  })();
+  (function () {
+    try {
+      if (window.__nasvetloVisitsInit) return;
+      var h = window.location.hostname;
+      if (h === '127.0.0.1' || h === 'localhost') return;
+      window.__nasvetloVisitsInit = true;
+      var wrap = document.getElementById('nasvetloVisitCounter');
+      var sepEl = document.getElementById('nasvetloVisitSep');
+      var footWrap = document.getElementById('nasvetloFooterVisits');
+      if (!wrap && !footWrap) return;
+      var ENDPOINT = 'https://nasvetlo-visits.anchialo-v2.workers.dev';
+      var SESSION_KEY = 'nasvetlo_visit_counted_v1';
+      var FLOOR_KEY = 'nasvetlo_visit_floor_v1';
+      var renderCount = function (total) {
+        var n = Number(total);
+        if (!isFinite(n) || n < 0) return;
+        var floor = 0;
+        try { floor = parseInt(localStorage.getItem(FLOOR_KEY) || '0', 10) || 0; } catch (_) {}
+        var val = Math.max(Math.floor(n), floor);
+        try { if (val > floor) localStorage.setItem(FLOOR_KEY, String(val)); } catch (_) {}
+        var formatted = val.toLocaleString('bg-BG');
+        if (wrap) {
+          wrap.innerHTML = '<span class="visit-dot" aria-hidden="true"></span><span>Посещения:</span><strong id="nasvetloVisitCount">' + formatted + '</strong>';
+          wrap.hidden = false;
+          wrap.style.display = '';
+        }
+        if (sepEl) {
+          sepEl.textContent = '·';
+          sepEl.hidden = false;
+          sepEl.style.display = '';
+        }
+        if (footWrap) {
+          footWrap.innerHTML = 'Посещения: <strong id="nasvetloFooterVisitCount">' + formatted + '</strong>';
+          footWrap.hidden = false;
+          footWrap.style.display = '';
+        }
+      };
+      var already = false;
+      try { already = sessionStorage.getItem(SESSION_KEY) === '1'; } catch (_) {}
+      fetch(already ? ENDPOINT + '/stats' : ENDPOINT + '/hit', {
+        method: already ? 'GET' : 'POST',
+        mode: 'cors',
+        credentials: 'omit',
+        cache: 'no-store'
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (data && data.ok && typeof data.total === 'number') {
+            if (data.counted || !already) {
+              try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (_) {}
+            }
+            renderCount(data.total);
+          }
+        })
+        .catch(function () {});
     } catch (e) {}
   })();
 </script>

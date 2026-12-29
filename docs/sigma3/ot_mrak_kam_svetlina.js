@@ -2230,7 +2230,7 @@
     var um = (parsePayload() || {}).universeMeta || {};
     var sectorNames = {
       all: 'Всички 6 стълба (Пълен национален регистър)',
-      jud: 'Стълб 01 · Съдийски и прокурорски концентрации в ЕИСС (' + (um.casesFmt || '2 234 509') + ' дела · ' + (um.redTotal || 869) + ' RED)',
+      jud: 'Стълб 01 · Съдийски и прокурорски концентрации в ЕИСС (' + (um.casesFmt || '3 288 453') + ' дела · ' + (um.redTotal || 1460) + ' RED)',
       corp_fin: 'Стълб 02 · Съдебни дела на банки, застрахователи, телекоми и КЗК (×60,02 ЕИСС)',
       law: 'Стълб 03 · Адвокатски кантори (J3), ЕПЕП юристи, EPPO и ЗЧОД',
       mrrb: 'Стълб 04 · Свързани политици и институции — МРРБ, АПИ и пътно строителство (€3,84 млрд.)',
@@ -3855,12 +3855,15 @@
     var doiUrl = (payload && payload.zenodoUrl) || 'https://zenodo.org/records/24580253';
     var sha =
       (payload && payload.datasetSha256) ||
-      'a30faab18bbfa551a3fc8a2389c2f8661115f9b85137e35b5eb0ad41b7a912ca';
+      'd00caa93b4622076bc6f6b07d96ea110dc8a96912b27bbd949981e3ab8e44b00';
     var uMeta = (payload && payload.universeMeta) || {};
-    var casesFmt = uMeta.casesFmt || '2 234 509';
-    var courtsFmt = uMeta.courtsFmt || '180';
-    var judgesFmt = uMeta.judgesFmt || '3 244';
-    var yearRange = uMeta.yearRange || '2023–2026';
+    var casesFmt = uMeta.casesFmt || '3 288 453';
+    var courtsFmt = uMeta.courtsFmt || '182';
+    var judgesFmt = uMeta.judgesFmt || '4 567';
+    var yearRange = uMeta.yearRange || '2021–2026';
+    var redTot = uMeta.redTotal || 1460;
+    var unexpTot = uMeta.unexplainedTotal || 310;
+    var testsFmt = uMeta.testsFmt || '91 295';
 
     var flagByIdx = {};
     ((payload && payload.signalFlags) || []).forEach(function (rf) {
@@ -3875,17 +3878,17 @@
     var activeAuthority = 'ivss';
     var activeContext = {
       kind: 'macro',
-      title: 'Национален 4-годишен одит ЕИСС (' + yearRange + ')',
+      title: 'Национален 6-годишен одит ЕИСС (' + yearRange + ')',
       party: 'Обобщен одит на случайното разпределение в ЕИСС',
       eik: '',
       court: courtsFmt + ' съдилища',
       caseKind: 'Търговски, граждански и административни дела',
       year: yearRange,
-      judge: 'Национален извадков списък (869 RED / 154 необяснени)',
-      kn: '869 RED от 62 166 теста',
+      judge: 'Национален извадков списък (' + redTot + ' RED / ' + unexpTot + ' необяснени)',
+      kn: redTot + ' RED от ' + testsFmt + ' теста',
       ratio: '≥ 3,00×',
       q: '< 0,01 (BH FDR)',
-      daysMonths: '4 последователни години',
+      daysMonths: '6 последователни години (' + yearRange + ')',
       procEur: 53224934606,
       caseUrl: 'https://nasvetlo.website/ot-mrak-kam-svetlina.html',
       summary: '',

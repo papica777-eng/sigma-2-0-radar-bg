@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  var EXPECTED_FILE_SHA256 = 'b6a49ec4644042f43657c10d413e5d055cb3f1e04b57fa3595565999fdec2bc3';
-  var EXPECTED_SNAPSHOT_SHA256 = 'a30faab18bbfa551a3fc8a2389c2f8661115f9b85137e35b5eb0ad41b7a912ca';
+  var EXPECTED_FILE_SHA256 = '2fd3ed8aa460dcdb68fe659fc67df30234b05151016abe53b9a65ff6c90b12ac';
+  var EXPECTED_SNAPSHOT_SHA256 = 'd00caa93b4622076bc6f6b07d96ea110dc8a96912b27bbd949981e3ab8e44b00';
   var WASM_URL = '/sigma3/nasvetlo_verifier.wasm?v=20261127c';
   var AUDIT_JSON_URL = '/data/nasvetlo_eiss_audit.json';
 
@@ -53,8 +53,8 @@
     outEl.innerHTML =
       '<div class="svet-wasm-status">' +
       (en
-        ? 'Running local cryptographic verification & hashing 3.74 MB audit JSON...'
-        : 'Извършване на локална криптографска проверка на 3,74 MB одитен масив...') +
+        ? 'Running local cryptographic verification & hashing 5.91 MB audit JSON...'
+        : 'Извършване на локална криптографска проверка на 5,91 MB одитен масив...') +
       '</div>';
 
     var t0 = performance.now();
@@ -184,7 +184,7 @@
     var k = Math.max(1, Math.round(Number(kEl ? kEl.value : 345)));
     var n = Math.max(k, Math.round(Number(nEl ? nEl.value : 789)));
     var exp = Math.max(0.0001, Number(expEl ? expEl.value : 60.69));
-    var tests = Math.max(1, Math.round(Number(testsEl ? testsEl.value : 62166)));
+    var tests = Math.max(1, Math.round(Number(testsEl ? testsEl.value : 91295)));
     var pShare = Math.min(0.999999, Math.max(1e-9, exp / n));
     var ratio = k / exp;
     var en = isEn();

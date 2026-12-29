@@ -1,4 +1,7 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
 import eissAudit from '../../docs/data/nasvetlo_eiss_audit.json';
 import judicial6 from '../../docs/data/sigma3_judicial_6.json';
 import macroData from '../../docs/data/sigma3_macro.json';
@@ -25,8 +28,11 @@ const telkNat = (telkRadar as any)?.national || {};
 
 const ZENODO_DOI = '10.5281/zenodo.24580253';
 const ZENODO_URL = 'https://zenodo.org/records/24580253';
+const rawAuditBuf = fs.readFileSync(path.resolve('docs/data/nasvetlo_eiss_audit.json'));
+const RAW_FILE_SHA256 = crypto.createHash('sha256').update(rawAuditBuf).digest('hex');
+const RAW_FILE_MB = (rawAuditBuf.length / 1048576).toFixed(2);
 const SHA256_SNAPSHOT =
-  u.datasetSha256 || 'a30faab18bbfa551a3fc8a2389c2f8661115f9b85137e35b5eb0ad41b7a912ca';
+  u.datasetSha256 || 'd00caa93b4622076bc6f6b07d96ea110dc8a96912b27bbd949981e3ab8e44b00';
 
 const fmtIntEn = (n: number) => Math.round(Number(n || 0)).toLocaleString('en-US');
 const fmtEurB = (n: number) => `€${(Number(n || 0) / 1e9).toFixed(2)}B`;
@@ -163,7 +169,9 @@ const jsonLd = JSON.stringify({
         } catch (e) {}
       })();
     </script>
-    <link rel="stylesheet" href="/sigma3/styles.css?v=20261229a" />
+    <link rel="icon" type="image/png" href="/sigma3/logo-icon.png" />
+    <link rel="apple-touch-icon" href="/sigma3/nasvetlo-official-logo.jpg" />
+    <link rel="stylesheet" href="/sigma3/styles.css?v=20261229d" />
     <script type="application/ld+json" set:html={jsonLd}></script>
     <style>
       .en-topbar {
@@ -268,6 +276,7 @@ const jsonLd = JSON.stringify({
         <span>NAsvetlo.website · Open Institutional Audit (Bulgaria)</span>
       </a>
       <nav class="en-nav" aria-label="Primary English Brief Navigation">
+        <a class="subbar-link" href="/simbioza.html">Symbiosis (52 Registers)</a>
         <a class="subbar-link" href="/ot-mrak-kam-svetlina.html">BG Interactive Graph &amp; {redTotal} Flags &rarr;</a>
         <a class="subbar-link" href="/">Main Procurement Portal</a>
         <button type="button" class="subbar-link-btn" id="enThemeToggle">Dark Mode</button>
@@ -604,7 +613,7 @@ const jsonLd = JSON.stringify({
             <strong>Legal Disclaimer &amp; GDPR:</strong> Red/Amber indicators are <em>purely statistical triage signals</em> warranting institutional inspection under Art. 9 of the Bulgarian Judiciary Act (random case allocation); they do not assert guilt or unlawful conduct. Automated ingress filtering excludes all natural persons, personal identification numbers (EGN), and sensitive health records.
           </p>
           <p class="mono" style="font-size:0.78rem;word-break:break-all;">
-            <strong>Raw File SHA-256 (Live JSON):</strong> b6a49ec4644042f43657c10d413e5d055cb3f1e04b57fa3595565999fdec2bc3<br />
+            <strong>Raw File SHA-256 (Live JSON):</strong> {RAW_FILE_SHA256}<br />
             <strong>Canonical RED Snapshot SHA-256:</strong> {SHA256_SNAPSHOT}
           </p>
           <div class="svet-wasm-card" id="svetWasmVerifierCard">
@@ -612,7 +621,7 @@ const jsonLd = JSON.stringify({
               <div>
                 <strong>Client-Side Cryptographic &amp; Statistical Verification (SHA-256)</strong>
                 <div class="muted" style="font-size:0.78rem;">
-                  Fetches the raw 3.74 MB audit JSON in your browser, verifies SHA-256 (FIPS 180-4), scans for 0 personal EGN bytes, and recomputes all {redTotal} exact binomial tail probabilities locally.
+                  Fetches the raw {RAW_FILE_MB} MB audit JSON in your browser, verifies SHA-256 (FIPS 180-4), scans for 0 personal EGN bytes, and recomputes all {redTotal} exact binomial tail probabilities locally.
                 </div>
               </div>
               <button type="button" class="btn btn-dark" id="svetRunWasmVerifyBtn">
@@ -625,14 +634,14 @@ const jsonLd = JSON.stringify({
               <label>k <input type="number" id="svetCalcK" value="345" min="1" /></label>
               <label>n <input type="number" id="svetCalcN" value="789" min="1" /></label>
               <label>Expected <input type="number" id="svetCalcExp" value="60.69" step="0.01" min="0.01" /></label>
-              <label>Tests <input type="number" id="svetCalcTests" value="62166" min="1" /></label>
+              <label>Tests <input type="number" id="svetCalcTests" value={testsRun} min="1" /></label>
               <button type="button" class="btn" id="svetCalcRunBtn">Compute p &amp; q</button>
             </div>
             <div id="svetCalcOut" hidden></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
             <a class="subbar-link" href="/reports/NASVETLO_EPPO_DG_JUST_EXECUTIVE_BRIEF_2026_EN.pdf" download>Download Executive Brief PDF (A4)</a>
-            <a class="subbar-link" href="/data/nasvetlo_eiss_audit.json" download>Download Full EISS Audit JSON (5.9 MB)</a>
+            <a class="subbar-link" href="/data/nasvetlo_eiss_audit.json" download>Download Full EISS Audit JSON ({RAW_FILE_MB} MB)</a>
             <a class="subbar-link" href="/data/sigma3_judicial_6.json" download>Download 6-Module Procurement Radar JSON</a>
             <a class="subbar-link" href="/data/SIGMA_2_0_ALL_OFFICIALS_571.csv" download>Download 571 Officials Registry CSV</a>
             <a class="subbar-link" href="/ot-mrak-kam-svetlina.html">Open Interactive Force Graph &amp; Signal Generator (BG) &rarr;</a>
@@ -641,7 +650,7 @@ const jsonLd = JSON.stringify({
       </section>
     </main>
 
-    <script defer src="/sigma3/nasvetlo_verifier.js?v=20261127c"></script>
+    <script defer src="/sigma3/nasvetlo_verifier.js?v=20261229d"></script>
 
     <script is:inline>
       (function () {

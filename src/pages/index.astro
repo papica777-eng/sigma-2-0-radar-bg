@@ -49,8 +49,9 @@ const dynamicAsOf = [
   String((telkRaw as any).generatedAtUtc || '').slice(0, 10),
   String((fiscalRaw as any).generatedAtUtc || '').slice(0, 10),
   String((eissAuditRaw as any).asOf || (eissAuditRaw as any).generatedAtUtc || '').slice(0, 10),
-  '2026-11-26',
-].filter(Boolean).sort().pop() || '2026-11-26';
+  String((simbRaw as any).asOfDate || '').slice(0, 10),
+  '2026-12-29',
+].filter(Boolean).sort().pop() || '2026-12-29';
 ---
 <BaseLayout asOf={dynamicAsOf}>
   <HeroFunnel asOf={dynamicAsOf} />

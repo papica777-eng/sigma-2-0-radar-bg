@@ -17,7 +17,7 @@ test('Track 1: ot-mrak-kam-svetlina.html is optimized under 550 KB and external 
 
   const html = fs.readFileSync(htmlPath, 'utf8');
   assert.match(html, /id="svetWasmVerifierCard"/);
-  assert.match(html, /nasvetlo_verifier\.js\?v=20261127c/);
+  assert.match(html, /nasvetlo_verifier\.js\?v=2026\d{4}[a-z]/);
   assert.match(html, /og-svetlina-bg\.png/);
   assert.match(html, /id="svetLoadAllRedBtn"/);
   assert.match(html, /hreflang="en" href="https:\/\/nasvetlo\.website\/en\/"/);
@@ -104,6 +104,6 @@ test('Track 4: Print-ready A4 PDFs, updated Action Pack, and Press/EPPO Dispatch
   assert.ok(fs.existsSync(kitPath), 'PRESS_AND_EPPO_DISPATCH_KIT_2026.md must exist');
   const kit = fs.readFileSync(kitPath, 'utf8');
   assert.match(kit, /10\.5281\/zenodo\.24580253/);
-  assert.match(kit, /b6a49ec4644042f43657c10d413e5d055cb3f1e04b57fa3595565999fdec2bc3/);
+  assert.match(kit, /2fd3ed8aa460dcdb68fe659fc67df30234b05151016abe53b9a65ff6c90b12ac/);
   assert.equal(/\b\d{10}\b/.test(kit), false, 'Zero 10-digit EGN sequences allowed in Press/EPPO Dispatch Kit');
 });

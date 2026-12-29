@@ -5,8 +5,23 @@
     <link>https://nasvetlo.website/</link>
     <description>Автоматизиран граждански алерт фийд на NAsvetlo: доклади на АДФИ към Прокуратурата (чл. 5, ал. 1, т. 5 ЗДФИ), договори с 1 оферта над €500K, 265 общини и Топ 500 фирми по ЗОП.</description>
     <language>bg-BG</language>
-    <lastBuildDate>Tue, 29 Dec 2026 11:30:00 +0200</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 12:24:05 +0000</lastBuildDate>
     <atom:link href="https://nasvetlo.website/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>NaSvetlo · 6-Year EISS Judicial Allocation &amp; EPPO Procurement Audit (3,288,453 Cases · Zenodo DOI 10.5281/zenodo.24580253)</title>
+      <link>https://nasvetlo.website/en/</link>
+      <guid isPermaLink="false">https://nasvetlo.website/en/#2026-12-29d</guid>
+      <category>English Brief · EPPO / EU</category>
+      <pubDate>Tue, 29 Dec 2026 12:25:00 +0200</pubDate>
+      <description>6-year statistical audit of 3,288,453 Bulgarian court case allocations (2021–2026, 182 courts, 4,567 judges, 91,295 BH-FDR tests, 1,460 RED / 310 unexplained priority anomalies) linked with €53.22B CAIS-EOP procurement and 302 high-risk EPPO EU contracts (€1.58B). CERN Zenodo DOI: 10.5281/zenodo.24580253. Client-side Rust/Wasm SHA-256 verified (0 EGNs).</description>
+    </item>
+    <item>
+      <title>Седмичен ЕИСС радар 2026-W53: +622 нови RED, 0 ескалирали (3,288,453 дела)</title>
+      <link>https://nasvetlo.website/ot-mrak-kam-svetlina.html</link>
+      <guid isPermaLink="false">https://nasvetlo.website/ot-mrak-kam-svetlina.html#weekly-2026-W53</guid>
+      <pubDate>Tue, 29 Dec 2026 12:24:05 +0000</pubDate>
+      <description>Софийски районен съд: ДЪРЖАВНА АГЕНЦИЯ НАЦИОНАЛНА СИГУРНОСТ -&gt; ВЕЛИЗАР СТОЯНОВ КОСТАДИНОВ (x6.64); Софийски районен съд: 4ФИНАНС ЕООД -&gt; ИВАНКА ГРИГОРОВА МИТЕВА (x95.7); Софийски районен съд: ВИВА КРЕДИТ ООД -&gt; Розалина Ботева (x56.36)</description>
+    </item>
     <item>
       <title>NAsvetlo · СИМБИОЗАТА НА СВЕТЛО — 52 публични регистъра в 9 пробива (НЗОК × ЕЕОФ Q4 × ЗОП за €7,73 млрд.)</title>
       <link>https://nasvetlo.website/simbioza.html</link>

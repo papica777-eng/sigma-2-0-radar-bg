@@ -32,14 +32,36 @@
     text-decoration: none;
   }
 
-  &.is-current {
+  &.is-current,
+  &[aria-current="page"] {
     color: #fff;
     background: rgba(245, 158, 11, 0.16);
-    border-color: rgba(245, 158, 11, 0.45);
+    border-color: rgba(245, 158, 11, 0.55);
+    box-shadow: inset 0 -2px 0 #f59e0b;
   }
 
   &.is-accent {
     color: #5eead4;
+  }
+
+  &.is-symb {
+    color: #fecaca;
+    background: rgba(220, 38, 38, 0.14);
+    border-color: rgba(239, 68, 68, 0.42);
+
+    &:hover {
+      color: #fff;
+      background: rgba(220, 38, 38, 0.24);
+      border-color: rgba(248, 113, 113, 0.6);
+    }
+
+    &.is-current,
+    &[aria-current="page"] {
+      color: #fff;
+      background: rgba(220, 38, 38, 0.28);
+      border-color: rgba(248, 113, 113, 0.72);
+      box-shadow: inset 0 -2px 0 #f87171;
+    }
   }
 
   &.nav-home {

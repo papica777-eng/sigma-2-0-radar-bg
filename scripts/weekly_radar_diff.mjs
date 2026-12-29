@@ -11,6 +11,8 @@ const INDEXNOW_HOST = 'nasvetlo.website';
 const INDEXNOW_KEY = '7f4a9c2e8b1d4063a5f2e9c18d7b3a40';
 const ALL_URLS = [
   'https://nasvetlo.website/',
+  'https://nasvetlo.website/simbioza.html',
+  'https://nasvetlo.website/rentgen-registri.html',
   'https://nasvetlo.website/ot-mrak-kam-svetlina.html',
   'https://nasvetlo.website/mrezhata.html',
   'https://nasvetlo.website/adfi-prokuratura.html',

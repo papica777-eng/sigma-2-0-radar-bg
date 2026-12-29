@@ -5,7 +5,7 @@ import path from 'node:path';
 import { computeWeeklyDiff, flagKey } from '../scripts/weekly_radar_diff.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
-const EXPECTED_RAW_SHA256 = 'b6a49ec4644042f43657c10d413e5d055cb3f1e04b57fa3595565999fdec2bc3';
+const EXPECTED_RAW_SHA256 = '2fd3ed8aa460dcdb68fe659fc67df30234b05151016abe53b9a65ff6c90b12ac';
 const EXCLUDED_RE = /росица.*велкова|велкова-желева|поля.*занева|занева-димитрова/i;
 
 test('computeWeeklyDiff detects added, escalated, resolved RED flags and KPI deltas accurately', () => {
@@ -95,14 +95,14 @@ test('Weekly baseline & bulletin files exist, cite Zenodo DOI & raw SHA-256, are
   const bull = JSON.parse(rawBull);
   const audit = JSON.parse(fs.readFileSync(auditPath, 'utf8'));
 
-  assert.equal(base.flags.length, 869);
+  assert.equal(base.flags.length, 1460);
   const selfDiff = computeWeeklyDiff(base, audit);
   assert.equal(selfDiff.addedRedFlags.length, 0, 'Self-diff must produce 0 added flags');
   assert.equal(selfDiff.escalatedRedFlags.length, 0, 'Self-diff must produce 0 escalated flags');
   assert.equal(selfDiff.resolvedRedFlags.length, 0, 'Self-diff must produce 0 resolved flags');
   assert.equal(bull.rawFileSha256, EXPECTED_RAW_SHA256);
   assert.equal(bull.zenodoDoi, '10.5281/zenodo.24580253');
-  assert.equal(bull.totals.casesUnique, 2234509);
+  assert.equal(bull.totals.casesUnique, 3288453);
   assert.equal(/\b\d{10}\b/.test(rawBase), false, 'Zero 10-digit EGN sequences in baseline');
   assert.equal(/\b\d{10}\b/.test(rawBull), false, 'Zero 10-digit EGN sequences in bulletin');
   for (const f of base.flags) {
