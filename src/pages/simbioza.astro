@@ -1,15 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import simbRaw from '../../docs/data/nasvetlo_wave3_symbiosis.json';
+import nhifRaw from '../../docs/data/nasvetlo_nhif_symbiosis.json';
 
 const data = simbRaw as any;
+const nhifData = nhifRaw as any;
 const sum = data.summary || {};
 const people: any[] = Array.isArray(data.personSymbiosisIndex) ? data.personSymbiosisIndex : [];
 const corps: any[] = Array.isArray(data.corporateSymbiosisLeaderboard) ? data.corporateSymbiosisLeaderboard : [];
 const catalog: any[] = Array.isArray(data.masterRegistryCatalog) ? data.masterRegistryCatalog : [];
 const provenance: any[] = Array.isArray(data.provenance) ? data.provenance : [];
 const pillars = data.pillars || {};
-const asOf = String(data.asOfDate || '2026-12-28');
+const asOf = String(data.asOfDate || '2026-12-29');
 
 const pIsun = pillars.isun_eu_subcontractors || {};
 const pAppk = pillars.appk_state_boards || {};
@@ -19,6 +21,24 @@ const pIvss = pillars.ivss_eiss_judges || {};
 const pCem = pillars.cem_media_shield || {};
 const pCpc = pillars.cpc_antitrust || {};
 const pTr = pillars.tr_vies_corporate_xray || {};
+const pNhif = pillars.nhif_hospitals_drugs || {};
+const nhifSum = nhifData.summary || pNhif || {};
+const nhifVerifiedHospitals: any[] = Array.isArray(nhifData.eikVerifiedHospitals) && nhifData.eikVerifiedHospitals.length
+  ? nhifData.eikVerifiedHospitals
+  : (Array.isArray(nhifData.topCrossMatchedHospitals) ? nhifData.topCrossMatchedHospitals : (pNhif.topCrossMatchedHospitals || []));
+const nhifUnmatched: any[] = Array.isArray(nhifData.unmatchedFacilities) ? nhifData.unmatchedFacilities : [];
+const nhifSuppliers: any[] = Array.isArray(nhifData.topHospitalZopSuppliers) && nhifData.topHospitalZopSuppliers.length
+  ? nhifData.topHospitalZopSuppliers
+  : (pNhif.topHospitalZopSuppliers || []);
+const nhifDrugAnomalies: any[] = Array.isArray(nhifData.topDrugPriceAnomalies) && nhifData.topDrugPriceAnomalies.length
+  ? nhifData.topDrugPriceAnomalies
+  : (pNhif.topDrugPriceAnomalies || []);
+const nhifPathwayAnomalies: any[] = Array.isArray(nhifData.topPathwayAnomalies) && nhifData.topPathwayAnomalies.length
+  ? nhifData.topPathwayAnomalies
+  : (pNhif.topPathwayAnomalies || []);
+const regCount = Number(sum.totalCatalogRegisters || catalog.length || 51);
+const pillarsCount = Math.max(9, provenance.length || Number(sum.wave3NewPillars || 9));
+const diagnozaAttribution = 'Отворени данни на НЗОК, МЗ (ЕЕОФ) и НЗИС чрез Диагноза България (diagnozabulgaria.com/about/open-data)';
 
 const fmtGroupedInt = (v: number) => {
   const n = Math.round(Number(v));
@@ -40,6 +60,11 @@ const fmtPct = (v: number | null | undefined) => {
   return n.toFixed(1).replace('.', ',') + '%';
 };
 const fmtInt = (v: number) => fmtGroupedInt(Number(v || 0));
+const fmtRczCode = (rcz: string) => {
+  const s = String(rcz || '').trim();
+  if (!s) return '';
+  return /^\d{10}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4)}` : s;
+};
 const trunc = (s: string, max: number) => {
   const str = String(s || '').trim();
   return str.length <= max ? str : str.slice(0, max - 1) + '…';
@@ -109,6 +134,7 @@ const viesInvalidEur = (pTr.viesInvalidWinners || []).reduce((acc: number, x: an
 
 const pillarEurBars = [
   { key: 'appk', label: 'АППК Държ. предприятия', val: Number(pAppk.totalZopAuthorityEur || 0), tone: 'is-teal' },
+  { key: 'nhif', label: 'НЗОК × Болници (ЗОП)', val: Number(pNhif.matchedZopAuthorityEur || 0), tone: 'is-crimson' },
   { key: 'isun', label: 'ИСУН 2027/ПВУ × ЗОП', val: Number(pIsun.matchedZopEur || 0), tone: '' },
   { key: 'ksb', label: 'ЦПРС Заличени × ЗОП', val: Number(pKsb.matchedZopEur || 0), tone: 'is-crimson' },
   { key: 'cpc', label: 'КЗК Производства × ЗОП', val: Number(pCpc.matchedZopEur || 0), tone: 'is-amber' },
@@ -204,7 +230,14 @@ const filterOptions = [
   { val: 'СЕМ', label: 'СЕМ Медии' },
   { val: 'ИВСС', label: 'ИВСС Магистрати' },
   { val: 'VIES', label: 'VIES Невалиден ДДС' },
+  { val: 'НЗОК', label: 'НЗОК (Болници / Лекарства / КП)' },
+  { val: 'МЗ ЕЕОФ', label: 'МЗ ЕЕОФ (Болнични отчети)' },
 ];
+
+const topNhifChartHospitals = nhifVerifiedHospitals.slice(0, 6);
+const maxNhifChartHospVal = Math.max(1, ...topNhifChartHospitals.map((h: any) => Number(h.zopAuthorityEur || 0) + Number(h.drugSpendEur2025 || 0)));
+const topNhifChartSuppliers = nhifSuppliers.slice(0, 6);
+const maxNhifChartSuppVal = Math.max(1, ...topNhifChartSuppliers.map((s: any) => Number(s.eur || 0)));
 
 // Initial featured top hubs for 1-click Left Rail jump (dynamically derived from JSON)
 const hubCorp = (eik: string) => corps.find((c) => String(c.eik) === eik);
@@ -320,13 +353,13 @@ const simbJsonLd = JSON.stringify({
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'NAsvetlo', item: 'https://nasvetlo.website/' },
-        { '@type': 'ListItem', position: 2, name: 'Симбиозата на светло (46 регистъра)', item: 'https://nasvetlo.website/simbioza.html' },
+        { '@type': 'ListItem', position: 2, name: `Симбиозата на светло (${regCount} регистъра)`, item: 'https://nasvetlo.website/simbioza.html' },
       ],
     },
     {
       '@type': 'Dataset',
-      name: 'СИМБИОЗАТА НА СВЕТЛО — Кръстосан одит на 46 публични регистъра в България (Вълна 3)',
-      description: `Цялата симбиоза на прехода в един доказателствен навързан масив по 9-цифрен ЕИК и точни три имена: ${fmtInt(sum.totalCatalogRegisters || 46)} официални регистъра, ${fmtInt(sum.multiSpherePersonsCount || 594)} лица в 2–3 сфери, ${fmtInt(sum.companies3PlusRadars || 173)} фирми в 3+ радара, ИСУН 2027/ПВУ подизпълнители, АППК държавни бордове, ЦПРС заличени строители × ЗОП, КПК 2022–2026, ИВСС × ЕИСС, СЕМ, КЗК и ТРРЮЛНЦ × ЕС VIES (0 ЕГН, GDPR).`,
+      name: `СИМБИОЗАТА НА СВЕТЛО — Кръстосан одит на ${regCount} публични регистъра в България (Вълна 3)`,
+      description: `Цялата симбиоза на прехода в един доказателствен навързан масив по 9-цифрен ЕИК и точни три имена: ${fmtInt(regCount)} официални регистъра, ${fmtInt(sum.multiSpherePersonsCount || 594)} лица в 2–3 сфери, ${fmtInt(sum.companies3PlusRadars || 173)} фирми в 3+ радара, ИСУН 2027/ПВУ подизпълнители, АППК държавни бордове, ЦПРС заличени строители × ЗОП, КПК 2022–2026, ИВСС × ЕИСС, СЕМ, КЗК, ТРРЮЛНЦ × ЕС VIES и НЗОК × МЗ (ЕЕОФ) × НЗИС болници и фарма дистрибутори (0 ЕГН, GDPR).`,
       url: 'https://nasvetlo.website/simbioza.html',
       license: 'https://creativecommons.org/licenses/by/4.0/',
       inLanguage: 'bg-BG',
@@ -348,9 +381,15 @@ const simbJsonLd = JSON.stringify({
         },
         {
           '@type': 'DataDownload',
+          encodingFormat: 'application/json',
+          contentUrl: 'https://nasvetlo.website/data/nasvetlo_nhif_symbiosis.json',
+          name: 'NAsvetlo Стълб 9 — Верига НЗОК × ЕЕОФ × ЗОП × Фарма дистрибутори (JSON, SHA-256)',
+        },
+        {
+          '@type': 'DataDownload',
           encodingFormat: 'application/pdf',
           contentUrl: 'https://nasvetlo.website/reports/NASVETLO_SIMBIOZATA_46_REGISTARA_DOKLAD_MS_I_MEDII_2026.pdf',
-          name: 'ЦЯЛАТА СИМБИОЗА НА ПРЕХОДА — Доказателствен PDF доклад (46 регистъра)',
+          name: `ЦЯЛАТА СИМБИОЗА НА ПРЕХОДА — Доказателствен PDF доклад (${regCount} регистъра)`,
         },
       ],
     },
@@ -362,7 +401,7 @@ const simbJsonLd = JSON.stringify({
           name: 'Какво показва „Симбиозата на светло“ в NAsvetlo?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: `Кръстосан публичен одит по 9-цифрен ЕИК и точни три имена върху ${fmtInt(sum.totalCatalogRegisters || 46)} официални български и европейски регистъра (ЦАИС ЕОП, ИСУН 2027/ПВУ, АППК, ЦПРС/КСБ, КПК, ИВСС/ЕИСС, СЕМ, КЗК, АДФИ, ТРРЮЛНЦ и ЕС VIES), проследяващ ${fmtInt(sum.companies3PlusRadars || 173)} компании в 3+ радара и ${fmtInt(sum.multiSpherePersonsCount || 594)} лица в 2–3 сфери.`,
+            text: `Кръстосан публичен одит по 9-цифрен ЕИК и точни три имена върху ${fmtInt(regCount)} официални български и европейски регистъра (ЦАИС ЕОП, ИСУН 2027/ПВУ, АППК, ЦПРС/КСБ, КПК, ИВСС/ЕИСС, СЕМ, КЗК, АДФИ, ТРРЮЛНЦ, ЕС VIES и НЗОК/ЕЕОФ/НЗИС), проследяващ ${fmtInt(sum.companies3PlusRadars || 173)} компании в 3+ радара и ${fmtInt(sum.multiSpherePersonsCount || 594)} лица в 2–3 сфери.`,
           },
         },
         {
@@ -380,15 +419,15 @@ const simbJsonLd = JSON.stringify({
 ---
 
 <BaseLayout
-  title="СИМБИОЗАТА НА СВЕТЛО — 46 Публични Регистъра · Граф и Доказателствен Масив | NAsvetlo"
-  description={`Цялата симбиоза на прехода в един доказателствен навързан масив: ${fmtInt(sum.totalCatalogRegisters || 46)} официални регистъра, ${fmtInt(sum.multiSpherePersonsCount || 594)} лица в 2–3 сфери, ${fmtInt(sum.companies3PlusRadars || 173)} фирми в 3+ радара — ИСУН, АППК, ЦПРС, КПК, ИВСС, СЕМ, КЗК и ЕС VIES (0 ЕГН, SHA-256).`}
+  title={`СИМБИОЗАТА НА СВЕТЛО — ${fmtInt(regCount)} Публични Регистъра · Граф и Доказателствен Масив | NAsvetlo`}
+  description={`Цялата симбиоза на прехода в един доказателствен навързан масив: ${fmtInt(regCount)} официални регистъра, ${fmtInt(sum.multiSpherePersonsCount || 594)} лица в 2–3 сфери, ${fmtInt(sum.companies3PlusRadars || 173)} фирми в 3+ радара, ${fmtInt(nhifSum.matchedZopHospitals || pNhif.matchedZopHospitals || 112)} болници НЗОК × ЗОП (${fmtEur(nhifSum.matchedZopAuthorityEur || pNhif.matchedZopAuthorityEur || 0)}) — ИСУН, АППК, ЦПРС, КПК, ИВСС, СЕМ, КЗК, НЗОК и ЕС VIES (0 ЕГН, SHA-256).`}
   asOf={asOf}
   subpage={true}
   canonicalPath="/simbioza.html"
-  subpageScript="sigma3/simbioza_engine.js?v=20261228h"
+  subpageScript="sigma3/simbioza_engine.js?v=20261229a"
   subpageSyncHref="data/nasvetlo_wave3_symbiosis.json"
-  ogImage="https://nasvetlo.website/sigma3/og-simbioza.jpg?v=20261229"
-  ogImageAlt="СИМБИОЗАТА НА СВЕТЛО — Цялата симбиоза на прехода в един доказателствен масив от 46 публични регистъра (NAsvetlo)"
+  ogImage="https://nasvetlo.website/sigma3/og-simbioza.jpg?v=20261229c"
+  ogImageAlt={`СИМБИОЗАТА НА СВЕТЛО — Цялата симбиоза на прехода в един доказателствен масив от ${fmtInt(regCount)} публични регистъра (NAsvetlo)`}
   extraJsonLd={simbJsonLd}
   containerClass="simb-wide-container"
   anonymousAuthor={true}
@@ -399,13 +438,13 @@ const simbJsonLd = JSON.stringify({
       <div class="simb-hero-top">
         <div class="simb-hero-copy">
           <div class="simb-kicker-row">
-            <span class="simb-kicker">ВЪЛНА 3 · {fmtInt(sum.totalCatalogRegisters || 46)} ПУБЛИЧНИ РЕГИСТЪРА</span>
-            <span class="simb-meta-stamp">Актуализирано: {asOf} · SHA-256 ({provenance.length}/8) · 0 ЕГН (GDPR)</span>
+            <span class="simb-kicker">ВЪЛНА 3 · {fmtInt(regCount)} ПУБЛИЧНИ РЕГИСТЪРА</span>
+            <span class="simb-meta-stamp">Актуализирано: {asOf} · SHA-256 ({provenance.length}/{pillarsCount}) · 0 ЕГН (GDPR)</span>
           </div>
           <h1 class="simb-title">СИМБИОЗАТА НА СВЕТЛО: Граф на Връзките и Публичен Рентген</h1>
           <p class="simb-sub">
-            Кръстосан одит по <strong>9-цифрен ЕИК</strong> и <strong>точни три имена</strong> между <strong>{fmtInt(sum.totalCatalogRegisters || 46)} официални регистъра</strong>.
-            Използвайте <strong>лявата лента</strong> за търсене и филтриране и <strong>дясната лента</strong> за незабавен рентген на всеки възел, фирма или лице — без безкрайно скролване.
+            Кръстосан одит по <strong>9-цифрен ЕИК</strong> и <strong>точни три имена</strong> между <strong>{fmtInt(regCount)} официални регистъра</strong> (вкл. НЗОК, МЗ ЕЕОФ и НЗИС).
+            Използвайте <strong>лявата лента</strong> за търсене и филтриране и <strong>дясната лента</strong> за незабавен рентген на всеки възел, болница, фарма дистрибутор, фирма или лице.
           </p>
         </div>
         <div class="simb-hero-actions">
@@ -417,9 +456,9 @@ const simbJsonLd = JSON.stringify({
 
       <div class="simb-kpi-grid" aria-label="Ключови показатели Вълна 3">
         <div class="simb-kpi is-crimson">
-          <div class="simb-kpi-val">{fmtInt(sum.totalCatalogRegisters || 46)}</div>
+          <div class="simb-kpi-val">{fmtInt(sum.totalCatalogRegisters || 51)}</div>
           <div class="simb-kpi-lbl">Публични регистъра</div>
-          <div class="simb-kpi-sub">Вълна 1 + 2 + 8 нови пробива</div>
+          <div class="simb-kpi-sub">Вълна 1 + 2 + 9 пробива (вкл. НЗОК)</div>
         </div>
         <div class="simb-kpi is-teal">
           <div class="simb-kpi-val">{fmtInt(sum.isunUniqueSubcontractors || 0)} / {fmtInt(sum.isunTotalProjects || 0)}</div>
@@ -458,8 +497,8 @@ const simbJsonLd = JSON.stringify({
               type="search"
               id="simbSearchInput"
               class="simb-input"
-              placeholder="ЕИК, име или фирма…"
-              aria-label="Търсене в 46 регистъра, лица и фирми"
+              placeholder="ЕИК, болница, фарма, INN или име…"
+              aria-label={`Търсене в ${regCount} регистъра, болници, фарма дистрибутори, лица и фирми`}
             />
             <button type="button" id="simbSearchClear" class="simb-search-clear" title="Изчисти търсенето" aria-label="Изчисти търсенето">&times;</button>
           </div>
@@ -471,11 +510,11 @@ const simbJsonLd = JSON.stringify({
           <nav class="simb-rail-nav" aria-label="Раздели на Симбиозата">
             <button type="button" class="simb-rail-link is-active" data-go-tab="graph">
               <span>Граф на симбиозата</span>
-              <span class="simb-rail-pill">3 вида</span>
+              <span class="simb-rail-pill">4 вида</span>
             </button>
             <button type="button" class="simb-rail-link" data-go-tab="charts">
               <span>Графики &amp; аналитика</span>
-              <span class="simb-rail-pill">7</span>
+              <span class="simb-rail-pill">8</span>
             </button>
             <button type="button" class="simb-rail-link" data-go-tab="corps">
               <span>Фирмите (3+ рег.)</span>
@@ -486,8 +525,8 @@ const simbJsonLd = JSON.stringify({
               <span class="simb-rail-pill" id="simbRailPeopleCnt">{people.length}</span>
             </button>
             <button type="button" class="simb-rail-link" data-go-tab="pillars">
-              <span>8 Пробива (Вълна 3)</span>
-              <span class="simb-rail-pill">8</span>
+              <span>{pillarsCount} Пробива (Вълна 3)</span>
+              <span class="simb-rail-pill">{pillarsCount}</span>
             </button>
             <button type="button" class="simb-rail-link" data-go-tab="mechanism">
               <span>Механизъм в 3 нива</span>
@@ -538,10 +577,10 @@ const simbJsonLd = JSON.stringify({
         <div class="simb-tablist-shell">
           <div class="simb-tablist" id="simbMainTabs" role="tablist" aria-label="Работни изгледи на Симбиозата">
             <button type="button" role="tab" class="simb-tab" id="tab-graph" data-tab="graph" aria-controls="panel-graph" aria-selected="true" tabindex="0">
-              Граф <span class="simb-tab-cnt">3 вида</span>
+              Граф <span class="simb-tab-cnt">4 вида</span>
             </button>
             <button type="button" role="tab" class="simb-tab" id="tab-charts" data-tab="charts" aria-controls="panel-charts" aria-selected="false" tabindex="-1">
-              Графики <span class="simb-tab-cnt">7</span>
+              Графики <span class="simb-tab-cnt">8</span>
             </button>
             <button type="button" role="tab" class="simb-tab" id="tab-corps" data-tab="corps" aria-controls="panel-corps" aria-selected="false" tabindex="-1">
               Фирми <span class="simb-tab-cnt" id="simbTabCorpsCnt">{corps.length}</span>
@@ -550,7 +589,7 @@ const simbJsonLd = JSON.stringify({
               Лица <span class="simb-tab-cnt" id="simbTabPeopleCnt">{people.length}</span>
             </button>
             <button type="button" role="tab" class="simb-tab" id="tab-pillars" data-tab="pillars" aria-controls="panel-pillars" aria-selected="false" tabindex="-1">
-              8 Пробива <span class="simb-tab-cnt">Вълна 3</span>
+              {pillarsCount} Пробива <span class="simb-tab-cnt">Вълна 3</span>
             </button>
             <button type="button" role="tab" class="simb-tab" id="tab-mechanism" data-tab="mechanism" aria-controls="panel-mechanism" aria-selected="false" tabindex="-1">
               3 Нива
@@ -562,7 +601,7 @@ const simbJsonLd = JSON.stringify({
         </div>
 
         <div class="simb-panels-stage">
-          <!-- TAB 1: INTERACTIVE 3-MODE GRAPH (DEFAULT VISIBLE) -->
+          <!-- TAB 1: INTERACTIVE 4-MODE GRAPH (DEFAULT VISIBLE) -->
           <div role="tabpanel" class="simb-tabpanel" id="panel-graph" aria-labelledby="tab-graph" data-tab-panel="graph" tabindex="0">
             <div class="simb-panel-card">
               <div class="simb-graph-toolbar">
@@ -570,6 +609,7 @@ const simbJsonLd = JSON.stringify({
                   <button type="button" class="simb-seg-btn is-active" data-graph-mode="flow" aria-pressed="true">Слоеста симбиоза</button>
                   <button type="button" class="simb-seg-btn" data-graph-mode="radial" aria-pressed="false">Радиална карта</button>
                   <button type="button" class="simb-seg-btn" data-graph-mode="matrix" aria-pressed="false">Матрица (припокриване)</button>
+                  <button type="button" class="simb-seg-btn" data-graph-mode="healthcare" aria-pressed="false">Верига НЗОК</button>
                 </div>
                 <div class="simb-graph-controls">
                   <label class="simb-ctrl-label" for="simbGraphTopN">
@@ -682,7 +722,7 @@ const simbJsonLd = JSON.stringify({
               </div>
 
               <div class="simb-charts-grid">
-                <!-- Chart 1: 46 Registers by Wave (Stacked Bar) -->
+                <!-- Chart 1: Master Registers by Wave (Stacked Bar) -->
                 <div class="simb-chart-card is-wide">
                   <div class="simb-chart-head">
                     <h3>1. Архитектура на {catalog.length}-те кръстосани регистъра по вълни</h3>
@@ -795,7 +835,7 @@ const simbJsonLd = JSON.stringify({
                 <!-- Chart 5: Person Cross-Spheres -->
                 <div class="simb-chart-card">
                   <div class="simb-chart-head">
-                    <h3>5. Сфери на индексираните лица ({people.length} / {fmtInt(sum.multiSpherePersonsCount || 466)})</h3>
+                    <h3>5. Сфери на индексираните лица ({people.length} / {fmtInt(sum.multiSpherePersonsCount || 594)})</h3>
                     <span>{p3Spheres} лица в 3 сфери</span>
                   </div>
                   <div class="simb-bar-list">
@@ -852,6 +892,47 @@ const simbJsonLd = JSON.stringify({
                         <span class="simb-bar-val">{cnt}</span>
                       </button>
                     ))}
+                  </div>
+                </div>
+
+                <!-- Chart 8: Pillar 9 Healthcare Chain (Hospitals + Pharma Suppliers) -->
+                <div class="simb-chart-card is-wide" id="simbChartNhifCard">
+                  <div class="simb-chart-head">
+                    <h3>8. Верига НЗОК: Водещи болници (ЗОП + Лекарства) &amp; Фарма дистрибутори</h3>
+                    <span>Кликни ред за рентген · <button type="button" class="simb-copy-btn" data-chart-healthcare="1">Граф Верига НЗОК &rarr;</button></span>
+                  </div>
+                  <div class="simb-chart-split">
+                    <div class="simb-chart-subcol">
+                      <div class="simb-chart-subhdr">Топ болници по ЗОП възложител + НЗОК лекарства</div>
+                      <div class="simb-bar-list" id="simbChartNhifHospitals">
+                        {topNhifChartHospitals.map((h: any) => {
+                          const tot = Number(h.zopAuthorityEur || 0) + Number(h.drugSpendEur2025 || 0);
+                          return (
+                            <button type="button" class="simb-bar-row" data-chart-hospital={h.eik || h.name} title={`${h.name}: ЗОП ${fmtEur(h.zopAuthorityEur || 0)} + Лекарства ${fmtEur(h.drugSpendEur2025 || 0)}`}>
+                              <span class="simb-bar-lbl">{shortCorpLabel(h.name)}</span>
+                              <span class="simb-bar-track">
+                                <span class="simb-bar-fill is-crimson" style={`inline-size:${Math.max(3, (tot / maxNhifChartHospVal) * 100).toFixed(1)}%;`}></span>
+                              </span>
+                              <span class="simb-bar-val">{fmtEur(tot)}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div class="simb-chart-subcol">
+                      <div class="simb-chart-subhdr">Топ фармацевтични дистрибутори по болничен ЗОП</div>
+                      <div class="simb-bar-list" id="simbChartNhifSuppliers">
+                        {topNhifChartSuppliers.map((s: any) => (
+                          <button type="button" class="simb-bar-row" data-chart-pharma={s.eik || s.name} title={`${s.name}: ${fmtEur(s.eur || 0)} (${fmtInt(s.contracts || 0)} дог.)`}>
+                            <span class="simb-bar-lbl">{shortCorpLabel(s.name)}</span>
+                            <span class="simb-bar-track">
+                              <span class="simb-bar-fill is-teal" style={`inline-size:${Math.max(3, (Number(s.eur || 0) / maxNhifChartSuppVal) * 100).toFixed(1)}%;`}></span>
+                            </span>
+                            <span class="simb-bar-val">{fmtEur(s.eur || 0)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -934,7 +1015,7 @@ const simbJsonLd = JSON.stringify({
                 <span class="simb-panel-meta" id="simbPeopleCount">{people.length} / {people.length}</span>
               </div>
               <p class="simb-disclaimer">
-                <strong>Методологична и правна бележка:</strong> Всички имена са извлечени автоматично от официални публични регистри по закон (ЗПК, ЗТРРЮЛНЦ, ЗПП, ИК, ЗСВ) без ЕГН. Съвпадението по три имена представлява статистически индикатор за проверка по първичен акт/ЕИК и не представлява обвинение. Общ брой в пълния срез: <strong>{fmtInt(sum.multiSpherePersonsCount || 466)} лица</strong> (показват се топ {people.length}).
+                <strong>Методологична и правна бележка:</strong> Всички имена са извлечени автоматично от официални публични регистри по закон (ЗПК, ЗТРРЮЛНЦ, ЗПП, ИК, ЗСВ) без ЕГН. Съвпадението по три имена представлява статистически индикатор за проверка по първичен акт/ЕИК и не представлява обвинение. Общ брой в пълния срез: <strong>{fmtInt(sum.multiSpherePersonsCount || 594)} лица</strong> (показват се топ {people.length}).
               </p>
               <div class="simb-table-tools">
                 <div class="simb-sort-row">
@@ -983,12 +1064,12 @@ const simbJsonLd = JSON.stringify({
             </div>
           </div>
 
-          <!-- TAB 5: 8 NEW WAVE-3 PILLARS -->
+          <!-- TAB 5: 9 WAVE-3 PILLARS -->
           <div role="tabpanel" class="simb-tabpanel" id="panel-pillars" aria-labelledby="tab-pillars" data-tab-panel="pillars" hidden="until-found">
             <div class="simb-panel-card">
               <div class="simb-panel-head">
-                <h2>Осемте нови пробива (Вълна 3 — Директни публични регистри)</h2>
-                <span class="simb-panel-meta">8/8 SHA-256 запечатани</span>
+                <h2>Деветте нови пробива (Вълна 3 — Директни публични регистри + НЗОК)</h2>
+                <span class="simb-panel-meta">{provenance.length}/{pillarsCount} SHA-256 запечатани</span>
               </div>
 
               <div class="simb-chips" id="simbPillarTabs" role="tablist" aria-label="Вълна 3 регистри">
@@ -1000,6 +1081,7 @@ const simbJsonLd = JSON.stringify({
                 <button type="button" role="tab" class="simb-chip" id="ptab-cem" data-pillar="cem" aria-controls="pillar-cem_media_shield" aria-selected="false" tabindex="-1">6. СЕМ Медии ({fmtInt(pCem.matchedZopOrErikCount || 0)})</button>
                 <button type="button" role="tab" class="simb-chip" id="ptab-cpc" data-pillar="cpc" aria-controls="pillar-cpc_antitrust" aria-selected="false" tabindex="-1">7. КЗК ({fmtInt(pCpc.matchedZopCompanies || 0)})</button>
                 <button type="button" role="tab" class="simb-chip" id="ptab-trvies" data-pillar="trvies" aria-controls="pillar-tr_vies_corporate_xray" aria-selected="false" tabindex="-1">8. ТР Запори &amp; VIES ({fmtInt((pTr.viesInvalidZopCount || 0) + (pTr.distrainedZopCount || 0))})</button>
+                <button type="button" role="tab" class="simb-chip" id="ptab-nhif" data-pillar="nhif" aria-controls="pillar-nhif_hospitals_drugs" aria-selected="false" tabindex="-1">9. НЗОК &amp; Болници × ЗОП ({fmtInt(pNhif.matchedZopHospitals || 0)})</button>
               </div>
 
               <div class="simb-panels-stage">
@@ -1228,6 +1310,183 @@ const simbJsonLd = JSON.stringify({
                     </div>
                   </div>
                 </div>
+
+                <div role="tabpanel" class="simb-tabpanel" id="pillar-nhif_hospitals_drugs" aria-labelledby="ptab-nhif" data-pane="nhif" hidden="until-found">
+                  <div class="simb-pillar-pane-inner">
+                    <div class="simb-attribution-banner">
+                      <span><strong>Атрибуция:</strong> {diagnozaAttribution}</span>
+                      <a href="https://diagnozabulgaria.com/about/open-data" target="_blank" rel="noopener noreferrer">diagnozabulgaria.com ↗</a>
+                    </div>
+                    <div class="simb-pillar-summary" id="simbNhifSummaryBar">
+                      <span>{fmtInt(nhifSum.matchedZopHospitals || pNhif.matchedZopHospitals || 0)} болници × ЗОП ({fmtEur(nhifSum.matchedZopAuthorityEur || pNhif.matchedZopAuthorityEur || 0)}) · НЗОК онколекарства 2025: {fmtEur(nhifSum.nhifDrugSpendEur2025 || pNhif.nhifDrugSpendEur2025 || 0)} ({fmtInt(nhifSum.nhifDrugRows2025 || pNhif.nhifDrugRows2025 || 0)} реда) · КП 2025: {fmtInt(nhifSum.nhifPathwayCases2025 || pNhif.nhifPathwayCases2025 || 0)} сл. · {fmtInt(nhifSum.uniqueHospitalZopSuppliers || pNhif.uniqueHospitalZopSuppliers || 0)} ЗОП доставчици</span>
+                      <span><button type="button" class="simb-copy-btn" data-chart-healthcare="1">Отвори граф „Верига НЗОК“ &rarr;</button></span>
+                    </div>
+
+                    <div class="simb-nhif-filter-bar">
+                      <input type="search" id="simbNhifInlineFilter" class="simb-input simb-nhif-search" placeholder="Филтрирай болница, ЕИК, дистрибутор или медикамент…" aria-label="Филтър в Стълб 9 Верига НЗОК" />
+                      <span class="simb-panel-meta" id="simbNhifFilterHint">Кликни ред за рентген в дясната лента</span>
+                    </div>
+
+                    <div class="simb-nhif-subtabs" id="simbNhifSubTabs" role="tablist" aria-label="Секции на Верига НЗОК">
+                      <button type="button" role="tab" class="simb-nhif-subtab" id="nhif-tab-hospitals" data-nhif-subtab="hospitals" aria-selected="true" tabindex="0">
+                        ЕИК Болници <span class="simb-tab-cnt" id="simbNhifHospCnt">{nhifVerifiedHospitals.length}</span>
+                      </button>
+                      <button type="button" role="tab" class="simb-nhif-subtab" id="nhif-tab-pharma" data-nhif-subtab="pharma" aria-selected="false" tabindex="-1">
+                        Фарма дистрибутори <span class="simb-tab-cnt" id="simbNhifPharmaCnt">{nhifSuppliers.length}</span>
+                      </button>
+                      <button type="button" role="tab" class="simb-nhif-subtab" id="nhif-tab-anomalies" data-nhif-subtab="anomalies" aria-selected="false" tabindex="-1">
+                        Ценови &amp; КП аномалии <span class="simb-tab-cnt" id="simbNhifAnomCnt">{nhifDrugAnomalies.length + nhifPathwayAnomalies.length}</span>
+                      </button>
+                      <button type="button" role="tab" class="simb-nhif-subtab" id="nhif-tab-unmatched" data-nhif-subtab="unmatched" aria-selected="false" tabindex="-1">
+                        Без потвърден ЕИК <span class="simb-tab-cnt" id="simbNhifUnmatchedCnt">{nhifUnmatched.length}</span>
+                      </button>
+                    </div>
+
+                    <div class="simb-nhif-substage">
+                      <!-- (a) EIK-verified hospitals -->
+                      <div role="tabpanel" class="simb-nhif-subpane" id="nhif-pane-hospitals" aria-labelledby="nhif-tab-hospitals" data-nhif-pane="hospitals" tabindex="0">
+                        <div class="simb-nhif-subpane-inner">
+                          <div class="simb-sub-heading">ЕИК-верифицирани болници (НЗОК × МЗ ЕЕОФ 2025 Q4 × ЗОП)</div>
+                          <div class="simb-table-wrap" style="max-block-size:360px;">
+                            <table class="simb-table">
+                              <thead><tr><th>Болница / Статус ЕИК</th><th>ЕЕОФ 2025 Q4 (€)</th><th>ЗОП възложител (€)</th><th>1 оф.</th><th>НЗОК лекарства &amp; КП 2025</th><th>Сигнали / Бордове</th></tr></thead>
+                              <tbody id="simbNhifHospitalsBody">
+                                {nhifVerifiedHospitals.slice(0, 50).map((h: any) => (
+                                  <tr data-entity-kind="hospital" data-entity-id={h.eik || h.name}>
+                                    <td>
+                                      <strong>{h.name}</strong>
+                                      <div class="mono" style="font-size:0.68rem;color:var(--ink-muted);">
+                                        {h.eik ? `ЕИК ${h.eik}` : '—'} {h.rcz ? `· РЦЗ: ${fmtRczCode(h.rcz)}` : ''} · {h.ownership || 'ЛЗ'}
+                                      </div>
+                                      <span class="simb-eik-status is-verified">{h.eikStatus || 'ПОТВЪРДЕН ЕИК'}</span>
+                                    </td>
+                                    <td class="mono" style="white-space:nowrap;">
+                                      {h.eeofQ4 ? (
+                                        <>
+                                          <div>Прих: {fmtEur(h.eeofQ4.revenueEur)}</div>
+                                          <div style="font-size:0.67rem;color:var(--ink-muted);">Фин. рез: {fmtEur(h.eeofQ4.profitLossEur)}</div>
+                                          {Number(h.eeofQ4.overdueLiabilitiesEur || 0) > 0 && <div style="font-size:0.67rem;color:var(--crimson);">Проср: {fmtEur(h.eeofQ4.overdueLiabilitiesEur)}</div>}
+                                        </>
+                                      ) : '—'}
+                                    </td>
+                                    <td class="mono"><strong>{fmtEur(h.zopAuthorityEur)}</strong></td>
+                                    <td class="mono">{fmtPct(h.zopSingleOfferPct)}</td>
+                                    <td class="mono" style="white-space:nowrap;">
+                                      <div>Лек: {fmtEur(h.drugSpendEur2025)}</div>
+                                      <div style="font-size:0.67rem;color:var(--ink-muted);">КП: {fmtInt(h.kpCases2025)} сл.</div>
+                                    </td>
+                                    <td style="font-size:0.72rem;">{h.topDrugAnomaly ? h.topDrugAnomaly : `${(h.wave3Radars || []).length} радара`}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- (b) Pharma distributors -->
+                      <div role="tabpanel" class="simb-nhif-subpane" id="nhif-pane-pharma" aria-labelledby="nhif-tab-pharma" data-nhif-pane="pharma" hidden="until-found">
+                        <div class="simb-nhif-subpane-inner">
+                          <div class="simb-sub-heading">Фармацевтични дистрибутори → Собственици / Бордове / Сигнали</div>
+                          <div class="simb-table-wrap" style="max-block-size:360px;">
+                            <table class="simb-table">
+                              <thead><tr><th>Дистрибутор (ЕИК)</th><th>ЗОП към болници (€)</th><th>Договори / 1 оф.</th><th>Болници</th><th>Собственици / Сигнали</th></tr></thead>
+                              <tbody id="simbNhifPharmaBody">
+                                {nhifSuppliers.slice(0, 40).map((s: any) => (
+                                  <tr data-entity-kind="pharma" data-entity-id={s.eik || s.name}>
+                                    <td>
+                                      <strong>{s.name}</strong>
+                                      <div class="mono" style="font-size:0.68rem;color:var(--ink-muted);">{s.eik ? `ЕИК ${s.eik}` : 'без ЕИК'}</div>
+                                      <span class={`simb-eik-status ${s.eik ? 'is-verified' : 'is-unmatched'}`}>{s.eikStatus || (s.eik ? 'ПОТВЪРДЕН ЕИК' : 'без потвърден ЕИК / само по наименование')}</span>
+                                    </td>
+                                    <td class="mono"><strong>{fmtEur(s.eur)}</strong></td>
+                                    <td class="mono">{fmtInt(s.contracts)} / {fmtInt(s.singleOfferContracts)} ({s.singleOfferPct != null ? fmtPct(s.singleOfferPct) : '—'})</td>
+                                    <td class="mono">{s.hospitalsCount}</td>
+                                    <td style="font-size:0.72rem;">{((s.zmipUbos || s.trOwners || s.trManagers || [])).slice(0, 2).join(', ') || (Array.isArray(s.inWave3Radars) && s.inWave3Radars.length ? s.inWave3Radars.join(', ') : (typeof s.inWave3Radars === 'boolean' && s.inWave3Radars ? 'Вълна 3 радар' : 'Кликни за ТР/КПК'))}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- (c) Drug markups & KP 6/7/39/136 anomalies -->
+                      <div role="tabpanel" class="simb-nhif-subpane" id="nhif-pane-anomalies" aria-labelledby="nhif-tab-anomalies" data-nhif-pane="anomalies" hidden="until-found">
+                        <div class="simb-nhif-subpane-inner">
+                          <div class="simb-sub-heading">Ценови аномалии при реимбурсирани болнични лекарства (5×–8× и ≥2× медиана, НЗОК 2025)</div>
+                          <div class="simb-table-wrap" style="max-block-size:240px;">
+                            <table class="simb-table">
+                              <thead><tr><th>Лечебно заведение</th><th>Медикамент (INN / Търг. име)</th><th>Ед. цена (€)</th><th>Медиана (€)</th><th>Ниво / Крат.</th><th>Надценка (€)</th></tr></thead>
+                              <tbody id="simbNhifDrugAnomBody">
+                                {nhifDrugAnomalies.slice(0, 30).map((a: any) => (
+                                  <tr data-entity-kind="hospital" data-entity-id={a.eik || (a.rcz ? `rcz:${fmtRczCode(a.rcz)}:${a.hospital}` : a.hospital)}>
+                                    <td>
+                                      <strong>{a.hospital}</strong>
+                                      <div class="mono" style="font-size:0.66rem;color:var(--ink-muted);">{a.eik ? `ЕИК ${a.eik}` : (a.eikStatus || 'без потвърден ЕИК / само по наименование')}</div>
+                                    </td>
+                                    <td style="font-size:0.73rem;">{a.inn} <span style="color:var(--ink-muted);">({a.brand})</span></td>
+                                    <td class="mono">{fmtEur(a.unitEur)}</td>
+                                    <td class="mono">{fmtEur(a.medianEur)}</td>
+                                    <td class="mono"><span class="simb-badge is-red">{a.markupTier ? `${a.markupTier} · ` : ''}{a.ratioVsMedian}×</span></td>
+                                    <td class="mono"><strong>{fmtEur(a.excessEur)}</strong></td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+
+                          <div class="simb-sub-heading">Клинични пътеки КП 6/7/39/136 — Концентрация и сезонни отклонения</div>
+                          <div class="simb-table-wrap" style="max-block-size:220px;">
+                            <table class="simb-table">
+                              <thead><tr><th>Болница</th><th>КП 2025 сл.</th><th>ЗОП (€)</th><th>Отклонения КП 6/7/39/136</th></tr></thead>
+                              <tbody id="simbNhifPathwayAnomBody">
+                                {nhifPathwayAnomalies.slice(0, 25).map((p: any) => (
+                                  <tr data-entity-kind="hospital" data-entity-id={p.eik || (p.rcz ? `rcz:${fmtRczCode(p.rcz)}:${p.name}` : p.name)}>
+                                    <td>
+                                      <strong>{p.name}</strong>
+                                      <div class="mono" style="font-size:0.66rem;color:var(--ink-muted);">{p.eik ? `ЕИК ${p.eik}` : (p.eikStatus || 'без потвърден ЕИК / само по наименование')}</div>
+                                    </td>
+                                    <td class="mono">{fmtInt(p.kpCases2025)}</td>
+                                    <td class="mono">{fmtEur(p.zopAuthorityEur)}</td>
+                                    <td style="font-size:0.72rem;">{(p.flags || []).join(' · ') || '—'}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- (d) Unmatched facilities strictly separated -->
+                      <div role="tabpanel" class="simb-nhif-subpane" id="nhif-pane-unmatched" aria-labelledby="nhif-tab-unmatched" data-nhif-pane="unmatched" hidden="until-found">
+                        <div class="simb-nhif-subpane-inner">
+                          <p class="simb-disclaimer" style="border-inline-start-color:var(--ochre);">
+                            <strong>Отделен масив — „без потвърден ЕИК / само по наименование“:</strong> Лечебните заведения в този списък нямат автоматично потвърден 9-цифрен ЕИК в ТРРЮЛНЦ / ЕЕОФ и са отделени от ЕИК-верифицираните болници с цел прецизност и недопускане на неточни смесвания.
+                          </p>
+                          <div class="simb-table-wrap" style="max-block-size:340px;">
+                            <table class="simb-table">
+                              <thead><tr><th>Лечебно заведение (РЦЗ)</th><th>Статус</th><th>НЗОК лекарства 2025</th><th>КП 2025 сл.</th><th>Деца 2026 / НЗИС</th></tr></thead>
+                              <tbody id="simbNhifUnmatchedBody">
+                                {nhifUnmatched.length ? nhifUnmatched.slice(0, 40).map((u: any) => (
+                                  <tr data-entity-kind="hospital" data-entity-id={u.rcz ? `rcz:${fmtRczCode(u.rcz)}:${u.name}` : u.name}>
+                                    <td><strong>{u.name}</strong> {u.rcz && <span class="mono" style="font-size:0.68rem;color:var(--ink-muted);">(РЦЗ: {fmtRczCode(u.rcz)})</span>}</td>
+                                    <td><span class="simb-eik-status is-unmatched">{u.eikStatus || 'без потвърден ЕИК / само по наименование'}</span></td>
+                                    <td class="mono">{fmtEur(u.drugSpendEur2025)}</td>
+                                    <td class="mono">{fmtInt(u.kpCases2025)}</td>
+                                    <td class="mono">{fmtInt(u.pediatricCases2026 || 0)} / {fmtInt(u.nzisExams2026 || 0)}</td>
+                                  </tr>
+                                )) : (
+                                  <tr><td colspan="5"><div class="simb-empty-state">Зареждане на отделения списък от <code>nasvetlo_nhif_symbiosis.json</code>…</div></td></tr>
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1300,7 +1559,7 @@ const simbJsonLd = JSON.stringify({
             </div>
           </div>
 
-          <!-- TAB 7: MASTER 46-REGISTER CATALOG -->
+          <!-- TAB 7: MASTER CATALOG -->
           <div role="tabpanel" class="simb-tabpanel" id="panel-catalog" aria-labelledby="tab-catalog" data-tab-panel="catalog" hidden="until-found">
             <div class="simb-panel-card">
               <div class="simb-panel-head">
@@ -1383,18 +1642,18 @@ const simbJsonLd = JSON.stringify({
         <div class="simb-rail-card">
           <div class="simb-rail-title">
             <span>SHA-256 Провенанс</span>
-            <span class="simb-rail-count">{provenance.length}/8 ✓</span>
+            <span class="simb-rail-count">{provenance.length}/{provenance.length} ✓</span>
           </div>
           <details>
             <summary class="simb-prov-summary">
-              <span>8 одитирани източника · 0 ЕГН</span>
+              <span>{provenance.length} одитирани източника · 0 ЕГН</span>
               <span aria-hidden="true">▾</span>
             </summary>
             <div class="simb-prov-list">
               {provenance.map((pv) => (
                 <div class="simb-prov-row">
-                  <strong>{trunc(pv.title, 44)}</strong>
-                  <span>{String(pv.sha256 || '').slice(0, 16)}… · {fmtInt(pv.records || 0)} зап.</span>
+                  <strong>{trunc(pv.title || pv.source || pv.pillar || pv.key || '', 48)}</strong>
+                  <span>{String(pv.sha256 || '').slice(0, 16)}… · {pv.records ? `${fmtInt(pv.records)} зап.` : (pv.bytes ? `${fmtInt(pv.bytes)} B` : 'SHA-256')}</span>
                 </div>
               ))}
             </div>
@@ -1406,6 +1665,11 @@ const simbJsonLd = JSON.stringify({
           </div>
         </div>
       </aside>
+    </div>
+
+    <div class="simb-footer-attr">
+      <span><strong>Източници за Стълб 9:</strong> {diagnozaAttribution}</span>
+      <span class="mono" style="font-size:0.67rem;color:var(--ink-muted);">NAsvetlo — Независима гражданска платформа · В ИМЕТО НА НАРОДА. ДОРИ ДА МЕ УБИЯТ, ВЕЧЕ ВСИЧКО Е НА СВЕТЛО.</span>
     </div>
   </div>
 </BaseLayout>

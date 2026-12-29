@@ -1995,6 +1995,248 @@
 }
 
 // =============================================================================
+// PILLAR 9 (NHIF / EEOF / NZIS / PHARMA CHAIN) & INSPECTOR CALLOUTS
+// =============================================================================
+.simb-attribution-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 11px;
+  margin-block-end: 9px;
+  border-radius: 7px;
+  border: 1px solid var(--teal-border);
+  border-inline-start: 4px solid var(--teal);
+  background: var(--teal-bg);
+  font-size: 0.75rem;
+  line-height: 1.38;
+  color: var(--ink);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+
+  a {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 600;
+    color: var(--teal);
+    white-space: nowrap;
+  }
+}
+
+.simb-nhif-subtabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-block-end: 1px solid var(--rule-soft);
+  margin-block-end: 10px;
+  padding-block-end: 2px;
+  scroll-snap-type: inline proximity;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+.simb-nhif-subtab {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: 7px 7px 0 0;
+  background: var(--surface-alt);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+
+  &:hover {
+    color: var(--ink);
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--crimson);
+    outline-offset: -2px;
+  }
+
+  &[aria-selected="true"] {
+    background: var(--simb-card-bg);
+    color: var(--crimson);
+    border-color: var(--crimson-border);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 2px 0;
+      border-block-end: 3px solid var(--crimson);
+    }
+  }
+}
+
+.simb-nhif-substage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+}
+
+.simb-nhif-subpane {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  position: relative;
+  z-index: 1;
+
+  &[hidden] {
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+.simb-nhif-subpane-inner {
+  min-inline-size: 0;
+}
+
+.simb-nhif-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 8px;
+  min-inline-size: 0;
+}
+
+.simb-nhif-search {
+  flex: 1 1 220px;
+  max-inline-size: 360px;
+  min-inline-size: 0;
+}
+
+.simb-eik-status {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+
+  &.is-verified {
+    background: var(--teal-bg);
+    color: var(--teal);
+    border: 1px solid var(--teal-border);
+  }
+
+  &.is-unmatched {
+    background: var(--ochre-bg);
+    color: var(--ochre);
+    border: 1px solid var(--ochre-border);
+  }
+}
+
+.simb-insp-callout {
+  background: var(--crimson-bg);
+  border: 1px solid var(--crimson-border);
+  border-inline-start: 3px solid var(--crimson);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 0.72rem;
+  line-height: 1.38;
+  color: var(--ink);
+  margin-block-start: 8px;
+  overflow-wrap: anywhere;
+
+  &.is-amber {
+    background: var(--ochre-bg);
+    border-color: var(--ochre-border);
+    border-inline-start-color: var(--ochre);
+  }
+
+  &.is-teal {
+    background: var(--teal-bg);
+    border-color: var(--teal-border);
+    border-inline-start-color: var(--teal);
+  }
+}
+
+.simb-chart-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-inline-size: 0;
+}
+
+@container simb-stage (inline-size < 680px) {
+  .simb-chart-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.simb-chart-subcol {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.simb-chart-subhdr {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.simb-footer-attr {
+  background: var(--simb-card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--simb-radius-sm);
+  padding: 9px 12px;
+  font-size: 0.72rem;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .container.simb-wide-container {
+    padding: 10px 10px 22px;
+  }
+
+  .simb-panel-card {
+    padding: 11px 10px;
+  }
+
+  .simb-table-wrap {
+    max-block-size: 62dvh;
+  }
+
+  .simb-nhif-search {
+    max-inline-size: 100%;
+  }
+
+  .simb-eik-status {
+    white-space: normal;
+  }
+}
+
+// =============================================================================
 // DARK MODE OVERRIDES ([data-theme="dark"] — keeps Gate 7 selector intact!)
 // =============================================================================
 [data-theme="dark"] {
@@ -2053,6 +2295,44 @@
   .simb-home-banner {
     background: linear-gradient(135deg, rgba(127, 29, 29, 0.28) 0%, rgba(30, 58, 138, 0.28) 100%);
     border-color: rgba(248, 113, 113, 0.35);
+  }
+
+  .simb-attribution-banner {
+    background: rgba(20, 184, 166, 0.12);
+    border-color: rgba(45, 212, 191, 0.35);
+    color: #e6e1d7;
+
+    a {
+      color: #5eead4;
+    }
+  }
+
+  .simb-nhif-subtab {
+    background: #1c1a17;
+    color: #c7c1b6;
+    border-color: var(--border);
+
+    &[aria-selected="true"] {
+      background: #161512;
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+  }
+
+  .simb-eik-status.is-verified {
+    background: rgba(20, 184, 166, 0.16);
+    color: #5eead4;
+    border-color: rgba(45, 212, 191, 0.4);
+  }
+
+  .simb-eik-status.is-unmatched {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+    border-color: rgba(251, 191, 36, 0.4);
+  }
+
+  .simb-insp-callout {
+    color: #f4f1ea;
   }
 }
 
