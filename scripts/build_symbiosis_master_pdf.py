@@ -474,7 +474,7 @@ def build_html() -> str:
     <div class="cover-kicker">В ИМЕТО НА НАРОДА · ЦЯЛАТА СИМБИОЗА НА ПРЕХОДА · {reg_count} КРЪСТОСАНИ РЕГИСТЪРА · {pillar_count} ПРОБИВА</div>
     <h1 style="margin:4px 0 6px 0;">ЦЯЛАТА СИМБИОЗА НА ПРЕХОДА В ЕДИН ДОКАЗАТЕЛСТВЕН НАВЪРЗАН МАСИВ</h1>
     <div class="cover-sub">Имена, ЕИК, капиталови вериги по чл. 63 ЗМИП, ДЗЗД консорциуми, 9 държавни „черни кутии“, пълната здравна и фармацевтична верига (НЗОК × ЕЕОФ 2025 Q4 × ЗОП × НЗИС), заличени строители, невалидни ДДС регистрации, неподали декларации пред КПК, 3 288 453 съдебни дела в ЕИСС × ИВСС и социално-икономическата цена за българските граждани.</div>
-    <div style="margin-top:8px;padding:6px 10px;background:rgba(220,38,38,0.22);border-left:3px solid #ef4444;font-weight:800;font-size:9.2pt;color:#fecaca;letter-spacing:0.3px;">„В ИМЕТО НА НАРОДА. ДОРИ ДА МЕ УБИЯТ, ВЕЧЕ ВСИЧКО Е НА СВЕТЛО.“</div>
+    <div style="margin-top:8px;padding:6px 10px;background:rgba(220,38,38,0.22);border-left:3px solid #ef4444;font-weight:800;font-size:9.2pt;color:#fecaca;letter-spacing:0.3px;">„В ИМЕТО НА НАРОДА · ВЕЧЕ ВСИЧКО Е НА СВЕТЛО.“</div>
     <div class="cover-meta">
       <span>Платформа на живо: https://nasvetlo.website/simbioza.html</span>
       <span>Дата: {esc(as_of)}</span>
@@ -489,7 +489,7 @@ def build_html() -> str:
   1. <strong>Министър-председателя на Република България и Министерския съвет</strong> (<code>ms_register@government.bg</code>, <code>ms_priemna@government.bg</code> · ССЕВ: Администрация на МС и Главен инспекторат към МС)<br/>
   2. <strong>Разследващи редакции, журналисти и граждански платформи в Република България</strong><br/>
   3. <strong>За сведение:</strong> Европейска прокуратура (EPPO) · Европейска комисия (DG JUST / OLAF)<br/>
-  <strong>ОТ:</strong> <strong>Гражданска одитна инициатива „НАСВЕТЛО“ &amp; „Паралелна реалност“</strong> (анонимно / безличностно обществено връчване в името на българските граждани) · <code>https://nasvetlo.website/</code> · <code>architect@aeterna.website</code>
+  <strong>ОТ:</strong> <strong>Гражданска одитна инициатива „НАСВЕТЛО“ &amp; „Паралелна реалност“</strong> (анонимно / безличностно обществено връчване в името на българските граждани) · <code>https://nasvetlo.website/</code> · <code>https://nasvetlo.website/adfi-prokuratura.html#signal</code>
 </div>
 
 <div class="kpi-row">
