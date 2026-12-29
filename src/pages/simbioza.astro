@@ -517,7 +517,7 @@ const simbJsonLd = JSON.stringify({
           <nav class="simb-rail-nav" aria-label="Раздели на Симбиозата">
             <button type="button" class="simb-rail-link is-active" data-go-tab="graph">
               <span>Граф на симбиозата</span>
-              <span class="simb-rail-pill">4 вида</span>
+              <span class="simb-rail-pill">5 вида</span>
             </button>
             <button type="button" class="simb-rail-link" data-go-tab="charts">
               <span>Графики &amp; аналитика</span>
@@ -584,7 +584,7 @@ const simbJsonLd = JSON.stringify({
         <div class="simb-tablist-shell">
           <div class="simb-tablist" id="simbMainTabs" role="tablist" aria-label="Работни изгледи на Симбиозата">
             <button type="button" role="tab" class="simb-tab" id="tab-graph" data-tab="graph" aria-controls="panel-graph" aria-selected="true" tabindex="0">
-              Граф <span class="simb-tab-cnt">4 вида</span>
+              Граф <span class="simb-tab-cnt">5 вида</span>
             </button>
             <button type="button" role="tab" class="simb-tab" id="tab-charts" data-tab="charts" aria-controls="panel-charts" aria-selected="false" tabindex="-1">
               Графики <span class="simb-tab-cnt">8</span>
@@ -608,33 +608,54 @@ const simbJsonLd = JSON.stringify({
         </div>
 
         <div class="simb-panels-stage">
-          <!-- TAB 1: INTERACTIVE 4-MODE GRAPH (DEFAULT VISIBLE) -->
+          <!-- TAB 1: INTERACTIVE 5-MODE SYMBIOSIS GRAPH PRO v3.0 (DEFAULT VISIBLE) -->
           <div role="tabpanel" class="simb-tabpanel" id="panel-graph" aria-labelledby="tab-graph" data-tab-panel="graph" tabindex="0">
-            <div class="simb-panel-card">
-              <div class="simb-graph-toolbar">
+            <div class="simb-panel-card simb-graph-shell is-pro-dark" id="simbGraphShell">
+              <div class="simb-graph-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="Управление на графа на симбиозата" aria-controls="simbGraphStage">
                 <div class="simb-seg-group" role="group" aria-label="Режим на визуализация">
-                  <button type="button" class="simb-seg-btn is-active" data-graph-mode="flow" aria-pressed="true">Слоеста симбиоза</button>
-                  <button type="button" class="simb-seg-btn" data-graph-mode="radial" aria-pressed="false">Радиална карта</button>
-                  <button type="button" class="simb-seg-btn" data-graph-mode="matrix" aria-pressed="false">Матрица (припокриване)</button>
-                  <button type="button" class="simb-seg-btn" data-graph-mode="healthcare" aria-pressed="false">Верига НЗОК</button>
+                  <button type="button" class="simb-seg-btn is-active" data-graph-mode="network" aria-pressed="true" title="Органична физична мрежа с плъзгане на възли">Жива мрежа</button>
+                  <button type="button" class="simb-seg-btn" data-graph-mode="flow" aria-pressed="false" title="3-слоен поток: Регистри → Фирми → Лица">Слоеста</button>
+                  <button type="button" class="simb-seg-btn" data-graph-mode="radial" aria-pressed="false" title="Концентрична радиална карта около избран възел">Радиална</button>
+                  <button type="button" class="simb-seg-btn" data-graph-mode="healthcare" aria-pressed="false" title="4-слойна верига НЗОК → Болници → Фарма → Власт">Верига НЗОК</button>
+                  <button type="button" class="simb-seg-btn" data-graph-mode="matrix" aria-pressed="false" title="Топлинна матрица на припокриването между регистри">Матрица</button>
                 </div>
-                <div class="simb-graph-controls">
+
+                <div class="simb-graph-controls" role="group" aria-label="Мащаб, фокус и експорт">
                   <label class="simb-ctrl-label" for="simbGraphTopN">
                     Хъбове:
                     <select id="simbGraphTopN">
                       <option value="12">Топ 12</option>
                       <option value="16" selected>Топ 16</option>
                       <option value="24">Топ 24</option>
+                      <option value="32">Топ 32</option>
                     </select>
                   </label>
-                  <button type="button" class="simb-zoom-btn" id="simbZoomOut" title="Намали">−</button>
-                  <span class="mono" id="simbZoomLbl" style="font-size:0.68rem;min-inline-size:36px;text-align:center;">100%</span>
-                  <button type="button" class="simb-zoom-btn" id="simbZoomIn" title="Увеличи">+</button>
-                  <button type="button" class="simb-zoom-btn" id="simbZoomReset" title="Нулирай мащаб">Нулирай</button>
+                  <span class="simb-tb-sep" role="separator" aria-orientation="vertical"></span>
+                  <button type="button" class="simb-zoom-btn" id="simbHopToggle" aria-pressed="false" title="Разшири фокуса до 2-ри скок (вторични връзки)">1-Hop</button>
+                  <button type="button" class="simb-zoom-btn" id="simbCanvasThemeBtn" aria-pressed="true" title="Превключи фона на графа: Обсидиан / Светъл за печат">Светъл фон</button>
+                  <span class="simb-tb-sep" role="separator" aria-orientation="vertical"></span>
+                  <button type="button" class="simb-zoom-btn" id="simbZoomOut" aria-label="Намали мащаба" title="Намали (−)">−</button>
+                  <button type="button" class="simb-zoom-btn simb-zoom-readout" id="simbZoomReset" title="Побиране и нулиране на мащаба (0)"><span class="mono" id="simbZoomLbl">100%</span></button>
+                  <button type="button" class="simb-zoom-btn" id="simbZoomIn" aria-label="Увеличи мащаба" title="Увеличи (+)">+</button>
+                  <button type="button" class="simb-zoom-btn" id="simbExportPngBtn" title="Запази графа като 2× HD PNG изображение">PNG ↓</button>
+                  <button type="button" class="simb-zoom-btn" id="simbFullscreenBtn" aria-pressed="false" title="Разгъни графа на цял екран (F / Esc)">Цял екран</button>
                 </div>
               </div>
+              <span class="sr-only" id="simbGraphLiveStatus" role="status" aria-live="polite"></span>
 
-              <div class="simb-graph-stage" id="simbGraphStage">
+              <div class="simb-stage-wrap">
+                <div class="simb-focus-bar" id="simbFocusBar" hidden>
+                  <span class="simb-focus-dot" aria-hidden="true"></span>
+                  <span class="simb-focus-text" id="simbFocusText">Фокус</span>
+                  <button type="button" class="simb-focus-act" id="simbFocusRadialBtn" title="Центрирай в радиална карта">Радиална</button>
+                  <button type="button" class="simb-focus-act is-clear" id="simbFocusClearBtn" title="Изчисти заключения фокус (Esc)">Изчисти ×</button>
+                </div>
+
+                <div class="simb-graph-tooltip" id="simbGraphTooltip" role="tooltip" hidden></div>
+
+                <div class="simb-graph-minimap" id="simbGraphMinimap" aria-hidden="true" hidden></div>
+
+                <div class="simb-graph-stage" id="simbGraphStage">
                 <svg viewBox={`0 0 ${gW} ${gH}`} role="img" aria-label="Слоест граф на симбиозата между публични регистри, фирми и лица">
                   <g id="simbGraphViewport">
                     <text class="simb-g-col-hdr" x={c1X} y="28" text-anchor="middle">1. РАДАРНИ РЕГИСТРИ ({ssrRadars.length})</text>
@@ -699,17 +720,18 @@ const simbJsonLd = JSON.stringify({
                     })}
                   </g>
                 </svg>
+                </div>
               </div>
 
               <div class="simb-graph-legend">
                 <div class="simb-legend-items">
-                  <span class="simb-legend-item"><i class="simb-dot is-radar"></i>Регистър</span>
-                  <span class="simb-legend-item"><i class="simb-dot is-alert"></i>Рисков флаг (ЦПРС/АДФИ/5+)</span>
-                  <span class="simb-legend-item"><i class="simb-dot is-corp"></i>Фирма (3–7 рег.)</span>
+                  <span class="simb-legend-item"><i class="simb-dot is-radar"></i>Регистър (шестоъгълник)</span>
+                  <span class="simb-legend-item"><i class="simb-dot is-alert"></i>Рисков флаг (АДФИ/ЦПРС/5+)</span>
+                  <span class="simb-legend-item"><i class="simb-dot is-corp"></i>Фирма (размер = ЗОП €)</span>
                   <span class="simb-legend-item"><i class="simb-dot is-person"></i>Лице (2–3 сфери)</span>
-                  <span class="simb-legend-item"><i class="simb-dot is-edge"></i>Връзка по ЕИК</span>
+                  <span class="simb-legend-item"><i class="simb-dot is-edge"></i>Поток / връзка по ЕИК</span>
                 </div>
-                <span class="simb-graph-hint">Клик = рентген вдясно · Двоен клик = радиална карта · Влачене = панорама</span>
+                <span class="simb-graph-hint">Клик = заключи фокус + рентген · Двоен клик = радиална · Плъзгай възел/фон · Колелце = zoom към курсора · Esc = изчисти</span>
               </div>
 
               <div class="simb-graph-strip" id="simbGraphStats">

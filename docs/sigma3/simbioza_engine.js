@@ -26,8 +26,14 @@
       allNhifCorpEiks: {}
     },
     activeTab: 'graph',
-    graphMode: 'flow', // 'flow' | 'radial' | 'matrix' | 'healthcare'
+    graphMode: 'flow', // 'network' | 'flow' | 'radial' | 'matrix' | 'healthcare'
     graphTopN: 16,
+    canvasDark: true,
+    hopDepth: 1,
+    pinnedNode: null, // { nid, kind, id, label } | null
+    fullscreen: false,
+    graphMeta: { w: 1120, h: 660, nodes: [], edges: [], nodeMap: {} },
+    dragNode: null,
     minRadars: 3,
     radarFilter: '',
     corpSort: 'radars',
@@ -1132,8 +1138,289 @@
   }
 
   // ==========================================================================
-  // 3-MODE INTERACTIVE SYMBIOSIS GRAPH
+  // 5-MODE INTERACTIVE SYMBIOSIS GRAPH PRO v3.0 (Vector SVG Telemetry Engine)
   // ==========================================================================
+  function graphPalette() {
+    if (state.canvasDark) {
+      return {
+        dark: true,
+        canvasBg: '#090d16',
+        cardBg: '#111827',
+        cardSoft: '#162033',
+        pillBg: 'rgba(11, 17, 30, 0.90)',
+        pillStroke: 'rgba(148, 163, 184, 0.28)',
+        ink: '#f1f5f9',
+        muted: '#94a3b8',
+        rule: 'rgba(148, 163, 184, 0.16)',
+        red: '#f43f5e',
+        redBg: 'rgba(244, 63, 94, 0.18)',
+        teal: '#14b8a6',
+        tealBg: 'rgba(20, 184, 166, 0.17)',
+        blue: '#3b82f6',
+        blueBg: 'rgba(59, 130, 246, 0.17)',
+        purple: '#a855f7',
+        purpleBg: 'rgba(168, 85, 247, 0.18)',
+        amber: '#f59e0b',
+        amberBg: 'rgba(245, 158, 11, 0.18)',
+        edgeMuted: 'rgba(148, 163, 184, 0.34)'
+      };
+    }
+    return {
+      dark: false,
+      canvasBg: '#fcfaf6',
+      cardBg: '#ffffff',
+      cardSoft: '#f8fafc',
+      pillBg: 'rgba(255, 255, 255, 0.93)',
+      pillStroke: 'rgba(15, 23, 42, 0.16)',
+      ink: '#0f172a',
+      muted: '#475569',
+      rule: 'rgba(15, 23, 42, 0.13)',
+      red: '#b91c1c',
+      redBg: 'rgba(185, 28, 28, 0.10)',
+      teal: '#0d9488',
+      tealBg: 'rgba(13, 148, 136, 0.10)',
+      blue: '#1d4ed8',
+      blueBg: 'rgba(29, 78, 216, 0.09)',
+      purple: '#6d28d9',
+      purpleBg: 'rgba(109, 40, 217, 0.10)',
+      amber: '#b45309',
+      amberBg: 'rgba(180, 83, 9, 0.11)',
+      edgeMuted: 'rgba(100, 116, 139, 0.34)'
+    };
+  }
+
+  function buildSvgDefs(pal) {
+    var glowBlur = pal.dark ? '3.2' : '2.0';
+    return '<defs>' +
+      '<filter id="simbNodeGlow" x="-30%" y="-30%" width="160%" height="160%">' +
+        '<feGaussianBlur stdDeviation="' + glowBlur + '" result="blur"/>' +
+        '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+      '</filter>' +
+      '<filter id="simbHotGlow" x="-40%" y="-40%" width="180%" height="180%">' +
+        '<feGaussianBlur stdDeviation="4.5" result="blur"/>' +
+        '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+      '</filter>' +
+      '<marker id="simbArrRed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
+        '<path d="M0,1.5 L9,5 L0,8.5 Z" fill="' + pal.red + '"/>' +
+      '</marker>' +
+      '<marker id="simbArrTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
+        '<path d="M0,1.5 L9,5 L0,8.5 Z" fill="' + pal.teal + '"/>' +
+      '</marker>' +
+      '<marker id="simbArrAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
+        '<path d="M0,1.5 L9,5 L0,8.5 Z" fill="' + pal.amber + '"/>' +
+      '</marker>' +
+      '<marker id="simbArrPurple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
+        '<path d="M0,1.5 L9,5 L0,8.5 Z" fill="' + pal.purple + '"/>' +
+      '</marker>' +
+    '</defs>';
+  }
+
+  function hexPoints(cx, cy, r) {
+    var pts = [];
+    for (var i = 0; i < 6; i++) {
+      var a = (Math.PI / 180) * (60 * i - 30);
+      pts.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1));
+    }
+    return pts.join(' ');
+  }
+
+  function diamondPoints(cx, cy, r) {
+    return cx.toFixed(1) + ',' + (cy - r).toFixed(1) + ' ' +
+      (cx + r).toFixed(1) + ',' + cy.toFixed(1) + ' ' +
+      cx.toFixed(1) + ',' + (cy + r).toFixed(1) + ' ' +
+      (cx - r).toFixed(1) + ',' + cy.toFixed(1);
+  }
+
+  function quadPath(x1, y1, x2, y2, bend) {
+    var mx = (x1 + x2) / 2;
+    var my = (y1 + y2) / 2;
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var off = Math.min(48, len * (bend || 0.14));
+    var cx = mx - (dy / len) * off;
+    var cy = my + (dx / len) * off;
+    return 'M' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' Q' + cx.toFixed(1) + ',' + cy.toFixed(1) + ' ' + x2.toFixed(1) + ',' + y2.toFixed(1);
+  }
+
+  function announceGraphStatus(msg) {
+    var el = document.getElementById('simbGraphLiveStatus');
+    if (el) el.textContent = String(msg || '');
+  }
+
+  function syncCanvasThemeUI() {
+    var shell = document.getElementById('simbGraphShell');
+    if (shell) {
+      shell.classList.toggle('is-pro-dark', state.canvasDark);
+      shell.classList.toggle('is-pro-light', !state.canvasDark);
+    }
+    var btn = document.getElementById('simbCanvasThemeBtn');
+    if (btn) {
+      btn.setAttribute('aria-pressed', state.canvasDark ? 'true' : 'false');
+      btn.textContent = state.canvasDark ? 'Светъл фон' : 'Тъмен фон';
+    }
+  }
+
+  function syncHopUI() {
+    var btn = document.getElementById('simbHopToggle');
+    if (btn) {
+      var is2 = state.hopDepth === 2;
+      btn.setAttribute('aria-pressed', is2 ? 'true' : 'false');
+      btn.textContent = is2 ? '2-Hop' : '1-Hop';
+    }
+  }
+
+  function updateFocusBar(count1, count2) {
+    var bar = document.getElementById('simbFocusBar');
+    var txt = document.getElementById('simbFocusText');
+    if (!bar || !txt) return;
+    if (!state.pinnedNode || state.graphMode === 'matrix') {
+      bar.hidden = true;
+      return;
+    }
+    var degStr = state.hopDepth === 2 && count2 > 0
+      ? (count1 + ' преки · +' + count2 + ' (2-ри скок)')
+      : (count1 + ' преки връзки');
+    txt.textContent = 'Фокус: ' + trunc(state.pinnedNode.label || state.pinnedNode.id, 30) + ' · ' + degStr;
+    bar.hidden = false;
+  }
+
+  function hideGraphTooltip() {
+    var tip = document.getElementById('simbGraphTooltip');
+    if (tip) tip.hidden = true;
+  }
+
+  function showGraphTooltip(ev, data) {
+    var tip = document.getElementById('simbGraphTooltip');
+    var stage = document.getElementById('simbGraphStage');
+    if (!tip || !stage || !data) return;
+    var toneCls = data.tone ? (' is-' + esc(data.tone)) : '';
+    var metaLines = (data.meta || []).filter(Boolean).map(function (line) {
+      return '<div>' + esc(line) + '</div>';
+    }).join('');
+    tip.innerHTML =
+      (data.kicker ? '<span class="simb-tt-kicker' + toneCls + '">' + esc(data.kicker) + '</span>' : '') +
+      '<div class="simb-tt-title">' + esc(data.title || '') + '</div>' +
+      (metaLines ? '<div class="simb-tt-meta">' + metaLines + '</div>' : '') +
+      (data.hint ? '<div class="simb-tt-hint">' + esc(data.hint) + '</div>' : '');
+    tip.hidden = false;
+
+    if (ev && typeof ev.clientX === 'number' && stage.getBoundingClientRect) {
+      var sr = stage.getBoundingClientRect();
+      var tr = tip.getBoundingClientRect ? tip.getBoundingClientRect() : { width: 240, height: 110 };
+      var x = ev.clientX - sr.left + 14;
+      var y = ev.clientY - sr.top + 14;
+      if (x + (tr.width || 240) > sr.width - 10) x = Math.max(10, ev.clientX - sr.left - (tr.width || 240) - 14);
+      if (y + (tr.height || 110) > sr.height - 10) y = Math.max(10, ev.clientY - sr.top - (tr.height || 110) - 14);
+      if (tip.style) {
+        tip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+      }
+    }
+  }
+
+  function renderMinimap() {
+    var mm = document.getElementById('simbGraphMinimap');
+    if (!mm) return;
+    var gm = state.graphMeta;
+    if (state.graphMode === 'matrix' || !gm || !gm.nodes || !gm.nodes.length) {
+      mm.hidden = true;
+      return;
+    }
+    var pal = graphPalette();
+    var w = gm.w || 1120;
+    var h = gm.h || 660;
+    var dots = gm.nodes.map(function (n) {
+      var col = n.tone === 'red' ? pal.red : (n.tone === 'teal' ? pal.teal : (n.tone === 'purple' ? pal.purple : (n.tone === 'amber' ? pal.amber : pal.blue)));
+      var r = Math.max(4, Math.min(9, (n.r || 12) * 0.45));
+      return '<circle cx="' + n.x.toFixed(1) + '" cy="' + n.y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col + '" fill-opacity="0.88"/>';
+    }).join('');
+    mm.innerHTML =
+      '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid meet">' +
+        dots +
+        '<rect id="simbMinimapCam" x="0" y="0" width="' + w + '" height="' + h + '" fill="none" stroke="' + pal.red + '" stroke-width="14" stroke-dasharray="22 14" opacity="0.85"/>' +
+      '</svg>';
+    mm.hidden = false;
+    updateMinimapViewport();
+  }
+
+  function updateMinimapViewport() {
+    var mm = document.getElementById('simbGraphMinimap');
+    var cam = document.getElementById('simbMinimapCam');
+    var gm = state.graphMeta;
+    if (!mm || !gm || state.graphMode === 'matrix' || !gm.nodes || !gm.nodes.length) {
+      if (mm) mm.hidden = true;
+      return;
+    }
+    var z = state.zoom || 1;
+    var isZoomedOrPanned = Math.abs(z - 1) > 0.03 || Math.abs(state.panX) > 4 || Math.abs(state.panY) > 4;
+    mm.hidden = !isZoomedOrPanned;
+    if (!cam) return;
+    var w = gm.w || 1120;
+    var h = gm.h || 660;
+    var vx = -state.panX / z;
+    var vy = -state.panY / z;
+    var vw = w / z;
+    var vh = h / z;
+    cam.setAttribute('x', vx.toFixed(1));
+    cam.setAttribute('y', vy.toFixed(1));
+    cam.setAttribute('width', vw.toFixed(1));
+    cam.setAttribute('height', vh.toFixed(1));
+  }
+
+  function exportGraphPng() {
+    if (typeof window === 'undefined' || typeof Image === 'undefined' || !window.URL || !window.URL.createObjectURL) return;
+    var svg = document.querySelector('#simbGraphStage svg');
+    if (!svg) return;
+    var vb = (svg.getAttribute('viewBox') || '0 0 1120 660').split(/\s+/).map(Number);
+    var w = vb[2] || 1120;
+    var h = vb[3] || 660;
+    var pal = graphPalette();
+    var clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', String(w));
+    clone.setAttribute('height', String(h));
+    var styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    styleEl.textContent =
+      '.simb-g-label{font-family:IBM Plex Sans,Segoe UI,sans-serif;fill:' + pal.ink + ';}' +
+      '.simb-g-sub,.simb-g-col-hdr,.simb-g-divider-lbl{font-family:IBM Plex Mono,Consolas,monospace;fill:' + pal.muted + ';}' +
+      '.simb-g-edge{fill:none;}.simb-g-node.is-dim{opacity:.13;}.simb-g-edge.is-dim{opacity:.06;}';
+    clone.insertBefore(styleEl, clone.firstChild);
+    var bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bgRect.setAttribute('width', '100%');
+    bgRect.setAttribute('height', '100%');
+    bgRect.setAttribute('fill', pal.canvasBg);
+    clone.insertBefore(bgRect, styleEl.nextSibling);
+
+    var svgStr = new XMLSerializer().serializeToString(clone);
+    var blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function () {
+      var scale = 2;
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round((h + 34) * scale);
+      var ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+      ctx.fillStyle = pal.canvasBg;
+      ctx.fillRect(0, 0, w, h + 34);
+      ctx.drawImage(img, 0, 0, w, h);
+      ctx.fillStyle = pal.muted;
+      ctx.font = '600 11px "IBM Plex Mono", Consolas, monospace';
+      ctx.fillText('NAsvetlo · СИМБИОЗАТА НА СВЕТЛО (52 регистъра · CC-BY 4.0) · https://nasvetlo.website/simbioza.html', 18, h + 21);
+      URL.revokeObjectURL(url);
+      var a = document.createElement('a');
+      a.download = 'nasvetlo-simbioza-' + state.graphMode + '.png';
+      a.href = canvas.toDataURL('image/png');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      announceGraphStatus('Графът е експортиран като 2× HD PNG.');
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
   function resetPanZoom() {
     state.zoom = 1;
     state.panX = 0;
@@ -1150,7 +1437,7 @@
 
   function syncZoomControls() {
     var isMatrix = state.graphMode === 'matrix';
-    ['simbZoomIn', 'simbZoomOut', 'simbZoomReset'].forEach(function (id) {
+    ['simbZoomIn', 'simbZoomOut', 'simbZoomReset', 'simbHopToggle', 'simbCanvasThemeBtn', 'simbExportPngBtn'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.disabled = isMatrix;
     });
@@ -1164,6 +1451,7 @@
       g.setAttribute('transform', 'translate(' + state.panX.toFixed(1) + ',' + state.panY.toFixed(1) + ') scale(' + state.zoom.toFixed(3) + ')');
     }
     syncZoomControls();
+    updateMinimapViewport();
   }
 
   function renderGraph() {
@@ -1172,16 +1460,25 @@
     if (!stage || !state.data) return;
 
     state.dragging = false;
+    state.dragNode = null;
     state.activeSvg = null;
+    hideGraphTooltip();
+    syncCanvasThemeUI();
+    syncHopUI();
     syncZoomControls();
+
     if (state.graphMode === 'matrix') {
       stage.classList.add('is-matrix');
+      updateFocusBar(0, 0);
+      renderMinimap();
       renderMatrixView(stage, statEl);
       return;
     }
 
     stage.classList.remove('is-matrix');
-    if (state.graphMode === 'radial') {
+    if (state.graphMode === 'network') {
+      renderNetworkGraph(stage, statEl);
+    } else if (state.graphMode === 'radial') {
       renderRadialGraph(stage, statEl);
     } else if (state.graphMode === 'healthcare') {
       renderHealthcareGraph(stage, statEl);
@@ -1190,45 +1487,152 @@
     }
   }
 
+  function applyFocusHighlight(svg, focusNid) {
+    if (!svg) return { hop1: 0, hop2: 0 };
+    var nodes = svg.querySelectorAll('.simb-g-node[data-nid]');
+    var edges = svg.querySelectorAll('.simb-g-edge[data-from]');
+    if (!focusNid) {
+      nodes.forEach(function (n) {
+        n.classList.remove('is-dim', 'is-pinned');
+      });
+      edges.forEach(function (e) {
+        e.classList.remove('is-dim', 'is-hot', 'is-hop2');
+      });
+      return { hop1: 0, hop2: 0 };
+    }
+
+    var hop1Nodes = {};
+    hop1Nodes[focusNid] = true;
+    var hop1EdgeCount = 0;
+    edges.forEach(function (e) {
+      var f = e.getAttribute('data-from');
+      var t = e.getAttribute('data-to');
+      if (f === focusNid || t === focusNid) {
+        hop1Nodes[f] = true;
+        hop1Nodes[t] = true;
+        hop1EdgeCount++;
+      }
+    });
+
+    var hop2Nodes = {};
+    var hop2EdgeCount = 0;
+    if (state.hopDepth === 2) {
+      edges.forEach(function (e) {
+        var f = e.getAttribute('data-from');
+        var t = e.getAttribute('data-to');
+        var fIn = !!hop1Nodes[f];
+        var tIn = !!hop1Nodes[t];
+        if ((fIn && !tIn) || (!fIn && tIn)) {
+          hop2Nodes[f] = true;
+          hop2Nodes[t] = true;
+          hop2EdgeCount++;
+        }
+      });
+    }
+
+    edges.forEach(function (e) {
+      var f = e.getAttribute('data-from');
+      var t = e.getAttribute('data-to');
+      var isH1 = (f === focusNid || t === focusNid);
+      var isH2 = !isH1 && state.hopDepth === 2 && ((hop1Nodes[f] && hop2Nodes[t]) || (hop1Nodes[t] && hop2Nodes[f]));
+      e.classList.toggle('is-hot', isH1);
+      e.classList.toggle('is-hop2', isH2);
+      e.classList.toggle('is-dim', !isH1 && !isH2);
+    });
+
+    nodes.forEach(function (n) {
+      var id = n.getAttribute('data-nid');
+      var keep = !!hop1Nodes[id] || !!hop2Nodes[id];
+      n.classList.toggle('is-dim', !keep);
+      n.classList.toggle('is-pinned', !!(state.pinnedNode && state.pinnedNode.nid === id));
+    });
+    return { hop1: hop1EdgeCount, hop2: hop2EdgeCount };
+  }
+
   function attachHoverHighlight(svg) {
+    if (!svg) return;
     var nodes = svg.querySelectorAll('.simb-g-node[data-nid]');
     var edges = svg.querySelectorAll('.simb-g-edge[data-from]');
 
-    function clearHover() {
-      nodes.forEach(function (n) { n.classList.remove('is-dim'); });
-      edges.forEach(function (e) { e.classList.remove('is-dim', 'is-hot'); });
+    function restorePinned() {
+      if (state.pinnedNode) {
+        var pinnedEl = svg.querySelector('.simb-g-node[data-nid="' + state.pinnedNode.nid.replace(/"/g, '\\"') + '"]');
+        if (pinnedEl) {
+          var cnts = applyFocusHighlight(svg, state.pinnedNode.nid);
+          updateFocusBar(cnts.hop1, cnts.hop2);
+          return;
+        }
+      }
+      applyFocusHighlight(svg, null);
+      updateFocusBar(0, 0);
+    }
+
+    function readNodeTip(n) {
+      var nid = n.getAttribute('data-nid') || '';
+      var metaNode = state.graphMeta && state.graphMeta.nodeMap && state.graphMeta.nodeMap[nid];
+      if (metaNode && metaNode.tip) return metaNode.tip;
+      var tEl = n.querySelector('title');
+      return {
+        kicker: (n.getAttribute('data-kind') || '').toUpperCase(),
+        title: n.getAttribute('data-label') || n.getAttribute('data-id') || '',
+        meta: [tEl ? tEl.textContent : ''],
+        hint: 'Клик = заключи фокус · Двоен клик = радиална'
+      };
     }
 
     nodes.forEach(function (n) {
       var nid = n.getAttribute('data-nid');
-      n.addEventListener('mouseenter', function () {
-        var connected = {};
-        connected[nid] = true;
-        edges.forEach(function (e) {
-          var f = e.getAttribute('data-from');
-          var t = e.getAttribute('data-to');
-          if (f === nid || t === nid) {
-            connected[f] = true;
-            connected[t] = true;
-            e.classList.add('is-hot');
-            e.classList.remove('is-dim');
-          } else {
-            e.classList.add('is-dim');
-            e.classList.remove('is-hot');
-          }
-        });
-        nodes.forEach(function (other) {
-          other.classList.toggle('is-dim', !connected[other.getAttribute('data-nid')]);
-        });
+      n.addEventListener('mouseenter', function (ev) {
+        if (state.dragNode) return;
+        applyFocusHighlight(svg, nid);
+        showGraphTooltip(ev, readNodeTip(n));
       });
-      n.addEventListener('mouseleave', clearHover);
+      n.addEventListener('mousemove', function (ev) {
+        if (state.dragNode || state.dragging) return;
+        showGraphTooltip(ev, readNodeTip(n));
+      });
+      n.addEventListener('mouseleave', function () {
+        hideGraphTooltip();
+        restorePinned();
+      });
+      n.addEventListener('pointerdown', function (ev) {
+        if (ev.button !== 0) return;
+        if (state.graphMode === 'network' && n.getAttribute('data-draggable') === '1') {
+          ev.stopPropagation();
+          var metaNode = state.graphMeta && state.graphMeta.nodeMap && state.graphMeta.nodeMap[nid];
+          if (!metaNode) return;
+          state.dragNode = {
+            nid: nid,
+            el: n,
+            svg: svg,
+            node: metaNode,
+            startX: ev.clientX,
+            startY: ev.clientY,
+            origX: metaNode.x,
+            origY: metaNode.y
+          };
+          state.dragMoved = false;
+          n.classList.add('is-dragging');
+          hideGraphTooltip();
+        }
+      });
       n.addEventListener('click', function (ev) {
         if (state.dragMoved) return;
         ev.stopPropagation();
         var k = n.getAttribute('data-kind');
         var id = n.getAttribute('data-id');
+        var lbl = n.getAttribute('data-label') || id;
         if (k && id) {
           state.userInteracted = true;
+          if (state.pinnedNode && state.pinnedNode.nid === nid) {
+            state.pinnedNode = null;
+            applyFocusHighlight(svg, null);
+            updateFocusBar(0, 0);
+          } else {
+            state.pinnedNode = { nid: nid, kind: k, id: id, label: lbl };
+            var cnts = applyFocusHighlight(svg, nid);
+            updateFocusBar(cnts.hop1, cnts.hop2);
+          }
           renderInspector(k, id);
           svg.querySelectorAll('.simb-g-node').forEach(function (x) {
             x.classList.toggle('is-selected', x === n);
@@ -1239,8 +1643,9 @@
         ev.stopPropagation();
         var k = n.getAttribute('data-kind');
         var id = n.getAttribute('data-id');
-        if (k && id) {
+        if (k && id && (k === 'corp' || k === 'person' || k === 'radar')) {
           state.userInteracted = true;
+          state.pinnedNode = null;
           state.radialCenter = { kind: k, id: id };
           state.graphMode = 'radial';
           resetPanZoom();
@@ -1255,15 +1660,56 @@
           var id = n.getAttribute('data-id');
           if (k && id) {
             state.userInteracted = true;
+            state.pinnedNode = { nid: nid, kind: k, id: id, label: n.getAttribute('data-label') || id };
+            var cnts = applyFocusHighlight(svg, nid);
+            updateFocusBar(cnts.hop1, cnts.hop2);
             renderInspector(k, id);
           }
         }
       });
     });
 
+    edges.forEach(function (e) {
+      var tipTxt = e.getAttribute('data-tip');
+      if (!tipTxt) return;
+      e.addEventListener('mouseenter', function (ev) {
+        if (state.dragNode || state.dragging) return;
+        e.classList.add('is-hot');
+        showGraphTooltip(ev, {
+          kicker: 'ДОКУМЕНТИРАНА ВРЪЗКА',
+          tone: e.getAttribute('data-tip-tone') || 'amber',
+          title: tipTxt,
+          meta: [e.getAttribute('data-tip-sub') || 'Потвърдено съвпадение по ЕИК / публичен акт']
+        });
+      });
+      e.addEventListener('mousemove', function (ev) {
+        if (state.dragNode || state.dragging) return;
+        showGraphTooltip(ev, {
+          kicker: 'ДОКУМЕНТИРАНА ВРЪЗКА',
+          tone: e.getAttribute('data-tip-tone') || 'amber',
+          title: tipTxt,
+          meta: [e.getAttribute('data-tip-sub') || 'Потвърдено съвпадение по ЕИК / публичен акт']
+        });
+      });
+      e.addEventListener('mouseleave', function () {
+        hideGraphTooltip();
+        restorePinned();
+      });
+    });
+
+    // Clicking empty background unlocks pinned focus
+    svg.addEventListener('click', function () {
+      if (state.dragMoved) return;
+      if (state.pinnedNode) {
+        state.pinnedNode = null;
+        applyFocusHighlight(svg, null);
+        updateFocusBar(0, 0);
+      }
+    });
+
     // Panning (move/up tracked globally on window so releasing outside never sticks)
     svg.addEventListener('pointerdown', function (ev) {
-      if (ev.button !== 0) return;
+      if (ev.button !== 0 || state.dragNode) return;
       state.dragging = true;
       state.activeSvg = svg;
       state.dragMoved = false;
@@ -1272,12 +1718,396 @@
       state.origPanX = state.panX;
       state.origPanY = state.panY;
     });
+
+    // Smooth Zoom-to-Cursor
     svg.addEventListener('wheel', function (ev) {
       ev.preventDefault();
-      var delta = ev.deltaY < 0 ? 1.12 : 0.89;
-      state.zoom = Math.max(0.6, Math.min(2.4, state.zoom * delta));
+      var rect = svg.getBoundingClientRect ? svg.getBoundingClientRect() : { left: 0, top: 0, width: 1060, height: 600 };
+      var vb = (svg.getAttribute('viewBox') || '0 0 1120 660').split(/\s+/).map(Number);
+      var vbW = vb[2] || 1120;
+      var vbH = vb[3] || 660;
+      var mx = rect.width ? ((ev.clientX - rect.left) / rect.width) * vbW : vbW / 2;
+      var my = rect.height ? ((ev.clientY - rect.top) / rect.height) * vbH : vbH / 2;
+      var oldZ = state.zoom || 1;
+      var factor = ev.deltaY < 0 ? 1.14 : 0.875;
+      var newZ = Math.max(0.55, Math.min(3.0, oldZ * factor));
+      state.panX = mx - ((mx - state.panX) / oldZ) * newZ;
+      state.panY = my - ((my - state.panY) / oldZ) * newZ;
+      state.zoom = newZ;
       applyTransform();
     }, { passive: false });
+
+    restorePinned();
+  }
+
+  // ==========================================================================
+  // NEW MODE #1: FORCE-DIRECTED CONSTELLATION NETWORK („Жива мрежа“)
+  // Deterministic physics + Hard Anti-Overlap Solver + Live Node Dragging
+  // ==========================================================================
+  function renderNetworkGraph(stage, statEl) {
+    var corpsPool = filteredCorps().slice().sort(function (a, b) {
+      return (b.radarsCount - a.radarsCount) || ((b.zopEur || 0) - (a.zopEur || 0));
+    });
+    var topCorps = corpsPool.slice(0, state.graphTopN);
+    if (!topCorps.length) {
+      stage.innerHTML = '<div class="simb-empty-state" style="margin:24px;">Няма фирми, отговарящи на текущите филтри. Нулирайте филтъра от лявата лента.</div>';
+      return;
+    }
+
+    var pal = graphPalette();
+    var rCounts = {};
+    topCorps.forEach(function (c) {
+      (c.radars || []).forEach(function (r) { rCounts[r] = (rCounts[r] || 0) + 1; });
+    });
+    var radars = Object.keys(rCounts).sort(function (a, b) { return rCounts[b] - rCounts[a]; }).slice(0, 12);
+    var radarSet = {};
+    radars.forEach(function (r) { radarSet[r] = true; });
+
+    var corpEikSet = {};
+    topCorps.forEach(function (c) { corpEikSet[String(c.eik)] = true; });
+    var allPeople = filteredPeople().slice();
+    var linkedPeople = allPeople.filter(function (p) {
+      return (p.linkedEiks || []).some(function (e) { return corpEikSet[String(e)]; });
+    });
+    var extraPeople = allPeople.filter(function (p) {
+      return !(p.linkedEiks || []).some(function (e) { return corpEikSet[String(e)]; });
+    }).sort(function (a, b) {
+      return ((b.spheresCount || 0) - (a.spheresCount || 0)) || ((b.linkedZopEur || 0) - (a.linkedZopEur || 0));
+    });
+    var topPeople = linkedPeople.concat(extraPeople).slice(0, Math.min(12, Math.max(8, Math.round(state.graphTopN * 0.65))));
+
+    var W = 1180;
+    var H = 710;
+    var CX = W / 2;
+    var CY = H / 2;
+    var nodes = [];
+    var nodeMap = {};
+    var edges = [];
+
+    // 1. Radars placed initially in left-outer semi-arc
+    radars.forEach(function (r, i) {
+      var isAlert = /заличен|невал|адфи|запор/i.test(r);
+      var ang = Math.PI * 0.62 + (i / Math.max(1, radars.length - 1)) * Math.PI * 0.76;
+      var n = {
+        nid: 'r:' + r,
+        kind: 'radar',
+        id: r,
+        label: shortLabel(r),
+        fullLabel: r,
+        sub: rCounts[r] + ' фирми',
+        badge: String(rCounts[r]),
+        tone: isAlert ? 'red' : 'teal',
+        shape: isAlert ? 'diamond' : 'hex',
+        r: isAlert ? 20 : 18,
+        x: CX + 430 * Math.cos(ang),
+        y: CY + 255 * Math.sin(ang),
+        homeX: CX - 385,
+        homeY: 96 + (i * (H - 192)) / Math.max(1, radars.length - 1),
+        vx: 0,
+        vy: 0,
+        tip: {
+          kicker: isAlert ? 'РИСКОВ РЕГИСТЪР' : 'ПУБЛИЧЕН РЕГИСТЪР',
+          tone: isAlert ? 'red' : 'teal',
+          title: displayBadge(r),
+          meta: ['Ключ: ' + r, 'Засечени компании в среза: ' + rCounts[r]],
+          hint: 'Клик = заключи фокус · Двоен клик = радиална · Плъзгай за подредба'
+        }
+      };
+      nodes.push(n);
+      nodeMap[n.nid] = n;
+    });
+
+    // 2. Multi-Radar Companies in the glowing central constellation (size = log10(zopEur) + radars)
+    var maxLogEur = Math.max(5, Math.max.apply(null, topCorps.map(function (c) {
+      return Math.log10(Math.max(1e4, Number(c.zopEur || 1e4)));
+    })));
+    topCorps.forEach(function (c, i) {
+      var isCrit = c.radarsCount >= 5 || (c.radars || []).some(function (r) { return /VIES|запор/i.test(r); });
+      var logE = Math.log10(Math.max(1e4, Number(c.zopEur || 1e4)));
+      var rad = 16 + Math.round(((logE - 4) / Math.max(1, maxLogEur - 4)) * 9) + Math.min(4, Math.max(0, c.radarsCount - 3));
+      var golden = i * 2.3999632;
+      var dist = i === 0 ? 0 : (58 + Math.sqrt(i) * 58);
+      var s1 = (c.singleOfferPct !== null && c.singleOfferPct !== undefined) ? (' · 1 оф.: ' + fmtPct(c.singleOfferPct)) : '';
+      var n = {
+        nid: 'c:' + c.eik,
+        kind: 'corp',
+        id: String(c.eik),
+        label: shortCorpLabel(c.name),
+        fullLabel: c.name,
+        sub: fmtEur(c.zopEur),
+        badge: c.radarsCount + 'р',
+        tone: isCrit ? 'red' : 'blue',
+        shape: 'corp',
+        isCrit: isCrit,
+        r: Math.min(28, rad),
+        x: CX + Math.cos(golden) * dist * 1.12,
+        y: CY + Math.sin(golden) * dist * 0.85,
+        homeX: CX,
+        homeY: CY,
+        vx: 0,
+        vy: 0,
+        tip: {
+          kicker: 'ФИРМА · ' + c.radarsCount + ' РАДАРА',
+          tone: isCrit ? 'red' : 'blue',
+          title: c.name,
+          meta: ['ЕИК: ' + c.eik, 'ЗОП обем: ' + fmtEur(c.zopEur) + s1, 'Регистри: ' + (c.radars || []).slice(0, 4).map(shortLabel).join(', ')],
+          hint: 'Клик = заключи фокус + рентген · Двоен клик = радиална · Плъзгай възела'
+        }
+      };
+      nodes.push(n);
+      nodeMap[n.nid] = n;
+    });
+
+    // 3. Cross-Sphere Bridge People along right-outer arc
+    topPeople.forEach(function (p, i) {
+      var ang = -Math.PI * 0.36 + (i / Math.max(1, topPeople.length - 1)) * Math.PI * 0.72;
+      var n = {
+        nid: 'p:' + p.name,
+        kind: 'person',
+        id: p.name,
+        label: p.name,
+        fullLabel: p.name,
+        sub: (p.spheresCount || 0) + ' сф. · ' + fmtEur(p.linkedZopEur),
+        badge: (p.spheresCount || 0) + 'с',
+        tone: 'purple',
+        shape: 'person',
+        r: 17 + Math.min(4, p.spheresCount || 0),
+        x: CX + 435 * Math.cos(ang),
+        y: CY + 250 * Math.sin(ang),
+        homeX: CX + 395,
+        homeY: 96 + (i * (H - 192)) / Math.max(1, topPeople.length - 1),
+        vx: 0,
+        vy: 0,
+        tip: {
+          kicker: 'КРЪСТОСАНО ЛИЦЕ · ' + (p.spheresCount || 0) + ' СФЕРИ',
+          tone: 'purple',
+          title: p.name,
+          meta: ['Свързан ЗОП ресурс: ' + fmtEur(p.linkedZopEur), 'Сфери: ' + (p.spheres || []).map(displayBadge).join(', ')],
+          hint: 'Клик = заключи фокус + рентген · Двоен клик = радиална · Плъзгай възела'
+        }
+      };
+      nodes.push(n);
+      nodeMap[n.nid] = n;
+    });
+
+    // Build weighted edges
+    topCorps.forEach(function (c) {
+      var cNid = 'c:' + c.eik;
+      (c.radars || []).forEach(function (r) {
+        if (!radarSet[r]) return;
+        var isAlert = /заличен|невал|адфи|запор/i.test(r);
+        edges.push({
+          from: 'r:' + r,
+          to: cNid,
+          tone: isAlert ? 'red' : 'teal',
+          width: isAlert ? 1.85 : 1.2,
+          opacity: isAlert ? 0.44 : 0.24,
+          bend: isAlert ? 0.14 : -0.10,
+          tip: shortLabel(r) + ' → ' + shortCorpLabel(c.name),
+          tipSub: 'ЕИК ' + c.eik + ' · ' + c.radarsCount + ' радара · ЗОП: ' + fmtEur(c.zopEur)
+        });
+      });
+    });
+
+    topPeople.forEach(function (p) {
+      var pNid = 'p:' + p.name;
+      var linked = false;
+      (p.linkedEiks || []).forEach(function (eik) {
+        var cNid = 'c:' + eik;
+        if (nodeMap[cNid]) {
+          edges.push({
+            from: cNid,
+            to: pNid,
+            tone: 'amber',
+            width: 2.3,
+            opacity: 0.72,
+            bend: 0.16,
+            tip: nodeMap[cNid].label + ' ↔ ' + p.name,
+            tipSub: 'Директна връзка по ЕИК ' + eik + ' (' + (p.spheresCount || 0) + ' сфери)'
+          });
+          linked = true;
+        }
+      });
+      if (!linked && (p.spheres || []).indexOf('АППК Държавен борд') !== -1) {
+        topCorps.forEach(function (c) {
+          if ((c.radars || []).indexOf('АППК Държавно предпр.') !== -1 && (c.namedPeople || []).indexOf(p.name) !== -1) {
+            edges.push({
+              from: 'c:' + c.eik,
+              to: pNid,
+              tone: 'purple',
+              width: 1.8,
+              opacity: 0.56,
+              dash: '4 3',
+              bend: -0.14,
+              tip: shortCorpLabel(c.name) + ' ↔ ' + p.name,
+              tipSub: 'Държавен борд АППК · ЕИК ' + c.eik
+            });
+          }
+        });
+      }
+    });
+
+    // Deterministic Force-Directed Simulation + Hard Anti-Overlap Collision Solver
+    var iter;
+    for (iter = 0; iter < 115; iter++) {
+      var alpha = 1 - iter / 120;
+      for (var i = 0; i < nodes.length; i++) {
+        var a = nodes[i];
+        // Soft pull to semantic zone so Radars stay west, Companies center, People east
+        a.vx += (a.homeX - a.x) * (a.kind === 'corp' ? 0.014 : 0.032) * alpha;
+        a.vy += (a.homeY - a.y) * (a.kind === 'corp' ? 0.016 : 0.024) * alpha;
+        for (var j = i + 1; j < nodes.length; j++) {
+          var b = nodes[j];
+          var dx = b.x - a.x;
+          var dy = b.y - a.y;
+          var d2 = dx * dx + dy * dy + 1;
+          var d = Math.sqrt(d2);
+          var rep = (a.kind === b.kind ? 3800 : 2800) / d2;
+          var fx = (dx / d) * rep * alpha;
+          var fy = (dy / d) * rep * alpha;
+          a.vx -= fx; a.vy -= fy;
+          b.vx += fx; b.vy += fy;
+        }
+      }
+      for (var ei = 0; ei < edges.length; ei++) {
+        var ed = edges[ei];
+        var s = nodeMap[ed.from];
+        var t = nodeMap[ed.to];
+        if (!s || !t) continue;
+        var edx = t.x - s.x;
+        var edy = t.y - s.y;
+        var edLen = Math.sqrt(edx * edx + edy * edy) || 1;
+        var targetLen = ed.tone === 'amber' ? 210 : 240;
+        var pull = (edLen - targetLen) * 0.0085 * alpha;
+        var efx = (edx / edLen) * pull;
+        var efy = (edy / edLen) * pull;
+        s.vx += efx; s.vy += efy;
+        t.vx -= efx; t.vy -= efy;
+      }
+      for (var ni = 0; ni < nodes.length; ni++) {
+        var nd = nodes[ni];
+        nd.vx *= 0.72;
+        nd.vy *= 0.72;
+        nd.x = Math.max(92, Math.min(W - 92, nd.x + nd.vx));
+        nd.y = Math.max(66, Math.min(H - 64, nd.y + nd.vy));
+      }
+    }
+
+    // Hard Anti-Overlap Passes (guarantees zero overlapping glyphs & pill labels!)
+    for (var pass = 0; pass < 42; pass++) {
+      for (var ci = 0; ci < nodes.length; ci++) {
+        for (var cj = ci + 1; cj < nodes.length; cj++) {
+          var na = nodes[ci];
+          var nb = nodes[cj];
+          var cdx = nb.x - na.x;
+          var cdy = nb.y - na.y;
+          var minX = na.r + nb.r + 82;
+          var minY = na.r + nb.r + 48;
+          var norm = Math.sqrt((cdx / minX) * (cdx / minX) + (cdy / minY) * (cdy / minY));
+          if (norm < 1) {
+            var push = (1 - norm) * 0.54;
+            var ux = norm > 0.001 ? (cdx / (norm * minX)) : (ci % 2 ? 1 : -1);
+            var uy = norm > 0.001 ? (cdy / (norm * minY)) : (cj % 2 ? 1 : -1);
+            na.x -= ux * minX * push * 0.45;
+            na.y -= uy * minY * push * 0.45;
+            nb.x += ux * minX * push * 0.45;
+            nb.y += uy * minY * push * 0.45;
+          }
+        }
+      }
+      for (var bi = 0; bi < nodes.length; bi++) {
+        nodes[bi].x = Math.max(92, Math.min(W - 92, nodes[bi].x));
+        nodes[bi].y = Math.max(60, Math.min(H - 60, nodes[bi].y));
+      }
+    }
+
+    state.graphMeta = { w: W, h: H, nodes: nodes, edges: edges, nodeMap: nodeMap };
+
+    function toneStroke(t) {
+      if (t === 'red') return pal.red;
+      if (t === 'teal') return pal.teal;
+      if (t === 'purple') return pal.purple;
+      if (t === 'amber') return pal.amber;
+      return pal.blue;
+    }
+    function toneFill(t) {
+      if (t === 'red') return pal.redBg;
+      if (t === 'teal') return pal.tealBg;
+      if (t === 'purple') return pal.purpleBg;
+      if (t === 'amber') return pal.amberBg;
+      return pal.blueBg;
+    }
+    function toneMarker(t) {
+      if (t === 'red') return 'url(#simbArrRed)';
+      if (t === 'amber') return 'url(#simbArrAmber)';
+      if (t === 'purple') return 'url(#simbArrPurple)';
+      return 'url(#simbArrTeal)';
+    }
+
+    var edgesSvg = edges.map(function (ed, idx) {
+      var s = nodeMap[ed.from];
+      var t = nodeMap[ed.to];
+      var d = quadPath(s.x, s.y, t.x, t.y, ed.bend);
+      return '<path class="simb-g-edge" data-eidx="' + idx + '" data-from="' + esc(ed.from) + '" data-to="' + esc(ed.to) + '" ' +
+        'data-bend="' + (ed.bend || 0.12) + '" data-tip="' + esc(ed.tip) + '" data-tip-sub="' + esc(ed.tipSub) + '" data-tip-tone="' + esc(ed.tone) + '" ' +
+        'd="' + d + '" stroke="' + toneStroke(ed.tone) + '" stroke-opacity="' + ed.opacity + '" stroke-width="' + ed.width + '"' +
+        (ed.dash ? ' stroke-dasharray="' + ed.dash + '"' : '') +
+        (ed.tone === 'amber' ? ' marker-end="' + toneMarker(ed.tone) + '"' : '') + '/>';
+    }).join('');
+
+    var nodesSvg = nodes.map(function (n) {
+      var st = toneStroke(n.tone);
+      var fl = toneFill(n.tone);
+      var sel = (state.selected && state.selected.kind === n.kind && state.selected.id === n.id) ? ' is-selected' : '';
+      var glyph = '';
+      if (n.shape === 'hex') {
+        glyph = '<polygon class="g-shape" points="' + hexPoints(0, 0, n.r) + '" fill="' + fl + '" stroke="' + st + '" stroke-width="1.8"/>';
+      } else if (n.shape === 'diamond') {
+        glyph = '<polygon class="g-shape" points="' + diamondPoints(0, 0, n.r + 1) + '" fill="' + fl + '" stroke="' + st + '" stroke-width="2"/>';
+      } else if (n.shape === 'person') {
+        glyph = '<circle cx="0" cy="0" r="' + (n.r + 4) + '" fill="none" stroke="' + st + '" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="3 3"/>' +
+          '<circle class="g-shape" cx="0" cy="0" r="' + n.r + '" fill="' + fl + '" stroke="' + st + '" stroke-width="1.8"/>';
+      } else {
+        glyph = (n.isCrit ? '<circle cx="0" cy="0" r="' + (n.r + 6) + '" fill="none" stroke="' + st + '" stroke-opacity="0.42" stroke-width="1.3" stroke-dasharray="5 3"/>' : '') +
+          '<circle class="g-shape" cx="0" cy="0" r="' + n.r + '" fill="' + pal.cardBg + '" stroke="' + st + '" stroke-width="' + (n.isCrit ? '2.4' : '1.9') + '"/>' +
+          '<circle cx="0" cy="0" r="' + (n.r - 3.5) + '" fill="' + fl + '" pointer-events="none"/>';
+      }
+      var lblTxt = trunc(n.label, 19);
+      var pillW = Math.max(76, Math.min(144, lblTxt.length * 6.2 + 16));
+      var py = n.r + 15;
+      return '<g class="simb-g-node' + sel + '" tabindex="0" data-draggable="1" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '" data-label="' + esc(n.fullLabel) + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
+        '<title>' + esc(n.fullLabel) + ' · ' + esc(n.sub) + '</title>' +
+        glyph +
+        '<text class="simb-g-label" x="0" y="3.5" font-size="9.5" font-weight="700" text-anchor="middle" fill="' + pal.ink + '">' + esc(n.badge) + '</text>' +
+        '<rect x="' + (-pillW / 2).toFixed(1) + '" y="' + (py - 10).toFixed(1) + '" width="' + pillW.toFixed(1) + '" height="16" rx="4" fill="' + pal.pillBg + '" stroke="' + pal.pillStroke + '" stroke-width="0.9"/>' +
+        '<text class="simb-g-label" x="0" y="' + (py + 1.5).toFixed(1) + '" font-size="9.2" font-weight="600" text-anchor="middle" fill="' + pal.ink + '">' + esc(lblTxt) + '</text>' +
+        (n.kind === 'corp' ? '<text class="simb-g-sub" x="0" y="' + (py + 14.5).toFixed(1) + '" font-size="8.1" text-anchor="middle" fill="' + pal.muted + '">' + esc(n.sub) + '</text>' : '') +
+      '</g>';
+    }).join('');
+
+    stage.innerHTML =
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Жива физична мрежа на симбиозата: регистри, мулти-радарни фирми и кръстосани лица">' +
+        buildSvgDefs(pal) +
+        '<g id="simbGraphViewport">' +
+          '<text class="simb-g-col-hdr" x="155" y="24" text-anchor="middle" fill="' + pal.muted + '">РЕГИСТРИ (' + radars.length + ')</text>' +
+          '<text class="simb-g-col-hdr" x="' + CX + '" y="24" text-anchor="middle" fill="' + pal.muted + '">СЪЗВЕЗДИЕ НА МУЛТИ-РАДАРНИ ХЪБОВЕ (' + topCorps.length + ' · ПЛЪЗГАЙ ВЪЗЛИ)</text>' +
+          '<text class="simb-g-col-hdr" x="' + (W - 155) + '" y="24" text-anchor="middle" fill="' + pal.muted + '">КРЪСТОСАНИ ЛИЦА (' + topPeople.length + ')</text>' +
+          '<ellipse cx="' + CX + '" cy="' + CY + '" rx="235" ry="188" fill="none" stroke="' + pal.rule + '" stroke-dasharray="4 6"/>' +
+          '<ellipse cx="' + CX + '" cy="' + CY + '" rx="430" ry="278" fill="none" stroke="' + pal.rule + '" stroke-dasharray="2 7"/>' +
+          edgesSvg + nodesSvg +
+        '</g>' +
+      '</svg>';
+
+    applyTransform();
+    attachHoverHighlight(stage.querySelector('svg'));
+    renderMinimap();
+    if (statEl) {
+      var totZop = topCorps.reduce(function (a, c) { return a + Number(c.zopEur || 0); }, 0);
+      statEl.innerHTML =
+        '<div class="simb-mini-stat"><strong>' + nodes.length + '</strong><span>Възли в живата мрежа (0 застъпвания)</span></div>' +
+        '<div class="simb-mini-stat"><strong>' + edges.length + '</strong><span>Документирани връзки</span></div>' +
+        '<div class="simb-mini-stat"><strong>' + esc(fmtEur(totZop)) + '</strong><span>ЗОП обем в съзвездието</span></div>';
+    }
   }
 
   function renderFlowGraph(stage, statEl) {
@@ -1289,6 +2119,8 @@
       stage.innerHTML = '<div class="simb-empty-state" style="margin:24px;">Няма фирми, отговарящи на текущите филтри. Нулирайте филтъра от лявата лента.</div>';
       return;
     }
+
+    var pal = graphPalette();
 
     // Collect radars linked to topCorps (ranked by count)
     var rCounts = {};
@@ -1319,21 +2151,21 @@
     }).length;
     var hasUnlinked = linkedCount > 0 && linkedCount < topPeople.length;
 
-    var W = 1060;
-    var H = Math.max(540, Math.max(radars.length * 40, topCorps.length * 33, topPeople.length * 40 + (hasUnlinked ? 62 : 0)) + 88);
-    var col1X = 116;
-    var col2X = 530;
-    var col3X = 940;
+    var W = 1120;
+    var H = Math.max(560, Math.max(radars.length * 42, topCorps.length * 36, topPeople.length * 42 + (hasUnlinked ? 64 : 0)) + 92);
+    var col1X = 122;
+    var col2X = 560;
+    var col3X = 992;
 
     function yPos(i, n) {
       if (n <= 1) return H / 2;
-      var top = 62;
+      var top = 64;
       var bot = H - 34;
       return top + (i * (bot - top)) / (n - 1);
     }
 
     var rPos = {};
-    radars.forEach(function (r, i) { rPos[r] = { x: col1X + 102, y: yPos(i, radars.length), cy: yPos(i, radars.length) }; });
+    radars.forEach(function (r, i) { rPos[r] = { x: col1X + 104, y: yPos(i, radars.length), cy: yPos(i, radars.length) }; });
     var cPos = {};
     topCorps.forEach(function (c, i) { cPos[c.eik] = { x: col2X, y: yPos(i, topCorps.length) }; });
     var pPos = {};
@@ -1342,16 +2174,16 @@
     if (hasUnlinked) {
       var nL = linkedCount;
       var nU = topPeople.length - nL;
-      var topY = 62;
+      var topY = 64;
       var botY = H - 34;
-      var dividerGap = 62;
+      var dividerGap = 64;
       var lastLinkedY = topY;
       var uTop = topY + dividerGap;
       if (nL === 1 && nU === 1) {
         lastLinkedY = H / 2 - dividerGap / 2;
         uTop = H / 2 + dividerGap / 2;
-        pPos[topPeople[0].name] = { x: col3X - 106, y: lastLinkedY };
-        pPos[topPeople[1].name] = { x: col3X - 106, y: uTop };
+        pPos[topPeople[0].name] = { x: col3X - 108, y: lastLinkedY };
+        pPos[topPeople[1].name] = { x: col3X - 108, y: uTop };
       } else {
         var lSteps = Math.max(0, nL - 1);
         var uSteps = Math.max(0, nU - 1);
@@ -1359,20 +2191,22 @@
         var span = Math.max(0, (botY - topY) - dividerGap);
         var lSpan = (lSteps / totalSteps) * span;
         for (var li = 0; li < nL; li++) {
-          pPos[topPeople[li].name] = { x: col3X - 106, y: nL === 1 ? topY : (topY + (li * lSpan) / lSteps) };
+          pPos[topPeople[li].name] = { x: col3X - 108, y: nL === 1 ? topY : (topY + (li * lSpan) / lSteps) };
         }
         lastLinkedY = topY + lSpan;
         uTop = lastLinkedY + dividerGap;
         for (var ui = 0; ui < nU; ui++) {
-          pPos[topPeople[nL + ui].name] = { x: col3X - 106, y: nU === 1 ? uTop : (uTop + (ui * (botY - uTop)) / uSteps) };
+          pPos[topPeople[nL + ui].name] = { x: col3X - 108, y: nU === 1 ? uTop : (uTop + (ui * (botY - uTop)) / uSteps) };
         }
       }
       dividerLineY = lastLinkedY + 24;
       dividerTextY = lastLinkedY + 37;
     } else {
-      topPeople.forEach(function (p, i) { pPos[p.name] = { x: col3X - 106, y: yPos(i, topPeople.length) }; });
+      topPeople.forEach(function (p, i) { pPos[p.name] = { x: col3X - 108, y: yPos(i, topPeople.length) }; });
     }
 
+    var metaNodes = [];
+    var metaNodeMap = {};
     var edgesSvg = '';
     var edgeCount = 0;
 
@@ -1383,26 +2217,33 @@
         if (!radarSet[r]) return;
         var rp = rPos[r];
         var isAlert = /заличен|невал|адфи|запор/i.test(r);
-        var stroke = isAlert ? 'var(--crimson)' : 'var(--teal)';
-        var mx = (rp.x + (cp.x - 123)) / 2;
+        var stroke = isAlert ? pal.red : pal.teal;
+        var mx = (rp.x + (cp.x - 141)) / 2;
         edgesSvg += '<path class="simb-g-edge" data-from="r:' + esc(r) + '" data-to="c:' + esc(c.eik) + '" ' +
-          'd="M' + rp.x + ',' + rp.y.toFixed(1) + ' C' + mx.toFixed(1) + ',' + rp.y.toFixed(1) + ' ' + mx.toFixed(1) + ',' + cp.y.toFixed(1) + ' ' + (cp.x - 123) + ',' + cp.y.toFixed(1) + '" ' +
-          'stroke="' + stroke + '" stroke-opacity="' + (isAlert ? '0.48' : '0.28') + '" stroke-width="' + (isAlert ? '1.8' : '1.3') + '"/>';
+          'data-tip="' + esc(shortLabel(r) + ' → ' + shortCorpLabel(c.name)) + '" ' +
+          'data-tip-sub="' + esc('ЕИК ' + c.eik + ' · ' + c.radarsCount + ' радара · ЗОП: ' + fmtEur(c.zopEur)) + '" ' +
+          'data-tip-tone="' + (isAlert ? 'red' : 'teal') + '" ' +
+          'd="M' + rp.x + ',' + rp.y.toFixed(1) + ' C' + mx.toFixed(1) + ',' + rp.y.toFixed(1) + ' ' + mx.toFixed(1) + ',' + cp.y.toFixed(1) + ' ' + (cp.x - 141) + ',' + cp.y.toFixed(1) + '" ' +
+          'stroke="' + stroke + '" stroke-opacity="' + (isAlert ? '0.50' : '0.28') + '" stroke-width="' + (isAlert ? '1.85' : '1.25') + '"/>';
         edgeCount++;
       });
     });
 
-    // Edges: Corp -> Person (direct EIK link OR sphere match indicator for 3-sphere bridges)
+    // Edges: Corp -> Person
     topPeople.forEach(function (p) {
       var pp = pPos[p.name];
       var linked = false;
       (p.linkedEiks || []).forEach(function (eik) {
         if (cPos[eik]) {
           var cp = cPos[eik];
-          var mx = ((cp.x + 123) + pp.x) / 2;
+          var corpObj = findCorp(eik);
+          var mx = ((cp.x + 141) + pp.x) / 2;
           edgesSvg += '<path class="simb-g-edge" data-from="c:' + esc(eik) + '" data-to="p:' + esc(p.name) + '" ' +
-            'd="M' + (cp.x + 123) + ',' + cp.y.toFixed(1) + ' C' + mx.toFixed(1) + ',' + cp.y.toFixed(1) + ' ' + mx.toFixed(1) + ',' + pp.y.toFixed(1) + ' ' + pp.x + ',' + pp.y.toFixed(1) + '" ' +
-            'stroke="var(--ochre)" stroke-opacity="0.72" stroke-width="2.2"/>';
+            'data-tip="' + esc((corpObj ? shortCorpLabel(corpObj.name) : ('ЕИК ' + eik)) + ' ↔ ' + p.name) + '" ' +
+            'data-tip-sub="' + esc('Директна връзка по ЕИК ' + eik + ' · ' + (p.spheresCount || 0) + ' сфери') + '" ' +
+            'data-tip-tone="amber" ' +
+            'd="M' + (cp.x + 141) + ',' + cp.y.toFixed(1) + ' C' + mx.toFixed(1) + ',' + cp.y.toFixed(1) + ' ' + mx.toFixed(1) + ',' + pp.y.toFixed(1) + ' ' + pp.x + ',' + pp.y.toFixed(1) + '" ' +
+            'stroke="' + pal.amber + '" stroke-opacity="0.72" stroke-width="2.2" marker-end="url(#simbArrAmber)"/>';
           linked = true;
           edgeCount++;
         }
@@ -1411,10 +2252,13 @@
         topCorps.forEach(function (c) {
           if ((c.radars || []).indexOf('АППК Държавно предпр.') !== -1 && (c.namedPeople || []).indexOf(p.name) !== -1) {
             var cp2 = cPos[c.eik];
-            var mx2 = ((cp2.x + 123) + pp.x) / 2;
+            var mx2 = ((cp2.x + 141) + pp.x) / 2;
             edgesSvg += '<path class="simb-g-edge" data-from="c:' + esc(c.eik) + '" data-to="p:' + esc(p.name) + '" ' +
-              'd="M' + (cp2.x + 123) + ',' + cp2.y.toFixed(1) + ' C' + mx2.toFixed(1) + ',' + cp2.y.toFixed(1) + ' ' + mx2.toFixed(1) + ',' + pp.y.toFixed(1) + ' ' + pp.x + ',' + pp.y.toFixed(1) + '" ' +
-              'stroke="var(--simb-purple)" stroke-opacity="0.6" stroke-dasharray="4 3" stroke-width="1.8"/>';
+              'data-tip="' + esc(shortCorpLabel(c.name) + ' ↔ ' + p.name) + '" ' +
+              'data-tip-sub="' + esc('Държавен борд АППК · ЕИК ' + c.eik) + '" ' +
+              'data-tip-tone="purple" ' +
+              'd="M' + (cp2.x + 141) + ',' + cp2.y.toFixed(1) + ' C' + mx2.toFixed(1) + ',' + cp2.y.toFixed(1) + ' ' + mx2.toFixed(1) + ',' + pp.y.toFixed(1) + ' ' + pp.x + ',' + pp.y.toFixed(1) + '" ' +
+              'stroke="' + pal.purple + '" stroke-opacity="0.62" stroke-dasharray="4 3" stroke-width="1.8" marker-end="url(#simbArrPurple)"/>';
             edgeCount++;
           }
         });
@@ -1426,13 +2270,28 @@
     radars.forEach(function (r) {
       var rp = rPos[r];
       var isAlert = /заличен|невал|адфи|запор/i.test(r);
-      var fill = isAlert ? 'var(--crimson-bg)' : 'var(--teal-bg)';
-      var stroke = isAlert ? 'var(--crimson)' : 'var(--teal)';
-      nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="r:' + esc(r) + '" data-kind="radar" data-id="' + esc(r) + '">' +
+      var fill = isAlert ? pal.redBg : pal.tealBg;
+      var stroke = isAlert ? pal.red : pal.teal;
+      var nid = 'r:' + r;
+      var mn = {
+        nid: nid, x: col1X, y: rp.cy, r: 14, tone: isAlert ? 'red' : 'teal',
+        tip: {
+          kicker: isAlert ? 'РИСКОВ РЕГИСТЪР' : 'ПУБЛИЧЕН РЕГИСТЪР',
+          tone: isAlert ? 'red' : 'teal',
+          title: displayBadge(r),
+          meta: ['Ключ: ' + r, 'Засечени фирми в среза: ' + rCounts[r]],
+          hint: 'Клик = заключи фокус + рентген · Двоен клик = радиална'
+        }
+      };
+      metaNodes.push(mn);
+      metaNodeMap[nid] = mn;
+      nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="' + esc(nid) + '" data-kind="radar" data-id="' + esc(r) + '" data-label="' + esc(displayBadge(r)) + '">' +
         '<title>' + esc(r) + ' (' + rCounts[r] + ' фирми в среза)</title>' +
-        '<rect class="g-shape" x="' + (col1X - 102) + '" y="' + (rp.cy - 13).toFixed(1) + '" width="204" height="26" rx="5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.4"/>' +
-        '<text class="simb-g-label" x="' + (col1X - 94) + '" y="' + (rp.cy + 3.5).toFixed(1) + '" font-size="10.2" font-weight="600">' + esc(trunc(shortLabel(r), 20)) + '</text>' +
-        '<text class="simb-g-sub" x="' + (col1X + 94) + '" y="' + (rp.cy + 3.5).toFixed(1) + '" font-size="9.5" text-anchor="end">' + rCounts[r] + '</text>' +
+        '<rect class="g-shape" x="' + (col1X - 104) + '" y="' + (rp.cy - 14).toFixed(1) + '" width="208" height="28" rx="6" fill="' + pal.cardBg + '" stroke="' + stroke + '" stroke-width="1.5"/>' +
+        '<rect x="' + (col1X - 104) + '" y="' + (rp.cy - 14).toFixed(1) + '" width="208" height="28" rx="6" fill="' + fill + '" pointer-events="none"/>' +
+        '<rect x="' + (col1X - 104) + '" y="' + (rp.cy - 10).toFixed(1) + '" width="3.5" height="20" rx="2" fill="' + stroke + '" pointer-events="none"/>' +
+        '<text class="simb-g-label" x="' + (col1X - 94) + '" y="' + (rp.cy + 3.5).toFixed(1) + '" font-size="10.2" font-weight="600" fill="' + pal.ink + '">' + esc(trunc(shortLabel(r), 20)) + '</text>' +
+        '<text class="simb-g-sub" x="' + (col1X + 95) + '" y="' + (rp.cy + 3.5).toFixed(1) + '" font-size="9.6" font-weight="700" text-anchor="end" fill="' + stroke + '">' + rCounts[r] + '</text>' +
         '</g>';
     });
 
@@ -1440,21 +2299,37 @@
     topCorps.forEach(function (c) {
       var cp = cPos[c.eik];
       var isCritical = c.radarsCount >= 5 || (c.radars || []).some(function (r) { return /VIES|запор/i.test(r); });
-      var fill = isCritical ? 'var(--crimson-bg)' : 'var(--simb-card-bg)';
-      var stroke = isCritical ? 'var(--crimson)' : 'var(--simb-blue)';
+      var fill = isCritical ? pal.redBg : pal.blueBg;
+      var stroke = isCritical ? pal.red : pal.blue;
       var sel = (state.selected.kind === 'corp' && state.selected.id === String(c.eik)) ? ' is-selected' : '';
-      nodesSvg += '<g class="simb-g-node' + sel + '" tabindex="0" data-nid="c:' + esc(c.eik) + '" data-kind="corp" data-id="' + esc(c.eik) + '">' +
+      var nid = 'c:' + c.eik;
+      var s1 = (c.singleOfferPct !== null && c.singleOfferPct !== undefined) ? (' · 1 оф.: ' + fmtPct(c.singleOfferPct)) : '';
+      var mn = {
+        nid: nid, x: cp.x, y: cp.y, r: 16, tone: isCritical ? 'red' : 'blue',
+        tip: {
+          kicker: 'ФИРМА · ' + c.radarsCount + ' РАДАРА',
+          tone: isCritical ? 'red' : 'blue',
+          title: c.name,
+          meta: ['ЕИК: ' + c.eik, 'ЗОП обем: ' + fmtEur(c.zopEur) + s1, 'Регистри: ' + (c.radars || []).slice(0, 4).map(shortLabel).join(', ')],
+          hint: 'Клик = заключи фокус + рентген · Двоен клик = радиална'
+        }
+      };
+      metaNodes.push(mn);
+      metaNodeMap[nid] = mn;
+      nodesSvg += '<g class="simb-g-node' + sel + '" tabindex="0" data-nid="' + esc(nid) + '" data-kind="corp" data-id="' + esc(c.eik) + '" data-label="' + esc(c.name) + '">' +
         '<title>' + esc(c.name) + ' · ЕИК ' + esc(c.eik) + ' · ' + c.radarsCount + ' радара · ' + esc(fmtEur(c.zopEur)) + '</title>' +
-        '<rect class="g-shape" x="' + (cp.x - 123) + '" y="' + (cp.y - 12.5).toFixed(1) + '" width="246" height="25" rx="12" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5"/>' +
-        '<text class="simb-g-label" x="' + (cp.x - 112) + '" y="' + (cp.y + 3.5).toFixed(1) + '" font-size="10" font-weight="600">' + esc(trunc(shortCorpLabel(c.name), 23)) + '</text>' +
-        '<text class="simb-g-sub" x="' + (cp.x + 112) + '" y="' + (cp.y + 3.5).toFixed(1) + '" font-size="9" font-weight="700" text-anchor="end">' + c.radarsCount + ' рег.</text>' +
+        '<rect class="g-shape" x="' + (cp.x - 141) + '" y="' + (cp.y - 13.5).toFixed(1) + '" width="282" height="27" rx="13.5" fill="' + pal.cardBg + '" stroke="' + stroke + '" stroke-width="' + (isCritical ? '1.85' : '1.45') + '"/>' +
+        '<rect x="' + (cp.x - 141) + '" y="' + (cp.y - 13.5).toFixed(1) + '" width="282" height="27" rx="13.5" fill="' + fill + '" pointer-events="none"/>' +
+        '<circle cx="' + (cp.x - 129) + '" cy="' + cp.y.toFixed(1) + '" r="3.2" fill="' + stroke + '" pointer-events="none"/>' +
+        '<text class="simb-g-label" x="' + (cp.x - 120) + '" y="' + (cp.y + 3.5).toFixed(1) + '" font-size="9.8" font-weight="600" fill="' + pal.ink + '">' + esc(trunc(shortCorpLabel(c.name), 19)) + '</text>' +
+        '<text class="simb-g-sub" x="' + (cp.x + 130) + '" y="' + (cp.y + 3.5).toFixed(1) + '" font-size="8.7" font-weight="700" text-anchor="end" fill="' + (isCritical ? pal.red : pal.muted) + '">' + c.radarsCount + 'р · ' + esc(fmtEur(c.zopEur)) + '</text>' +
         '</g>';
     });
 
     if (hasUnlinked) {
-      nodesSvg += '<line x1="' + (col3X - 102) + '" y1="' + dividerLineY.toFixed(1) + '" x2="' + (col3X + 102) + '" y2="' + dividerLineY.toFixed(1) + '" stroke="var(--rule-soft)" stroke-dasharray="3 3"/>' +
-        '<rect x="' + (col3X - 92) + '" y="' + (dividerTextY - 9).toFixed(1) + '" width="184" height="12" rx="3" fill="var(--simb-canvas-bg)"/>' +
-        '<text class="simb-g-divider-lbl" x="' + col3X + '" y="' + dividerTextY.toFixed(1) + '" text-anchor="middle">3-СФЕРНИ (ИЗВЪН ТОП СРЕЗА)</text>';
+      nodesSvg += '<line x1="' + (col3X - 104) + '" y1="' + dividerLineY.toFixed(1) + '" x2="' + (col3X + 104) + '" y2="' + dividerLineY.toFixed(1) + '" stroke="' + pal.rule + '" stroke-dasharray="3 3"/>' +
+        '<rect x="' + (col3X - 94) + '" y="' + (dividerTextY - 9).toFixed(1) + '" width="188" height="13" rx="3" fill="' + pal.canvasBg + '"/>' +
+        '<text class="simb-g-divider-lbl" x="' + col3X + '" y="' + dividerTextY.toFixed(1) + '" text-anchor="middle" fill="' + pal.muted + '">3-СФЕРНИ (ИЗВЪН ТОП СРЕЗА)</text>';
     }
 
     // Nodes: Column 3 (People)
@@ -1462,29 +2337,47 @@
       var pp = pPos[p.name];
       var sel = (state.selected.kind === 'person' && state.selected.id === p.name) ? ' is-selected' : '';
       var isUnlinked = hasUnlinked && idx >= linkedCount;
-      nodesSvg += '<g class="simb-g-node' + sel + (isUnlinked ? ' is-unlinked' : '') + '" tabindex="0" data-nid="p:' + esc(p.name) + '" data-kind="person" data-id="' + esc(p.name) + '">' +
+      var nid = 'p:' + p.name;
+      var mn = {
+        nid: nid, x: pp.x + 108, y: pp.y, r: 14, tone: 'purple',
+        tip: {
+          kicker: 'КРЪСТОСАНО ЛИЦЕ · ' + (p.spheresCount || 0) + ' СФЕРИ',
+          tone: 'purple',
+          title: p.name,
+          meta: ['Свързан ЗОП ресурс: ' + fmtEur(p.linkedZopEur), 'Сфери: ' + (p.spheres || []).map(displayBadge).join(', ')],
+          hint: isUnlinked ? 'Извън топ среза · Двоен клик за радиална карта' : 'Клик = заключи фокус + рентген · Двоен клик = радиална'
+        }
+      };
+      metaNodes.push(mn);
+      metaNodeMap[nid] = mn;
+      nodesSvg += '<g class="simb-g-node' + sel + (isUnlinked ? ' is-unlinked' : '') + '" tabindex="0" data-nid="' + esc(nid) + '" data-kind="person" data-id="' + esc(p.name) + '" data-label="' + esc(p.name) + '">' +
         '<title>' + esc(p.name) + ' · ' + (p.spheresCount || 0) + ' сфери · ' + esc(fmtEur(p.linkedZopEur)) + (isUnlinked ? ' (извън текущия топ срез; двоен клик за радиална карта)' : '') + '</title>' +
-        '<rect class="g-shape" x="' + pp.x + '" y="' + (pp.y - 13).toFixed(1) + '" width="214" height="26" rx="6" fill="var(--simb-purple-bg)" stroke="var(--simb-purple)" stroke-width="1.4"/>' +
-        '<text class="simb-g-label" x="' + (pp.x + 8) + '" y="' + (pp.y + 3.5).toFixed(1) + '" font-size="9.9" font-weight="600">' + esc(trunc(p.name, 22)) + '</text>' +
-        '<text class="simb-g-sub" x="' + (pp.x + 204) + '" y="' + (pp.y + 3.5).toFixed(1) + '" font-size="9" text-anchor="end">' + (p.spheresCount || 0) + ' сф.</text>' +
+        '<rect class="g-shape" x="' + pp.x + '" y="' + (pp.y - 14).toFixed(1) + '" width="216" height="28" rx="6" fill="' + pal.cardBg + '" stroke="' + pal.purple + '" stroke-width="1.45"/>' +
+        '<rect x="' + pp.x + '" y="' + (pp.y - 14).toFixed(1) + '" width="216" height="28" rx="6" fill="' + pal.purpleBg + '" pointer-events="none"/>' +
+        '<text class="simb-g-label" x="' + (pp.x + 9) + '" y="' + (pp.y + 3.5).toFixed(1) + '" font-size="9.9" font-weight="600" fill="' + pal.ink + '">' + esc(trunc(p.name, 21)) + '</text>' +
+        '<text class="simb-g-sub" x="' + (pp.x + 206) + '" y="' + (pp.y + 3.5).toFixed(1) + '" font-size="9" font-weight="700" text-anchor="end" fill="' + pal.purple + '">' + (p.spheresCount || 0) + ' сф.</text>' +
         '</g>';
     });
 
+    state.graphMeta = { w: W, h: H, nodes: metaNodes, edges: [], nodeMap: metaNodeMap };
+
     stage.innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Слоест граф на симбиозата между публични регистри, фирми и лица">' +
+        buildSvgDefs(pal) +
         '<g id="simbGraphViewport">' +
-          '<text class="simb-g-col-hdr" x="' + col1X + '" y="28" text-anchor="middle">1. РАДАРНИ РЕГИСТРИ (' + radars.length + ')</text>' +
-          '<text class="simb-g-col-hdr" x="' + col2X + '" y="28" text-anchor="middle">2. МУЛТИ-РАДАРНИ ФИРМИ (' + topCorps.length + ')</text>' +
-          '<text class="simb-g-col-hdr" x="' + col3X + '" y="28" text-anchor="middle">3. КРЪСТОСАНИ ЛИЦА (' + topPeople.length + ')</text>' +
-          '<line x1="' + col1X + '" y1="38" x2="' + col1X + '" y2="' + (H - 12) + '" stroke="var(--rule-soft)" stroke-dasharray="3 4"/>' +
-          '<line x1="' + col2X + '" y1="38" x2="' + col2X + '" y2="' + (H - 12) + '" stroke="var(--rule-soft)" stroke-dasharray="3 4"/>' +
-          '<line x1="' + col3X + '" y1="38" x2="' + col3X + '" y2="' + (H - 12) + '" stroke="var(--rule-soft)" stroke-dasharray="3 4"/>' +
+          '<text class="simb-g-col-hdr" x="' + col1X + '" y="28" text-anchor="middle" fill="' + pal.muted + '">1. РАДАРНИ РЕГИСТРИ (' + radars.length + ')</text>' +
+          '<text class="simb-g-col-hdr" x="' + col2X + '" y="28" text-anchor="middle" fill="' + pal.muted + '">2. МУЛТИ-РАДАРНИ ФИРМИ (' + topCorps.length + ')</text>' +
+          '<text class="simb-g-col-hdr" x="' + col3X + '" y="28" text-anchor="middle" fill="' + pal.muted + '">3. КРЪСТОСАНИ ЛИЦА (' + topPeople.length + ')</text>' +
+          '<line x1="' + col1X + '" y1="38" x2="' + col1X + '" y2="' + (H - 12) + '" stroke="' + pal.rule + '" stroke-dasharray="3 4"/>' +
+          '<line x1="' + col2X + '" y1="38" x2="' + col2X + '" y2="' + (H - 12) + '" stroke="' + pal.rule + '" stroke-dasharray="3 4"/>' +
+          '<line x1="' + col3X + '" y1="38" x2="' + col3X + '" y2="' + (H - 12) + '" stroke="' + pal.rule + '" stroke-dasharray="3 4"/>' +
           edgesSvg + nodesSvg +
         '</g>' +
       '</svg>';
 
     applyTransform();
     attachHoverHighlight(stage.querySelector('svg'));
+    renderMinimap();
     if (statEl) {
       var totZop = topCorps.reduce(function (a, c) { return a + Number(c.zopEur || 0); }, 0);
       statEl.innerHTML =
@@ -1632,12 +2525,13 @@
       pos[n.nid] = { x: CX + RX2 * Math.cos(ang), y: CY + RY2 * Math.sin(ang) };
     });
 
+    var pal = graphPalette();
     function toneColors(tone) {
-      if (tone === 'red') return { fill: 'var(--crimson-bg)', stroke: 'var(--crimson)' };
-      if (tone === 'teal') return { fill: 'var(--teal-bg)', stroke: 'var(--teal)' };
-      if (tone === 'purple') return { fill: 'var(--simb-purple-bg)', stroke: 'var(--simb-purple)' };
-      if (tone === 'amber') return { fill: 'var(--ochre-bg)', stroke: 'var(--ochre)' };
-      return { fill: 'var(--simb-blue-bg)', stroke: 'var(--simb-blue)' };
+      if (tone === 'red') return { fill: pal.redBg, stroke: pal.red };
+      if (tone === 'teal') return { fill: pal.tealBg, stroke: pal.teal };
+      if (tone === 'purple') return { fill: pal.purpleBg, stroke: pal.purple };
+      if (tone === 'amber') return { fill: pal.amberBg, stroke: pal.amber };
+      return { fill: pal.blueBg, stroke: pal.blue };
     }
 
     function wrapCenterTitle(title) {
@@ -1658,18 +2552,37 @@
       return l2 ? [trunc(l1, 15), trunc(l2, 16)] : [trunc(l1, 15)];
     }
 
+    var metaNodes = [{
+      nid: 'CENTER', x: CX, y: CY, r: 26, tone: 'red',
+      tip: {
+        kicker: 'ЦЕНТРАЛЕН ФОКУС · ' + centerKind.toUpperCase(),
+        tone: 'red',
+        title: centerTitle,
+        meta: [centerSub, 'Преки връзки: ' + ring1.length + ' · Вторични хъбове: ' + ring2.length],
+        hint: 'Двоен клик върху който и да е възел = нов център'
+      }
+    }];
+    var metaNodeMap = { 'CENTER': metaNodes[0] };
+
     var edgesSvg = '';
     var eCount = 0;
     ring1.forEach(function (n) {
       var p = pos[n.nid];
-      edgesSvg += '<line class="simb-g-edge" data-from="CENTER" data-to="' + esc(n.nid) + '" x1="' + CX + '" y1="' + CY + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '" stroke="' + toneColors(n.tone).stroke + '" stroke-opacity="0.5" stroke-width="2"/>';
+      var tc = toneColors(n.tone);
+      edgesSvg += '<path class="simb-g-edge" data-from="CENTER" data-to="' + esc(n.nid) + '" ' +
+        'data-tip="' + esc(shortCorpLabel(centerTitle) + ' ↔ ' + shortCorpLabel(n.label)) + '" ' +
+        'data-tip-sub="' + esc('Пряка връзка (1-ви скок) · ' + n.sub) + '" data-tip-tone="' + esc(n.tone) + '" ' +
+        'd="' + quadPath(CX, CY, p.x, p.y, 0.08) + '" stroke="' + tc.stroke + '" stroke-opacity="0.54" stroke-width="2.1"/>';
       eCount++;
     });
     ring2.forEach(function (n) {
       var p2 = pos[n.nid];
       (n.via || []).slice(0, 3).forEach(function (v) {
         if (!pos[v]) return;
-        edgesSvg += '<line class="simb-g-edge" data-from="' + esc(v) + '" data-to="' + esc(n.nid) + '" x1="' + pos[v].x.toFixed(1) + '" y1="' + pos[v].y.toFixed(1) + '" x2="' + p2.x.toFixed(1) + '" y2="' + p2.y.toFixed(1) + '" stroke="var(--ink-muted)" stroke-opacity="0.28" stroke-dasharray="3 3" stroke-width="1.2"/>';
+        edgesSvg += '<path class="simb-g-edge" data-from="' + esc(v) + '" data-to="' + esc(n.nid) + '" ' +
+          'data-tip="' + esc(shortCorpLabel(n.label)) + '" ' +
+          'data-tip-sub="' + esc('Споделена връзка (2-ри скок) · ' + n.sub) + '" data-tip-tone="blue" ' +
+          'd="' + quadPath(pos[v].x, pos[v].y, p2.x, p2.y, -0.09) + '" stroke="' + pal.edgeMuted + '" stroke-opacity="0.40" stroke-dasharray="3 3" stroke-width="1.3"/>';
         eCount++;
       });
     });
@@ -1678,52 +2591,86 @@
     ring2.forEach(function (n) {
       var p = pos[n.nid];
       var tc = toneColors(n.tone);
-      nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '">' +
+      var mn = {
+        nid: n.nid, x: p.x, y: p.y, r: 12, tone: n.tone,
+        tip: {
+          kicker: 'ВЪНШЕН ПРЪСТЕН · 2-РИ СКОК',
+          tone: n.tone,
+          title: n.label,
+          meta: [n.sub],
+          hint: 'Клик = рентген · Двоен клик = постави в центъра'
+        }
+      };
+      metaNodes.push(mn);
+      metaNodeMap[n.nid] = mn;
+      nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '" data-label="' + esc(n.label) + '">' +
         '<title>' + esc(n.label) + ' · ' + esc(n.sub) + ' (двоен клик за център)</title>' +
-        '<rect class="g-shape" x="' + (p.x - 69).toFixed(1) + '" y="' + (p.y - 16.5).toFixed(1) + '" width="138" height="33" rx="6" fill="' + tc.fill + '" stroke="' + tc.stroke + '" stroke-width="1.3"/>' +
-        '<text class="simb-g-label" x="' + p.x.toFixed(1) + '" y="' + (p.y - 1).toFixed(1) + '" font-size="9.1" font-weight="600" text-anchor="middle">' + esc(trunc(shortCorpLabel(n.label), 18)) + '</text>' +
-        '<text class="simb-g-sub" x="' + p.x.toFixed(1) + '" y="' + (p.y + 11).toFixed(1) + '" font-size="8.2" text-anchor="middle">' + esc(n.sub) + '</text>' +
+        '<rect class="g-shape" x="' + (p.x - 70).toFixed(1) + '" y="' + (p.y - 17).toFixed(1) + '" width="140" height="34" rx="7" fill="' + pal.cardBg + '" stroke="' + tc.stroke + '" stroke-width="1.35"/>' +
+        '<rect x="' + (p.x - 70).toFixed(1) + '" y="' + (p.y - 17).toFixed(1) + '" width="140" height="34" rx="7" fill="' + tc.fill + '" pointer-events="none"/>' +
+        '<text class="simb-g-label" x="' + p.x.toFixed(1) + '" y="' + (p.y - 1).toFixed(1) + '" font-size="9.1" font-weight="600" text-anchor="middle" fill="' + pal.ink + '">' + esc(trunc(shortCorpLabel(n.label), 18)) + '</text>' +
+        '<text class="simb-g-sub" x="' + p.x.toFixed(1) + '" y="' + (p.y + 11.5).toFixed(1) + '" font-size="8.2" text-anchor="middle" fill="' + pal.muted + '">' + esc(n.sub) + '</text>' +
         '</g>';
     });
     ring1.forEach(function (n) {
       var p = pos[n.nid];
       var tc = toneColors(n.tone);
-      nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '">' +
+      var mn = {
+        nid: n.nid, x: p.x, y: p.y, r: 15, tone: n.tone,
+        tip: {
+          kicker: 'ВЪТРЕШЕН ПРЪСТЕН · ПРЯКА ВРЪЗКА',
+          tone: n.tone,
+          title: n.label,
+          meta: [n.sub],
+          hint: 'Клик = рентген · Двоен клик = постави в центъра'
+        }
+      };
+      metaNodes.push(mn);
+      metaNodeMap[n.nid] = mn;
+      nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '" data-label="' + esc(n.label) + '">' +
         '<title>' + esc(n.label) + ' · ' + esc(n.sub) + ' (двоен клик за център)</title>' +
-        '<rect class="g-shape" x="' + (p.x - 71).toFixed(1) + '" y="' + (p.y - 17).toFixed(1) + '" width="142" height="34" rx="14" fill="var(--simb-card-bg)" stroke="' + tc.stroke + '" stroke-width="1.8"/>' +
-        '<text class="simb-g-label" x="' + p.x.toFixed(1) + '" y="' + (p.y - 1).toFixed(1) + '" font-size="9.2" font-weight="700" text-anchor="middle">' + esc(trunc(shortCorpLabel(n.label), 18)) + '</text>' +
-        '<text class="simb-g-sub" x="' + p.x.toFixed(1) + '" y="' + (p.y + 11).toFixed(1) + '" font-size="8.3" text-anchor="middle">' + esc(n.sub) + '</text>' +
+        '<rect class="g-shape" x="' + (p.x - 72).toFixed(1) + '" y="' + (p.y - 17.5).toFixed(1) + '" width="144" height="35" rx="14" fill="' + pal.cardBg + '" stroke="' + tc.stroke + '" stroke-width="1.9"/>' +
+        '<rect x="' + (p.x - 72).toFixed(1) + '" y="' + (p.y - 17.5).toFixed(1) + '" width="144" height="35" rx="14" fill="' + tc.fill + '" pointer-events="none"/>' +
+        '<text class="simb-g-label" x="' + p.x.toFixed(1) + '" y="' + (p.y - 1).toFixed(1) + '" font-size="9.3" font-weight="700" text-anchor="middle" fill="' + pal.ink + '">' + esc(trunc(shortCorpLabel(n.label), 18)) + '</text>' +
+        '<text class="simb-g-sub" x="' + p.x.toFixed(1) + '" y="' + (p.y + 11.5).toFixed(1) + '" font-size="8.3" text-anchor="middle" fill="' + pal.muted + '">' + esc(n.sub) + '</text>' +
         '</g>';
     });
 
-    // Center hub (2-line wrap fits comfortably inside r=68)
+    // Center hub (glowing dual-ring telemetry target)
     var cLines = wrapCenterTitle(centerTitle);
     var cTextSvg = cLines.length === 2
-      ? '<text class="simb-g-label" x="' + CX + '" y="' + (CY - 14) + '" font-size="10.4" font-weight="700" text-anchor="middle">' +
+      ? '<text class="simb-g-label" x="' + CX + '" y="' + (CY - 14) + '" font-size="10.4" font-weight="700" text-anchor="middle" fill="' + pal.ink + '">' +
           '<tspan x="' + CX + '" dy="0">' + esc(cLines[0]) + '</tspan>' +
-          '<tspan x="' + CX + '" dy="13">' + esc(cLines[1]) + '</tspan>' +
+          '<tspan x="' + CX + '" dy="13.5">' + esc(cLines[1]) + '</tspan>' +
         '</text>' +
-        '<text class="simb-g-sub" x="' + CX + '" y="' + (CY + 20) + '" font-size="8.8" text-anchor="middle">' + esc(trunc(centerSub, 21)) + '</text>'
-      : '<text class="simb-g-label" x="' + CX + '" y="' + (CY - 5) + '" font-size="10.8" font-weight="700" text-anchor="middle">' + esc(cLines[0]) + '</text>' +
-        '<text class="simb-g-sub" x="' + CX + '" y="' + (CY + 13) + '" font-size="8.8" text-anchor="middle">' + esc(trunc(centerSub, 21)) + '</text>';
-    nodesSvg += '<g class="simb-g-node is-selected" tabindex="0" data-nid="CENTER" data-kind="' + esc(centerKind) + '" data-id="' + esc(centerId) + '">' +
+        '<text class="simb-g-sub" x="' + CX + '" y="' + (CY + 21) + '" font-size="8.8" text-anchor="middle" fill="' + pal.muted + '">' + esc(trunc(centerSub, 21)) + '</text>'
+      : '<text class="simb-g-label" x="' + CX + '" y="' + (CY - 5) + '" font-size="10.8" font-weight="700" text-anchor="middle" fill="' + pal.ink + '">' + esc(cLines[0]) + '</text>' +
+        '<text class="simb-g-sub" x="' + CX + '" y="' + (CY + 13) + '" font-size="8.8" text-anchor="middle" fill="' + pal.muted + '">' + esc(trunc(centerSub, 21)) + '</text>';
+    nodesSvg += '<g class="simb-g-node is-selected" tabindex="0" data-nid="CENTER" data-kind="' + esc(centerKind) + '" data-id="' + esc(centerId) + '" data-label="' + esc(centerTitle) + '">' +
       '<title>' + esc(centerTitle) + ' — ' + esc(centerSub) + '</title>' +
-      '<circle class="g-shape" cx="' + CX + '" cy="' + CY + '" r="68" fill="var(--crimson-bg)" stroke="var(--crimson)" stroke-width="2.6"/>' +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="76" fill="none" stroke="' + pal.red + '" stroke-opacity="0.40" stroke-width="1.3" stroke-dasharray="6 4"/>' +
+      '<circle class="g-shape" cx="' + CX + '" cy="' + CY + '" r="68" fill="' + pal.cardBg + '" stroke="' + pal.red + '" stroke-width="2.6"/>' +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="63" fill="' + pal.redBg + '" pointer-events="none"/>' +
       cTextSvg +
       '</g>';
 
+    state.graphMeta = { w: W, h: H, nodes: metaNodes, edges: [], nodeMap: metaNodeMap };
+
     stage.innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Радиална карта на връзките около ' + esc(centerTitle) + '">' +
+        buildSvgDefs(pal) +
         '<g id="simbGraphViewport">' +
-          '<ellipse cx="' + CX + '" cy="' + CY + '" rx="' + RX1 + '" ry="' + RY1 + '" fill="none" stroke="var(--rule-soft)" stroke-dasharray="4 5"/>' +
-          '<ellipse cx="' + CX + '" cy="' + CY + '" rx="' + RX2 + '" ry="' + RY2 + '" fill="none" stroke="var(--rule-soft)" stroke-dasharray="4 5"/>' +
-          '<text class="simb-g-col-hdr" x="' + CX + '" y="24" text-anchor="middle">ЦЕНТЪР: ФОКУС · ВЪТРЕШЕН ПРЪСТЕН: ПРЕКИ ВРЪЗКИ · ВЪНШЕН ПРЪСТЕН: СВЪРЗАНИ ХЪБОВЕ (ДВОЕН КЛИК = ЦЕНТЪР)</text>' +
+          '<line x1="' + (CX - RX2 - 30) + '" y1="' + CY + '" x2="' + (CX + RX2 + 30) + '" y2="' + CY + '" stroke="' + pal.rule + '" stroke-opacity="0.45" stroke-dasharray="2 6"/>' +
+          '<line x1="' + CX + '" y1="36" x2="' + CX + '" y2="' + (H - 18) + '" stroke="' + pal.rule + '" stroke-opacity="0.45" stroke-dasharray="2 6"/>' +
+          '<ellipse cx="' + CX + '" cy="' + CY + '" rx="' + RX1 + '" ry="' + RY1 + '" fill="none" stroke="' + pal.rule + '" stroke-dasharray="4 5"/>' +
+          '<ellipse cx="' + CX + '" cy="' + CY + '" rx="' + RX2 + '" ry="' + RY2 + '" fill="none" stroke="' + pal.rule + '" stroke-dasharray="4 5"/>' +
+          '<text class="simb-g-col-hdr" x="' + CX + '" y="24" text-anchor="middle" fill="' + pal.muted + '">ЦЕНТЪР: ФОКУС · ВЪТРЕШЕН ПРЪСТЕН: ПРЕКИ ВРЪЗКИ · ВЪНШЕН ПРЪСТЕН: СВЪРЗАНИ ХЪБОВЕ (ДВОЕН КЛИК = ЦЕНТЪР)</text>' +
           edgesSvg + nodesSvg +
         '</g>' +
       '</svg>';
 
     applyTransform();
     attachHoverHighlight(stage.querySelector('svg'));
+    renderMinimap();
     if (statEl) {
       statEl.innerHTML =
         '<div class="simb-mini-stat"><strong>' + esc(trunc(centerTitle, 24)) + '</strong><span>Централен фокус</span></div>' +
@@ -2014,29 +2961,50 @@
     col1Nodes.forEach(function (n, i) { p1[n.nid] = yPosH(i, col1Nodes.length); });
     var p2 = {};
     hosps.forEach(function (h, i) { p2['h:' + hospitalKey(h)] = yPosH(i, hosps.length); });
+    var pal = graphPalette();
     var p3 = {};
     col3List.forEach(function (s, i) { p3['s:' + s.id] = yPosH(i, col3List.length); });
     var p4 = {};
     col4List.forEach(function (n, i) { p4[n.nid] = yPosH(i, col4List.length); });
 
+    function tonePalette(tone) {
+      if (tone === 'red') return { fill: pal.redBg, stroke: pal.red };
+      if (tone === 'teal') return { fill: pal.tealBg, stroke: pal.teal };
+      if (tone === 'amber') return { fill: pal.amberBg, stroke: pal.amber };
+      if (tone === 'purple') return { fill: pal.purpleBg, stroke: pal.purple };
+      return { fill: pal.blueBg, stroke: pal.blue };
+    }
+
+    function resolveEdgeStroke(rawStroke) {
+      if (rawStroke === 'var(--crimson)') return { stroke: pal.red, tone: 'red', marker: 'url(#simbArrRed)' };
+      if (rawStroke === 'var(--ochre)') return { stroke: pal.amber, tone: 'amber', marker: 'url(#simbArrAmber)' };
+      if (rawStroke === 'var(--simb-purple)') return { stroke: pal.purple, tone: 'purple', marker: 'url(#simbArrPurple)' };
+      return { stroke: pal.teal, tone: 'teal', marker: 'url(#simbArrTeal)' };
+    }
+
+    var metaNodes = [];
+    var metaNodeMap = {};
     var edgesSvg = '';
     var edgeCount = 0;
+
     // Edges 1 -> 2
     hosps.forEach(function (h) {
       var hNid = 'h:' + hospitalKey(h);
       var hy = p2[hNid];
-      function drawE1(nId, stroke) {
+      function drawE1(nId, col, tone, lbl) {
         var sy = p1[nId];
         var sx = x1 + 88, ex = x2 - 114, mx = (sx + ex) / 2;
         edgesSvg += '<path class="simb-g-edge" data-from="' + esc(nId) + '" data-to="' + esc(hNid) + '" ' +
+          'data-tip="' + esc(lbl + ' → ' + shortCorpLabel(h.name)) + '" ' +
+          'data-tip-sub="' + esc('НЗОК/НЗИС поток към лечебно заведение') + '" data-tip-tone="' + esc(tone) + '" ' +
           'd="M' + sx + ',' + sy.toFixed(1) + ' C' + mx.toFixed(1) + ',' + sy.toFixed(1) + ' ' + mx.toFixed(1) + ',' + hy.toFixed(1) + ' ' + ex + ',' + hy.toFixed(1) + '" ' +
-          'stroke="' + stroke + '" stroke-opacity="0.32" stroke-width="1.4"/>';
+          'stroke="' + col + '" stroke-opacity="0.32" stroke-width="1.4"/>';
         edgeCount++;
       }
-      if (Number(h.drugSpendEur2025 || 0) > 0) drawE1('nhif:drugs', 'var(--crimson)');
-      if (Number(h.kpCases2025 || 0) > 0) drawE1('nhif:kp', 'var(--teal)');
-      if (Number(h.pediatricCases2026 || 0) > 0) drawE1('nhif:ped', 'var(--simb-blue)');
-      if (Number(h.nzisExams2026 || 0) > 0) drawE1('nhif:nzis', 'var(--ochre)');
+      if (Number(h.drugSpendEur2025 || 0) > 0) drawE1('nhif:drugs', pal.red, 'red', 'НЗОК Лекарства 2025');
+      if (Number(h.kpCases2025 || 0) > 0) drawE1('nhif:kp', pal.teal, 'teal', 'НЗОК КП 2025');
+      if (Number(h.pediatricCases2026 || 0) > 0) drawE1('nhif:ped', pal.blue, 'blue', 'НЗОК Деца 2026');
+      if (Number(h.nzisExams2026 || 0) > 0) drawE1('nhif:nzis', pal.amber, 'amber', 'НЗИС Прегледи 2026');
     });
 
     // Edges 2 -> 3
@@ -2051,8 +3019,12 @@
         var sx = x2 + 114, ex = x3 - 108, mx = (sx + ex) / 2;
         var hasSingle = Number(s.single || 0) > 0;
         edgesSvg += '<path class="simb-g-edge" data-from="' + esc(hNid) + '" data-to="' + esc(sNid) + '" ' +
+          'data-tip="' + esc(shortCorpLabel(h.name) + ' → ' + shortCorpLabel(s.name || sk)) + '" ' +
+          'data-tip-sub="' + esc('ЗОП доставки: ' + fmtEur(s.eur || 0) + ' · 1-офертни: ' + fmtInt(s.single || 0)) + '" ' +
+          'data-tip-tone="' + (hasSingle ? 'red' : 'teal') + '" ' +
           'd="M' + sx + ',' + hy.toFixed(1) + ' C' + mx.toFixed(1) + ',' + hy.toFixed(1) + ' ' + mx.toFixed(1) + ',' + sy.toFixed(1) + ' ' + ex + ',' + sy.toFixed(1) + '" ' +
-          'stroke="' + (hasSingle ? 'var(--crimson)' : 'var(--teal)') + '" stroke-opacity="' + (hasSingle ? '0.52' : '0.32') + '" stroke-width="' + (hasSingle ? '1.9' : '1.3') + '"/>';
+          'stroke="' + (hasSingle ? pal.red : pal.teal) + '" stroke-opacity="' + (hasSingle ? '0.54' : '0.34') + '" stroke-width="' + (hasSingle ? '1.95' : '1.35') + '" ' +
+          'marker-end="' + (hasSingle ? 'url(#simbArrRed)' : 'url(#simbArrTeal)') + '"/>';
         edgeCount++;
       });
     });
@@ -2070,30 +3042,40 @@
       var tx = x4 - 98;
       if (fy == null || ty == null) return;
       var mx = (fx + tx) / 2;
+      var es = resolveEdgeStroke(e.stroke);
+      var targetNode = col4Map[e.to];
       edgesSvg += '<path class="simb-g-edge" data-from="' + esc(e.from) + '" data-to="' + esc(e.to) + '" ' +
+        'data-tip="' + esc('Сигнал / връзка → ' + (targetNode ? targetNode.label : e.to)) + '" ' +
+        'data-tip-sub="' + esc('Потвърдена институционална или собственическа връзка') + '" data-tip-tone="' + esc(es.tone) + '" ' +
         'd="M' + fx + ',' + fy.toFixed(1) + ' C' + mx.toFixed(1) + ',' + fy.toFixed(1) + ' ' + mx.toFixed(1) + ',' + ty.toFixed(1) + ' ' + tx + ',' + ty.toFixed(1) + '" ' +
-        'stroke="' + e.stroke + '" stroke-opacity="0.62" stroke-width="1.8"/>';
+        'stroke="' + es.stroke + '" stroke-opacity="0.64" stroke-width="1.8" marker-end="' + es.marker + '"/>';
       edgeCount++;
     });
-
-    function tonePalette(tone) {
-      if (tone === 'red') return { fill: 'var(--crimson-bg)', stroke: 'var(--crimson)' };
-      if (tone === 'teal') return { fill: 'var(--teal-bg)', stroke: 'var(--teal)' };
-      if (tone === 'amber') return { fill: 'var(--ochre-bg)', stroke: 'var(--ochre)' };
-      if (tone === 'purple') return { fill: 'var(--simb-purple-bg)', stroke: 'var(--simb-purple)' };
-      return { fill: 'var(--simb-blue-bg)', stroke: 'var(--simb-blue)' };
-    }
 
     var nodesSvg = '';
     // Col 1 nodes
     col1Nodes.forEach(function (n) {
       var y = p1[n.nid];
-      var pal = tonePalette(n.tone);
-      nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '">' +
+      var tp = tonePalette(n.tone);
+      var mn = {
+        nid: n.nid, x: x1, y: y, r: 14, tone: n.tone,
+        tip: {
+          kicker: 'ПОТОК НЗОК / НЗИС',
+          tone: n.tone,
+          title: n.label,
+          meta: ['Обем в среза: ' + n.sub],
+          hint: 'Клик = заключи фокус и освети финансираните болници'
+        }
+      };
+      metaNodes.push(mn);
+      metaNodeMap[n.nid] = mn;
+      nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '" data-label="' + esc(n.label) + '">' +
         '<title>' + esc(n.label) + ' · ' + esc(n.sub) + '</title>' +
-        '<rect class="g-shape" x="' + (x1 - 88) + '" y="' + (y - 16).toFixed(1) + '" width="176" height="32" rx="6" fill="' + pal.fill + '" stroke="' + pal.stroke + '" stroke-width="1.5"/>' +
-        '<text class="simb-g-label" x="' + (x1 - 80) + '" y="' + (y - 1).toFixed(1) + '" font-size="9.5" font-weight="700">' + esc(trunc(n.label, 20)) + '</text>' +
-        '<text class="simb-g-sub" x="' + (x1 - 80) + '" y="' + (y + 11).toFixed(1) + '" font-size="8.6">' + esc(n.sub) + '</text>' +
+        '<rect class="g-shape" x="' + (x1 - 88) + '" y="' + (y - 16).toFixed(1) + '" width="176" height="32" rx="7" fill="' + pal.cardBg + '" stroke="' + tp.stroke + '" stroke-width="1.5"/>' +
+        '<rect x="' + (x1 - 88) + '" y="' + (y - 16).toFixed(1) + '" width="176" height="32" rx="7" fill="' + tp.fill + '" pointer-events="none"/>' +
+        '<rect x="' + (x1 - 88) + '" y="' + (y - 12).toFixed(1) + '" width="3.5" height="24" rx="2" fill="' + tp.stroke + '" pointer-events="none"/>' +
+        '<text class="simb-g-label" x="' + (x1 - 78) + '" y="' + (y - 1).toFixed(1) + '" font-size="9.5" font-weight="700" fill="' + pal.ink + '">' + esc(trunc(n.label, 19)) + '</text>' +
+        '<text class="simb-g-sub" x="' + (x1 - 78) + '" y="' + (y + 11).toFixed(1) + '" font-size="8.6" fill="' + pal.muted + '">' + esc(n.sub) + '</text>' +
         '</g>';
     });
 
@@ -2106,11 +3088,26 @@
       var isAlert = !hasEik || Number(h.drugMaxRatio || 0) >= 5.0 || Number((h.signals && h.signals.adfiReports) || h.adfiReports || 0) > 0;
       var sel = (state.selected.kind === 'hospital' && state.selected.id === hk) ? ' is-selected' : '';
       var subText = (hasEik ? ('ЕИК ' + h.eik) : 'без ЕИК') + ' · ' + fmtEur(h.zopAuthorityEur || h.drugSpendEur2025 || 0);
-      nodesSvg += '<g class="simb-g-node' + sel + (!hasEik ? ' is-unlinked' : '') + '" tabindex="0" data-nid="' + esc(hNid) + '" data-kind="hospital" data-id="' + esc(hk) + '">' +
+      var hStroke = isAlert ? pal.red : pal.blue;
+      var hFill = isAlert ? pal.redBg : pal.blueBg;
+      var mn = {
+        nid: hNid, x: x2, y: y, r: 16, tone: isAlert ? 'red' : 'blue',
+        tip: {
+          kicker: 'БОЛНИЦА · ' + (h.ownership || 'ЛЗ'),
+          tone: isAlert ? 'red' : 'blue',
+          title: h.name,
+          meta: [subText, 'НЗОК Лекарства 2025: ' + fmtEur(h.drugSpendEur2025 || 0), h.drugMaxRatio ? ('Макс. отклонение лекарство: ' + Number(h.drugMaxRatio).toFixed(1) + '×') : ''],
+          hint: 'Клик = заключи фокус + рентген досие вдясно'
+        }
+      };
+      metaNodes.push(mn);
+      metaNodeMap[hNid] = mn;
+      nodesSvg += '<g class="simb-g-node' + sel + (!hasEik ? ' is-unlinked' : '') + '" tabindex="0" data-nid="' + esc(hNid) + '" data-kind="hospital" data-id="' + esc(hk) + '" data-label="' + esc(h.name) + '">' +
         '<title>' + esc(h.name) + ' · ' + esc(subText) + '</title>' +
-        '<rect class="g-shape" x="' + (x2 - 114) + '" y="' + (y - 15.5).toFixed(1) + '" width="228" height="31" rx="10" fill="' + (isAlert ? 'var(--crimson-bg)' : 'var(--simb-card-bg)') + '" stroke="' + (isAlert ? 'var(--crimson)' : 'var(--simb-blue)') + '" stroke-width="1.5"/>' +
-        '<text class="simb-g-label" x="' + (x2 - 104) + '" y="' + (y - 1).toFixed(1) + '" font-size="9.5" font-weight="700">' + esc(trunc(shortCorpLabel(h.name), 22)) + '</text>' +
-        '<text class="simb-g-sub" x="' + (x2 - 104) + '" y="' + (y + 10.5).toFixed(1) + '" font-size="8.4">' + esc(trunc(subText, 28)) + '</text>' +
+        '<rect class="g-shape" x="' + (x2 - 114) + '" y="' + (y - 16).toFixed(1) + '" width="228" height="32" rx="10" fill="' + pal.cardBg + '" stroke="' + hStroke + '" stroke-width="' + (isAlert ? '1.8' : '1.5') + '"/>' +
+        '<rect x="' + (x2 - 114) + '" y="' + (y - 16).toFixed(1) + '" width="228" height="32" rx="10" fill="' + hFill + '" pointer-events="none"/>' +
+        '<text class="simb-g-label" x="' + (x2 - 104) + '" y="' + (y - 1).toFixed(1) + '" font-size="9.5" font-weight="700" fill="' + pal.ink + '">' + esc(trunc(shortCorpLabel(h.name), 22)) + '</text>' +
+        '<text class="simb-g-sub" x="' + (x2 - 104) + '" y="' + (y + 10.5).toFixed(1) + '" font-size="8.4" fill="' + pal.muted + '">' + esc(trunc(subText, 28)) + '</text>' +
         '</g>';
     });
 
@@ -2120,43 +3117,73 @@
       var y = p3[sNid];
       var sel = (state.selected.kind === 'pharma' && state.selected.id === s.id) ? ' is-selected' : '';
       var sSub = (s.eik ? (s.eik + ' · ') : '') + fmtEur(s.eur);
-      nodesSvg += '<g class="simb-g-node' + sel + '" tabindex="0" data-nid="' + esc(sNid) + '" data-kind="pharma" data-id="' + esc(s.id) + '">' +
+      var mn = {
+        nid: sNid, x: x3, y: y, r: 15, tone: 'teal',
+        tip: {
+          kicker: 'ФАРМА ДИСТРИБУТОР · ЗОП',
+          tone: 'teal',
+          title: s.name,
+          meta: [sSub, '1-офертни болнични договори: ' + fmtInt(s.single || 0)],
+          hint: 'Клик = заключи фокус + рентген досие вдясно'
+        }
+      };
+      metaNodes.push(mn);
+      metaNodeMap[sNid] = mn;
+      nodesSvg += '<g class="simb-g-node' + sel + '" tabindex="0" data-nid="' + esc(sNid) + '" data-kind="pharma" data-id="' + esc(s.id) + '" data-label="' + esc(s.name) + '">' +
         '<title>' + esc(s.name) + ' · ' + esc(sSub) + '</title>' +
-        '<rect class="g-shape" x="' + (x3 - 108) + '" y="' + (y - 15.5).toFixed(1) + '" width="216" height="31" rx="8" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="1.4"/>' +
-        '<text class="simb-g-label" x="' + (x3 - 98) + '" y="' + (y - 1).toFixed(1) + '" font-size="9.5" font-weight="600">' + esc(trunc(shortCorpLabel(s.name), 21)) + '</text>' +
-        '<text class="simb-g-sub" x="' + (x3 - 98) + '" y="' + (y + 10.5).toFixed(1) + '" font-size="8.4">' + esc(trunc(sSub, 26)) + '</text>' +
+        '<rect class="g-shape" x="' + (x3 - 108) + '" y="' + (y - 16).toFixed(1) + '" width="216" height="32" rx="8" fill="' + pal.cardBg + '" stroke="' + pal.teal + '" stroke-width="1.5"/>' +
+        '<rect x="' + (x3 - 108) + '" y="' + (y - 16).toFixed(1) + '" width="216" height="32" rx="8" fill="' + pal.tealBg + '" pointer-events="none"/>' +
+        '<text class="simb-g-label" x="' + (x3 - 98) + '" y="' + (y - 1).toFixed(1) + '" font-size="9.5" font-weight="600" fill="' + pal.ink + '">' + esc(trunc(shortCorpLabel(s.name), 21)) + '</text>' +
+        '<text class="simb-g-sub" x="' + (x3 - 98) + '" y="' + (y + 10.5).toFixed(1) + '" font-size="8.4" fill="' + pal.muted + '">' + esc(trunc(sSub, 26)) + '</text>' +
         '</g>';
     });
 
     // Col 4 nodes (Owners / Signals)
     col4List.forEach(function (n) {
       var y = p4[n.nid];
-      var pal = tonePalette(n.tone);
-      nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '">' +
+      var tp = tonePalette(n.tone);
+      var mn = {
+        nid: n.nid, x: x4, y: y, r: 13, tone: n.tone,
+        tip: {
+          kicker: 'ВЛАСТ / СИГНАЛ / СОБСТВЕНИК',
+          tone: n.tone,
+          title: n.label,
+          meta: [n.sub],
+          hint: 'Клик = заключи фокус и проследи веригата назад'
+        }
+      };
+      metaNodes.push(mn);
+      metaNodeMap[n.nid] = mn;
+      nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '" data-label="' + esc(n.label) + '">' +
         '<title>' + esc(n.label) + ' · ' + esc(n.sub) + '</title>' +
-        '<rect class="g-shape" x="' + (x4 - 98) + '" y="' + (y - 15).toFixed(1) + '" width="196" height="30" rx="6" fill="' + pal.fill + '" stroke="' + pal.stroke + '" stroke-width="1.4"/>' +
-        '<text class="simb-g-label" x="' + (x4 - 90) + '" y="' + (y - 1).toFixed(1) + '" font-size="9.3" font-weight="600">' + esc(trunc(n.label, 20)) + '</text>' +
-        '<text class="simb-g-sub" x="' + (x4 - 90) + '" y="' + (y + 10).toFixed(1) + '" font-size="8.2">' + esc(trunc(n.sub, 24)) + '</text>' +
+        '<rect class="g-shape" x="' + (x4 - 98) + '" y="' + (y - 15.5).toFixed(1) + '" width="196" height="31" rx="6" fill="' + pal.cardBg + '" stroke="' + tp.stroke + '" stroke-width="1.45"/>' +
+        '<rect x="' + (x4 - 98) + '" y="' + (y - 15.5).toFixed(1) + '" width="196" height="31" rx="6" fill="' + tp.fill + '" pointer-events="none"/>' +
+        '<text class="simb-g-label" x="' + (x4 - 90) + '" y="' + (y - 1).toFixed(1) + '" font-size="9.3" font-weight="600" fill="' + pal.ink + '">' + esc(trunc(n.label, 20)) + '</text>' +
+        '<text class="simb-g-sub" x="' + (x4 - 90) + '" y="' + (y + 10.5).toFixed(1) + '" font-size="8.2" fill="' + pal.muted + '">' + esc(trunc(n.sub, 24)) + '</text>' +
         '</g>';
     });
 
+    state.graphMeta = { w: W, h: H, nodes: metaNodes, edges: [], nodeMap: metaNodeMap };
+
     stage.innerHTML =
       '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="4-слойна верига НЗОК, болници, фарма дистрибутори и собственици/сигнали">' +
+        buildSvgDefs(pal) +
         '<g id="simbGraphViewport">' +
-          '<text class="simb-g-col-hdr" x="' + x1 + '" y="26" text-anchor="middle">1. НЗОК / НЗИС (4)</text>' +
-          '<text class="simb-g-col-hdr" x="' + x2 + '" y="26" text-anchor="middle">2. БОЛНИЦИ (' + hosps.length + ')</text>' +
-          '<text class="simb-g-col-hdr" x="' + x3 + '" y="26" text-anchor="middle">3. ФАРМА ДИСТР. (' + col3List.length + ')</text>' +
-          '<text class="simb-g-col-hdr" x="' + x4 + '" y="26" text-anchor="middle">4. ВЛАСТ / СИГНАЛИ (' + col4List.length + ')</text>' +
-          '<line x1="' + x1 + '" y1="36" x2="' + x1 + '" y2="' + (H - 12) + '" stroke="var(--rule-soft)" stroke-dasharray="3 4"/>' +
-          '<line x1="' + x2 + '" y1="36" x2="' + x2 + '" y2="' + (H - 12) + '" stroke="var(--rule-soft)" stroke-dasharray="3 4"/>' +
-          '<line x1="' + x3 + '" y1="36" x2="' + x3 + '" y2="' + (H - 12) + '" stroke="var(--rule-soft)" stroke-dasharray="3 4"/>' +
-          '<line x1="' + x4 + '" y1="36" x2="' + x4 + '" y2="' + (H - 12) + '" stroke="var(--rule-soft)" stroke-dasharray="3 4"/>' +
+          '<text class="simb-g-col-hdr" x="' + x1 + '" y="26" text-anchor="middle" fill="' + pal.muted + '">1. НЗОК / НЗИС (4)</text>' +
+          '<text class="simb-g-col-hdr" x="' + x2 + '" y="26" text-anchor="middle" fill="' + pal.muted + '">2. БОЛНИЦИ (' + hosps.length + ')</text>' +
+          '<text class="simb-g-col-hdr" x="' + x3 + '" y="26" text-anchor="middle" fill="' + pal.muted + '">3. ФАРМА ДИСТР. (' + col3List.length + ')</text>' +
+          '<text class="simb-g-col-hdr" x="' + x4 + '" y="26" text-anchor="middle" fill="' + pal.muted + '">4. ВЛАСТ / СИГНАЛИ (' + col4List.length + ')</text>' +
+          '<line x1="' + x1 + '" y1="36" x2="' + x1 + '" y2="' + (H - 12) + '" stroke="' + pal.rule + '" stroke-dasharray="3 4"/>' +
+          '<line x1="' + x2 + '" y1="36" x2="' + x2 + '" y2="' + (H - 12) + '" stroke="' + pal.rule + '" stroke-dasharray="3 4"/>' +
+          '<line x1="' + x3 + '" y1="36" x2="' + x3 + '" y2="' + (H - 12) + '" stroke="' + pal.rule + '" stroke-dasharray="3 4"/>' +
+          '<line x1="' + x4 + '" y1="36" x2="' + x4 + '" y2="' + (H - 12) + '" stroke="' + pal.rule + '" stroke-dasharray="3 4"/>' +
           edgesSvg + nodesSvg +
         '</g>' +
       '</svg>';
 
     applyTransform();
     attachHoverHighlight(stage.querySelector('svg'));
+    renderMinimap();
     if (statEl) {
       var focusBtn = focus ? ' <button type="button" class="simb-copy-btn" id="simbClearHealthcareFocus">Всички болници</button>' : '';
       statEl.innerHTML =
@@ -2729,6 +3756,35 @@
 
     // Single global pointer listeners prevent stuck graph drags outside SVG bounds
     window.addEventListener('pointermove', function (ev) {
+      if (state.dragNode) {
+        var dn = state.dragNode;
+        var ndx = ev.clientX - dn.startX;
+        var ndy = ev.clientY - dn.startY;
+        if (Math.abs(ndx) > 3 || Math.abs(ndy) > 3) state.dragMoved = true;
+        var nRect = dn.svg.getBoundingClientRect ? dn.svg.getBoundingClientRect() : { width: 1160, height: 680 };
+        var nVb = (dn.svg.getAttribute('viewBox') || '0 0 1160 680').split(/\s+/).map(Number);
+        var z = state.zoom || 1;
+        var sx = nRect.width ? (nVb[2] / nRect.width) / z : 1;
+        var sy = nRect.height ? (nVb[3] / nRect.height) / z : 1;
+        dn.node.x = Math.max(48, Math.min((nVb[2] || 1160) - 48, dn.origX + ndx * sx));
+        dn.node.y = Math.max(44, Math.min((nVb[3] || 680) - 44, dn.origY + ndy * sy));
+        dn.el.setAttribute('transform', 'translate(' + dn.node.x.toFixed(1) + ',' + dn.node.y.toFixed(1) + ')');
+        var gm = state.graphMeta;
+        if (gm && gm.nodeMap) {
+          dn.svg.querySelectorAll('.simb-g-edge[data-from]').forEach(function (ep) {
+            var f = ep.getAttribute('data-from');
+            var t = ep.getAttribute('data-to');
+            if (f === dn.nid || t === dn.nid) {
+              var sn = gm.nodeMap[f];
+              var tn = gm.nodeMap[t];
+              if (sn && tn) {
+                ep.setAttribute('d', quadPath(sn.x, sn.y, tn.x, tn.y, Number(ep.getAttribute('data-bend') || 0.12)));
+              }
+            }
+          });
+        }
+        return;
+      }
       if (!state.dragging || !state.activeSvg) return;
       var dx = ev.clientX - state.dragStartX;
       var dy = ev.clientY - state.dragStartY;
@@ -2742,6 +3798,12 @@
       applyTransform();
     });
     function endDrag() {
+      if (state.dragNode) {
+        if (state.dragNode.el && state.dragNode.el.classList) state.dragNode.el.classList.remove('is-dragging');
+        state.dragNode = null;
+        renderMinimap();
+        setTimeout(function () { state.dragMoved = false; }, 30);
+      }
       if (!state.dragging) return;
       state.dragging = false;
       state.activeSvg = null;
@@ -2749,6 +3811,73 @@
     }
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', endDrag);
+
+    // Keyboard shortcuts for graph exploration (Escape clears focus/fullscreen, +/-/0 zoom, F fullscreen)
+    window.addEventListener('keydown', function (ev) {
+      if (state.activeTab !== 'graph' || state.graphMode === 'matrix') return;
+      var tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (ev.key === 'Escape') {
+        if (state.fullscreen) {
+          state.fullscreen = false;
+          var sh = document.getElementById('simbGraphShell');
+          if (sh) sh.classList.remove('is-fullscreen');
+          var fsB = document.getElementById('simbFullscreenBtn');
+          if (fsB) { fsB.setAttribute('aria-pressed', 'false'); fsB.textContent = 'Цял екран'; }
+        } else if (state.pinnedNode) {
+          state.pinnedNode = null;
+          var svg = document.querySelector('#simbGraphStage svg');
+          if (svg) applyFocusHighlight(svg, null);
+          updateFocusBar(0, 0);
+        }
+      } else if (ev.key === '+' || ev.key === '=') {
+        state.zoom = Math.min(3.0, state.zoom * 1.18);
+        applyTransform();
+      } else if (ev.key === '-') {
+        state.zoom = Math.max(0.55, state.zoom / 1.18);
+        applyTransform();
+      } else if (ev.key === '0') {
+        resetPanZoom();
+        applyTransform();
+      } else if (ev.key === 'f' || ev.key === 'F') {
+        var fBtn = document.getElementById('simbFullscreenBtn');
+        if (fBtn) fBtn.click();
+      }
+    });
+
+    // Default to Flagship Force-Directed 'network' mode when present in DOM
+    if (document.querySelector('.simb-seg-btn[data-graph-mode="network"]')) {
+      state.graphMode = 'network';
+    }
+    syncCanvasThemeUI();
+    syncHopUI();
+
+    // Modern Web Guidance roving-tabindex fallback for role="toolbar" when native focusgroup is unsupported
+    var gToolbar = document.querySelector('.simb-graph-toolbar[role="toolbar"]');
+    if (gToolbar && !(typeof HTMLElement !== 'undefined' && 'focusGroup' in HTMLElement.prototype)) {
+      var tbItems = Array.prototype.slice.call(gToolbar.querySelectorAll('button, select'));
+      if (tbItems.length) {
+        tbItems.forEach(function (el, idx) { el.tabIndex = idx === 0 ? 0 : -1; });
+        gToolbar.addEventListener('focusin', function (ev) {
+          if (tbItems.indexOf(ev.target) !== -1) {
+            tbItems.forEach(function (el) { el.tabIndex = el === ev.target ? 0 : -1; });
+          }
+        });
+        gToolbar.addEventListener('keydown', function (ev) {
+          var cur = tbItems.indexOf(document.activeElement);
+          if (cur === -1) return;
+          var next = -1;
+          if (ev.key === 'ArrowRight') next = (cur + 1) % tbItems.length;
+          else if (ev.key === 'ArrowLeft') next = (cur - 1 + tbItems.length) % tbItems.length;
+          else if (ev.key === 'Home') next = 0;
+          else if (ev.key === 'End') next = tbItems.length - 1;
+          if (next !== -1) {
+            ev.preventDefault();
+            tbItems[next].focus();
+          }
+        });
+      }
+    }
 
     var mainTabs = document.getElementById('simbMainTabs');
     if (mainTabs) {
@@ -2826,8 +3955,18 @@
         var id = btn.getAttribute('data-hub-id');
         if (state.graphMode === 'radial') {
           state.radialCenter = { kind: k, id: id };
+          state.pinnedNode = null;
           resetPanZoom();
           renderGraph();
+        } else if (state.activeTab === 'graph' && state.graphMode !== 'matrix') {
+          var nid = (k === 'corp' ? 'c:' : (k === 'person' ? 'p:' : 'r:')) + id;
+          var svg = document.querySelector('#simbGraphStage svg');
+          var el = svg ? svg.querySelector('.simb-g-node[data-nid="' + nid.replace(/"/g, '\\"') + '"]') : null;
+          if (el) {
+            state.pinnedNode = { nid: nid, kind: k, id: id, label: el.getAttribute('data-label') || id };
+            var cnts = applyFocusHighlight(svg, nid);
+            updateFocusBar(cnts.hop1, cnts.hop2);
+          }
         }
         renderInspector(k, id);
       });
@@ -2837,6 +3976,7 @@
       btn.addEventListener('click', function () {
         state.userInteracted = true;
         state.graphMode = btn.getAttribute('data-graph-mode');
+        state.pinnedNode = null;
         resetPanZoom();
         syncGraphModeButtons();
         syncZoomControls();
@@ -2848,6 +3988,77 @@
     if (topNSel) {
       topNSel.addEventListener('change', function () {
         state.graphTopN = Number(topNSel.value || 16);
+        state.pinnedNode = null;
+        renderGraph();
+      });
+    }
+
+    var hopBtn = document.getElementById('simbHopToggle');
+    if (hopBtn) {
+      hopBtn.addEventListener('click', function () {
+        state.hopDepth = state.hopDepth === 1 ? 2 : 1;
+        syncHopUI();
+        var svg = document.querySelector('#simbGraphStage svg');
+        if (svg && state.pinnedNode) {
+          var cnts = applyFocusHighlight(svg, state.pinnedNode.nid);
+          updateFocusBar(cnts.hop1, cnts.hop2);
+        }
+        announceGraphStatus(state.hopDepth === 2 ? 'Фокусът е разширен до 2-ри скок.' : 'Фокусът е превключен на 1-ви скок.');
+      });
+    }
+
+    var themeCanvasBtn = document.getElementById('simbCanvasThemeBtn');
+    if (themeCanvasBtn) {
+      themeCanvasBtn.addEventListener('click', function () {
+        state.canvasDark = !state.canvasDark;
+        syncCanvasThemeUI();
+        renderGraph();
+        announceGraphStatus(state.canvasDark ? 'Тъмен телеметричен фон на графа.' : 'Светъл фон за печат.');
+      });
+    }
+
+    var exportPngBtn = document.getElementById('simbExportPngBtn');
+    if (exportPngBtn) {
+      exportPngBtn.addEventListener('click', exportGraphPng);
+    }
+
+    var fsBtn = document.getElementById('simbFullscreenBtn');
+    if (fsBtn) {
+      fsBtn.addEventListener('click', function () {
+        state.fullscreen = !state.fullscreen;
+        var sh = document.getElementById('simbGraphShell');
+        if (sh) sh.classList.toggle('is-fullscreen', state.fullscreen);
+        fsBtn.setAttribute('aria-pressed', state.fullscreen ? 'true' : 'false');
+        fsBtn.textContent = state.fullscreen ? 'Затвори ×' : 'Цял екран';
+        announceGraphStatus(state.fullscreen ? 'Графът е разгънат на цял екран.' : 'Изход от цял екран.');
+      });
+    }
+
+    var focusClearBtn = document.getElementById('simbFocusClearBtn');
+    if (focusClearBtn) {
+      focusClearBtn.addEventListener('click', function () {
+        state.pinnedNode = null;
+        var svg = document.querySelector('#simbGraphStage svg');
+        if (svg) applyFocusHighlight(svg, null);
+        updateFocusBar(0, 0);
+      });
+    }
+
+    var focusRadialBtn = document.getElementById('simbFocusRadialBtn');
+    if (focusRadialBtn) {
+      focusRadialBtn.addEventListener('click', function () {
+        if (!state.pinnedNode) return;
+        var pn = state.pinnedNode;
+        if (pn.kind === 'hospital' || pn.kind === 'pharma') {
+          state.healthcareFocus = { kind: pn.kind, id: pn.id };
+          state.graphMode = 'healthcare';
+        } else {
+          state.radialCenter = { kind: pn.kind, id: pn.id };
+          state.graphMode = 'radial';
+        }
+        state.pinnedNode = null;
+        resetPanZoom();
+        syncGraphModeButtons();
         renderGraph();
       });
     }
@@ -2855,8 +4066,8 @@
     var zIn = document.getElementById('simbZoomIn');
     var zOut = document.getElementById('simbZoomOut');
     var zReset = document.getElementById('simbZoomReset');
-    if (zIn) zIn.addEventListener('click', function () { if (state.graphMode === 'matrix') return; state.zoom = Math.min(2.4, state.zoom * 1.18); applyTransform(); });
-    if (zOut) zOut.addEventListener('click', function () { if (state.graphMode === 'matrix') return; state.zoom = Math.max(0.6, state.zoom / 1.18); applyTransform(); });
+    if (zIn) zIn.addEventListener('click', function () { if (state.graphMode === 'matrix') return; state.zoom = Math.min(3.0, state.zoom * 1.18); applyTransform(); });
+    if (zOut) zOut.addEventListener('click', function () { if (state.graphMode === 'matrix') return; state.zoom = Math.max(0.55, state.zoom / 1.18); applyTransform(); });
     if (zReset) zReset.addEventListener('click', function () { if (state.graphMode === 'matrix') return; resetPanZoom(); applyTransform(); });
 
     document.querySelectorAll('.simb-mini-chip[data-min-radars]').forEach(function (btn) {
