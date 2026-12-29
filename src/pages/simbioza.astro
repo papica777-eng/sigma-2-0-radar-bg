@@ -490,29 +490,52 @@ const simbJsonLd = JSON.stringify({
       </div>
     </section>
 
-    <!-- 3-COLUMN INTELLIGENCE COCKPIT (Dual Collapsible Rails — Center Stage Accent) -->
-    <div class="simb-cockpit is-left-collapsed is-right-collapsed" id="simbCockpit">
-      <!-- LEFT SIDEBAR: Search, Section Navigation, Reactive Filters, Top Hubs -->
+    <!-- 3-COLUMN INTELLIGENCE COCKPIT (Obsidian Icon Command Rails + Slide-Over / Dockable Drawers) -->
+    <div class="simb-cockpit" id="simbCockpit">
+      <!-- LEFT COMMAND RAIL & SLIDE-OVER INTELLIGENCE DRAWER -->
       <aside class="simb-sidebar-left" id="simbLeftRail" aria-label="Навигация, търсене и филтри">
-        <button
-          type="button"
-          class="simb-dock-strip is-left"
-          id="simbLeftDockBtn"
-          aria-expanded="false"
-          aria-controls="simbLeftRailBody"
-          title="Отвори лявата лента: Търсене, Филтри и Топ хъбове ([)"
-        >
-          <span class="simb-dock-chev" aria-hidden="true">&raquo;</span>
-          <span class="simb-dock-label">Търсене · Филтри · Хъбове</span>
-          <span class="simb-dock-pill" id="simbLeftDockCount">{fmtInt(corps.length + people.length + catalog.length)}</span>
-        </button>
+        <div class="simb-icon-dock is-left" id="simbLeftDock" role="toolbar" aria-orientation="vertical" aria-label="Командна лента филтри">
+          <button type="button" class="simb-dock-icon is-primary" id="simbLeftDockBtn" aria-expanded="false" aria-controls="simbLeftRailBody" data-tip="Отвори командния панел [" aria-label="Отвори командния панел">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>
+          </button>
+          <span class="simb-dock-sep" aria-hidden="true"></span>
+          <button type="button" class="simb-dock-icon" data-rail-open="left" data-rail-focus="simbSearchInput" data-tip="Бърз рентген (904 об.)" aria-label="Бърз рентген">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="simb-dock-badge" id="simbLeftDockCount">{fmtInt(corps.length + people.length + catalog.length)}</span>
+          </button>
+          <button type="button" class="simb-dock-icon" id="simbDockFilterBtn" data-rail-open="left" data-rail-section="simbSecFilters" data-tip="Живи филтри по радари" aria-label="Живи филтри">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
+            <span class="simb-dock-status" id="simbDockFilterDot" hidden></span>
+          </button>
+          <button type="button" class="simb-dock-icon" data-rail-open="left" data-rail-section="simbSecViews" data-tip="Изгледи и раздели (7)" aria-label="Изгледи">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
+          </button>
+          <button type="button" class="simb-dock-icon" data-rail-open="left" data-rail-section="simbSecHubs" data-tip="Топ хъбове (1 клик)" aria-label="Топ хъбове">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+          </button>
+        </div>
 
-        <div class="simb-rail-body" id="simbLeftRailBody">
-          <div class="simb-rail-collapse-bar">
-            <span class="simb-rail-bar-title">Навигация &amp; филтри</span>
-            <button type="button" class="simb-rail-collapse-btn" id="simbLeftCollapseBtn" aria-label="Прибери лявата лента" title="Прибери лявата лента ([)">&laquo; Прибери</button>
+        <div class="simb-drawer is-left" id="simbLeftRailBody" aria-label="Команден панел: търсене и филтри">
+          <div class="simb-drawer-head">
+            <div class="simb-drawer-title-wrap">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <div>
+                <span class="simb-drawer-title">Команден панел</span>
+                <span class="simb-drawer-sub">52 регистъра · 1-клик филтри</span>
+              </div>
+            </div>
+            <div class="simb-drawer-acts">
+              <button type="button" class="simb-drawer-btn" id="simbLeftPinBtn" aria-pressed="false" title="Закрепи панела постоянно до графа">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+              </button>
+              <button type="button" class="simb-drawer-btn is-close" id="simbLeftCollapseBtn" aria-label="Затвори командния панел" title="Затвори ([ / Esc)">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
           </div>
-          <div class="simb-rail-card">
+
+          <div class="simb-drawer-scroll">
+          <div class="simb-rail-card" id="simbSecSearch">
           <div class="simb-rail-title">
             <span>Бърз рентген</span>
             <span class="simb-rail-count" id="simbSearchCount">{fmtInt(corps.length + people.length + catalog.length)} об.</span>
@@ -530,7 +553,7 @@ const simbJsonLd = JSON.stringify({
           <div id="simbSearchHits" class="simb-search-hits" hidden></div>
         </div>
 
-        <div class="simb-rail-card">
+        <div class="simb-rail-card" id="simbSecViews">
           <div class="simb-rail-title"><span>Изгледи</span></div>
           <nav class="simb-rail-nav" aria-label="Раздели на Симбиозата">
             <button type="button" class="simb-rail-link is-active" data-go-tab="graph">
@@ -564,7 +587,7 @@ const simbJsonLd = JSON.stringify({
           </nav>
         </div>
 
-        <div class="simb-rail-card">
+        <div class="simb-rail-card" id="simbSecFilters">
           <div class="simb-rail-title"><span>Филтри (живо)</span></div>
           <div class="simb-filter-group">
             <span class="simb-filter-label">Мин. брой радари (фирми)</span>
@@ -584,7 +607,7 @@ const simbJsonLd = JSON.stringify({
           <button type="button" id="simbResetFilters" class="simb-reset-btn" hidden>Нулирай филтрите</button>
         </div>
 
-        <div class="simb-rail-card">
+        <div class="simb-rail-card" id="simbSecHubs">
           <div class="simb-rail-title"><span>Топ хъбове (1 клик)</span></div>
           <div class="simb-hub-list">
             {topHubs.map((h, i) => (
@@ -595,6 +618,7 @@ const simbJsonLd = JSON.stringify({
             ))}
           </div>
         </div>
+          </div>
         </div>
       </aside>
 
@@ -625,8 +649,14 @@ const simbJsonLd = JSON.stringify({
             </button>
           </div>
           <div class="simb-rail-toggles" role="group" aria-label="Странични панели">
-            <button type="button" class="simb-rail-toggle-btn" id="simbToggleLeftBtn" aria-pressed="false" aria-controls="simbLeftRailBody" title="Покажи или прибери лявата лента с филтри ([)">◧ Филтри</button>
-            <button type="button" class="simb-rail-toggle-btn" id="simbToggleRightBtn" aria-pressed="false" aria-controls="simbRightRailBody" title="Покажи или прибери рентген инспектора (])">Рентген ◨</button>
+            <button type="button" class="simb-rail-toggle-btn" id="simbToggleLeftBtn" aria-pressed="false" aria-controls="simbLeftRailBody" title="Отвори / затвори командния панел ([)">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+              <span>Филтри</span>
+            </button>
+            <button type="button" class="simb-rail-toggle-btn" id="simbToggleRightBtn" aria-pressed="false" aria-controls="simbRightRailBody" title="Отвори / затвори рентген инспектора (])">
+              <span>Рентген</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+            </button>
           </div>
         </div>
 
@@ -667,6 +697,12 @@ const simbJsonLd = JSON.stringify({
               <span class="sr-only" id="simbGraphLiveStatus" role="status" aria-live="polite"></span>
 
               <div class="simb-stage-wrap">
+                <button type="button" class="simb-fs-float-exit" id="simbFsFloatExit" aria-label="Изход от цял екран" title="Изход от цял екран (Esc)">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  <span>Изход от цял екран</span>
+                  <kbd>Esc</kbd>
+                </button>
+
                 <div class="simb-focus-bar" id="simbFocusBar" hidden>
                   <span class="simb-focus-dot" aria-hidden="true"></span>
                   <span class="simb-focus-text" id="simbFocusText">Фокус</span>
@@ -1658,27 +1694,50 @@ const simbJsonLd = JSON.stringify({
         </div>
       </section>
 
-      <!-- RIGHT SIDEBAR: Contextual X-Ray Inspector + SHA-256 Provenance -->
+      <!-- RIGHT COMMAND RAIL & SLIDE-OVER X-RAY INSPECTOR DRAWER -->
       <aside class="simb-sidebar-right" id="simbRightRail" aria-label="Рентген инспектор и провенанс">
-        <button
-          type="button"
-          class="simb-dock-strip is-right"
-          id="simbRightDockBtn"
-          aria-expanded="false"
-          aria-controls="simbRightRailBody"
-          title="Отвори рентген инспектора и SHA-256 провенанс (])"
-        >
-          <span class="simb-dock-chev" aria-hidden="true">&laquo;</span>
-          <span class="simb-dock-dot" aria-hidden="true"></span>
-          <span class="simb-dock-label">Рентген досие · SHA-256</span>
-          <span class="simb-dock-entity" id="simbRightDockEntity">{trunc(defCorp.name, 20)}</span>
-        </button>
+        <div class="simb-icon-dock is-right" id="simbRightDock" role="toolbar" aria-orientation="vertical" aria-label="Командна лента рентген">
+          <button type="button" class="simb-dock-icon is-primary" id="simbRightDockBtn" aria-expanded="false" aria-controls="simbRightRailBody" data-tip="Отвори Рентген инспектора ]" aria-label="Отвори Рентген инспектора">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/><path d="m10 9-3 3 3 3"/></svg>
+          </button>
+          <span class="simb-dock-sep" aria-hidden="true"></span>
+          <button type="button" class="simb-dock-icon" id="simbDockXrayBtn" data-rail-open="right" data-rail-section="simbInspector" data-tip={`Рентген: ${trunc(defCorp.name, 26)}`} aria-label="Рентген досие">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+            <span class="simb-dock-status is-live" id="simbDockXrayDot"></span>
+          </button>
+          <button type="button" class="simb-dock-icon" data-rail-open="right" data-rail-section="simbSecProvenance" data-tip="SHA-256 Провенанс (9/9)" aria-label="SHA-256 Провенанс">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span class="simb-dock-badge is-emerald">{provenance.length}/{provenance.length}</span>
+          </button>
+          <span class="simb-dock-sep" aria-hidden="true"></span>
+          <a class="simb-dock-icon" href="reports/V_IMETO_NA_NARODA_MASTER_DOKLAD_52_REGISTARA_2026.pdf" target="_blank" rel="noopener noreferrer" data-tip="Мастър PDF доклад (52 рег.)" aria-label="Мастър PDF доклад">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+          </a>
+          <a class="simb-dock-icon" href="data/nasvetlo_wave3_symbiosis.json" download data-tip="Отворени данни (JSON)" aria-label="Отворени данни JSON">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          </a>
+        </div>
 
-        <div class="simb-rail-body" id="simbRightRailBody">
-          <div class="simb-rail-collapse-bar">
-            <button type="button" class="simb-rail-collapse-btn" id="simbRightCollapseBtn" aria-label="Прибери дясната лента" title="Прибери дясната лента (])">Прибери &raquo;</button>
-            <span class="simb-rail-bar-title">Рентген &amp; SHA-256</span>
+        <div class="simb-drawer is-right" id="simbRightRailBody" aria-label="Рентген инспектор и провенанс">
+          <div class="simb-drawer-head">
+            <div class="simb-drawer-title-wrap">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+              <div>
+                <span class="simb-drawer-title">Рентген досие</span>
+                <span class="simb-drawer-sub" id="simbRightDockEntity">{trunc(defCorp.name, 26)}</span>
+              </div>
+            </div>
+            <div class="simb-drawer-acts">
+              <button type="button" class="simb-drawer-btn" id="simbRightPinBtn" aria-pressed="false" title="Закрепи рентгена постоянно до графа">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+              </button>
+              <button type="button" class="simb-drawer-btn is-close" id="simbRightCollapseBtn" aria-label="Затвори рентген инспектора" title="Затвори (] / Esc)">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
           </div>
+
+          <div class="simb-drawer-scroll">
           <div class="simb-rail-card" id="simbInspector" aria-live="polite">
           <span class="simb-inspector-kind">ФИРМА · {defCorp.radarsCount} РАДАРА</span>
           <h3 class="simb-inspector-name">{defCorp.name}</h3>
@@ -1711,7 +1770,7 @@ const simbJsonLd = JSON.stringify({
           </div>
         </div>
 
-        <div class="simb-rail-card">
+        <div class="simb-rail-card" id="simbSecProvenance">
           <div class="simb-rail-title">
             <span>SHA-256 Провенанс</span>
             <span class="simb-rail-count">{provenance.length}/{provenance.length} ✓</span>
@@ -1737,6 +1796,7 @@ const simbJsonLd = JSON.stringify({
             <a href="mrezhata.html" class="simb-insp-btn">МРЕЖАТА ↗</a>
           </div>
         </div>
+          </div>
         </div>
       </aside>
     </div>

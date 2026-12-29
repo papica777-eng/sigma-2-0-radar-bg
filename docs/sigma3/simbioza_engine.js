@@ -32,8 +32,10 @@
     hopDepth: 1,
     pinnedNode: null, // { nid, kind, id, label } | null
     fullscreen: false,
-    leftCollapsed: true,
-    rightCollapsed: true,
+    leftOpen: false,
+    rightOpen: false,
+    leftPinned: false,
+    rightPinned: false,
     graphMeta: { w: 1120, h: 660, nodes: [], edges: [], nodeMap: {} },
     dragNode: null,
     minRadars: 3,
@@ -1138,24 +1140,54 @@
     });
     if (state.userInteracted) flashInspector(box);
     var dockName = box.querySelector('.simb-inspector-name');
+    var cleanName = dockName ? String(dockName.textContent || '').trim() : '';
     var dockEnt = document.getElementById('simbRightDockEntity');
-    if (dockEnt && dockName) {
-      dockEnt.textContent = trunc(dockName.textContent || '', 20);
+    if (dockEnt && cleanName) {
+      dockEnt.textContent = trunc(cleanName, 26);
     }
-    if (state.userInteracted && state.rightCollapsed) {
-      var rDock = document.getElementById('simbRightDockBtn');
-      if (rDock && rDock.classList) {
-        rDock.classList.remove('is-updated');
-        void rDock.offsetWidth;
-        rDock.classList.add('is-updated');
-      }
+    var xrayBtn = document.getElementById('simbDockXrayBtn');
+    if (xrayBtn && cleanName) {
+      xrayBtn.setAttribute('data-tip', 'Рентген: ' + trunc(cleanName, 26));
+    }
+    if (state.userInteracted && !state.rightOpen && !state.rightPinned && xrayBtn && xrayBtn.classList) {
+      xrayBtn.classList.remove('is-updated');
+      void xrayBtn.offsetWidth;
+      xrayBtn.classList.add('is-updated');
     }
   }
 
   // ==========================================================================
-  // COLLAPSIBLE DUAL SIDE RAILS (Center Stage Accent)
+  // BULLETPROOF FULLSCREEN THEATER CONTROLLER + OBSIDIAN SLIDE-OVER DRAWERS
   // ==========================================================================
-  var RAIL_STORAGE_KEY = 'nasvetlo_simb_rails_v1';
+  function setGraphFullscreen(active) {
+    var next = !!active;
+    if (next && !state.fullscreen && typeof window !== 'undefined') {
+      state.preFsScrollY = window.scrollY || 0;
+    }
+    state.fullscreen = next;
+    var sh = document.getElementById('simbGraphShell');
+    if (sh && sh.classList) sh.classList.toggle('is-fullscreen', state.fullscreen);
+    if (document.documentElement && document.documentElement.classList) {
+      document.documentElement.classList.toggle('is-simb-fullscreen', state.fullscreen);
+    }
+    var fsBtn = document.getElementById('simbFullscreenBtn');
+    if (fsBtn) {
+      fsBtn.setAttribute('aria-pressed', state.fullscreen ? 'true' : 'false');
+      fsBtn.classList.toggle('is-fs-exit', state.fullscreen);
+      fsBtn.textContent = state.fullscreen ? '✕ Изход (Esc)' : 'Цял екран';
+    }
+    announceGraphStatus(state.fullscreen ? 'Графът е разгънат на цял екран. Натиснете Esc за изход.' : 'Изход от цял екран.');
+    if (!state.fullscreen) {
+      if (typeof window !== 'undefined' && typeof state.preFsScrollY === 'number') {
+        try { window.scrollTo(0, state.preFsScrollY); } catch (e) {}
+      }
+      if (fsBtn && fsBtn.focus) {
+        try { fsBtn.focus({ preventScroll: true }); } catch (e) { try { fsBtn.focus(); } catch (e2) {} }
+      }
+    }
+  }
+
+  var RAIL_STORAGE_KEY = 'nasvetlo_simb_rails_v2';
 
   function isDesktopRailViewport() {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
@@ -1168,8 +1200,8 @@
       var raw = localStorage.getItem(RAIL_STORAGE_KEY);
       if (!raw) return;
       var parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.left === 'boolean') state.leftCollapsed = parsed.left;
-      if (parsed && typeof parsed.right === 'boolean') state.rightCollapsed = parsed.right;
+      if (parsed && typeof parsed.leftPinned === 'boolean') state.leftPinned = parsed.leftPinned;
+      if (parsed && typeof parsed.rightPinned === 'boolean') state.rightPinned = parsed.rightPinned;
     } catch (e) {}
   }
 
@@ -1177,8 +1209,8 @@
     try {
       if (typeof localStorage === 'undefined') return;
       localStorage.setItem(RAIL_STORAGE_KEY, JSON.stringify({
-        left: !!state.leftCollapsed,
-        right: !!state.rightCollapsed
+        leftPinned: !!state.leftPinned,
+        rightPinned: !!state.rightPinned
       }));
     } catch (e) {}
   }
@@ -1187,37 +1219,58 @@
     var cockpit = document.getElementById('simbCockpit');
     if (!cockpit) return;
     var desktop = isDesktopRailViewport();
-    var lCol = desktop && !!state.leftCollapsed;
-    var rCol = desktop && !!state.rightCollapsed;
+    var lPin = desktop && !!state.leftPinned;
+    var rPin = desktop && !!state.rightPinned;
+    var lVis = !desktop || lPin || !!state.leftOpen;
+    var rVis = !desktop || rPin || !!state.rightOpen;
 
-    cockpit.classList.toggle('is-left-collapsed', lCol);
-    cockpit.classList.toggle('is-right-collapsed', rCol);
+    cockpit.classList.toggle('is-left-pinned', lPin);
+    cockpit.classList.toggle('is-right-pinned', rPin);
+    cockpit.classList.toggle('is-left-open', desktop && !lPin && !!state.leftOpen);
+    cockpit.classList.toggle('is-right-open', desktop && !rPin && !!state.rightOpen);
 
     var lBody = document.getElementById('simbLeftRailBody');
     var rBody = document.getElementById('simbRightRailBody');
-    if (lBody) lBody.inert = lCol;
-    if (rBody) rBody.inert = rCol;
+    if (lBody) lBody.inert = desktop && !lVis;
+    if (rBody) rBody.inert = desktop && !rVis;
 
     var lDock = document.getElementById('simbLeftDockBtn');
     var rDock = document.getElementById('simbRightDockBtn');
-    if (lDock) lDock.setAttribute('aria-expanded', lCol ? 'false' : 'true');
-    if (rDock) rDock.setAttribute('aria-expanded', rCol ? 'false' : 'true');
+    if (lDock) lDock.setAttribute('aria-expanded', lVis ? 'true' : 'false');
+    if (rDock) rDock.setAttribute('aria-expanded', rVis ? 'true' : 'false');
 
     var lTop = document.getElementById('simbToggleLeftBtn');
     var rTop = document.getElementById('simbToggleRightBtn');
-    if (lTop) lTop.setAttribute('aria-pressed', lCol ? 'false' : 'true');
-    if (rTop) rTop.setAttribute('aria-pressed', rCol ? 'false' : 'true');
+    if (lTop) lTop.setAttribute('aria-pressed', lVis ? 'true' : 'false');
+    if (rTop) rTop.setAttribute('aria-pressed', rVis ? 'true' : 'false');
+
+    var lPinBtn = document.getElementById('simbLeftPinBtn');
+    var rPinBtn = document.getElementById('simbRightPinBtn');
+    if (lPinBtn) lPinBtn.setAttribute('aria-pressed', lPin ? 'true' : 'false');
+    if (rPinBtn) rPinBtn.setAttribute('aria-pressed', rPin ? 'true' : 'false');
   }
 
-  function setRailCollapsed(side, collapsed, opts) {
+  function setDrawerOpen(side, open, opts) {
     opts = opts || {};
-    if (side === 'left') state.leftCollapsed = !!collapsed;
-    else if (side === 'right') state.rightCollapsed = !!collapsed;
-    if (!opts.skipSave) saveRails();
+    if (side === 'left') {
+      if (!open && state.leftPinned) {
+        state.leftPinned = false;
+        saveRails();
+      }
+      state.leftOpen = !!open;
+    } else if (side === 'right') {
+      if (!open && state.rightPinned) {
+        state.rightPinned = false;
+        saveRails();
+      }
+      state.rightOpen = !!open;
+    }
     syncRailLayout();
-    if (!opts.silent) {
-      var sideTxt = side === 'left' ? 'Лявата лента с филтри' : 'Дясната лента с рентген';
-      announceGraphStatus(sideTxt + (collapsed ? ' е прибрана.' : ' е отворена.'));
+    if (open && opts.sectionId) {
+      var sec = document.getElementById(opts.sectionId);
+      if (sec && sec.scrollIntoView) {
+        try { sec.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+      }
     }
     if (opts.focusTarget) {
       var el = document.getElementById(opts.focusTarget);
@@ -1225,6 +1278,18 @@
         try { el.focus(); } catch (e) {}
       }
     }
+  }
+
+  function toggleDrawerPin(side) {
+    if (side === 'left') {
+      state.leftPinned = !state.leftPinned;
+      state.leftOpen = state.leftPinned;
+    } else if (side === 'right') {
+      state.rightPinned = !state.rightPinned;
+      state.rightOpen = state.rightPinned;
+    }
+    saveRails();
+    syncRailLayout();
   }
 
   // ==========================================================================
@@ -3593,8 +3658,13 @@
     }
 
     var resetBtn = document.getElementById('simbResetFilters');
+    var hasActiveFilter = !!(state.minRadars > 3 || state.radarFilter);
     if (resetBtn) {
-      resetBtn.hidden = !(state.minRadars > 3 || state.radarFilter);
+      resetBtn.hidden = !hasActiveFilter;
+    }
+    var filterDot = document.getElementById('simbDockFilterDot');
+    if (filterDot) {
+      filterDot.hidden = !hasActiveFilter;
     }
 
     if (state.data && state.activeTab === 'graph') {
@@ -3623,8 +3693,8 @@
         if (ev.target && ev.target.closest('a')) return;
         state.userInteracted = true;
         renderInspector(tr.getAttribute('data-entity-kind'), tr.getAttribute('data-entity-id'));
-        if (state.rightCollapsed && isDesktopRailViewport()) {
-          setRailCollapsed('right', false, { silent: true });
+        if (!state.rightOpen && !state.rightPinned && isDesktopRailViewport()) {
+          setDrawerOpen('right', true);
         }
       });
     });
@@ -3781,8 +3851,8 @@
         btn.addEventListener('click', function () {
           state.userInteracted = true;
           renderInspector(btn.getAttribute('data-hit-kind'), btn.getAttribute('data-hit-id'));
-          if (state.rightCollapsed && isDesktopRailViewport()) {
-            setRailCollapsed('right', false, { silent: true });
+          if (!state.rightOpen && !state.rightPinned && isDesktopRailViewport()) {
+            setDrawerOpen('right', true);
           }
         });
       });
@@ -3855,27 +3925,50 @@
       syncRailLayout();
     });
 
-    // Dual Collapsible Side Rails bindings
+    // Obsidian Command Icon Rails + Slide-Over / Dockable Drawers bindings
     var lDockBtn = document.getElementById('simbLeftDockBtn');
     var lColBtn = document.getElementById('simbLeftCollapseBtn');
+    var lPinBtn = document.getElementById('simbLeftPinBtn');
     var lTogBtn = document.getElementById('simbToggleLeftBtn');
     var rDockBtn = document.getElementById('simbRightDockBtn');
     var rColBtn = document.getElementById('simbRightCollapseBtn');
+    var rPinBtn = document.getElementById('simbRightPinBtn');
     var rTogBtn = document.getElementById('simbToggleRightBtn');
     var focusInspBtn = document.getElementById('simbFocusInspectBtn');
 
-    if (lDockBtn) lDockBtn.addEventListener('click', function () { setRailCollapsed('left', false, { focusTarget: 'simbSearchInput' }); });
-    if (lColBtn) lColBtn.addEventListener('click', function () { setRailCollapsed('left', true, { focusTarget: 'simbLeftDockBtn' }); });
-    if (lTogBtn) lTogBtn.addEventListener('click', function () { setRailCollapsed('left', !state.leftCollapsed); });
-    if (rDockBtn) rDockBtn.addEventListener('click', function () { setRailCollapsed('right', false); });
-    if (rColBtn) rColBtn.addEventListener('click', function () { setRailCollapsed('right', true, { focusTarget: 'simbRightDockBtn' }); });
-    if (rTogBtn) rTogBtn.addEventListener('click', function () { setRailCollapsed('right', !state.rightCollapsed); });
+    if (lDockBtn) lDockBtn.addEventListener('click', function () { setDrawerOpen('left', !(state.leftOpen || state.leftPinned)); });
+    if (lColBtn) lColBtn.addEventListener('click', function () { setDrawerOpen('left', false, { focusTarget: 'simbLeftDockBtn' }); });
+    if (lPinBtn) lPinBtn.addEventListener('click', function () { toggleDrawerPin('left'); });
+    if (lTogBtn) lTogBtn.addEventListener('click', function () { setDrawerOpen('left', !(state.leftOpen || state.leftPinned)); });
+    if (rDockBtn) rDockBtn.addEventListener('click', function () { setDrawerOpen('right', !(state.rightOpen || state.rightPinned)); });
+    if (rColBtn) rColBtn.addEventListener('click', function () { setDrawerOpen('right', false, { focusTarget: 'simbRightDockBtn' }); });
+    if (rPinBtn) rPinBtn.addEventListener('click', function () { toggleDrawerPin('right'); });
+    if (rTogBtn) rTogBtn.addEventListener('click', function () { setDrawerOpen('right', !(state.rightOpen || state.rightPinned)); });
     if (focusInspBtn) {
       focusInspBtn.addEventListener('click', function () {
         if (state.pinnedNode) renderInspector(state.pinnedNode.kind, state.pinnedNode.id);
-        setRailCollapsed('right', false);
+        setDrawerOpen('right', true);
       });
     }
+
+    document.querySelectorAll('[data-rail-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var side = btn.getAttribute('data-rail-open');
+        var focusId = btn.getAttribute('data-rail-focus') || '';
+        var secId = btn.getAttribute('data-rail-section') || '';
+        setDrawerOpen(side, true, { focusTarget: focusId, sectionId: secId });
+      });
+    });
+
+    // Clicking outside floating (unpinned) Left drawer cleanly dismisses it
+    document.addEventListener('pointerdown', function (ev) {
+      if (!isDesktopRailViewport()) return;
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      if (state.leftOpen && !state.leftPinned && !t.closest('#simbLeftRail') && !t.closest('#simbToggleLeftBtn')) {
+        setDrawerOpen('left', false);
+      }
+    });
 
     // Single global pointer listeners prevent stuck graph drags outside SVG bounds
     window.addEventListener('pointermove', function (ev) {
@@ -3935,29 +4028,41 @@
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', endDrag);
 
-    // Keyboard shortcuts for rails ([ / ]) and graph exploration (Escape, +/-/0, F)
+    // Global Keyboard shortcuts: Escape ALWAYS exits fullscreen first, then floating drawers, then pinned focus!
     window.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') {
+        if (state.fullscreen) {
+          ev.preventDefault();
+          setGraphFullscreen(false);
+          return;
+        }
+        if ((state.leftOpen && !state.leftPinned) || (state.rightOpen && !state.rightPinned)) {
+          if (state.leftOpen && !state.leftPinned) setDrawerOpen('left', false);
+          if (state.rightOpen && !state.rightPinned) setDrawerOpen('right', false);
+          return;
+        }
+      }
       var tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       if (ev.key === '[') {
         ev.preventDefault();
-        setRailCollapsed('left', !state.leftCollapsed);
+        setDrawerOpen('left', !(state.leftOpen || state.leftPinned));
         return;
       }
       if (ev.key === ']') {
         ev.preventDefault();
-        setRailCollapsed('right', !state.rightCollapsed);
+        setDrawerOpen('right', !(state.rightOpen || state.rightPinned));
         return;
       }
-      if (state.activeTab !== 'graph' || state.graphMode === 'matrix') return;
+      if (state.activeTab !== 'graph') return;
+      if (ev.key === 'f' || ev.key === 'F') {
+        ev.preventDefault();
+        setGraphFullscreen(!state.fullscreen);
+        return;
+      }
+      if (state.graphMode === 'matrix') return;
       if (ev.key === 'Escape') {
-        if (state.fullscreen) {
-          state.fullscreen = false;
-          var sh = document.getElementById('simbGraphShell');
-          if (sh) sh.classList.remove('is-fullscreen');
-          var fsB = document.getElementById('simbFullscreenBtn');
-          if (fsB) { fsB.setAttribute('aria-pressed', 'false'); fsB.textContent = 'Цял екран'; }
-        } else if (state.pinnedNode) {
+        if (state.pinnedNode) {
           state.pinnedNode = null;
           var svg = document.querySelector('#simbGraphStage svg');
           if (svg) applyFocusHighlight(svg, null);
@@ -3972,9 +4077,6 @@
       } else if (ev.key === '0') {
         resetPanZoom();
         applyTransform();
-      } else if (ev.key === 'f' || ev.key === 'F') {
-        var fBtn = document.getElementById('simbFullscreenBtn');
-        if (fBtn) fBtn.click();
       }
     });
 
@@ -4158,12 +4260,13 @@
     var fsBtn = document.getElementById('simbFullscreenBtn');
     if (fsBtn) {
       fsBtn.addEventListener('click', function () {
-        state.fullscreen = !state.fullscreen;
-        var sh = document.getElementById('simbGraphShell');
-        if (sh) sh.classList.toggle('is-fullscreen', state.fullscreen);
-        fsBtn.setAttribute('aria-pressed', state.fullscreen ? 'true' : 'false');
-        fsBtn.textContent = state.fullscreen ? 'Затвори ×' : 'Цял екран';
-        announceGraphStatus(state.fullscreen ? 'Графът е разгънат на цял екран.' : 'Изход от цял екран.');
+        setGraphFullscreen(!state.fullscreen);
+      });
+    }
+    var fsFloatExit = document.getElementById('simbFsFloatExit');
+    if (fsFloatExit) {
+      fsFloatExit.addEventListener('click', function () {
+        setGraphFullscreen(false);
       });
     }
 
