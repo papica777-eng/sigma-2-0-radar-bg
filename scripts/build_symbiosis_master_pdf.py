@@ -431,7 +431,7 @@ def build_html() -> str:
 <html lang="bg">
 <head>
 <meta charset="utf-8" />
-<title>НАСВЕТЛО · СИМБИОЗАТА НА СВЕТЛО — Пълен доказателствен доклад до МС и медиите (2026)</title>
+<title>NAsvetlo · СИМБИОЗАТА НА СВЕТЛО — Пълен доказателствен доклад до МС и медиите (2026)</title>
 <style>
   @page {{ size: A4; margin: 14mm 13mm 16mm; }}
   * {{ box-sizing: border-box; }}
@@ -489,7 +489,7 @@ def build_html() -> str:
   1. <strong>Министър-председателя на Република България и Министерския съвет</strong> (<code>ms_register@government.bg</code>, <code>ms_priemna@government.bg</code> · ССЕВ: Администрация на МС и Главен инспекторат към МС)<br/>
   2. <strong>Разследващи редакции, журналисти и граждански платформи в Република България</strong><br/>
   3. <strong>За сведение:</strong> Европейска прокуратура (EPPO) · Европейска комисия (DG JUST / OLAF)<br/>
-  <strong>ОТ:</strong> <strong>Гражданска одитна инициатива „НАСВЕТЛО“ &amp; „Паралелна реалност“</strong> (анонимно / безличностно обществено връчване в името на българските граждани) · <code>https://nasvetlo.website/</code> · <code>https://nasvetlo.website/adfi-prokuratura.html#signal</code>
+  <strong>ОТ:</strong> <strong>Гражданска одитна инициатива „NAsvetlo“</strong> (анонимно / безличностно обществено връчване в името на българските граждани) · <code>https://nasvetlo.website/</code> · <code>https://nasvetlo.website/adfi-prokuratura.html#signal</code>
 </div>
 
 <div class="kpi-row">
@@ -599,7 +599,7 @@ def build_html() -> str:
 
 <h3>1. Топ държавни и общински болници (ЕИК · ЕЕОФ 2025 Q4 · НЗОК лекарства · ЗОП &amp; 1 оферта · Сигнали)</h3>
 <table>
-  <thead><tr><th>Болница (ЕИК · Собственост)</th><th class="r">ЕЕОФ Приходи</th><th class="r">Печалба/Загуба</th><th class="r">Просрочия</th><th class="r">Лекарства 2025</th><th class="r">ЗОП (€ / 1 оф.)</th><th>Сигнали</th></tr></thead>
+  <thead><tr><th>Болница (ЕИК · Собственост)</th><th class="r">ЕЕОФ Приходи</th><th class="r">Печалба/Загуба</th><th class="r">Просрочия</th><th class="r">Лекарства 2025</th><th class="r">ЗОП Възл. (€ / 1 оф.)</th><th>Сигнали</th></tr></thead>
   <tbody>{"".join(sm_hosp_rows)}</tbody>
 </table>
 
@@ -630,7 +630,7 @@ def build_html() -> str:
 
 <h3>5. Водещи фармацевтични дистрибутори по болничен ЗОП → Крайни собственици (ТР/ЗМИП) &amp; Институционални сигнали</h3>
 <table>
-  <thead><tr><th>Фарма дистрибутор (ЕИК)</th><th class="r">Болничен ЗОП (€)</th><th class="r">Договори (1 оф. %)</th><th class="r">Болници</th><th>Собственици / ЗМИП / Управители</th><th>Сигнали</th></tr></thead>
+  <thead><tr><th>Фарма дистрибутор (ЕИК)</th><th class="r">Болничен ЗОП Изп. (€)</th><th class="r">Договори (1 оф. %)</th><th class="r">Болници</th><th>Собственици / ЗМИП / Управители</th><th>Сигнали</th></tr></thead>
   <tbody>{"".join(sup_rows)}</tbody>
 </table>
 

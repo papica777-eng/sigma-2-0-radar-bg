@@ -41,6 +41,9 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from nasvetlo_text_clean import clean_entity_or_principal, normalize_cyrillic_homoglyphs
+
 import openpyxl
 import xlrd
 
@@ -118,15 +121,17 @@ def clean_text(v: Any) -> str:
     for term in BANNED_MEDICAL:
         if term in s.lower():
             s = re.sub(re.escape(term), "онколекарствени", s, flags=re.I)
-    return s.strip()
+    return clean_entity_or_principal(s)
 
 
 def norm_hosp(name: str) -> str:
-    s = str(name or "").lower().strip()
+    s = normalize_cyrillic_homoglyphs(str(name or "")).lower().strip()
     for ch in ("„", "“", '"', "'", "`", "«", "»", "–", "—"):
         s = s.replace(ch, " ")
     s = s.replace("университетска многопрофилна болница за активно лечение", "умбал")
     s = s.replace("многопрофилна болница за активно лечение", "мбал")
+    s = s.replace("университетска специализирана болница за активно лечение по ортопедия", "усбало")
+    s = s.replace("специализирана болница за активно лечение по травматология ортопедия и спортна медицина", "сбалтосм")
     s = s.replace("специализирана болница за активно лечение", "сбал")
     s = s.replace("специализирана болница за рехабилитация", "сбр")
     s = s.replace("комплексен онкологичен център", "коц")
@@ -134,6 +139,8 @@ def norm_hosp(name: str) -> str:
     s = s.replace("диагностично-консултативен център", "дкц")
     s = s.replace("диагностично консултативен център", "дкц")
     s = s.replace("аджибадем сити клиник", "аджибадем")
+    s = re.sub(r"\bусбобал\b", "усбало", s)
+    s = re.sub(r"\bсбалтосм\b", "сбалтосм", s)
     s = s.replace("св.", "свети ").replace("д-р", "д р")
     s = LEGAL_FORMS_RE.sub(" ", s)
     s = NON_ALNUM_RE.sub(" ", s)
@@ -602,10 +609,30 @@ def load_eik_directory(
                 if ceik and (ceik in eik_to_name or HOSP_KW.search(cname)):
                     register(ceik, cname)
 
+    # Explicit verified RCZ & hospital alias overrides
+    EXPLICIT_RCZ_TO_EIK = {
+        "1432211001": "113513858",  # МБАЛ "Рахила Ангелова" АД (Перник)
+        "2201212010": "831900201",  # УСБАЛО "Проф. Бойчо Бойчев" ЕАД София
+        "1319211001": "130072241",  # МБАЛ-Пазарджик АД
+    }
+    for _rcz, _eik in EXPLICIT_RCZ_TO_EIK.items():
+        rcz_to_eik[_rcz] = _eik
+
     def resolve_eik(hosp_name: str, rcz: str = "") -> str:
         rcz_clean = re.sub(r"\D", "", str(rcz or ""))
+        if rcz_clean in EXPLICIT_RCZ_TO_EIK:
+            return EXPLICIT_RCZ_TO_EIK[rcz_clean]
         if rcz_clean and rcz_clean in rcz_to_eik:
             return rcz_to_eik[rcz_clean]
+        low_nm = normalize_cyrillic_homoglyphs(str(hosp_name or "")).lower()
+        if "р.ангелова" in low_nm or "рахила ангелова" in low_nm:
+            return "113513858"
+        if "бойчо бойчев" in low_nm:
+            return "831900201"
+        if "мбал-пз" in low_nm or "мбал - пз" in low_nm or "мбал пазарджик" in low_nm or "мбал-пазарджик" in low_nm:
+            return "130072241"
+        if "сбр-нк" in low_nm or "сбр - нк" in low_nm or "сбр – нк" in low_nm or "национален комплекс" in low_nm or "sbr_nk_vn" in low_nm:
+            return "130344823"
         for candidate_norm in (norm_hosp(hosp_name), norm_hosp_stem(hosp_name)):
             if candidate_norm and candidate_norm in norm_to_eik:
                 return norm_to_eik[candidate_norm]

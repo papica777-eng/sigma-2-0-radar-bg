@@ -900,7 +900,8 @@
         '</div>' +
         '<div class="simb-insp-kpis">' +
           eeofKpis +
-          '<div class="simb-insp-kpi"><strong>' + esc(fmtEur(h.zopAuthorityEur || 0)) + '</strong><span>ЗОП Възложител (' + esc(s1Txt) + ')</span></div>' +
+          '<div class="simb-insp-kpi"><strong>' + esc(fmtEur(h.zopAuthorityEur || 0)) + '</strong><span>ЗОП Възл. (' + esc(s1Txt) + ')</span></div>' +
+          ((corpRec && Number(corpRec.zopEur || 0) > 0) ? ('<div class="simb-insp-kpi"><strong>' + esc(fmtEur(corpRec.zopEur)) + '</strong><span>ЗОП Изп.</span></div>') : '') +
           '<div class="simb-insp-kpi"><strong>' + esc(fmtEur(h.drugSpendEur2025 || 0)) + '</strong><span>НЗОК Лекарства 2025</span></div>' +
           '<div class="simb-insp-kpi" style="grid-column:1 / -1;"><strong>' + esc(kpPedTxt) + '</strong><span>КП 2025 · Педиатрия 2026 · НЗИС 2026</span></div>' +
         '</div>' +
@@ -978,7 +979,7 @@
           (sHasEik ? ('<span>ЕИК ' + esc(s.eik) + '</span><button type="button" class="simb-copy-btn" data-copy="' + esc(s.eik) + '">Копирай</button>') : '') +
         '</div>' +
         '<div class="simb-insp-kpis">' +
-          '<div class="simb-insp-kpi"><strong>' + esc(fmtEur(s.eur || 0)) + '</strong><span>Болничен ЗОП обем</span></div>' +
+          '<div class="simb-insp-kpi"><strong>' + esc(fmtEur(s.eur || 0)) + '</strong><span>ЗОП Изп. (към болници)</span></div>' +
           '<div class="simb-insp-kpi"><strong>' + fmtInt(s.contracts || 0) + ' (' + esc(s1Pct) + ' 1 оф.)</strong><span>Договори · ' + fmtInt(s.hospitalsCount || sHosps.length) + ' болници</span></div>' +
         '</div>' +
         (sHospsHtml ? '<div class="simb-insp-section"><div class="simb-insp-sec-lbl">Снабдявани болници (' + sHosps.length + ')</div><div class="simb-insp-list">' + sHospsHtml + '</div></div>' : '') +
@@ -1078,7 +1079,7 @@
           '<span>Съвпадение по три имена · 0 ЕГН</span>' +
         '</div>' +
         '<div class="simb-insp-kpis">' +
-          '<div class="simb-insp-kpi"><strong>' + esc(fmtEur(p.linkedZopEur)) + '</strong><span>Свързан ЗОП ресурс</span></div>' +
+          '<div class="simb-insp-kpi"><strong>' + esc(fmtEur(p.linkedZopEur)) + '</strong><span>Свързан ЗОП (Изп./Възл.)</span></div>' +
           '<div class="simb-insp-kpi"><strong>' + fmtInt((p.linkedEiks || []).length) + '</strong><span>Свързани ЕИК</span></div>' +
         '</div>' +
         '<div class="simb-insp-section">' +
@@ -1152,7 +1153,8 @@
         '<button type="button" class="simb-copy-btn" data-copy="' + esc(c.eik) + '">Копирай</button>' +
       '</div>' +
       '<div class="simb-insp-kpis">' +
-        '<div class="simb-insp-kpi"><strong>' + esc(fmtEur(c.zopEur)) + '</strong><span>ЗОП (' + esc(s1Label) + ')</span></div>' +
+        '<div class="simb-insp-kpi"><strong>' + esc(fmtEur(c.zopEur)) + '</strong><span>ЗОП Изп. (' + esc(s1Label) + ')</span></div>' +
+        (Number(c.zopAuthorityEur || 0) > 0 ? ('<div class="simb-insp-kpi"><strong>' + esc(fmtEur(c.zopAuthorityEur)) + '</strong><span>ЗОП Възл.</span></div>') : '') +
         '<div class="simb-insp-kpi"><strong>' + esc(isunStr) + '</strong><span>ИСУН (изп./подизп.)</span></div>' +
       '</div>' +
       '<div class="simb-insp-section">' +
@@ -3806,7 +3808,7 @@
               '<div class="mono" style="font-size:0.68rem;color:var(--ink-muted);">ЕИК ' + esc(c.eik) + ' · <a href="https://portal.registryagency.bg/CR/Reports/ActiveConditionTabResult?uic=' + encodeURIComponent(c.eik) + '" target="_blank" rel="noopener noreferrer">ТР ↗</a></div></td>' +
             '<td class="mono"><strong>' + esc(c.radarsCount) + '</strong></td>' +
             '<td><div class="simb-badges">' + badges + '</div></td>' +
-            '<td class="mono" style="white-space:nowrap;"><strong>' + esc(fmtEur(c.zopEur)) + '</strong><div style="font-size:0.66rem;color:var(--ink-muted);" title="По брой договори с 1 оферта / по стойност (€)">1 оф.: ' + esc(s1Cnt + s1Eur) + '</div></td>' +
+            '<td class="mono" style="white-space:nowrap;"><strong>' + esc(fmtEur(c.zopEur)) + '</strong><div style="font-size:0.66rem;color:var(--ink-muted);" title="По брой договори с 1 оферта / по стойност (€)">1 оф.: ' + esc(s1Cnt + s1Eur) + '</div>' + (Number(c.zopAuthorityEur || 0) > 0 ? ('<div style="font-size:0.66rem;color:var(--teal);font-weight:600;">ЗОП Възл.: ' + esc(fmtEur(c.zopAuthorityEur)) + '</div>') : '') + '</td>' +
             '<td class="mono" style="white-space:nowrap;">' + isunHtml + '</td>' +
             '<td style="font-size:0.74rem;">' + esc((c.namedPeople || []).join(', ') || '—') + '</td>' +
             '</tr>';

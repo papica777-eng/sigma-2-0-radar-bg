@@ -37,6 +37,14 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from nasvetlo_text_clean import (
+    clean_entity_or_principal,
+    clean_person_raw_for_3name,
+    fix_hyphenated_title_3name,
+    normalize_cyrillic_homoglyphs,
+)
+
 REPO = Path(r"C:\Users\papic\Desktop\LEGAL_AND_CIVIL_DOSSIERS\sigma-2-0-radar-bg")
 DOCS_DATA = REPO / "docs" / "data"
 CACHE_DIR = REPO / ".cache_nasvetlo_wave3"
@@ -218,17 +226,20 @@ def strip_pii(text: Any) -> str:
 
 
 def norm_hosp(name: str) -> str:
-    s = str(name or "").lower().strip()
+    s = normalize_cyrillic_homoglyphs(str(name or "")).lower().strip()
     for ch in ("„", "“", '"', "'", "`", "«", "»", "–", "—"):
         s = s.replace(ch, " ")
     s = s.replace("университетска многопрофилна болница за активно лечение", "умбал")
     s = s.replace("многопрофилна болница за активно лечение", "мбал")
+    s = s.replace("университетска специализирана болница за активно лечение по ортопедия", "усбало")
+    s = s.replace("специализирана болница за активно лечение по травматология ортопедия и спортна медицина", "сбалтосм")
     s = s.replace("специализирана болница за активно лечение", "сбал")
     s = s.replace("специализирана болница за рехабилитация", "сбр")
     s = s.replace("комплексен онкологичен център", "коц")
     s = s.replace("медицински център", "мц")
     s = s.replace("диагностично-консултативен център", "дкц")
     s = s.replace("аджибадем сити клиник", "аджибадем")
+    s = re.sub(r"\bусбобал\b", "усбало", s)
     s = s.replace("св.", "свети ").replace("д-р", "д р")
     s = LEGAL_FORMS_RE.sub(" ", s)
     s = NON_ALNUM_RE.sub(" ", s)
@@ -242,7 +253,8 @@ def norm_hosp_stem(name: str) -> str:
 
 
 def norm_3name(name: str) -> str:
-    s = re.sub(r"\s+", " ", (name or "").strip()).replace("–", "-").replace("—", "-")
+    s = clean_person_raw_for_3name(name)
+    s = re.sub(r"\s+", " ", s).replace("–", "-").replace("—", "-")
     s = re.sub(r"[^А-Яа-яЁё\-\s]", "", s)
     parts = [p for p in s.split() if len(p) >= 2]
     if len(parts) < 3:
@@ -251,7 +263,7 @@ def norm_3name(name: str) -> str:
 
 
 def title_3name(norm_key: str) -> str:
-    return " ".join(w.capitalize() for w in norm_key.split())
+    return fix_hyphenated_title_3name(norm_key)
 
 
 def parse_float(v: Any) -> float:
@@ -329,14 +341,14 @@ def load_kpk_3name_index() -> dict[str, list[dict[str, str]]]:
             continue
         for cat in root.iter("Category"):
             for inst in cat.findall("Institution"):
-                inst_name = strip_pii(inst.attrib.get("Name", "").strip())[:90]
+                inst_name = clean_entity_or_principal(strip_pii(inst.attrib.get("Name", "").strip()))
                 for person in inst.findall("Person"):
                     pname = (person.findtext("Name") or "").strip()
                     k3 = norm_3name(pname)
                     if not k3:
                         continue
                     pos_el = person.find("Position")
-                    pos_name = strip_pii((pos_el.findtext("Name") or "").strip())[:70] if pos_el is not None else ""
+                    pos_name = clean_entity_or_principal(strip_pii((pos_el.findtext("Name") or "").strip())) if pos_el is not None else ""
                     if len(kpk_map[k3]) < 2:
                         kpk_map[k3].append({
                             "name": title_3name(k3),
@@ -382,9 +394,9 @@ def main() -> int:
     with open(CONTRACTS_CSV, "r", encoding="utf-8-sig", errors="replace") as f:
         for row in csv.DictReader(f):
             aeik = is_valid_eik9(row.get("authority_eik") or row.get("buyer_eik"))
-            aname = strip_pii(row.get("authority") or row.get("authority_name") or "")
+            aname = clean_entity_or_principal(strip_pii(row.get("authority") or row.get("authority_name") or ""))
             ceik = is_valid_eik9(row.get("contractor_eik"))
-            cname = strip_pii(row.get("contractor") or row.get("contractor_name") or "")
+            cname = clean_entity_or_principal(strip_pii(row.get("contractor") or row.get("contractor_name") or ""))
             val = parse_float(row.get("value_eur") or row.get("amount_eur") or 0)
             bids_raw = str(row.get("bids_received") or "").strip()
             known_bid = bids_raw.isdigit() and int(bids_raw) > 0
@@ -606,18 +618,19 @@ def main() -> int:
     def _find_kpk_links(eik: str, person_names: list[str]) -> list[str]:
         links: list[str] = []
         for x in kpk571_by_eik.get(eik, []):
-            if x not in links:
-                links.append(x)
+            cx = clean_entity_or_principal(x)
+            if cx and cx not in links:
+                links.append(cx)
         for p in person_names:
             k3 = norm_3name(p)
             if not k3:
                 continue
             for item in kpk571_by_3name.get(k3, []):
-                lbl = f"{p} — {item['institution']} ({item['source']})"
+                lbl = clean_entity_or_principal(f"{p} — {item['institution']} ({item['source']})")
                 if lbl not in links:
                     links.append(lbl)
             for item in kpk_xml_by_3name.get(k3, [])[:1]:
-                lbl = f"{p} — {item['position']} @ {item['institution']} ({item['year']})"
+                lbl = clean_entity_or_principal(f"{p} — {item['position']} @ {item['institution']} ({item['year']})")
                 if lbl not in links:
                     links.append(lbl)
         return links[:6]
@@ -679,11 +692,12 @@ def main() -> int:
             ))
             kpk_links = _find_kpk_links(eik, all_persons)
 
+            h["name"] = clean_entity_or_principal(h.get("name") or "")
             h["boardsAndOwners"] = {
-                "principal": appk_info.get("principal", ""),
+                "principal": clean_entity_or_principal(appk_info.get("principal", ""), is_principal=True),
                 "appkBoard": appk_info.get("boardMembers", []),
-                "trManagers": tr_info.get("managers", []),
-                "trOwners": tr_info.get("owners", []),
+                "trManagers": [clean_entity_or_principal(x) for x in tr_info.get("managers", []) if x],
+                "trOwners": [clean_entity_or_principal(x) for x in tr_info.get("owners", []) if x],
                 "zmipUbos": zmip_list,
                 "kpkLinks": kpk_links,
             }
@@ -795,7 +809,7 @@ def main() -> int:
         vies_val = vies_by_eik.get(seik)
         top_h = sorted(sd["hospitals"].values(), key=lambda x: -x["eur"])[:5]
         top_h_clean = [
-            {"eik": x["eik"], "name": x["name"], "eur": round(x["eur"], 2), "cnt": x["cnt"], "single": x["single"]}
+            {"eik": x["eik"], "name": clean_entity_or_principal(x["name"]), "eur": round(x["eur"], 2), "cnt": x["cnt"], "single": x["single"]}
             for x in top_h
         ]
         radars_s = list(w3_by_eik.get(seik, {}).get("radars", []))
@@ -820,8 +834,8 @@ def main() -> int:
             "singleOfferPct": round((sd["single"] / sd["cnt"]) * 100.0, 1) if sd["cnt"] > 0 else None,
             "hospitalsCount": len(sd["hospitals"]),
             "topHospitals": top_h_clean,
-            "trManagers": tr_s.get("managers", []),
-            "trOwners": tr_s.get("owners", []),
+            "trManagers": [clean_entity_or_principal(x) for x in tr_s.get("managers", []) if x],
+            "trOwners": [clean_entity_or_principal(x) for x in tr_s.get("owners", []) if x],
             "zmipUbos": zmip_s,
             "kpkLinks": kpk_s,
             "adfiReports": adfi_s,
@@ -1099,6 +1113,11 @@ def main() -> int:
             corp["radars"] = radars
             corp["radarsCount"] = len(radars)
             backprop_hits += 1
+
+    w3.get("corporateSymbiosisLeaderboard", []).sort(
+        key=lambda x: (int(x.get("radarsCount") or 0), float(x.get("zopEur") or 0.0) + float(x.get("isunEur") or 0.0)),
+        reverse=True,
+    )
 
     w3["summary"]["totalCatalogRegisters"] = len(w3["masterRegistryCatalog"])
     w3["summary"]["wave3NewPillars"] = len(w3["provenance"])

@@ -149,18 +149,29 @@ corps.forEach((c) => (c.radars || []).forEach((r: string) => { radarCountsMap[r]
 const radarBars = Object.entries(radarCountsMap).sort((a, b) => b[1] - a[1]).slice(0, 12);
 const maxRadarCnt = Math.max(1, ...radarBars.map((x) => x[1]));
 
-// Donut chart: distribution of companies by radar count
+// Donut chart: distribution of companies by radar count (dynamic over all tiers k >= 3 descending)
 const tierCountsMap: Record<number, number> = {};
 corps.forEach((c) => {
   const k = Number(c.radarsCount || 0);
-  tierCountsMap[k] = (tierCountsMap[k] || 0) + 1;
+  if (k >= 3) tierCountsMap[k] = (tierCountsMap[k] || 0) + 1;
 });
-const donutData = [
-  { tier: 7, label: '7 регистъра', count: tierCountsMap[7] || 0, color: 'var(--crimson)' },
-  { tier: 5, label: '5 регистъра', count: tierCountsMap[5] || 0, color: 'var(--ochre)' },
-  { tier: 4, label: '4 регистъра', count: tierCountsMap[4] || 0, color: 'var(--simb-purple)' },
-  { tier: 3, label: '3 регистъра', count: tierCountsMap[3] || 0, color: 'var(--teal)' },
-].filter((d) => d.count > 0);
+const tierColorMap: Record<number, string> = {
+  7: 'var(--crimson)',
+  6: 'var(--simb-blue)',
+  5: 'var(--ochre)',
+  4: 'var(--simb-purple)',
+  3: 'var(--teal)',
+};
+const donutData = Object.keys(tierCountsMap)
+  .map((k) => Number(k))
+  .filter((k) => k >= 3 && (tierCountsMap[k] || 0) > 0)
+  .sort((a, b) => b - a)
+  .map((tier) => ({
+    tier,
+    label: `${tier} регистъра`,
+    count: tierCountsMap[tier] || 0,
+    color: tierColorMap[tier] || 'var(--crimson)',
+  }));
 const donutTotal = Math.max(1, donutData.reduce((s, d) => s + d.count, 0));
 const donutCircumference = 2 * Math.PI * 56;
 let donutOffset = 0;
@@ -244,12 +255,12 @@ const hubCorp = (eik: string) => corps.find((c) => String(c.eik) === eik);
 const hubPerson = (name: string) => people.find((p) => p.name === name);
 const appkEnt = (eik: string) => (pAppk.topEnterprises || []).find((e: any) => String(e.eik) === eik);
 const topHubs = [
-  { kind: 'corp', id: '113570147', name: hubCorp('113570147')?.name || 'Електрохолд Трейд ЕАД', metaL: `${hubCorp('113570147')?.radarsCount || 7} радара`, metaR: fmtEur(hubCorp('113570147')?.zopEur || 0), tone: 'is-red' },
-  { kind: 'person', id: 'Ивайло Борисов Филипов', name: 'Ивайло Борисов Филипов', metaL: `${hubPerson('Ивайло Борисов Филипов')?.spheresCount || 3} сфери`, metaR: fmtEur(hubPerson('Ивайло Борисов Филипов')?.linkedZopEur || 0), tone: 'is-purple' },
-  { kind: 'corp', id: '831609046', name: hubCorp('831609046')?.name || 'ТОПЛОФИКАЦИЯ СОФИЯ ЕАД', metaL: `${hubCorp('831609046')?.radarsCount || 5} радара`, metaR: fmtEur(hubCorp('831609046')?.zopEur || 0), tone: 'is-red' },
-  { kind: 'corp', id: '121396123', name: hubCorp('121396123')?.name || 'БЪЛГАРСКИ ПОЩИ ЕАД', metaL: `${hubCorp('121396123')?.radarsCount || 5} радара`, metaR: fmtEur(hubCorp('121396123')?.zopEur || 0), tone: 'is-amber' },
-  { kind: 'corp', id: '106513772', name: hubCorp('106513772')?.name || 'АЕЦ КОЗЛОДУЙ ЕАД', metaL: `${hubCorp('106513772')?.radarsCount || 5} радара`, metaR: `АППК ${fmtEur(appkEnt('106513772')?.zopAuthorityEur || 0)}`, tone: 'is-teal' },
-  { kind: 'person', id: 'Свилена Николова Николова', name: 'Свилена Николова Николова', metaL: `${hubPerson('Свилена Николова Николова')?.spheresCount || 2} сфери`, metaR: fmtEur(hubPerson('Свилена Николова Николова')?.linkedZopEur || 0), tone: 'is-purple' },
+  { kind: 'corp', id: '113570147', name: hubCorp('113570147')?.name || 'Електрохолд Трейд ЕАД', metaL: `${hubCorp('113570147')?.radarsCount || 7} радара`, metaR: `ЗОП Изп. ${fmtEur(hubCorp('113570147')?.zopEur || 0)}`, tone: 'is-red' },
+  { kind: 'person', id: 'Ивайло Борисов Филипов', name: 'Ивайло Борисов Филипов', metaL: `${hubPerson('Ивайло Борисов Филипов')?.spheresCount || 3} сфери`, metaR: `Свърз. ЗОП ${fmtEur(hubPerson('Ивайло Борисов Филипов')?.linkedZopEur || 0)}`, tone: 'is-purple' },
+  { kind: 'corp', id: '831609046', name: hubCorp('831609046')?.name || 'ТОПЛОФИКАЦИЯ СОФИЯ ЕАД', metaL: `${hubCorp('831609046')?.radarsCount || 5} радара`, metaR: `ЗОП Изп. ${fmtEur(hubCorp('831609046')?.zopEur || 0)}`, tone: 'is-red' },
+  { kind: 'corp', id: '121396123', name: hubCorp('121396123')?.name || 'БЪЛГАРСКИ ПОЩИ ЕАД', metaL: `${hubCorp('121396123')?.radarsCount || 5} радара`, metaR: Number(hubCorp('121396123')?.zopAuthorityEur || appkEnt('121396123')?.zopAuthorityEur || 0) > 0 ? `ЗОП Възл. ${fmtEur(hubCorp('121396123')?.zopAuthorityEur || appkEnt('121396123')?.zopAuthorityEur || 0)}` : `ЗОП Изп. ${fmtEur(hubCorp('121396123')?.zopEur || 0)}`, tone: 'is-amber' },
+  { kind: 'corp', id: '106513772', name: hubCorp('106513772')?.name || 'АЕЦ КОЗЛОДУЙ ЕАД', metaL: `${hubCorp('106513772')?.radarsCount || 5} радара`, metaR: `ЗОП Възл. ${fmtEur(hubCorp('106513772')?.zopAuthorityEur || appkEnt('106513772')?.zopAuthorityEur || 0)}`, tone: 'is-teal' },
+  { kind: 'person', id: 'Свилена Николова Николова', name: 'Свилена Николова Николова', metaL: `${hubPerson('Свилена Николова Николова')?.spheresCount || 2} сфери`, metaR: `Свърз. ЗОП ${fmtEur(hubPerson('Свилена Николова Николова')?.linkedZopEur || 0)}`, tone: 'is-purple' },
 ];
 
 // Initial Right Inspector default entity (#1 hub)
@@ -430,7 +441,7 @@ const simbJsonLd = JSON.stringify({
   asOf={asOf}
   subpage={true}
   canonicalPath="/simbioza.html"
-  subpageScript="sigma3/simbioza_engine.js?v=20261230b"
+  subpageScript="sigma3/simbioza_engine.js?v=20261230c"
   subpageSyncHref="data/nasvetlo_wave3_symbiosis.json"
   ogImage="https://nasvetlo.website/sigma3/og-simbioza.jpg?v=20261229c"
   ogImageAlt={`СИМБИОЗАТА НА СВЕТЛО — Цялата симбиоза на прехода в един доказателствен масив от ${fmtInt(regCount)} публични регистъра (NAsvetlo)`}
@@ -594,6 +605,7 @@ const simbJsonLd = JSON.stringify({
               <button type="button" class="simb-mini-chip is-active" aria-pressed="true" data-min-radars="3">3+</button>
               <button type="button" class="simb-mini-chip" aria-pressed="false" data-min-radars="4">4+</button>
               <button type="button" class="simb-mini-chip" aria-pressed="false" data-min-radars="5">5+</button>
+              <button type="button" class="simb-mini-chip" aria-pressed="false" data-min-radars="6">6+</button>
               <button type="button" class="simb-mini-chip" aria-pressed="false" data-min-radars="7">7</button>
             </div>
           </div>
@@ -1076,7 +1088,7 @@ const simbJsonLd = JSON.stringify({
                       <th>ЕИК &amp; Компания</th>
                       <th>Рад.</th>
                       <th>Активни регистри и флагове</th>
-                      <th title="Дял с 1 оферта по брой договори (бр.) и по стойност (€), съответстващ на ЕИК досието">ЗОП (€ / 1 оф. бр. · €)</th>
+                      <th title="ЗОП като изпълнител (Изп.) и дял с 1 оферта по брой (бр.) и стойност (€); при наличие се показва отделно ЗОП Възл.">ЗОП Изп. (€ / 1 оф.)</th>
                       <th>ИСУН (€)</th>
                       <th>Лица (ТР / ЗМИП)</th>
                     </tr>
@@ -1105,6 +1117,9 @@ const simbJsonLd = JSON.stringify({
                         <td class="mono" style="white-space:nowrap;">
                           <strong>{fmtEur(c.zopEur)}</strong>
                           <div style="font-size:0.66rem;color:var(--ink-muted);" title="По брой договори с 1 оферта / по стойност (€)">1 оф.: {c.singleOfferPct !== null && c.singleOfferPct !== undefined ? `${fmtPct(c.singleOfferPct)} бр.` : '—'}{c.singleOfferEurPct !== null && c.singleOfferEurPct !== undefined ? ` · ${fmtPct(c.singleOfferEurPct)} €` : ''}</div>
+                          {Number(c.zopAuthorityEur || 0) > 0 && (
+                            <div style="font-size:0.66rem;color:var(--teal);font-weight:600;">ЗОП Възл.: {fmtEur(c.zopAuthorityEur)}</div>
+                          )}
                         </td>
                         <td class="mono" style="white-space:nowrap;">
                           {c.isunEur > 0 ? <div>Изп: {fmtEur(c.isunEur)}</div> : null}
@@ -1146,7 +1161,7 @@ const simbJsonLd = JSON.stringify({
                       <th>Три имена</th>
                       <th>Сфери</th>
                       <th>Установени роли в официални регистри</th>
-                      <th>Свързан ЗОП</th>
+                      <th>Свързан ЗОП (Изп./Възл.)</th>
                     </tr>
                   </thead>
                   <tbody id="simbPeopleBody">
@@ -1205,9 +1220,12 @@ const simbJsonLd = JSON.stringify({
                       <span>SHA-256: {String(pIsun.sha256 || '').slice(0, 12)}…</span>
                     </div>
                     <div class="simb-sub-heading">Подизпълнители ({(pIsun.topSubcontractors || []).length} уникални ЕИК)</div>
+                    <p class="simb-disclaimer" style="margin:4px 0 8px;font-size:0.71rem;">
+                      <strong>Методологична бележка (ИСУН API):</strong> Отвореното API на <code>2020.eufunds.bg</code> маскира ЕИК на участниците в ДЗЗД консорциуми под собствения ЕИК на ДЗЗД; когато липсва отделен главен изпълнител, редът се свързва директно с <code>projectBeneficiary</code> (възложителя/бенефициента).
+                    </p>
                     <div class="simb-table-wrap" style="max-block-size:260px;">
                       <table class="simb-table">
-                        <thead><tr><th>Подизпълнител (ЕИК)</th><th>Бр.</th><th>Договори (€)</th><th>ЗОП (€)</th><th>Главни изпълнители</th></tr></thead>
+                        <thead><tr><th>Подизпълнител (ЕИК)</th><th>Бр.</th><th>Договори (€)</th><th>ЗОП Изп. (€)</th><th>Главен изпълнител / Бенефициент (ИСУН)</th></tr></thead>
                         <tbody>
                           {(pIsun.topSubcontractors || []).map((s: any) => (
                             <tr>
@@ -1215,7 +1233,16 @@ const simbJsonLd = JSON.stringify({
                               <td class="mono">{s.subcontracts}</td>
                               <td class="mono">{fmtEur(s.linkedContractEur)}</td>
                               <td class="mono">{fmtEur(s.zopEur)}</td>
-                              <td style="font-size:0.74rem;">{(s.primeContractors || []).join('; ')}</td>
+                              <td style="font-size:0.74rem;">
+                                {Array.isArray(s.primeContractors) && s.primeContractors.length > 0 ? (
+                                  s.primeContractors.join('; ')
+                                ) : (
+                                  <>
+                                    <span>Възложител (Бенефициент): {(s.beneficiaries || []).join('; ') || '—'}</span>{' '}
+                                    <span class="simb-badge" style="opacity:0.85;">ДЗЗД ({s.reportedSubSlots || s.subcontracts} маскирани участници в ИСУН API)</span>
+                                  </>
+                                )}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
@@ -1224,7 +1251,7 @@ const simbJsonLd = JSON.stringify({
                     <div class="simb-sub-heading">Водещи ИСУН изпълнители × ЗОП (Топ 30 от {(pIsun.topContractors || []).length})</div>
                     <div class="simb-table-wrap" style="max-block-size:300px;">
                       <table class="simb-table">
-                        <thead><tr><th>Изпълнител (ЕИК)</th><th>Дог.</th><th>ИСУН (€)</th><th>ЗОП (€)</th><th>Програми</th></tr></thead>
+                        <thead><tr><th>Изпълнител (ЕИК)</th><th>Дог.</th><th>ИСУН (€)</th><th>ЗОП Изп. (€)</th><th>Програми</th></tr></thead>
                         <tbody>
                           {(pIsun.topContractors || []).slice(0, 30).map((c: any) => (
                             <tr>
@@ -1249,7 +1276,7 @@ const simbJsonLd = JSON.stringify({
                     </div>
                     <div class="simb-table-wrap">
                       <table class="simb-table">
-                        <thead><tr><th>Държавно предприятие (ЕИК)</th><th>Принципал</th><th>ЗОП възложител</th><th>Борд / Управители (АППК)</th></tr></thead>
+                        <thead><tr><th>Държавно предприятие (ЕИК)</th><th>Принципал</th><th>ЗОП Възл. (€)</th><th>Борд / Управители (АППК)</th></tr></thead>
                         <tbody>
                           {(pAppk.topEnterprises || []).map((e: any) => (
                             <tr>
@@ -1273,7 +1300,7 @@ const simbJsonLd = JSON.stringify({
                     </div>
                     <div class="simb-table-wrap">
                       <table class="simb-table">
-                        <thead><tr><th>Заличен строител (ЕИК)</th><th>Област КСБ</th><th>Общо ЗОП (€)</th><th>CPV 45 (€)</th><th title="Дял договори с 1 оферта по брой">1 оф. (бр.)</th></tr></thead>
+                        <thead><tr><th>Заличен строител (ЕИК)</th><th>Област КСБ</th><th>ЗОП Изп. (€)</th><th>CPV 45 (€)</th><th title="Дял договори с 1 оферта по брой">1 оф. (бр.)</th></tr></thead>
                         <tbody>
                           {(pKsb.topMatchedBuilders || []).map((b: any) => (
                             <tr>
@@ -1321,6 +1348,9 @@ const simbJsonLd = JSON.stringify({
                       <span>{fmtInt(pIvss.totalMagistrates2026 || 0)} магистрати в ИВСС · {fmtInt(pIvss.matchedEissRedJudgesCount || 0)} съвпадения с ЕИСС RED флагове</span>
                       <span>SHA-256: {String(pIvss.sha256 || '').slice(0, 12)}…</span>
                     </div>
+                    <p class="simb-disclaimer" style="margin:4px 0 8px;font-size:0.71rem;">
+                      <strong>Съгласуване на обхвата (ИВСС × ЕИСС):</strong> Стълб 5 кръстосва активните магистрати в регистъра на ИВСС за 2026 г. (съдии, прокурори, следователи) срещу всички <strong>1 460 ЕИСС RED флага</strong> (всички 5 нива), докато <a href="/en/"><code>/en/</code></a> и <a href="ot-mrak-kam-svetlina.html"><code>ot-mrak-kam-svetlina.html</code></a> обхващат 6-годишната съдебна вселена на ЕИСС (2021–2026: <strong>4 567 съдии</strong> и <strong>310</strong> двойки от ниво <code>UNEXPLAINED_PRIORITY</code>).
+                    </p>
                     <div class="simb-table-wrap">
                       <table class="simb-table">
                         <thead><tr><th>Съдия (ЕИСС × ИВСС)</th><th>Съд</th><th>Концентрирана страна</th><th>Коеф.</th><th>ИВСС вх. №</th></tr></thead>
@@ -1348,7 +1378,7 @@ const simbJsonLd = JSON.stringify({
                     </div>
                     <div class="simb-table-wrap">
                       <table class="simb-table">
-                        <thead><tr><th>Медиен оператор (ЕИК)</th><th>ЗОП (€)</th><th title="Дял договори с 1 оферта по брой">1 оф. (бр.)</th><th>ЕРИК (€)</th><th>Партии</th></tr></thead>
+                        <thead><tr><th>Медиен оператор (ЕИК)</th><th>ЗОП Изп. (€)</th><th title="Дял договори с 1 оферта по брой">1 оф. (бр.)</th><th>ЕРИК (€)</th><th>Партии</th></tr></thead>
                         <tbody>
                           {(pCem.topMatchedMedia || []).map((m: any) => (
                             <tr>
@@ -1373,7 +1403,7 @@ const simbJsonLd = JSON.stringify({
                     </div>
                     <div class="simb-table-wrap">
                       <table class="simb-table">
-                        <thead><tr><th>Компания (ЕИК)</th><th>Дела</th><th>Вид</th><th>ЗОП (€)</th><th title="Дял договори с 1 оферта по брой">1 оф. (бр.)</th></tr></thead>
+                        <thead><tr><th>Компания (ЕИК)</th><th>Дела</th><th>Вид</th><th>ЗОП Изп. (€)</th><th title="Дял договори с 1 оферта по брой">1 оф. (бр.)</th></tr></thead>
                         <tbody>
                           {(pCpc.topMatchedCompanies || []).map((c: any) => (
                             <tr>
@@ -1398,7 +1428,7 @@ const simbJsonLd = JSON.stringify({
                     </div>
                     <div class="simb-table-wrap">
                       <table class="simb-table">
-                        <thead><tr><th>Компания (ЕИК)</th><th>Статус</th><th>ЗОП (€)</th><th>Дог.</th><th>Детайл</th></tr></thead>
+                        <thead><tr><th>Компания (ЕИК)</th><th>Статус</th><th>ЗОП Изп. (€)</th><th>Дог.</th><th>Детайл</th></tr></thead>
                         <tbody>
                           {(pTr.viesInvalidWinners || []).map((v: any) => (
                             <tr>
@@ -1462,7 +1492,7 @@ const simbJsonLd = JSON.stringify({
                           <div class="simb-sub-heading">ЕИК-верифицирани болници (НЗОК × МЗ ЕЕОФ 2025 Q4 × ЗОП)</div>
                           <div class="simb-table-wrap" style="max-block-size:360px;">
                             <table class="simb-table">
-                              <thead><tr><th>Болница / Статус ЕИК</th><th>ЕЕОФ 2025 Q4 (€)</th><th>ЗОП възложител (€)</th><th>1 оф.</th><th>НЗОК лекарства &amp; КП 2025</th><th>Сигнали / Бордове</th></tr></thead>
+                              <thead><tr><th>Болница / Статус ЕИК</th><th>ЕЕОФ 2025 Q4 (€)</th><th>ЗОП Възл. (€)</th><th>1 оф.</th><th>НЗОК лекарства &amp; КП 2025</th><th>Сигнали / Бордове</th></tr></thead>
                               <tbody id="simbNhifHospitalsBody">
                                 {nhifVerifiedHospitals.slice(0, 50).map((h: any) => (
                                   <tr data-entity-kind="hospital" data-entity-id={h.eik || h.name}>
@@ -1503,7 +1533,7 @@ const simbJsonLd = JSON.stringify({
                           <div class="simb-sub-heading">Фармацевтични дистрибутори → Собственици / Бордове / Сигнали</div>
                           <div class="simb-table-wrap" style="max-block-size:360px;">
                             <table class="simb-table">
-                              <thead><tr><th>Дистрибутор (ЕИК)</th><th>ЗОП към болници (€)</th><th>Договори / 1 оф.</th><th>Болници</th><th>Собственици / Сигнали</th></tr></thead>
+                              <thead><tr><th>Дистрибутор (ЕИК)</th><th>ЗОП Изп. към болници (€)</th><th>Договори / 1 оф.</th><th>Болници</th><th>Собственици / Сигнали</th></tr></thead>
                               <tbody id="simbNhifPharmaBody">
                                 {nhifSuppliers.slice(0, 40).map((s: any) => (
                                   <tr data-entity-kind="pharma" data-entity-id={s.eik || s.name}>
@@ -1552,7 +1582,7 @@ const simbJsonLd = JSON.stringify({
                           <div class="simb-sub-heading">Клинични пътеки КП 6/7/39/136 — Концентрация и сезонни отклонения</div>
                           <div class="simb-table-wrap" style="max-block-size:220px;">
                             <table class="simb-table">
-                              <thead><tr><th>Болница</th><th>КП 2025 сл.</th><th>ЗОП (€)</th><th>Отклонения КП 6/7/39/136</th></tr></thead>
+                              <thead><tr><th>Болница</th><th>КП 2025 сл.</th><th>ЗОП Възл. (€)</th><th>Отклонения КП 6/7/39/136</th></tr></thead>
                               <tbody id="simbNhifPathwayAnomBody">
                                 {nhifPathwayAnomalies.slice(0, 25).map((p: any) => (
                                   <tr data-entity-kind="hospital" data-entity-id={p.eik || (p.rcz ? `rcz:${fmtRczCode(p.rcz)}:${p.name}` : p.name)}>
@@ -1638,7 +1668,7 @@ const simbJsonLd = JSON.stringify({
                     <div class="simb-tier-name">35 ЗМИП Собственици &amp; Монополи</div>
                   </div>
                   <div class="simb-tier-desc">
-                    <strong>35 крайни собственици по чл. 63 ЗМИП (€13,25 млрд.)</strong> в пътища и кариери (80–99% през ДЗЗД), <strong>22 фарма търговци (€4,55 млрд.)</strong>, 1-офертни концентрации в <em>Фонд затворно дело (€395,4 млн.)</em> и <em>Държавен резерв (€629,1 млн.)</em>, плюс медийния щит (<strong>{fmtInt(pCem.matchedZopOrErikCount || 0)}</strong> СЕМ оператора).
+                    <strong>35 крайни собственици по чл. 63 ЗМИП (€13,25 млрд.)</strong> в пътища и кариери (80–99% през ДЗЗД), <strong>22 фарма търговци (€4,55 млрд.)</strong>, 1-офертни концентрации в <em>Фонд „Затворно дело“ ДП (€395,4 млн. с 1 оферта от общо €458,56 млн. ЗОП Възл.; отделно €1,87 млн. като ЗОП Изп.)</em> и <em>Държавен резерв (€629,1 млн.)</em>, плюс медийния щит (<strong>{fmtInt(pCem.matchedZopOrErikCount || 0)}</strong> СЕМ оператора).
                   </div>
                   <div class="simb-tier-stat">
                     <strong>13,25 млрд. €</strong>
@@ -1772,8 +1802,14 @@ const simbJsonLd = JSON.stringify({
           <div class="simb-insp-kpis">
             <div class="simb-insp-kpi">
               <strong>{fmtEur(defCorp.zopEur)}</strong>
-              <span>ЗОП (1 оф.: {defCorp.singleOfferPct !== null && defCorp.singleOfferPct !== undefined ? `${fmtPct(defCorp.singleOfferPct)} бр.` : '—'}{defCorp.singleOfferEurPct !== null && defCorp.singleOfferEurPct !== undefined ? ` · ${fmtPct(defCorp.singleOfferEurPct)} €` : ''})</span>
+              <span>ЗОП Изп. (1 оф.: {defCorp.singleOfferPct !== null && defCorp.singleOfferPct !== undefined ? `${fmtPct(defCorp.singleOfferPct)} бр.` : '—'}{defCorp.singleOfferEurPct !== null && defCorp.singleOfferEurPct !== undefined ? ` · ${fmtPct(defCorp.singleOfferEurPct)} €` : ''})</span>
             </div>
+            {Number(defCorp.zopAuthorityEur || 0) > 0 && (
+              <div class="simb-insp-kpi">
+                <strong>{fmtEur(defCorp.zopAuthorityEur)}</strong>
+                <span>ЗОП Възл.</span>
+              </div>
+            )}
             <div class="simb-insp-kpi">
               <strong>{defCorp.isunEur > 0 || defCorp.isunSubEur > 0 ? fmtEur((defCorp.isunEur || 0) + (defCorp.isunSubEur || 0)) : '—'}</strong>
               <span>ИСУН (изп./подизп.)</span>

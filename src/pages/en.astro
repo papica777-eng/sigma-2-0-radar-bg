@@ -91,7 +91,7 @@ const jsonLd = JSON.stringify({
   '@graph': [
     {
       '@type': 'Dataset',
-      name: 'NaSvetlo.website — Bulgaria EISS/EPEP 6-Year Judicial Allocation & Public Procurement Audit (2021–2026)',
+      name: 'NAsvetlo.website — Bulgaria EISS/EPEP 6-Year Judicial Allocation & Public Procurement Audit (2021–2026)',
       description: `Independent GDPR-compliant statistical audit of ${fmtIntEn(totalCases)} Bulgarian court case allocations across ${courtsCount} courts and ${judgesCount} judges (2021–2026), identifying ${redTotal} Benjamini-Hochberg FDR RED anomalies (${unexplainedCount} unexplained priority cases) cross-referenced with ${fmtIntEn(macroTotals.contracts || 206907)} CAIS-EOP public contracts (${fmtEurB(macroTotals.valueEur || 53224934606.37)}) and EU-funded EPPO risk cohorts.`,
       url: 'https://nasvetlo.website/en/',
       sameAs: ZENODO_URL,
@@ -105,7 +105,7 @@ const jsonLd = JSON.stringify({
       },
       creator: {
         '@type': 'Organization',
-        name: 'NaSvetlo Independent Civic Audit Platform',
+        name: 'NAsvetlo Independent Civic Audit Platform',
         url: 'https://nasvetlo.website/',
       },
       distribution: [
@@ -135,7 +135,7 @@ const jsonLd = JSON.stringify({
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NaSvetlo · Bulgaria 6-Year Judicial Allocation &amp; EU Procurement Audit (2021–2026) — Executive Brief</title>
+    <title>NAsvetlo · Bulgaria 6-Year Judicial Allocation &amp; EU Procurement Audit (2021–2026) — Executive Brief</title>
     <meta
       name="description"
       content={`Statistical audit of ${fmtIntEn(totalCases)} Bulgarian court cases (2021–2026) across ${courtsCount} courts and ${judgesCount} judges: ${redTotal} BH-FDR anomalies (${unexplainedCount} unexplained), cross-linked with CAIS-EOP public procurement (${fmtEurB(macroTotals.valueEur || 53224934606.37)}) and EPPO EU-fund risks.`}
@@ -146,7 +146,7 @@ const jsonLd = JSON.stringify({
     <link rel="alternate" hreflang="bg" href="https://nasvetlo.website/ot-mrak-kam-svetlina.html" />
     <link rel="alternate" hreflang="x-default" href="https://nasvetlo.website/ot-mrak-kam-svetlina.html" />
     <meta property="og:type" content="article" />
-    <meta property="og:title" content="NaSvetlo — Bulgaria Judicial Allocation &amp; EU Procurement Audit (2021–2026)" />
+    <meta property="og:title" content="NAsvetlo — Bulgaria Judicial Allocation &amp; EU Procurement Audit (2021–2026)" />
     <meta
       property="og:description"
       content={`${fmtIntEn(totalCases)} court cases · ${unexplainedCount} unexplained FDR priority anomalies · ${fmtIntEn(m6.eppoHighRiskCount || 302)} EPPO-relevant high-risk EU contracts (${fmtEurB(m6.eppoHighRiskEur || 1583261952.55)}). CERN Zenodo DOI: ${ZENODO_DOI}.`}
@@ -158,7 +158,7 @@ const jsonLd = JSON.stringify({
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="NaSvetlo — Bulgaria Judicial Allocation &amp; EU Procurement Audit (2021–2026)" />
+    <meta name="twitter:title" content="NAsvetlo — Bulgaria Judicial Allocation &amp; EU Procurement Audit (2021–2026)" />
     <meta name="twitter:description" content={`${fmtIntEn(totalCases)} court cases · ${unexplainedCount} unexplained FDR priority anomalies · ${fmtIntEn(m6.eppoHighRiskCount || 302)} EPPO EU contracts.`} />
     <meta name="twitter:image" content="https://nasvetlo.website/sigma3/og-en-eppo.png?v=20261229c" />
     <script is:inline>
@@ -408,7 +408,7 @@ const jsonLd = JSON.stringify({
                 <th class="num">Multiplier</th>
                 <th class="num">Time Span</th>
                 <th class="num">FDR q</th>
-                <th>CAIS-EOP</th>
+                <th>CAIS-EOP (Auth.+Contr.)</th>
                 <th>EPEP Record</th>
               </tr>
             </thead>
@@ -465,7 +465,7 @@ const jsonLd = JSON.stringify({
                 <th>Judge / Counsel</th>
                 <th class="num">Flags / Cases</th>
                 <th class="num">Peak Ratio</th>
-                <th class="num">Linked EOP</th>
+                <th class="num">CAIS-EOP (Auth.+Contr.)</th>
                 <th>Concentrated Parties / Pattern</th>
               </tr>
             </thead>
@@ -519,7 +519,7 @@ const jsonLd = JSON.stringify({
                 <th>Entity (EIK) &amp; Courts</th>
                 <th class="num">Unexpl. / Total RED</th>
                 <th class="num">Peak Ratio</th>
-                <th class="num">Procurement (Contracts)</th>
+                <th class="num">CAIS-EOP (Auth.+Contr.)</th>
                 <th>Flagged Judges</th>
                 <th>Linked Declared Officials (Audit Office)</th>
               </tr>
@@ -564,7 +564,7 @@ const jsonLd = JSON.stringify({
                 <th>Assigned Judge</th>
                 <th class="num">k / n (Days)</th>
                 <th class="num">Peak Ratio</th>
-                <th class="num">Procurement</th>
+                <th class="num">CAIS-EOP (Auth.+Contr.)</th>
                 <th>EPEP</th>
               </tr>
             </thead>
@@ -610,6 +610,9 @@ const jsonLd = JSON.stringify({
             <strong>Exact Binomial Model &amp; BH FDR:</strong> Within every stratum (<code>court × department × case type × year</code>), each judge&apos;s baseline allocation share <code>s_j</code> is measured directly from assigned cases. Parties representing &gt;40% of a stratum are excluded as structural monopolists. One-sided exact binomial probabilities <code>P(X ≥ k | n_P, s_j)</code> are corrected across all {fmtIntEn(testsRun)} tests via Benjamini–Hochberg FDR. RED flags satisfy <code>q &lt; 0.01</code>, <code>k ≥ 5</code>, and <code>ratio ≥ 3.0</code>.
           </p>
           <p>
+            <strong>Cross-Page Reconciliation:</strong> Procurement totals on this page report combined Authority+Contractor CAIS-EOP volume (e.g., Toplofikatsiya Sofia €481.13M = €353.46M Auth. + €127.67M Contr., whereas <code>simbioza.html</code> separates contractor-only ЗОП Изп. and authority-side ЗОП Възл.), and judicial totals reflect the 6-year EISS universe (4,567 judges; 310 unexplained RED pairs) vs. 4,339 active 2026 IVSS magistrates cross-matched against all 1,460 RED flags on <code>simbioza.html</code>.
+          </p>
+          <p>
             <strong>Legal Disclaimer &amp; GDPR:</strong> Red/Amber indicators are <em>purely statistical triage signals</em> warranting institutional inspection under Art. 9 of the Bulgarian Judiciary Act (random case allocation); they do not assert guilt or unlawful conduct. Automated ingress filtering excludes all natural persons, personal identification numbers (EGN), and sensitive health records.
           </p>
           <p class="mono" style="font-size:0.78rem;word-break:break-all;">
@@ -649,6 +652,10 @@ const jsonLd = JSON.stringify({
         </div>
       </section>
     </main>
+
+    <footer class="site-footer" style="max-width:1320px;margin:0 auto 24px;padding:14px 18px;font-size:0.78rem;color:var(--ink-muted, #475569);border-top:1px solid var(--line, #e2e8f0);">
+      Official Domain Notice: The independent civic audit platform NAsvetlo operates exclusively at nasvetlo.website and has no organizational, editorial, or commercial affiliation with similarly named media outlets or directories on other domains.
+    </footer>
 
     <script defer src="/sigma3/nasvetlo_verifier.js?v=20261229d"></script>
 
