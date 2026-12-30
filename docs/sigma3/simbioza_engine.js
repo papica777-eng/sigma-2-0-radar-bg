@@ -231,6 +231,55 @@
     return cLight >= cDark ? lightInk.hex : darkInk.hex;
   }
 
+  function formatPersonShort(name, maxLen) {
+    var s = String(name || '').trim().replace(/\s+/g, ' ');
+    if (!s || s.length <= maxLen) return s;
+    var parts = s.split(' ');
+    if (parts.length >= 3) {
+      var midInit = parts[0] + ' ' + parts[1].charAt(0) + '. ' + parts.slice(2).join(' ');
+      if (midInit.length <= maxLen) return midInit;
+      var firstInit = parts[0].charAt(0) + '. ' + parts.slice(2).join(' ');
+      if (firstInit.length <= maxLen) return firstInit;
+    } else if (parts.length === 2) {
+      var twoInit = parts[0].charAt(0) + '. ' + parts[1];
+      if (twoInit.length <= maxLen) return twoInit;
+    }
+    return trunc(s, maxLen);
+  }
+
+  function wrapEntityLines(label, kind, maxLineLen) {
+    var raw = String(label || '').trim().replace(/\s+/g, ' ');
+    if (!raw) return [''];
+    if (kind === 'person') {
+      if (raw.length <= maxLineLen) return [raw];
+      var p = raw.split(' ');
+      if (p.length >= 3) {
+        var l1 = p[0] + ' ' + p[1];
+        if (l1.length > maxLineLen) l1 = p[0] + ' ' + p[1].charAt(0) + '.';
+        var l2 = p.slice(2).join(' ');
+        return [trunc(l1, maxLineLen), trunc(l2, maxLineLen)];
+      }
+      if (p.length === 2) return [trunc(p[0], maxLineLen), trunc(p[1], maxLineLen)];
+      return [trunc(raw, maxLineLen)];
+    }
+    var s = kind === 'radar' ? shortLabel(raw) : shortCorpLabel(raw);
+    if (s.length <= maxLineLen) return [s];
+    var words = s.split(' ');
+    var line1 = '';
+    var line2 = '';
+    var onSecond = false;
+    for (var i = 0; i < words.length; i++) {
+      var cand = line1 ? (line1 + ' ' + words[i]) : words[i];
+      if (!onSecond && (cand.length <= maxLineLen || !line1)) {
+        line1 = cand;
+      } else {
+        onSecond = true;
+        line2 = line2 ? (line2 + ' ' + words[i]) : words[i];
+      }
+    }
+    return line2 ? [trunc(line1, maxLineLen), trunc(line2, maxLineLen)] : [trunc(line1, maxLineLen)];
+  }
+
   function setChipGroupState(selector, isMatch) {
     document.querySelectorAll(selector).forEach(function (b) {
       var active = !!isMatch(b);
@@ -713,6 +762,25 @@
     io.observe(last);
   }
 
+  function resolveRadialCandidate(kind, id) {
+    if (!id) return null;
+    var sid = String(id);
+    if (kind === 'corp') return findCorp(sid) ? { kind: 'corp', id: sid } : null;
+    if (kind === 'person') return findPerson(sid) ? { kind: 'person', id: sid } : null;
+    if (kind === 'radar') return { kind: 'radar', id: sid };
+    if (kind === 'hospital') {
+      var h = findHospital(sid);
+      if (h && h.eik && findCorp(String(h.eik))) return { kind: 'corp', id: String(h.eik) };
+      return findCorp(sid) ? { kind: 'corp', id: sid } : null;
+    }
+    if (kind === 'pharma') {
+      var s = findPharma(sid);
+      if (s && s.eik && findCorp(String(s.eik))) return { kind: 'corp', id: String(s.eik) };
+      return findCorp(sid) ? { kind: 'corp', id: sid } : null;
+    }
+    return null;
+  }
+
   // ==========================================================================
   // RIGHT RAIL X-RAY INSPECTOR
   // ==========================================================================
@@ -720,6 +788,20 @@
     var box = document.getElementById('simbInspector');
     if (!box) return;
     state.selected = { kind: kind, id: String(id) };
+    var skipRadialCenter = !!(extra && extra.skipRadialCenter);
+    var skipRadialRedraw = !!(extra && extra.skipRadialRedraw);
+    if (!skipRadialCenter && state.data) {
+      var radialCand = resolveRadialCandidate(kind, id);
+      if (radialCand) {
+        var radialChanged = !state.radialCenter || state.radialCenter.kind !== radialCand.kind || state.radialCenter.id !== radialCand.id;
+        state.radialCenter = radialCand;
+        if (radialChanged && !skipRadialRedraw && state.userInteracted && state.graphMode === 'radial' && state.activeTab === 'graph') {
+          state.pinnedNode = null;
+          resetPanZoom();
+          renderGraph();
+        }
+      }
+    }
 
     document.querySelectorAll('.simb-hub-btn').forEach(function (b) {
       b.classList.toggle('is-selected', b.getAttribute('data-hub-kind') === kind && b.getAttribute('data-hub-id') === String(id));
@@ -828,6 +910,7 @@
         (sigBadges ? '<div class="simb-insp-section"><div class="simb-insp-sec-lbl">Институционални сигнали и радари</div><div class="simb-badges">' + sigBadges + '</div></div>' : '') +
         '<div class="simb-insp-actions">' +
           '<button type="button" class="simb-insp-btn is-primary" data-healthcare-kind="hospital" data-healthcare-id="' + esc(hId) + '">Верига НЗОК</button>' +
+          (corpRec ? '<button type="button" class="simb-insp-btn" data-center-kind="corp" data-center-id="' + esc(corpRec.eik) + '">Радиална карта</button>' : '') +
           ((h.hasFirmaPage || (corpRec && corpRec.hasFirmaPage)) && hasEik ? '<a class="simb-insp-btn" href="firma/' + encodeURIComponent(h.eik) + '.html">Досие ↗</a>' : '') +
           (hasEik ? '<a class="simb-insp-btn" href="https://portal.registryagency.bg/CR/Reports/ActiveConditionTabResult?uic=' + encodeURIComponent(h.eik) + '" target="_blank" rel="noopener noreferrer">ТР ↗</a>' : '') +
         '</div>';
@@ -903,6 +986,7 @@
         (sSig ? '<div class="simb-insp-section"><div class="simb-insp-sec-lbl">Институционални сигнали</div><div class="simb-badges">' + sSig + '</div></div>' : '') +
         '<div class="simb-insp-actions">' +
           '<button type="button" class="simb-insp-btn is-primary" data-healthcare-kind="pharma" data-healthcare-id="' + esc(s.eik || s.name) + '">Верига НЗОК</button>' +
+          (sCorpRec ? '<button type="button" class="simb-insp-btn" data-center-kind="corp" data-center-id="' + esc(sCorpRec.eik) + '">Радиална карта</button>' : '') +
           (sHasEik && (s.hasFirmaPage || (sCorpRec && sCorpRec.hasFirmaPage)) ? '<a class="simb-insp-btn" href="firma/' + encodeURIComponent(s.eik) + '.html">Досие ↗</a>' : '') +
           (sHasEik ? '<a class="simb-insp-btn" href="https://portal.registryagency.bg/CR/Reports/ActiveConditionTabResult?uic=' + encodeURIComponent(s.eik) + '" target="_blank" rel="noopener noreferrer">ТР ↗</a>' : '') +
         '</div>';
@@ -1103,10 +1187,10 @@
     box.querySelectorAll('[data-center-kind]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.userInteracted = true;
-        state.radialCenter = {
-          kind: btn.getAttribute('data-center-kind'),
-          id: btn.getAttribute('data-center-id')
-        };
+        state.pinnedNode = null;
+        var targetKind = btn.getAttribute('data-center-kind');
+        var targetId = btn.getAttribute('data-center-id');
+        state.radialCenter = resolveRadialCandidate(targetKind, targetId) || { kind: targetKind, id: targetId };
         state.graphMode = 'radial';
         resetPanZoom();
         syncGraphModeButtons();
@@ -1187,7 +1271,7 @@
     }
   }
 
-  var RAIL_STORAGE_KEY = 'nasvetlo_simb_rails_v2';
+  var RAIL_STORAGE_KEY = 'nasvetlo_simb_rails_v3';
 
   function isDesktopRailViewport() {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
@@ -1195,14 +1279,32 @@
   }
 
   function loadSavedRails() {
+    var hasSaved = false;
     try {
-      if (typeof localStorage === 'undefined') return;
-      var raw = localStorage.getItem(RAIL_STORAGE_KEY);
-      if (!raw) return;
-      var parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.leftPinned === 'boolean') state.leftPinned = parsed.leftPinned;
-      if (parsed && typeof parsed.rightPinned === 'boolean') state.rightPinned = parsed.rightPinned;
+      if (typeof localStorage !== 'undefined') {
+        var raw = localStorage.getItem(RAIL_STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.leftPinned === 'boolean') {
+            state.leftPinned = parsed.leftPinned;
+            state.leftOpen = parsed.leftPinned;
+            hasSaved = true;
+          }
+          if (parsed && typeof parsed.rightPinned === 'boolean') {
+            state.rightPinned = parsed.rightPinned;
+            state.rightOpen = parsed.rightPinned;
+            hasSaved = true;
+          }
+        }
+      }
     } catch (e) {}
+    if (!hasSaved) {
+      var wide = typeof window === 'undefined' || (window.innerWidth || 1440) >= 1360;
+      state.leftPinned = wide;
+      state.leftOpen = wide;
+      state.rightPinned = true;
+      state.rightOpen = true;
+    }
   }
 
   function saveRails() {
@@ -1221,13 +1323,12 @@
     var desktop = isDesktopRailViewport();
     var lPin = desktop && !!state.leftPinned;
     var rPin = desktop && !!state.rightPinned;
-    var lVis = !desktop || lPin || !!state.leftOpen;
-    var rVis = !desktop || rPin || !!state.rightOpen;
+    var lVis = !desktop || lPin;
+    var rVis = !desktop || rPin;
 
     cockpit.classList.toggle('is-left-pinned', lPin);
     cockpit.classList.toggle('is-right-pinned', rPin);
-    cockpit.classList.toggle('is-left-open', desktop && !lPin && !!state.leftOpen);
-    cockpit.classList.toggle('is-right-open', desktop && !rPin && !!state.rightOpen);
+    cockpit.classList.remove('is-left-open', 'is-right-open');
 
     var lBody = document.getElementById('simbLeftRailBody');
     var rBody = document.getElementById('simbRightRailBody');
@@ -1252,21 +1353,17 @@
 
   function setDrawerOpen(side, open, opts) {
     opts = opts || {};
+    var next = !!open;
     if (side === 'left') {
-      if (!open && state.leftPinned) {
-        state.leftPinned = false;
-        saveRails();
-      }
-      state.leftOpen = !!open;
+      state.leftPinned = next;
+      state.leftOpen = next;
     } else if (side === 'right') {
-      if (!open && state.rightPinned) {
-        state.rightPinned = false;
-        saveRails();
-      }
-      state.rightOpen = !!open;
+      state.rightPinned = next;
+      state.rightOpen = next;
     }
+    saveRails();
     syncRailLayout();
-    if (open && opts.sectionId) {
+    if (next && opts.sectionId) {
       var sec = document.getElementById(opts.sectionId);
       if (sec && sec.scrollIntoView) {
         try { sec.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
@@ -1421,7 +1518,7 @@
     if (btn) {
       var is2 = state.hopDepth === 2;
       btn.setAttribute('aria-pressed', is2 ? 'true' : 'false');
-      btn.textContent = is2 ? '2-Hop' : '1-Hop';
+      btn.textContent = is2 ? '2 стъпки' : '1 стъпка';
     }
   }
 
@@ -1592,12 +1689,106 @@
 
   function syncZoomControls() {
     var isMatrix = state.graphMode === 'matrix';
+    var hideTopN = isMatrix || state.graphMode === 'radial';
+    var topNWrap = document.getElementById('simbTopNWrap');
+    if (topNWrap) topNWrap.hidden = hideTopN;
+    var hopBtn = document.getElementById('simbHopToggle');
+    if (hopBtn) hopBtn.hidden = hideTopN;
     ['simbZoomIn', 'simbZoomOut', 'simbZoomReset', 'simbHopToggle', 'simbCanvasThemeBtn', 'simbExportPngBtn'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.disabled = isMatrix;
     });
     var zLabel = document.getElementById('simbZoomLbl');
     if (zLabel) zLabel.textContent = isMatrix ? '—' : (Math.round(state.zoom * 100) + '%');
+  }
+
+  function updateModeGuideAndLegend() {
+    var badge = document.getElementById('simbModeGuideBadge');
+    var text = document.getElementById('simbModeGuideText');
+    var radialWrap = document.getElementById('simbRadialQuickWrap');
+    var radialSel = document.getElementById('simbRadialQuickSelect');
+    var leg = document.getElementById('simbGraphLegendItems');
+    var hint = document.getElementById('simbGraphHintText');
+    var m = state.graphMode;
+
+    if (m === 'radial') {
+      var rc = state.radialCenter || { kind: 'corp', id: '' };
+      var rcLabel = rc.id;
+      if (rc.kind === 'corp') { var co = findCorp(rc.id); if (co) rcLabel = co.name; }
+      else if (rc.kind === 'radar') { rcLabel = displayBadge(rc.id); }
+      if (badge) badge.textContent = 'РАДИАЛНА КАРТА';
+      if (text) text.innerHTML = '<strong>Какво виждате:</strong> В центъра е <strong>' + esc(rcLabel) + '</strong>. Вътрешният кръг показва преките регистри, фирми и лица; външният кръг — свързаните обекти с общо участие.';
+      if (radialWrap) radialWrap.hidden = false;
+      if (radialSel) {
+        var curVal = rc.kind + '::' + rc.id;
+        var hasOpt = false;
+        for (var oi = 0; oi < radialSel.options.length; oi++) {
+          if (radialSel.options[oi].value === curVal) { hasOpt = true; break; }
+        }
+        if (!hasOpt && rc.id) {
+          var opt = document.createElement('option');
+          opt.value = curVal;
+          opt.textContent = (rc.kind === 'person' ? 'Лице: ' : (rc.kind === 'radar' ? 'Регистър: ' : 'Фирма: ')) + rcLabel;
+          radialSel.appendChild(opt);
+        }
+        radialSel.value = curVal;
+      }
+      if (leg) {
+        leg.innerHTML =
+          '<span class="simb-legend-item"><i class="simb-dot is-alert"></i>Централен фокус</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-radar"></i>Регистър (вътрешен кръг)</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-corp"></i>Фирма</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-person"></i>Свързано лице</span>';
+      }
+      if (hint) hint.textContent = 'Клик = досие вдясно · Двоен клик или менюто горе = нов център · Колелце = приближаване';
+    } else if (m === 'flow') {
+      if (badge) badge.textContent = 'СЛОЕСТ ПОТОК';
+      if (text) text.innerHTML = '<strong>Какво виждате:</strong> Подреден 3-колонен поток: <strong>1. Публични регистри</strong> → <strong>2. Фирми (3+ радара)</strong> → <strong>3. Кръстосани лица (2–3 сфери)</strong>.';
+      if (radialWrap) radialWrap.hidden = true;
+      if (leg) {
+        leg.innerHTML =
+          '<span class="simb-legend-item"><i class="simb-dot is-radar"></i>Публичен регистър</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-alert"></i>Рисков флаг / 5+ радара</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-corp"></i>Фирма (3+ регистъра)</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-person"></i>Лице (2–3 сфери)</span>';
+      }
+      if (hint) hint.textContent = 'Клик на ред = осветява само неговите връзки и отваря досието вдясно · Двоен клик = радиална карта';
+    } else if (m === 'healthcare') {
+      if (badge) badge.textContent = 'ВЕРИГА НЗОК';
+      if (text) text.innerHTML = '<strong>Какво виждате:</strong> Пътят на публичния ресурс в здравеопазването: <strong>1. НЗОК/НЗИС</strong> → <strong>2. Болници</strong> → <strong>3. Фарма доставчици (ЗОП)</strong> → <strong>4. Собственици и контролни сигнали</strong>.';
+      if (radialWrap) radialWrap.hidden = true;
+      if (leg) {
+        leg.innerHTML =
+          '<span class="simb-legend-item"><i class="simb-dot is-edge"></i>Поток НЗОК / НЗИС</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-corp"></i>Болница (ЛЗ)</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-radar"></i>Фарма дистрибутор</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-alert"></i>Сигнал (АДФИ / надценка 5×+)</span>';
+      }
+      if (hint) hint.textContent = 'Клик на болница или дистрибутор = проследи веригата и отвори досието вдясно';
+    } else if (m === 'matrix') {
+      if (badge) badge.textContent = 'МАТРИЦА НА ЗАСИЧАНЕ';
+      if (text) text.innerHTML = '<strong>Какво виждате:</strong> Таблица на припокриването между регистрите. Всяко число показва колко фирми присъстват едновременно в двата регистъра.';
+      if (radialWrap) radialWrap.hidden = true;
+      if (leg) {
+        leg.innerHTML =
+          '<span class="simb-legend-item"><i class="simb-dot is-alert"></i>По-тъмен цвят = повече общи фирми</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-radar"></i>Диагонал = общо фирми в регистъра</span>';
+      }
+      if (hint) hint.textContent = 'Кликнете върху което и да е число в таблицата, за да видите точните фирми вдясно';
+    } else {
+      if (badge) badge.textContent = 'ЖИВА МРЕЖА';
+      if (text) text.innerHTML = '<strong>Какво виждате:</strong> Държавни регистри (вляво), фирми с 3+ засечки (в средата, размер = ЗОП обем) и свързани лица (вдясно). Кликнете възел за пълно досие вдясно.';
+      if (radialWrap) radialWrap.hidden = true;
+      if (leg) {
+        leg.innerHTML =
+          '<span class="simb-legend-item"><i class="simb-dot is-radar"></i>Регистър (шестоъгълник)</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-alert"></i>Рисков флаг (АДФИ/ЦПРС/5+)</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-corp"></i>Фирма (размер = ЗОП €)</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-person"></i>Лице (2–3 сфери)</span>' +
+          '<span class="simb-legend-item"><i class="simb-dot is-edge"></i>Връзка по ЕИК</span>';
+      }
+      if (hint) hint.textContent = 'Клик = досие вдясно · Двоен клик = радиална карта · Плъзгай възел или фон · Колелце = приближаване';
+    }
   }
 
   function applyTransform() {
@@ -1627,6 +1818,7 @@
       updateFocusBar(0, 0);
       renderMinimap();
       renderMatrixView(stage, statEl);
+      updateModeGuideAndLegend();
       return;
     }
 
@@ -1640,6 +1832,7 @@
     } else {
       renderFlowGraph(stage, statEl);
     }
+    updateModeGuideAndLegend();
   }
 
   function applyFocusHighlight(svg, focusNid) {
@@ -1788,7 +1981,7 @@
             var cnts = applyFocusHighlight(svg, nid);
             updateFocusBar(cnts.hop1, cnts.hop2);
           }
-          renderInspector(k, id);
+          renderInspector(k, id, state.graphMode === 'radial' ? { skipRadialCenter: true, skipRadialRedraw: true } : undefined);
           svg.querySelectorAll('.simb-g-node').forEach(function (x) {
             x.classList.toggle('is-selected', x === n);
           });
@@ -1931,8 +2124,8 @@
     });
     var topPeople = linkedPeople.concat(extraPeople).slice(0, Math.min(12, Math.max(8, Math.round(state.graphTopN * 0.65))));
 
-    var W = 1180;
-    var H = 710;
+    var W = 1220;
+    var H = 720;
     var CX = W / 2;
     var CY = H / 2;
     var nodes = [];
@@ -2156,8 +2349,8 @@
           var nb = nodes[cj];
           var cdx = nb.x - na.x;
           var cdy = nb.y - na.y;
-          var minX = na.r + nb.r + 82;
-          var minY = na.r + nb.r + 48;
+          var minX = na.r + nb.r + 96;
+          var minY = na.r + nb.r + 52;
           var norm = Math.sqrt((cdx / minX) * (cdx / minX) + (cdy / minY) * (cdy / minY));
           if (norm < 1) {
             var push = (1 - norm) * 0.54;
@@ -2171,8 +2364,8 @@
         }
       }
       for (var bi = 0; bi < nodes.length; bi++) {
-        nodes[bi].x = Math.max(92, Math.min(W - 92, nodes[bi].x));
-        nodes[bi].y = Math.max(60, Math.min(H - 60, nodes[bi].y));
+        nodes[bi].x = Math.max(104, Math.min(W - 104, nodes[bi].x));
+        nodes[bi].y = Math.max(64, Math.min(H - 64, nodes[bi].y));
       }
     }
 
@@ -2227,8 +2420,8 @@
           '<circle class="g-shape" cx="0" cy="0" r="' + n.r + '" fill="' + pal.cardBg + '" stroke="' + st + '" stroke-width="' + (n.isCrit ? '2.4' : '1.9') + '"/>' +
           '<circle cx="0" cy="0" r="' + (n.r - 3.5) + '" fill="' + fl + '" pointer-events="none"/>';
       }
-      var lblTxt = trunc(n.label, 19);
-      var pillW = Math.max(76, Math.min(144, lblTxt.length * 6.2 + 16));
+      var lblTxt = n.kind === 'person' ? formatPersonShort(n.label, 22) : trunc(n.label, 22);
+      var pillW = Math.max(82, Math.min(172, lblTxt.length * 6.1 + 16));
       var py = n.r + 15;
       return '<g class="simb-g-node' + sel + '" tabindex="0" data-draggable="1" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '" data-label="' + esc(n.fullLabel) + '" transform="translate(' + n.x.toFixed(1) + ',' + n.y.toFixed(1) + ')">' +
         '<title>' + esc(n.fullLabel) + ' · ' + esc(n.sub) + '</title>' +
@@ -2241,7 +2434,7 @@
     }).join('');
 
     stage.innerHTML =
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Жива физична мрежа на симбиозата: регистри, мулти-радарни фирми и кръстосани лица">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Жива физична мрежа на симбиозата: регистри, мулти-радарни фирми и кръстосани лица">' +
         buildSvgDefs(pal) +
         '<g id="simbGraphViewport">' +
           '<text class="simb-g-col-hdr" x="155" y="24" text-anchor="middle" fill="' + pal.muted + '">РЕГИСТРИ (' + radars.length + ')</text>' +
@@ -2306,11 +2499,11 @@
     }).length;
     var hasUnlinked = linkedCount > 0 && linkedCount < topPeople.length;
 
-    var W = 1120;
+    var W = 1180;
     var H = Math.max(560, Math.max(radars.length * 42, topCorps.length * 36, topPeople.length * 42 + (hasUnlinked ? 64 : 0)) + 92);
-    var col1X = 122;
-    var col2X = 560;
-    var col3X = 992;
+    var col1X = 126;
+    var col2X = 584;
+    var col3X = 1042;
 
     function yPos(i, n) {
       if (n <= 1) return H / 2;
@@ -2507,17 +2700,17 @@
       metaNodeMap[nid] = mn;
       nodesSvg += '<g class="simb-g-node' + sel + (isUnlinked ? ' is-unlinked' : '') + '" tabindex="0" data-nid="' + esc(nid) + '" data-kind="person" data-id="' + esc(p.name) + '" data-label="' + esc(p.name) + '">' +
         '<title>' + esc(p.name) + ' · ' + (p.spheresCount || 0) + ' сфери · ' + esc(fmtEur(p.linkedZopEur)) + (isUnlinked ? ' (извън текущия топ срез; двоен клик за радиална карта)' : '') + '</title>' +
-        '<rect class="g-shape" x="' + pp.x + '" y="' + (pp.y - 14).toFixed(1) + '" width="216" height="28" rx="6" fill="' + pal.cardBg + '" stroke="' + pal.purple + '" stroke-width="1.45"/>' +
-        '<rect x="' + pp.x + '" y="' + (pp.y - 14).toFixed(1) + '" width="216" height="28" rx="6" fill="' + pal.purpleBg + '" pointer-events="none"/>' +
-        '<text class="simb-g-label" x="' + (pp.x + 9) + '" y="' + (pp.y + 3.5).toFixed(1) + '" font-size="9.9" font-weight="600" fill="' + pal.ink + '">' + esc(trunc(p.name, 21)) + '</text>' +
-        '<text class="simb-g-sub" x="' + (pp.x + 206) + '" y="' + (pp.y + 3.5).toFixed(1) + '" font-size="9" font-weight="700" text-anchor="end" fill="' + pal.purple + '">' + (p.spheresCount || 0) + ' сф.</text>' +
+        '<rect class="g-shape" x="' + pp.x + '" y="' + (pp.y - 14).toFixed(1) + '" width="228" height="28" rx="6" fill="' + pal.cardBg + '" stroke="' + pal.purple + '" stroke-width="1.45"/>' +
+        '<rect x="' + pp.x + '" y="' + (pp.y - 14).toFixed(1) + '" width="228" height="28" rx="6" fill="' + pal.purpleBg + '" pointer-events="none"/>' +
+        '<text class="simb-g-label" x="' + (pp.x + 9) + '" y="' + (pp.y + 3.5).toFixed(1) + '" font-size="9.9" font-weight="600" fill="' + pal.ink + '">' + esc(formatPersonShort(p.name, 23)) + '</text>' +
+        '<text class="simb-g-sub" x="' + (pp.x + 218) + '" y="' + (pp.y + 3.5).toFixed(1) + '" font-size="9" font-weight="700" text-anchor="end" fill="' + pal.purple + '">' + (p.spheresCount || 0) + ' сф.</text>' +
         '</g>';
     });
 
     state.graphMeta = { w: W, h: H, nodes: metaNodes, edges: [], nodeMap: metaNodeMap };
 
     stage.innerHTML =
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Слоест граф на симбиозата между публични регистри, фирми и лица">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Слоест граф на симбиозата между публични регистри, фирми и лица">' +
         buildSvgDefs(pal) +
         '<g id="simbGraphViewport">' +
           '<text class="simb-g-col-hdr" x="' + col1X + '" y="28" text-anchor="middle" fill="' + pal.muted + '">1. РАДАРНИ РЕГИСТРИ (' + radars.length + ')</text>' +
@@ -2543,7 +2736,8 @@
   }
 
   function renderRadialGraph(stage, statEl) {
-    var center = state.radialCenter || state.selected;
+    var rawCenter = state.radialCenter || state.selected;
+    var center = (rawCenter && resolveRadialCandidate(rawCenter.kind, rawCenter.id)) || rawCenter || { kind: 'corp', id: '' };
     var cObj = center.kind === 'corp' ? findCorp(center.id) : null;
     var pObj = center.kind === 'person' ? findPerson(center.id) : null;
     var rKey = center.kind === 'radar' ? center.id : null;
@@ -2552,6 +2746,7 @@
       cObj = getCorps()[0];
       center = { kind: 'corp', id: cObj ? cObj.eik : '' };
     }
+    state.radialCenter = { kind: center.kind, id: String(center.id) };
 
     var ring1 = [];
     var ring2 = [];
@@ -2564,14 +2759,15 @@
       centerTitle = cObj.name;
       centerSub = cObj.radarsCount + ' радара · ' + fmtEur(cObj.zopEur);
       (cObj.radars || []).forEach(function (r) {
-        ring1.push({ nid: 'r:' + r, kind: 'radar', id: r, label: shortLabel(r), sub: 'Регистър', tone: /заличен|невал|адфи|запор/i.test(r) ? 'red' : 'teal' });
+        var isAlertR = /заличен|невал|адфи|запор/i.test(r);
+        ring1.push({ nid: 'r:' + r, kind: 'radar', id: r, label: shortLabel(r), sub: isAlertR ? 'Рисков регистър' : 'Официален регистър', tone: isAlertR ? 'red' : 'teal' });
       });
       getPeople().forEach(function (p) {
         if ((p.linkedEiks || []).indexOf(String(cObj.eik)) !== -1) {
-          ring1.push({ nid: 'p:' + p.name, kind: 'person', id: p.name, label: p.name, sub: (p.spheresCount || 0) + ' сфери', tone: 'purple' });
+          ring1.push({ nid: 'p:' + p.name, kind: 'person', id: p.name, label: p.name, sub: 'Ръководство · ' + (p.spheresCount || 0) + ' сф.', tone: 'purple' });
         }
       });
-      // Ring 2: peer companies sharing >=3 radars with cObj
+      // Ring 2: peer companies sharing >=2 radars with cObj
       var cSet = {};
       (cObj.radars || []).forEach(function (r) { cSet[r] = true; });
       getCorps().filter(function (o) { return o.eik !== cObj.eik; })
@@ -2588,7 +2784,7 @@
             kind: 'corp',
             id: x.corp.eik,
             label: x.corp.name,
-            sub: x.shared.length + ' общи рег.',
+            sub: x.shared.length + ' общи рег. · ' + fmtEur(x.corp.zopEur),
             tone: 'blue',
             via: x.shared.map(function (r) { return 'r:' + r; })
           });
@@ -2597,7 +2793,8 @@
       centerTitle = pObj.name;
       centerSub = (pObj.spheresCount || 0) + ' сфери · ' + fmtEur(pObj.linkedZopEur);
       (pObj.spheres || []).forEach(function (sp) {
-        ring1.push({ nid: 'r:' + sp, kind: 'radar', id: sp, label: shortLabel(sp), sub: 'Сфера', tone: 'amber' });
+        var spSub = /кпк/i.test(sp) ? 'Декларации / власт' : (/аппк/i.test(sp) ? 'Държавен борд' : 'Публичен регистър');
+        ring1.push({ nid: 'r:' + sp, kind: 'radar', id: sp, label: shortLabel(sp), sub: spSub, tone: 'amber' });
       });
       (pObj.linkedEiks || []).forEach(function (eik) {
         var linked = findCorp(eik);
@@ -2606,7 +2803,7 @@
           kind: linked ? 'corp' : 'person',
           id: linked ? eik : pObj.name,
           label: linked ? linked.name : ('ЕИК ' + eik),
-          sub: linked ? (linked.radarsCount + ' рег.') : 'ТР/АППК',
+          sub: linked ? (linked.radarsCount + ' рег. · ' + fmtEur(linked.zopEur)) : 'ТР / АППК връзка',
           tone: 'blue'
         });
       });
@@ -2614,12 +2811,13 @@
         return o.name !== pObj.name && (o.linkedEiks || []).some(function (e) { return (pObj.linkedEiks || []).indexOf(e) !== -1; });
       }).slice(0, 8).forEach(function (o) {
         var sharedE = (o.linkedEiks || []).filter(function (e) { return (pObj.linkedEiks || []).indexOf(e) !== -1; });
+        var shCorp = sharedE.length ? findCorp(sharedE[0]) : null;
         ring2.push({
           nid: 'p:' + o.name,
           kind: 'person',
           id: o.name,
           label: o.name,
-          sub: 'Общ ЕИК',
+          sub: shCorp ? ('Обща: ' + trunc(shortCorpLabel(shCorp.name), 18)) : ('Общ ЕИК ' + (sharedE[0] || '')),
           tone: 'purple',
           via: sharedE.map(function (e) { return 'c:' + e; })
         });
@@ -2629,7 +2827,7 @@
       var mCorps = getCorps().filter(function (c) { return (c.radars || []).indexOf(rKey) !== -1; }).sort(function (a, b) { return (b.zopEur || 0) - (a.zopEur || 0); });
       centerSub = mCorps.length + ' фирми в среза';
       mCorps.slice(0, 12).forEach(function (c) {
-        ring1.push({ nid: 'c:' + c.eik, kind: 'corp', id: c.eik, label: c.name, sub: c.radarsCount + ' рег.', tone: c.radarsCount >= 5 ? 'red' : 'blue' });
+        ring1.push({ nid: 'c:' + c.eik, kind: 'corp', id: c.eik, label: c.name, sub: c.radarsCount + ' рег. · ' + fmtEur(c.zopEur), tone: c.radarsCount >= 5 ? 'red' : 'blue' });
       });
       var peerRadars = {};
       mCorps.forEach(function (c) {
@@ -2639,45 +2837,51 @@
       });
       Object.keys(peerRadars).sort(function (a, b) { return peerRadars[b] - peerRadars[a]; }).slice(0, 8).forEach(function (pr) {
         var via = mCorps.slice(0, 12).filter(function (c) { return (c.radars || []).indexOf(pr) !== -1; }).map(function (c) { return 'c:' + c.eik; });
-        ring2.push({ nid: 'r:' + pr, kind: 'radar', id: pr, label: shortLabel(pr), sub: peerRadars[pr] + ' общи', tone: 'teal', via: via });
+        ring2.push({ nid: 'r:' + pr, kind: 'radar', id: pr, label: shortLabel(pr), sub: peerRadars[pr] + ' общи фирми', tone: 'teal', via: via });
       });
     }
 
     if (ring1.length > 14) ring1 = ring1.slice(0, 14);
     var n1 = ring1.length;
     var n2 = ring2.length;
-    var W = 1060, H = 620, CY = 324;
-    var RX1 = 192, RY1 = 148, RX2 = 388, RY2 = 250;
-    var r2Offset = 0.22;
-    if (n1 > 8 && n1 <= 10) {
-      W = 1160;
-      H = 680;
-      CY = 356;
-      RX1 = 254;
-      RY1 = 176;
-      RX2 = 464;
-      RY2 = 286;
-      r2Offset = n2 > 0 ? Math.PI / n2 : 0;
-    } else if (n1 > 10) {
-      RX1 = n1 >= 13 ? 350 : 308;
-      RY1 = n1 >= 13 ? 212 : 196;
-      RX2 = RX1 + 168;
-      RY2 = RY1 + 106;
-      W = 2 * (RX2 + 86);
-      CY = 36 + RY2 + 24;
-      H = CY + RY2 + 44;
-      r2Offset = n2 > 0 ? Math.PI / n2 : 0;
-    }
-    var CX = W / 2;
-    var pos = { 'CENTER': { x: CX, y: CY } };
+    var RX1 = Math.max(235, Math.round((n1 * 195) / (2 * Math.PI)) + 40);
+    var RY1 = Math.max(175, Math.round((n1 * 76) / (2 * Math.PI)) + 55);
+    var RX2 = Math.max(RX1 + 195, Math.round((Math.max(n2, 6) * 192) / (2 * Math.PI)) + 50);
+    var RY2 = Math.max(RY1 + 122, Math.round((Math.max(n2, 6) * 76) / (2 * Math.PI)) + 65);
+    var r2Offset = n1 > 0 ? (Math.PI / Math.max(n1, n2 || 1)) : 0.24;
 
+    // Exact auto-fitted bounding box so 100% of Ring 1 + Ring 2 cards stay inside 0..W, 0..H
+    var rawPos = { 'CENTER': { x: 0, y: 0 } };
+    var minX = -96, maxX = 96, minY = -96, maxY = 96;
     ring1.forEach(function (n, i) {
       var ang = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, n1);
-      pos[n.nid] = { x: CX + RX1 * Math.cos(ang), y: CY + RY1 * Math.sin(ang) };
+      var px = RX1 * Math.cos(ang);
+      var py = RY1 * Math.sin(ang);
+      rawPos[n.nid] = { x: px, y: py };
+      if (px - 94 < minX) minX = px - 94;
+      if (px + 94 > maxX) maxX = px + 94;
+      if (py - 27 < minY) minY = py - 27;
+      if (py + 27 > maxY) maxY = py + 27;
     });
     ring2.forEach(function (n, i) {
       var ang = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, n2) + r2Offset;
-      pos[n.nid] = { x: CX + RX2 * Math.cos(ang), y: CY + RY2 * Math.sin(ang) };
+      var px = RX2 * Math.cos(ang);
+      var py = RY2 * Math.sin(ang);
+      rawPos[n.nid] = { x: px, y: py };
+      if (px - 92 < minX) minX = px - 92;
+      if (px + 92 > maxX) maxX = px + 92;
+      if (py - 26 < minY) minY = py - 26;
+      if (py + 26 > maxY) maxY = py + 26;
+    });
+
+    var padX = 36, padTop = 54, padBot = 32;
+    var W = Math.round((maxX - minX) + padX * 2);
+    var H = Math.round((maxY - minY) + padTop + padBot);
+    var CX = Math.round(-minX + padX);
+    var CY = Math.round(-minY + padTop);
+    var pos = { 'CENTER': { x: CX, y: CY } };
+    Object.keys(rawPos).forEach(function (k) {
+      if (k !== 'CENTER') pos[k] = { x: CX + rawPos[k].x, y: CY + rawPos[k].y };
     });
 
     var pal = graphPalette();
@@ -2689,26 +2893,8 @@
       return { fill: pal.blueBg, stroke: pal.blue };
     }
 
-    function wrapCenterTitle(title) {
-      var s = shortCorpLabel(title);
-      if (s.length <= 15) return [s];
-      var words = s.split(/\s+/);
-      var l1 = '';
-      var l2 = '';
-      var overflowed = false;
-      for (var wi = 0; wi < words.length; wi++) {
-        var cand = l1 ? (l1 + ' ' + words[wi]) : words[wi];
-        if (!overflowed && (cand.length <= 15 || !l1)) l1 = cand;
-        else {
-          overflowed = true;
-          l2 = l2 ? (l2 + ' ' + words[wi]) : words[wi];
-        }
-      }
-      return l2 ? [trunc(l1, 15), trunc(l2, 16)] : [trunc(l1, 15)];
-    }
-
     var metaNodes = [{
-      nid: 'CENTER', x: CX, y: CY, r: 26, tone: 'red',
+      nid: 'CENTER', x: CX, y: CY, r: 28, tone: 'red',
       tip: {
         kicker: 'ЦЕНТРАЛЕН ФОКУС · ' + centerKind.toUpperCase(),
         tone: 'red',
@@ -2726,8 +2912,8 @@
       var tc = toneColors(n.tone);
       edgesSvg += '<path class="simb-g-edge" data-from="CENTER" data-to="' + esc(n.nid) + '" ' +
         'data-tip="' + esc(shortCorpLabel(centerTitle) + ' ↔ ' + shortCorpLabel(n.label)) + '" ' +
-        'data-tip-sub="' + esc('Пряка връзка (1-ви скок) · ' + n.sub) + '" data-tip-tone="' + esc(n.tone) + '" ' +
-        'd="' + quadPath(CX, CY, p.x, p.y, 0.08) + '" stroke="' + tc.stroke + '" stroke-opacity="0.54" stroke-width="2.1"/>';
+        'data-tip-sub="' + esc('Пряка връзка (1-ва стъпка) · ' + n.sub) + '" data-tip-tone="' + esc(n.tone) + '" ' +
+        'd="' + quadPath(CX, CY, p.x, p.y, 0.08) + '" stroke="' + tc.stroke + '" stroke-opacity="0.56" stroke-width="2.1"/>';
       eCount++;
     });
     ring2.forEach(function (n) {
@@ -2736,11 +2922,23 @@
         if (!pos[v]) return;
         edgesSvg += '<path class="simb-g-edge" data-from="' + esc(v) + '" data-to="' + esc(n.nid) + '" ' +
           'data-tip="' + esc(shortCorpLabel(n.label)) + '" ' +
-          'data-tip-sub="' + esc('Споделена връзка (2-ри скок) · ' + n.sub) + '" data-tip-tone="blue" ' +
-          'd="' + quadPath(pos[v].x, pos[v].y, p2.x, p2.y, -0.09) + '" stroke="' + pal.edgeMuted + '" stroke-opacity="0.40" stroke-dasharray="3 3" stroke-width="1.3"/>';
+          'data-tip-sub="' + esc('Споделена връзка (2-ра стъпка) · ' + n.sub) + '" data-tip-tone="blue" ' +
+          'd="' + quadPath(pos[v].x, pos[v].y, p2.x, p2.y, -0.09) + '" stroke="' + pal.edgeMuted + '" stroke-opacity="0.42" stroke-dasharray="3 3" stroke-width="1.35"/>';
         eCount++;
       });
     });
+
+    function buildRadialCardText(p, lines, sub, fontSize, fontWeight) {
+      if (lines.length === 2) {
+        return '<text class="simb-g-label" x="' + p.x.toFixed(1) + '" y="' + (p.y - 8.5).toFixed(1) + '" font-size="' + fontSize + '" font-weight="' + fontWeight + '" text-anchor="middle" fill="' + pal.ink + '">' +
+            '<tspan x="' + p.x.toFixed(1) + '" dy="0">' + esc(lines[0]) + '</tspan>' +
+            '<tspan x="' + p.x.toFixed(1) + '" dy="11.5">' + esc(lines[1]) + '</tspan>' +
+          '</text>' +
+          '<text class="simb-g-sub" x="' + p.x.toFixed(1) + '" y="' + (p.y + 16.5).toFixed(1) + '" font-size="8.2" text-anchor="middle" fill="' + pal.muted + '">' + esc(trunc(sub, 25)) + '</text>';
+      }
+      return '<text class="simb-g-label" x="' + p.x.toFixed(1) + '" y="' + (p.y - 2).toFixed(1) + '" font-size="' + fontSize + '" font-weight="' + fontWeight + '" text-anchor="middle" fill="' + pal.ink + '">' + esc(lines[0]) + '</text>' +
+        '<text class="simb-g-sub" x="' + p.x.toFixed(1) + '" y="' + (p.y + 13).toFixed(1) + '" font-size="8.3" text-anchor="middle" fill="' + pal.muted + '">' + esc(trunc(sub, 25)) + '</text>';
+    }
 
     var nodesSvg = '';
     ring2.forEach(function (n) {
@@ -2749,21 +2947,21 @@
       var mn = {
         nid: n.nid, x: p.x, y: p.y, r: 12, tone: n.tone,
         tip: {
-          kicker: 'ВЪНШЕН ПРЪСТЕН · 2-РИ СКОК',
+          kicker: 'ВЪНШЕН КРЪГ · 2-РА СТЪПКА',
           tone: n.tone,
           title: n.label,
           meta: [n.sub],
-          hint: 'Клик = рентген · Двоен клик = постави в центъра'
+          hint: 'Клик = рентген досие · Двоен клик = постави в центъра'
         }
       };
       metaNodes.push(mn);
       metaNodeMap[n.nid] = mn;
+      var lns2 = wrapEntityLines(n.label, n.kind, 20);
       nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '" data-label="' + esc(n.label) + '">' +
         '<title>' + esc(n.label) + ' · ' + esc(n.sub) + ' (двоен клик за център)</title>' +
-        '<rect class="g-shape" x="' + (p.x - 70).toFixed(1) + '" y="' + (p.y - 17).toFixed(1) + '" width="140" height="34" rx="7" fill="' + pal.cardBg + '" stroke="' + tc.stroke + '" stroke-width="1.35"/>' +
-        '<rect x="' + (p.x - 70).toFixed(1) + '" y="' + (p.y - 17).toFixed(1) + '" width="140" height="34" rx="7" fill="' + tc.fill + '" pointer-events="none"/>' +
-        '<text class="simb-g-label" x="' + p.x.toFixed(1) + '" y="' + (p.y - 1).toFixed(1) + '" font-size="9.1" font-weight="600" text-anchor="middle" fill="' + pal.ink + '">' + esc(trunc(shortCorpLabel(n.label), 18)) + '</text>' +
-        '<text class="simb-g-sub" x="' + p.x.toFixed(1) + '" y="' + (p.y + 11.5).toFixed(1) + '" font-size="8.2" text-anchor="middle" fill="' + pal.muted + '">' + esc(n.sub) + '</text>' +
+        '<rect class="g-shape" x="' + (p.x - 88).toFixed(1) + '" y="' + (p.y - 23).toFixed(1) + '" width="176" height="46" rx="9" fill="' + pal.cardBg + '" stroke="' + tc.stroke + '" stroke-width="1.4"/>' +
+        '<rect x="' + (p.x - 88).toFixed(1) + '" y="' + (p.y - 23).toFixed(1) + '" width="176" height="46" rx="9" fill="' + tc.fill + '" pointer-events="none"/>' +
+        buildRadialCardText(p, lns2, n.sub, '9.3', '600') +
         '</g>';
     });
     ring1.forEach(function (n) {
@@ -2772,53 +2970,53 @@
       var mn = {
         nid: n.nid, x: p.x, y: p.y, r: 15, tone: n.tone,
         tip: {
-          kicker: 'ВЪТРЕШЕН ПРЪСТЕН · ПРЯКА ВРЪЗКА',
+          kicker: 'ВЪТРЕШЕН КРЪГ · ПРЯКА ВРЪЗКА',
           tone: n.tone,
           title: n.label,
           meta: [n.sub],
-          hint: 'Клик = рентген · Двоен клик = постави в центъра'
+          hint: 'Клик = рентген досие · Двоен клик = постави в центъра'
         }
       };
       metaNodes.push(mn);
       metaNodeMap[n.nid] = mn;
+      var lns1 = wrapEntityLines(n.label, n.kind, 20);
       nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '" data-label="' + esc(n.label) + '">' +
         '<title>' + esc(n.label) + ' · ' + esc(n.sub) + ' (двоен клик за център)</title>' +
-        '<rect class="g-shape" x="' + (p.x - 72).toFixed(1) + '" y="' + (p.y - 17.5).toFixed(1) + '" width="144" height="35" rx="14" fill="' + pal.cardBg + '" stroke="' + tc.stroke + '" stroke-width="1.9"/>' +
-        '<rect x="' + (p.x - 72).toFixed(1) + '" y="' + (p.y - 17.5).toFixed(1) + '" width="144" height="35" rx="14" fill="' + tc.fill + '" pointer-events="none"/>' +
-        '<text class="simb-g-label" x="' + p.x.toFixed(1) + '" y="' + (p.y - 1).toFixed(1) + '" font-size="9.3" font-weight="700" text-anchor="middle" fill="' + pal.ink + '">' + esc(trunc(shortCorpLabel(n.label), 18)) + '</text>' +
-        '<text class="simb-g-sub" x="' + p.x.toFixed(1) + '" y="' + (p.y + 11.5).toFixed(1) + '" font-size="8.3" text-anchor="middle" fill="' + pal.muted + '">' + esc(n.sub) + '</text>' +
+        '<rect class="g-shape" x="' + (p.x - 90).toFixed(1) + '" y="' + (p.y - 24).toFixed(1) + '" width="180" height="48" rx="12" fill="' + pal.cardBg + '" stroke="' + tc.stroke + '" stroke-width="1.9"/>' +
+        '<rect x="' + (p.x - 90).toFixed(1) + '" y="' + (p.y - 24).toFixed(1) + '" width="180" height="48" rx="12" fill="' + tc.fill + '" pointer-events="none"/>' +
+        buildRadialCardText(p, lns1, n.sub, '9.5', '700') +
         '</g>';
     });
 
-    // Center hub (glowing dual-ring telemetry target)
-    var cLines = wrapCenterTitle(centerTitle);
+    // Center hub (spacious dual-ring telemetry target with untruncated subtitle)
+    var cLines = wrapEntityLines(centerTitle, centerKind, 18);
     var cTextSvg = cLines.length === 2
-      ? '<text class="simb-g-label" x="' + CX + '" y="' + (CY - 14) + '" font-size="10.4" font-weight="700" text-anchor="middle" fill="' + pal.ink + '">' +
+      ? '<text class="simb-g-label" x="' + CX + '" y="' + (CY - 16) + '" font-size="11.2" font-weight="700" text-anchor="middle" fill="' + pal.ink + '">' +
           '<tspan x="' + CX + '" dy="0">' + esc(cLines[0]) + '</tspan>' +
-          '<tspan x="' + CX + '" dy="13.5">' + esc(cLines[1]) + '</tspan>' +
+          '<tspan x="' + CX + '" dy="14.5">' + esc(cLines[1]) + '</tspan>' +
         '</text>' +
-        '<text class="simb-g-sub" x="' + CX + '" y="' + (CY + 21) + '" font-size="8.8" text-anchor="middle" fill="' + pal.muted + '">' + esc(trunc(centerSub, 21)) + '</text>'
-      : '<text class="simb-g-label" x="' + CX + '" y="' + (CY - 5) + '" font-size="10.8" font-weight="700" text-anchor="middle" fill="' + pal.ink + '">' + esc(cLines[0]) + '</text>' +
-        '<text class="simb-g-sub" x="' + CX + '" y="' + (CY + 13) + '" font-size="8.8" text-anchor="middle" fill="' + pal.muted + '">' + esc(trunc(centerSub, 21)) + '</text>';
+        '<text class="simb-g-sub" x="' + CX + '" y="' + (CY + 24) + '" font-size="9.2" text-anchor="middle" fill="' + pal.muted + '">' + esc(trunc(centerSub, 30)) + '</text>'
+      : '<text class="simb-g-label" x="' + CX + '" y="' + (CY - 6) + '" font-size="11.5" font-weight="700" text-anchor="middle" fill="' + pal.ink + '">' + esc(cLines[0]) + '</text>' +
+        '<text class="simb-g-sub" x="' + CX + '" y="' + (CY + 16) + '" font-size="9.2" text-anchor="middle" fill="' + pal.muted + '">' + esc(trunc(centerSub, 30)) + '</text>';
     nodesSvg += '<g class="simb-g-node is-selected" tabindex="0" data-nid="CENTER" data-kind="' + esc(centerKind) + '" data-id="' + esc(centerId) + '" data-label="' + esc(centerTitle) + '">' +
       '<title>' + esc(centerTitle) + ' — ' + esc(centerSub) + '</title>' +
-      '<circle cx="' + CX + '" cy="' + CY + '" r="76" fill="none" stroke="' + pal.red + '" stroke-opacity="0.40" stroke-width="1.3" stroke-dasharray="6 4"/>' +
-      '<circle class="g-shape" cx="' + CX + '" cy="' + CY + '" r="68" fill="' + pal.cardBg + '" stroke="' + pal.red + '" stroke-width="2.6"/>' +
-      '<circle cx="' + CX + '" cy="' + CY + '" r="63" fill="' + pal.redBg + '" pointer-events="none"/>' +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="93" fill="none" stroke="' + pal.red + '" stroke-opacity="0.40" stroke-width="1.4" stroke-dasharray="6 4"/>' +
+      '<circle class="g-shape" cx="' + CX + '" cy="' + CY + '" r="84" fill="' + pal.cardBg + '" stroke="' + pal.red + '" stroke-width="2.6"/>' +
+      '<circle cx="' + CX + '" cy="' + CY + '" r="79" fill="' + pal.redBg + '" pointer-events="none"/>' +
       cTextSvg +
       '</g>';
 
     state.graphMeta = { w: W, h: H, nodes: metaNodes, edges: [], nodeMap: metaNodeMap };
 
     stage.innerHTML =
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Радиална карта на връзките около ' + esc(centerTitle) + '">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Радиална карта на връзките около ' + esc(centerTitle) + '">' +
         buildSvgDefs(pal) +
         '<g id="simbGraphViewport">' +
-          '<line x1="' + (CX - RX2 - 30) + '" y1="' + CY + '" x2="' + (CX + RX2 + 30) + '" y2="' + CY + '" stroke="' + pal.rule + '" stroke-opacity="0.45" stroke-dasharray="2 6"/>' +
-          '<line x1="' + CX + '" y1="36" x2="' + CX + '" y2="' + (H - 18) + '" stroke="' + pal.rule + '" stroke-opacity="0.45" stroke-dasharray="2 6"/>' +
+          '<line x1="' + Math.max(20, CX - RX2 - 36) + '" y1="' + CY + '" x2="' + Math.min(W - 20, CX + RX2 + 36) + '" y2="' + CY + '" stroke="' + pal.rule + '" stroke-opacity="0.45" stroke-dasharray="2 6"/>' +
+          '<line x1="' + CX + '" y1="40" x2="' + CX + '" y2="' + (H - 18) + '" stroke="' + pal.rule + '" stroke-opacity="0.45" stroke-dasharray="2 6"/>' +
           '<ellipse cx="' + CX + '" cy="' + CY + '" rx="' + RX1 + '" ry="' + RY1 + '" fill="none" stroke="' + pal.rule + '" stroke-dasharray="4 5"/>' +
-          '<ellipse cx="' + CX + '" cy="' + CY + '" rx="' + RX2 + '" ry="' + RY2 + '" fill="none" stroke="' + pal.rule + '" stroke-dasharray="4 5"/>' +
-          '<text class="simb-g-col-hdr" x="' + CX + '" y="24" text-anchor="middle" fill="' + pal.muted + '">ЦЕНТЪР: ФОКУС · ВЪТРЕШЕН ПРЪСТЕН: ПРЕКИ ВРЪЗКИ · ВЪНШЕН ПРЪСТЕН: СВЪРЗАНИ ХЪБОВЕ (ДВОЕН КЛИК = ЦЕНТЪР)</text>' +
+          (n2 > 0 ? '<ellipse cx="' + CX + '" cy="' + CY + '" rx="' + RX2 + '" ry="' + RY2 + '" fill="none" stroke="' + pal.rule + '" stroke-dasharray="4 5"/>' : '') +
+          '<text class="simb-g-col-hdr" x="' + CX + '" y="24" text-anchor="middle" fill="' + pal.muted + '">ЦЕНТЪР: ФОКУС · ВЪТРЕШЕН КРЪГ: ПРЕКИ ВРЪЗКИ · ВЪНШЕН КРЪГ: СВЪРЗАНИ ХЪБОВЕ (ДВОЕН КЛИК = НОВ ЦЕНТЪР)</text>' +
           edgesSvg + nodesSvg +
         '</g>' +
       '</svg>';
@@ -2871,8 +3069,9 @@
     var darkInk = { rgb: [23, 21, 17], hex: '#171511' };
     var darkModeLightInk = { rgb: [244, 241, 234], hex: '#f4f1ea' };
     var darkModeDarkInk = { rgb: [17, 16, 14], hex: '#11100e' };
-    var html = '<table class="simb-matrix-table"><thead><tr><th>Регистър ↓ / →</th>' +
-      topR.map(function (r) { return '<th title="' + esc(r) + '">' + esc(trunc(shortLabel(r), 12)) + '</th>'; }).join('') +
+    var html = '<div class="simb-matrix-intro"><strong>Как се чете матрицата:</strong> Всяка клетка показва колко фирми присъстват <strong>едновременно</strong> в двата регистъра (диагоналът показва общия брой фирми в съответния регистър). Кликнете върху число за пълен поименен списък вдясно.</div>' +
+      '<table class="simb-matrix-table"><thead><tr><th>Регистър ↓ / →</th>' +
+      topR.map(function (r) { return '<th title="' + esc(r) + '">' + esc(trunc(shortLabel(r), 16)) + '</th>'; }).join('') +
       '</tr></thead><tbody>';
 
     topR.forEach(function (a, ia) {
@@ -3102,10 +3301,10 @@
     var col4Set = {};
     col4List.forEach(function (n) { col4Set[n.nid] = true; });
 
-    var W = 1080;
+    var W = 1160;
     var maxRows = Math.max(col1Nodes.length, hosps.length, col3List.length, col4List.length);
     var H = Math.max(540, maxRows * 46 + 92);
-    var x1 = 108, x2 = 368, x3 = 668, x4 = 948;
+    var x1 = 108, x2 = 382, x3 = 694, x4 = 1012;
 
     function yPosH(i, n) {
       if (n <= 1) return H / 2;
@@ -3311,17 +3510,17 @@
       metaNodeMap[n.nid] = mn;
       nodesSvg += '<g class="simb-g-node" tabindex="0" data-nid="' + esc(n.nid) + '" data-kind="' + esc(n.kind) + '" data-id="' + esc(n.id) + '" data-label="' + esc(n.label) + '">' +
         '<title>' + esc(n.label) + ' · ' + esc(n.sub) + '</title>' +
-        '<rect class="g-shape" x="' + (x4 - 98) + '" y="' + (y - 15.5).toFixed(1) + '" width="196" height="31" rx="6" fill="' + pal.cardBg + '" stroke="' + tp.stroke + '" stroke-width="1.45"/>' +
-        '<rect x="' + (x4 - 98) + '" y="' + (y - 15.5).toFixed(1) + '" width="196" height="31" rx="6" fill="' + tp.fill + '" pointer-events="none"/>' +
-        '<text class="simb-g-label" x="' + (x4 - 90) + '" y="' + (y - 1).toFixed(1) + '" font-size="9.3" font-weight="600" fill="' + pal.ink + '">' + esc(trunc(n.label, 20)) + '</text>' +
-        '<text class="simb-g-sub" x="' + (x4 - 90) + '" y="' + (y + 10.5).toFixed(1) + '" font-size="8.2" fill="' + pal.muted + '">' + esc(trunc(n.sub, 24)) + '</text>' +
+        '<rect class="g-shape" x="' + (x4 - 108) + '" y="' + (y - 15.5).toFixed(1) + '" width="216" height="31" rx="6" fill="' + pal.cardBg + '" stroke="' + tp.stroke + '" stroke-width="1.45"/>' +
+        '<rect x="' + (x4 - 108) + '" y="' + (y - 15.5).toFixed(1) + '" width="216" height="31" rx="6" fill="' + tp.fill + '" pointer-events="none"/>' +
+        '<text class="simb-g-label" x="' + (x4 - 98) + '" y="' + (y - 1).toFixed(1) + '" font-size="9.3" font-weight="600" fill="' + pal.ink + '">' + esc(n.kind === 'person' ? formatPersonShort(n.label, 23) : trunc(n.label, 23)) + '</text>' +
+        '<text class="simb-g-sub" x="' + (x4 - 98) + '" y="' + (y + 10.5).toFixed(1) + '" font-size="8.2" fill="' + pal.muted + '">' + esc(trunc(n.sub, 25)) + '</text>' +
         '</g>';
     });
 
     state.graphMeta = { w: W, h: H, nodes: metaNodes, edges: [], nodeMap: metaNodeMap };
 
     stage.innerHTML =
-      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="4-слойна верига НЗОК, болници, фарма дистрибутори и собственици/сигнали">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="4-слойна верига НЗОК, болници, фарма дистрибутори и собственици/сигнали">' +
         buildSvgDefs(pal) +
         '<g id="simbGraphViewport">' +
           '<text class="simb-g-col-hdr" x="' + x1 + '" y="26" text-anchor="middle" fill="' + pal.muted + '">1. НЗОК / НЗИС (4)</text>' +
@@ -3666,6 +3865,17 @@
     if (filterDot) {
       filterDot.hidden = !hasActiveFilter;
     }
+    var afBar = document.getElementById('simbActiveFilterBar');
+    var afTxt = document.getElementById('simbActiveFilterText');
+    if (afBar) {
+      afBar.hidden = !hasActiveFilter;
+      if (hasActiveFilter && afTxt) {
+        var fParts = [];
+        if (state.radarFilter) fParts.push('Регистър „' + displayBadge(state.radarFilter) + '“');
+        if (state.minRadars > 3) fParts.push('Мин. ' + state.minRadars + '+ радара');
+        afTxt.textContent = 'Активен филтър: ' + fParts.join(' · ') + ' — показани са ' + corps.length + ' фирми и ' + people.length + ' лица';
+      }
+    }
 
     if (state.data && state.activeTab === 'graph') {
       renderGraph();
@@ -3960,15 +4170,38 @@
       });
     });
 
-    // Clicking outside floating (unpinned) Left drawer cleanly dismisses it
-    document.addEventListener('pointerdown', function (ev) {
-      if (!isDesktopRailViewport()) return;
-      var t = ev.target;
-      if (!t || !t.closest) return;
-      if (state.leftOpen && !state.leftPinned && !t.closest('#simbLeftRail') && !t.closest('#simbToggleLeftBtn')) {
-        setDrawerOpen('left', false);
-      }
-    });
+    // Persistent top-bar filter clear & Radial center quick-switcher (bound ONCE in init!)
+    var clearFilterBannerBtn = document.getElementById('simbClearFilterBannerBtn');
+    if (clearFilterBannerBtn) {
+      clearFilterBannerBtn.addEventListener('click', function () {
+        state.userInteracted = true;
+        state.minRadars = 3;
+        setRadarFilter('');
+        setChipGroupState('.simb-mini-chip[data-min-radars]', function (b) {
+          return Number(b.getAttribute('data-min-radars')) === 3;
+        });
+        applyFilters();
+      });
+    }
+    var radialQuickSel = document.getElementById('simbRadialQuickSelect');
+    if (radialQuickSel) {
+      radialQuickSel.addEventListener('change', function () {
+        var rawVal = String(radialQuickSel.value || '');
+        var sep = rawVal.indexOf('::');
+        if (sep === -1) return;
+        var k = rawVal.slice(0, sep);
+        var id = rawVal.slice(sep + 2);
+        if (!k || !id) return;
+        state.userInteracted = true;
+        state.pinnedNode = null;
+        state.radialCenter = { kind: k, id: id };
+        state.graphMode = 'radial';
+        resetPanZoom();
+        syncGraphModeButtons();
+        renderInspector(k, id);
+        renderGraph();
+      });
+    }
 
     // Single global pointer listeners prevent stuck graph drags outside SVG bounds
     window.addEventListener('pointermove', function (ev) {
@@ -4210,7 +4443,16 @@
     document.querySelectorAll('.simb-seg-btn[data-graph-mode]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.userInteracted = true;
-        state.graphMode = btn.getAttribute('data-graph-mode');
+        var nextMode = btn.getAttribute('data-graph-mode');
+        if (nextMode === 'radial') {
+          var nextCenter = (state.pinnedNode && resolveRadialCandidate(state.pinnedNode.kind, state.pinnedNode.id)) ||
+            (state.selected && resolveRadialCandidate(state.selected.kind, state.selected.id)) ||
+            state.radialCenter;
+          if (nextCenter) state.radialCenter = nextCenter;
+        } else if (nextMode === 'healthcare' && state.pinnedNode && (state.pinnedNode.kind === 'hospital' || state.pinnedNode.kind === 'pharma')) {
+          state.healthcareFocus = { kind: state.pinnedNode.kind, id: state.pinnedNode.id };
+        }
+        state.graphMode = nextMode;
         state.pinnedNode = null;
         resetPanZoom();
         syncGraphModeButtons();
