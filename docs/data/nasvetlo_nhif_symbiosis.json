@@ -12,7 +12,7 @@
     "matchedAdfiHospitals": 8,
     "matchedEissRedHospitals": 8,
     "matchedAppkHospitals": 31,
-    "matchedKpkLinkedHospitals": 65,
+    "matchedKpkLinkedHospitals": 72,
     "matchedCpcEntities": 5,
     "matchedWave3SuperNodes": 4,
     "nhifDrugRows2025": 215519,
@@ -3549,10 +3549,16 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Георги Йорданов Езекиев"
+        ],
+        "trOwners": [
+          "ОБЩИНА ВРАЦА"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Георги Йорданов Езекиев — Управител @ ДКЦ, МЦ, ЦТХ (2025)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -3564,7 +3570,9 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Георги Йорданов Езекиев — Управител @ ДКЦ, МЦ, ЦТХ (2025)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
@@ -3572,7 +3580,8 @@
         "НЗИС Прегледи 2026",
         "МЗ ЕЕОФ / Персонал",
         "ЦАИС ЕОП (ЗОП)",
-        "КЗК Производство"
+        "КЗК Производство",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 844.0
@@ -3658,10 +3667,16 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Иван Тодоров Иванов"
+        ],
+        "trOwners": [
+          "ОБЩИНА ХАСКОВО"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Иван Тодоров Иванов — Кмет @ Севлиево (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -3673,13 +3688,16 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Иван Тодоров Иванов — Кмет @ Севлиево (2022)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
         "НЗИС Прегледи 2026",
         "МЗ ЕЕОФ / Персонал",
-        "ЦАИС ЕОП (ЗОП)"
+        "ЦАИС ЕОП (ЗОП)",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 1000.0
@@ -3765,10 +3783,16 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Иван Илиев Николов"
+        ],
+        "trOwners": [
+          "Община Велико Търново"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Иван Илиев Николов — Управител @ ДКЦ, МЦ, ЦТХ (2024)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -3780,14 +3804,17 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Иван Илиев Николов — Управител @ ДКЦ, МЦ, ЦТХ (2024)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
         "НЗИС Прегледи 2026",
         "МЗ ЕЕОФ / Персонал",
-        "ЦАИС ЕОП (ЗОП)"
+        "ЦАИС ЕОП (ЗОП)",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 621.0
@@ -3948,8 +3975,13 @@
           "Янко Иванов Здравков",
           "Ралица Радославова Марчева"
         ],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Олга Владимирова Мицова",
+          "Янко Иванов Здравков"
+        ],
+        "trOwners": [
+          "Министерство на здравеопазването"
+        ],
         "zmipUbos": [],
         "kpkLinks": [
           "Янко Иванов Здравков — \"МБАЛ Лозенец\" ЕАД (КПК 571)",
@@ -4069,7 +4101,10 @@
           "Тодор Димитров Черкезов",
           "Адам Драганов Персенски"
         ],
-        "trManagers": [],
+        "trManagers": [
+          "Тодор Димитров Черкезов",
+          "Спас Тянков Пасев"
+        ],
         "trOwners": [],
         "zmipUbos": [],
         "kpkLinks": [
@@ -21254,10 +21289,17 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Атанас Иванов Туманов"
+        ],
+        "trOwners": [
+          "Павел Петков Маринов",
+          "Симеон Петков Маринов"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Атанас Иванов Туманов — Управител @ МБАЛ \"Еврохоспитал\" ООД, гр. Варна (2026)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -21269,11 +21311,14 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Атанас Иванов Туманов — Управител @ МБАЛ \"Еврохоспитал\" ООД, гр. Варна (2026)"
+      ],
       "wave3Radars": [
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
+        "НЗИС Прегледи 2026",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -21310,10 +21355,16 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Максим Исак Яков"
+        ],
+        "trOwners": [
+          "\"МЕДИКО ИНВЕСТ\" АД"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Максим Исак Яков — Управител @ МБАЛ \"Майчин дом - Варна\" (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -21325,11 +21376,14 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Максим Исак Яков — Управител @ МБАЛ \"Майчин дом - Варна\" (2022)"
+      ],
       "wave3Radars": [
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
+        "НЗИС Прегледи 2026",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -21366,10 +21420,18 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
-        "zmipUbos": [],
-        "kpkLinks": []
+        "trManagers": [
+          "Петя Иванова Диновска"
+        ],
+        "trOwners": [
+          "Български Кардиологичен Институт"
+        ],
+        "zmipUbos": [
+          "Тихомир Димитров Каменов"
+        ],
+        "kpkLinks": [
+          "Петя Иванова Диновска — Управител @ СБАЛК - Велико Търново ЕАД (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -21380,10 +21442,16 @@
       },
       "adfiReports": 0,
       "eissRedFlags": 0,
-      "zmipOwners": [],
-      "kpkOfficials": [],
+      "zmipOwners": [
+        "Тихомир Димитров Каменов"
+      ],
+      "kpkOfficials": [
+        "Петя Иванова Диновска — Управител @ СБАЛК - Велико Търново ЕАД (2022)"
+      ],
       "wave3Radars": [
-        "НЗОК Клинични пътеки 2025"
+        "НЗОК Клинични пътеки 2025",
+        "ТР / ЗМИП Собственик",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -21726,10 +21794,16 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Валентина Ангелова Атанасова"
+        ],
+        "trOwners": [
+          "Стефан Филев Филев"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Стефан Филев Филев — Изпълнителен директор @ МБАЛ \"Д-р Стефан Черкезов\" АД - гр.Велико Търново (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -21741,9 +21815,12 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Стефан Филев Филев — Изпълнителен директор @ МБАЛ \"Д-р Стефан Черкезов\" АД - гр.Велико Търново (2022)"
+      ],
       "wave3Radars": [
-        "НЗОК Клинични пътеки 2025"
+        "НЗОК Клинични пътеки 2025",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -28274,10 +28351,16 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Георги Йорданов Езекиев"
+        ],
+        "trOwners": [
+          "ОБЩИНА ВРАЦА"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Георги Йорданов Езекиев — Управител @ ДКЦ, МЦ, ЦТХ (2025)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -28289,7 +28372,9 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Георги Йорданов Езекиев — Управител @ ДКЦ, МЦ, ЦТХ (2025)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
@@ -28297,7 +28382,8 @@
         "НЗИС Прегледи 2026",
         "МЗ ЕЕОФ / Персонал",
         "ЦАИС ЕОП (ЗОП)",
-        "КЗК Производство"
+        "КЗК Производство",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 844.0
@@ -28383,10 +28469,16 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Иван Тодоров Иванов"
+        ],
+        "trOwners": [
+          "ОБЩИНА ХАСКОВО"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Иван Тодоров Иванов — Кмет @ Севлиево (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -28398,13 +28490,16 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Иван Тодоров Иванов — Кмет @ Севлиево (2022)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
         "НЗИС Прегледи 2026",
         "МЗ ЕЕОФ / Персонал",
-        "ЦАИС ЕОП (ЗОП)"
+        "ЦАИС ЕОП (ЗОП)",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 1000.0
@@ -28490,10 +28585,16 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Иван Илиев Николов"
+        ],
+        "trOwners": [
+          "Община Велико Търново"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Иван Илиев Николов — Управител @ ДКЦ, МЦ, ЦТХ (2024)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -28505,14 +28606,17 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Иван Илиев Николов — Управител @ ДКЦ, МЦ, ЦТХ (2024)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
         "НЗИС Прегледи 2026",
         "МЗ ЕЕОФ / Персонал",
-        "ЦАИС ЕОП (ЗОП)"
+        "ЦАИС ЕОП (ЗОП)",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 621.0
@@ -28673,8 +28777,13 @@
           "Янко Иванов Здравков",
           "Ралица Радославова Марчева"
         ],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Олга Владимирова Мицова",
+          "Янко Иванов Здравков"
+        ],
+        "trOwners": [
+          "Министерство на здравеопазването"
+        ],
         "zmipUbos": [],
         "kpkLinks": [
           "Янко Иванов Здравков — \"МБАЛ Лозенец\" ЕАД (КПК 571)",
@@ -28794,7 +28903,10 @@
           "Тодор Димитров Черкезов",
           "Адам Драганов Персенски"
         ],
-        "trManagers": [],
+        "trManagers": [
+          "Тодор Димитров Черкезов",
+          "Спас Тянков Пасев"
+        ],
         "trOwners": [],
         "zmipUbos": [],
         "kpkLinks": [
@@ -49633,7 +49745,8 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "wave3Radars": [
-        "НЗОК Клинични пътеки 2025"
+        "НЗОК Клинични пътеки 2025",
+        "КПК (2022–2026)"
       ]
     },
     {
@@ -51441,7 +51554,7 @@
       ],
       "trOwners": [],
       "zmipUbos": [
-        "Таня Минчева Минчева-Базотева"
+        "Таня Минчева Минчева-базотева"
       ],
       "kpkLinks": [],
       "adfiReports": 0,
@@ -52052,9 +52165,17 @@
           "single": 8
         }
       ],
-      "trManagers": [],
-      "trOwners": [],
-      "zmipUbos": [],
+      "trManagers": [
+        "Хорст Хайнц Щюер"
+      ],
+      "trOwners": [
+        "Б.БРАУН-АВСТРИЯ Г.М.Б.Х"
+      ],
+      "zmipUbos": [
+        "Карл Кристиан Браун",
+        "Лудвиг Георг Браун",
+        "Хорст Хайнц Щюер"
+      ],
       "kpkLinks": [],
       "adfiReports": 0,
       "cpcCases": 0,
@@ -52110,8 +52231,12 @@
           "single": 2
         }
       ],
-      "trManagers": [],
-      "trOwners": [],
+      "trManagers": [
+        "Людмил Борисов Първанов"
+      ],
+      "trOwners": [
+        "Людмил Борисов Първанов"
+      ],
       "zmipUbos": [],
       "kpkLinks": [],
       "adfiReports": 0,
@@ -52168,8 +52293,12 @@
           "single": 2
         }
       ],
-      "trManagers": [],
-      "trOwners": [],
+      "trManagers": [
+        "Надя Евстатиева Драгоева"
+      ],
+      "trOwners": [
+        "Надя Евстатиева Драгоева"
+      ],
       "zmipUbos": [],
       "kpkLinks": [],
       "adfiReports": 0,
@@ -52226,8 +52355,12 @@
           "single": 10
         }
       ],
-      "trManagers": [],
-      "trOwners": [],
+      "trManagers": [
+        "Калин Атанасов Киряков"
+      ],
+      "trOwners": [
+        "Калин Атанасов Киряков"
+      ],
       "zmipUbos": [],
       "kpkLinks": [],
       "adfiReports": 0,
@@ -52284,9 +52417,15 @@
           "single": 0
         }
       ],
-      "trManagers": [],
-      "trOwners": [],
-      "zmipUbos": [],
+      "trManagers": [
+        "Колю Петков Колев"
+      ],
+      "trOwners": [
+        "Колю Петков Колев"
+      ],
+      "zmipUbos": [
+        "Колю Петков Колев"
+      ],
       "kpkLinks": [],
       "adfiReports": 0,
       "cpcCases": 0,
@@ -55727,10 +55866,16 @@
         "hospitalBoardsAndOwners": {
           "principal": "",
           "appkBoard": [],
-          "trManagers": [],
-          "trOwners": [],
+          "trManagers": [
+            "Иван Тодоров Иванов"
+          ],
+          "trOwners": [
+            "ОБЩИНА ХАСКОВО"
+          ],
           "zmipUbos": [],
-          "kpkLinks": []
+          "kpkLinks": [
+            "Иван Тодоров Иванов — Кмет @ Севлиево (2022)"
+          ]
         },
         "supplierManagers": [
           "Венцислав Стефанов Маринов",
@@ -55741,6 +55886,7 @@
           "Радослав Стефанов Рибарски"
         ],
         "kpkLinks": [
+          "Иван Тодоров Иванов — Кмет @ Севлиево (2022)",
           "Радослав Стефанов Рибарски — Народен представител @ 47-мо Народно събрание (2022)"
         ],
         "adfiReports": 0,
@@ -55790,10 +55936,16 @@
         "hospitalBoardsAndOwners": {
           "principal": "",
           "appkBoard": [],
-          "trManagers": [],
-          "trOwners": [],
+          "trManagers": [
+            "Иван Илиев Николов"
+          ],
+          "trOwners": [
+            "Община Велико Търново"
+          ],
           "zmipUbos": [],
-          "kpkLinks": []
+          "kpkLinks": [
+            "Иван Илиев Николов — Управител @ ДКЦ, МЦ, ЦТХ (2024)"
+          ]
         },
         "supplierManagers": [
           "Венцислав Стефанов Маринов",
@@ -55804,6 +55956,7 @@
           "Радослав Стефанов Рибарски"
         ],
         "kpkLinks": [
+          "Иван Илиев Николов — Управител @ ДКЦ, МЦ, ЦТХ (2024)",
           "Радослав Стефанов Рибарски — Народен представител @ 47-мо Народно събрание (2022)"
         ],
         "adfiReports": 0,
