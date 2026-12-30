@@ -39,6 +39,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nasvetlo_text_clean import (
+    clean_bg_text_typos,
     clean_entity_or_principal,
     clean_person_raw_for_3name,
     fix_hyphenated_title_3name,
@@ -99,7 +100,7 @@ def _extract_3names(clean: str) -> list[str]:
             continue
         if any(p.lower() in NOT_PERSON_WORDS for p in parts):
             continue
-        normed = " ".join(p.capitalize() for p in parts) if m.isupper() else m
+        normed = fix_hyphenated_title_3name(m) if m.isupper() else clean_bg_text_typos(m)
         if normed not in out:
             out.append(normed)
     return out
@@ -557,9 +558,13 @@ def main() -> int:
             src = nodes.get(e.get("source"), {})
             dst = nodes.get(e.get("target"), {})
             if src.get("type") in ("beneficial_owner", "person", "official") and dst.get("eik"):
-                zmips_by_eik[str(dst["eik"])].append(strip_pii(src.get("label", "")))
+                lbl = clean_bg_text_typos(strip_pii(src.get("label", "")))
+                if lbl:
+                    zmips_by_eik[str(dst["eik"])].append(lbl)
             elif dst.get("type") in ("beneficial_owner", "person", "official") and src.get("eik"):
-                zmips_by_eik[str(src["eik"])].append(strip_pii(dst.get("label", "")))
+                lbl = clean_bg_text_typos(strip_pii(dst.get("label", "")))
+                if lbl:
+                    zmips_by_eik[str(src["eik"])].append(lbl)
 
     w3_by_eik = {is_valid_eik9(c.get("eik")): c for c in w3.get("corporateSymbiosisLeaderboard", []) if is_valid_eik9(c.get("eik"))}
 

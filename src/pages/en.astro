@@ -32,16 +32,72 @@ function toTitleJudgeName(name: string): string {
     .join(' ');
 }
 
+const canonicalJudgeByCourtKey = new Map<string, string>();
+const canonicalJudgeCandidatesByKey = new Map<string, Set<string>>();
+
+function registerCanonicalJudge(rawName: unknown, courtName?: unknown): void {
+  const clean = sanitize(rawName).trim();
+  if (!clean) return;
+  const titled = toTitleJudgeName(clean);
+  const flKey = judgeFirstLastKey(titled);
+  if (!flKey) return;
+  if (titled.split(/\s+/).length >= 3) {
+    let cands = canonicalJudgeCandidatesByKey.get(flKey);
+    if (!cands) {
+      cands = new Set<string>();
+      canonicalJudgeCandidatesByKey.set(flKey, cands);
+    }
+    cands.add(titled);
+  }
+  const courtNorm = String(courtName || '').trim().toLowerCase();
+  if (courtNorm) {
+    const ck = `${courtNorm}||${flKey}`;
+    const prev = canonicalJudgeByCourtKey.get(ck);
+    if (!prev || titled.split(/\s+/).length > prev.split(/\s+/).length) {
+      canonicalJudgeByCourtKey.set(ck, titled);
+    }
+  }
+}
+
+for (const r of (eissAudit as any)?.redFlags || []) registerCanonicalJudge(r.judge, r.courtName);
+for (const h of (eissAudit as any)?.multiFlagJudgeHubs || []) registerCanonicalJudge(h.judge, h.courtName);
+for (const l of (eissAudit as any)?.lawyerJudgeFlags || []) registerCanonicalJudge(l.judge, l.courtName);
+for (const m of (eissAudit as any)?.multiYearPersistent || []) registerCanonicalJudge(m.judge, m.courtName);
+for (const c of (eissAudit as any)?.conflictBridge || []) {
+  for (const j of c.judges || []) registerCanonicalJudge(j);
+}
+
+function canonicalJudgeDisplay(rawName: unknown, courtName?: unknown): string {
+  const clean = sanitize(rawName).trim();
+  if (!clean) return '';
+  const titled = toTitleJudgeName(clean);
+  const flKey = judgeFirstLastKey(titled);
+  const courtNorm = String(courtName || '').trim().toLowerCase();
+  if (courtNorm) {
+    const ck = `${courtNorm}||${flKey}`;
+    const byCourt = canonicalJudgeByCourtKey.get(ck);
+    if (byCourt && byCourt.split(/\s+/).length > titled.split(/\s+/).length) {
+      return byCourt;
+    }
+  }
+  if (titled.split(/\s+/).length < 3) {
+    const cands = canonicalJudgeCandidatesByKey.get(flKey);
+    if (cands && cands.size === 1) {
+      return Array.from(cands)[0];
+    }
+  }
+  return titled;
+}
+
 function dedupeJudgesList(judges: string[]): string[] {
   const byKey = new Map<string, string>();
   for (const raw of judges || []) {
-    const clean = sanitize(raw).trim();
+    const clean = canonicalJudgeDisplay(raw);
     if (!clean) continue;
     const k = judgeFirstLastKey(clean);
     const prev = byKey.get(k);
-    const titled = toTitleJudgeName(clean);
-    if (!prev || titled.split(/\s+/).length > prev.split(/\s+/).length) {
-      byKey.set(k, titled);
+    if (!prev || clean.split(/\s+/).length > prev.split(/\s+/).length) {
+      byKey.set(k, clean);
     }
   }
   return Array.from(byKey.values());
@@ -500,7 +556,7 @@ const jsonLd = JSON.stringify({
                       <strong>{sanitize(rf.party)}</strong>
                       {rf.partyEik ? <div class="mono muted" style="font-size:0.7rem;">EIK {sanitize(rf.partyEik)}</div> : ''}
                     </td>
-                    <td><strong>{sanitize(rf.judge)}</strong></td>
+                    <td><strong>{canonicalJudgeDisplay(rf.judge, rf.courtName)}</strong></td>
                     <td class="mono num"><strong>{rf.k} / {rf.nParty}</strong></td>
                     <td class="mono num" style="color:var(--crimson);font-weight:700;">&times;{Number(rf.ratio || 0).toFixed(2)}</td>
                     <td class="mono num" style="font-size:0.71rem;">{rf.distinctDays}d / {rf.distinctMonths}m</td>
@@ -551,7 +607,7 @@ const jsonLd = JSON.stringify({
                   </td>
                   <td>
                     <strong>{sanitize(lf.representative)}</strong>
-                    <div class="muted" style="font-size:0.72rem;">&rarr; {sanitize(lf.judge)}</div>
+                    <div class="muted" style="font-size:0.72rem;">&rarr; {canonicalJudgeDisplay(lf.judge, lf.courtName)}</div>
                   </td>
                   <td class="mono num"><strong>{lf.k} / {lf.nRep}</strong></td>
                   <td class="mono num" style="color:var(--crimson);font-weight:700;">&times;{Number(lf.ratio || 0).toFixed(2)}</td>
@@ -563,7 +619,7 @@ const jsonLd = JSON.stringify({
                 <tr>
                   <td><span class="svetlina-badge is-crimson">Judge Hub ({h.unexplainedCount} unexpl.)</span></td>
                   <td><strong>{sanitize(h.courtName)}</strong></td>
-                  <td><strong>{sanitize(h.judge)}</strong></td>
+                  <td><strong>{canonicalJudgeDisplay(h.judge, h.courtName)}</strong></td>
                   <td class="mono num"><strong>{h.totalFlaggedCases} cases</strong></td>
                   <td class="mono num" style="color:var(--crimson);font-weight:700;">&times;{Number(h.maxRatio || 0).toFixed(2)}</td>
                   <td class="mono num" style="color:var(--ochre);font-weight:700;">
@@ -652,7 +708,7 @@ const jsonLd = JSON.stringify({
                     <strong>{sanitize(my.party)}</strong>
                     {(my.partyEik || my.eik) ? <div class="mono muted" style="font-size:0.7rem;">EIK {sanitize(my.partyEik || my.eik)}</div> : ''}
                   </td>
-                  <td><strong>{sanitize(my.judge)}</strong></td>
+                  <td><strong>{canonicalJudgeDisplay(my.judge, my.courtName)}</strong></td>
                   <td class="mono num"><strong>{my.totalK} / {my.totalN}</strong> ({my.totalDistinctDays}d)</td>
                   <td class="mono num" style="color:var(--crimson);font-weight:700;">&times;{Number(my.maxRatio || 0).toFixed(2)}</td>
                   <td class="mono num" style="color:var(--ochre);font-weight:700;">

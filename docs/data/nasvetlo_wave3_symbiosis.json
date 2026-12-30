@@ -98,7 +98,7 @@
       "title": "НЗОК / МЗ (ЕЕОФ) / НЗИС — Болници, онколекарства, КП и ЗОП (чрез Диагноза България)",
       "agency": "НЗОК / МЗ / НЗИС (чрез Диагноза България)",
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "09976CC1D821878ED9826EF5D27EAD72F5DC435C95A515CED3AE119BA7CF9B49",
+      "sha256": "652509C1DBD512718E352BB8030177AF8E6CCB80EBB3CFB865FB584F996DF9AE",
       "records": 215519
     }
   ],
@@ -593,7 +593,7 @@
       "records": 215519,
       "matchedZopEur": 817239466.6,
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "09976CC1D821878ED9826EF5D27EAD72F5DC435C95A515CED3AE119BA7CF9B49",
+      "sha256": "652509C1DBD512718E352BB8030177AF8E6CCB80EBB3CFB865FB584F996DF9AE",
       "targetHref": "simbioza.html#pillar-nhif_hospitals_drugs"
     },
     {
@@ -604,7 +604,7 @@
       "records": 4427038,
       "matchedZopEur": 0,
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "09976CC1D821878ED9826EF5D27EAD72F5DC435C95A515CED3AE119BA7CF9B49",
+      "sha256": "652509C1DBD512718E352BB8030177AF8E6CCB80EBB3CFB865FB584F996DF9AE",
       "targetHref": "simbioza.html#pillar-nhif_hospitals_drugs"
     },
     {
@@ -615,7 +615,7 @@
       "records": 180,
       "matchedZopEur": 7734868832.27,
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "09976CC1D821878ED9826EF5D27EAD72F5DC435C95A515CED3AE119BA7CF9B49",
+      "sha256": "652509C1DBD512718E352BB8030177AF8E6CCB80EBB3CFB865FB584F996DF9AE",
       "targetHref": "simbioza.html#pillar-nhif_hospitals_drugs"
     },
     {
@@ -626,7 +626,7 @@
       "records": 180,
       "matchedZopEur": 0,
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "09976CC1D821878ED9826EF5D27EAD72F5DC435C95A515CED3AE119BA7CF9B49",
+      "sha256": "652509C1DBD512718E352BB8030177AF8E6CCB80EBB3CFB865FB584F996DF9AE",
       "targetHref": "simbioza.html#pillar-nhif_hospitals_drugs"
     },
     {
@@ -637,7 +637,7 @@
       "records": 170753,
       "matchedZopEur": 107807395.83,
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "09976CC1D821878ED9826EF5D27EAD72F5DC435C95A515CED3AE119BA7CF9B49",
+      "sha256": "652509C1DBD512718E352BB8030177AF8E6CCB80EBB3CFB865FB584F996DF9AE",
       "targetHref": "simbioza.html#pillar-nhif_hospitals_drugs"
     },
     {
@@ -648,7 +648,7 @@
       "records": 25952728,
       "matchedZopEur": 0,
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "09976CC1D821878ED9826EF5D27EAD72F5DC435C95A515CED3AE119BA7CF9B49",
+      "sha256": "652509C1DBD512718E352BB8030177AF8E6CCB80EBB3CFB865FB584F996DF9AE",
       "targetHref": "simbioza.html#pillar-nhif_hospitals_drugs"
     }
   ],
@@ -23225,7 +23225,7 @@
           ],
           "trOwners": [],
           "zmipUbos": [
-            "Таня Минчева Минчева-базотева"
+            "Таня Минчева Минчева-Базотева"
           ],
           "kpkLinks": [],
           "adfiReports": 0,
