@@ -13,7 +13,79 @@ const FORBIDDEN_RE = /20\.Д-72|94-00-322|Вх\.\s*№/gi;
 function sanitize(s: unknown): string {
   return String(s ?? '')
     .replace(FORBIDDEN_RE, '[redacted]')
-    .replace(/\b\d{10}\b/g, '[redacted]');
+    .replace(/\b\d{10}\b/g, '[redacted]')
+    .replace(/АДМИТИСТРАЦИЯ/gi, 'АДМИНИСТРАЦИЯ');
+}
+
+function judgeFirstLastKey(name: string): string {
+  const toks = String(name || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (toks.length < 2) return toks.join(' ');
+  return `${toks[0]}|${toks[toks.length - 1]}`;
+}
+
+function toTitleJudgeName(name: string): string {
+  return String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w.split('-').map((p) => (p ? p[0].toUpperCase() + p.slice(1).toLowerCase() : '')).join('-'))
+    .join(' ');
+}
+
+function dedupeJudgesList(judges: string[]): string[] {
+  const byKey = new Map<string, string>();
+  for (const raw of judges || []) {
+    const clean = sanitize(raw).trim();
+    if (!clean) continue;
+    const k = judgeFirstLastKey(clean);
+    const prev = byKey.get(k);
+    const titled = toTitleJudgeName(clean);
+    if (!prev || titled.split(/\s+/).length > prev.split(/\s+/).length) {
+      byKey.set(k, titled);
+    }
+  }
+  return Array.from(byKey.values());
+}
+
+function mergeJudgeHubs(rawHubs: any[]): any[] {
+  const map = new Map<string, any>();
+  for (const h of rawHubs) {
+    const key = `${String(h.courtName || '').trim().toLowerCase()}||${judgeFirstLastKey(h.judge)}`;
+    const existing = map.get(key);
+    const titled = toTitleJudgeName(h.judge);
+    if (!existing) {
+      map.set(key, {
+        ...h,
+        judge: titled,
+        parties: Array.isArray(h.parties) ? [...h.parties] : [],
+      });
+    } else {
+      if (titled.split(/\s+/).length > existing.judge.split(/\s+/).length) {
+        existing.judge = titled;
+      }
+      existing.unexplainedCount = Number(existing.unexplainedCount || 0) + Number(h.unexplainedCount || 0);
+      existing.totalFlaggedCases = Number(existing.totalFlaggedCases || 0) + Number(h.totalFlaggedCases || 0);
+      existing.maxRatio = Math.max(Number(existing.maxRatio || 0), Number(h.maxRatio || 0));
+      existing.maxDistinctMonths = Math.max(Number(existing.maxDistinctMonths || 0), Number(h.maxDistinctMonths || 0));
+      existing.parties = existing.parties.concat(Array.isArray(h.parties) ? h.parties : []);
+      const seenEiks = new Set<string>();
+      let combEurM = 0;
+      for (const p of existing.parties) {
+        const peik = String(p.eik || '').trim();
+        if (peik && !seenEiks.has(peik)) {
+          seenEiks.add(peik);
+          combEurM += Number(p.procurementEurM || 0);
+        }
+      }
+      existing.combinedProcurementEurM = Math.round(combEurM * 1000) / 1000;
+    }
+  }
+  return Array.from(map.values()).sort(
+    (a, b) =>
+      Number(b.unexplainedCount || 0) - Number(a.unexplainedCount || 0) ||
+      Number(b.totalFlaggedCases || 0) - Number(a.totalFlaggedCases || 0) ||
+      Number(b.maxRatio || 0) - Number(a.maxRatio || 0)
+  );
 }
 
 function isCleanEntity(name: unknown): boolean {
@@ -61,15 +133,15 @@ const priorityRedFlags = ((eissAudit as any)?.redFlags || [])
   )
   .sort((a: any, b: any) => Number(a.q || 1) - Number(b.q || 1) || Number(b.ratio || 0) - Number(a.ratio || 0));
 
-const multiFlagHubs = ((eissAudit as any)?.multiFlagJudgeHubs || []).filter((h: any) =>
-  isCleanEntity(h.judge)
+const multiFlagHubs = mergeJudgeHubs(
+  ((eissAudit as any)?.multiFlagJudgeHubs || []).filter((h: any) => isCleanEntity(h.judge))
 );
 const lawyerFlags = ((eissAudit as any)?.lawyerJudgeFlags || []).filter(
   (l: any) => isCleanEntity(l.judge) && isCleanEntity(l.representative)
 );
-const coiBridge = ((eissAudit as any)?.conflictBridge || []).filter((c: any) =>
-  isCleanEntity(c.party)
-);
+const coiBridge = ((eissAudit as any)?.conflictBridge || [])
+  .filter((c: any) => isCleanEntity(c.party))
+  .map((c: any) => ({ ...c, judges: dedupeJudgesList(c.judges || []) }));
 const multiYearAll = ((eissAudit as any)?.multiYearPersistent || []).filter(
   (m: any) => isCleanEntity(m.judge) && isCleanEntity(m.party)
 );
@@ -610,7 +682,7 @@ const jsonLd = JSON.stringify({
             <strong>Exact Binomial Model &amp; BH FDR:</strong> Within every stratum (<code>court × department × case type × year</code>), each judge&apos;s baseline allocation share <code>s_j</code> is measured directly from assigned cases. Parties representing &gt;40% of a stratum are excluded as structural monopolists. One-sided exact binomial probabilities <code>P(X ≥ k | n_P, s_j)</code> are corrected across all {fmtIntEn(testsRun)} tests via Benjamini–Hochberg FDR. RED flags satisfy <code>q &lt; 0.01</code>, <code>k ≥ 5</code>, and <code>ratio ≥ 3.0</code>.
           </p>
           <p>
-            <strong>Cross-Page Reconciliation:</strong> Procurement totals on this page report combined Authority+Contractor CAIS-EOP volume (e.g., Toplofikatsiya Sofia €481.13M = €353.46M Auth. + €127.67M Contr., whereas <code>simbioza.html</code> separates contractor-only ЗОП Изп. and authority-side ЗОП Възл.), and judicial totals reflect the 6-year EISS universe (4,567 judges; 310 unexplained RED pairs) vs. 4,339 active 2026 IVSS magistrates cross-matched against all 1,460 RED flags on <code>simbioza.html</code>.
+            <strong>Cross-Page Reconciliation:</strong> Procurement totals on this page report the primary CAIS-EOP volume per litigant (e.g., Toplofikatsiya Sofia €481.13M Authority-side volume, whereas <code>simbioza.html</code> separates contractor-only ЗОП Изп. €127.67M and authority-side ЗОП Възл. €481.13M), and judicial totals reflect the 6-year EISS universe (4,567 judges; 310 unexplained RED pairs) vs. 4,339 active 2026 IVSS magistrates cross-matched against all 1,460 RED flags on <code>simbioza.html</code>.
           </p>
           <p>
             <strong>Legal Disclaimer &amp; GDPR:</strong> Red/Amber indicators are <em>purely statistical triage signals</em> warranting institutional inspection under Art. 9 of the Bulgarian Judiciary Act (random case allocation); they do not assert guilt or unlawful conduct. Automated ingress filtering excludes all natural persons, personal identification numbers (EGN), and sensitive health records.

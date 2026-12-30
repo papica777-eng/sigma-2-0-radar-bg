@@ -1,18 +1,18 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAtUtc": "2026-12-30T11:35:34Z",
+  "generatedAtUtc": "2026-12-30T11:53:37Z",
   "attribution": "Отворени данни на НЗОК, МЗ (ЕЕОФ) и НЗИС чрез Диагноза България (diagnozabulgaria.com/about/open-data), кръстосани по ЕИК с 52 публични регистъра в NAsvetlo.",
   "summary": {
-    "totalFacilitiesMerged": 403,
+    "totalFacilitiesMerged": 396,
     "eeofQ4HospitalsParsed": 180,
     "eikResolvedFacilities": 281,
-    "unmatchedFacilitiesCount": 122,
+    "unmatchedFacilitiesCount": 115,
     "matchedZopHospitals": 168,
     "matchedZopAuthorityEur": 7734868832.27,
     "matchedAdfiHospitals": 8,
     "matchedEissRedHospitals": 8,
     "matchedAppkHospitals": 31,
-    "matchedKpkLinkedHospitals": 59,
+    "matchedKpkLinkedHospitals": 65,
     "matchedCpcEntities": 5,
     "matchedWave3SuperNodes": 4,
     "nhifDrugRows2025": 215519,
@@ -22,7 +22,7 @@
     "nhifDrugExcessSpendEur": 261923.02,
     "nhifPathwayRows2025": 1267154,
     "nhifPathwayCases2025": 4427038,
-    "kpAnomalyHospitalsCount": 143,
+    "kpAnomalyHospitalsCount": 136,
     "nhifPediatricCases2026H1": 170753,
     "nhifPediatricEur2026H1": 107807395.83,
     "nzisOutpatientExams2026": 25952728,
@@ -698,8 +698,14 @@
           "Александър Вълков Вълков",
           "Диян Любомиров Свраков"
         ],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Александър Вълков Вълков",
+          "Мандатът На Членовете",
+          "Добромир Димитров Димитров"
+        ],
+        "trOwners": [
+          "Министерство На Здравеопазването"
+        ],
         "zmipUbos": [],
         "kpkLinks": [
           "Добромир Димитров Димитров — Ректор @ Медицински университет - Плевен (2022)",
@@ -3862,7 +3868,7 @@
       "eik": "205967328",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
       "rcz": "2201211109",
-      "name": "Многопрофилна болница за активно лечение \" Лозенец \" ЕАД",
+      "name": "Многопрофилна болница за активно лечение \"Лозенец\" ЕАД",
       "ownership": "Държавна",
       "eeofQ4": {
         "period": "2025 Q4",
@@ -4668,7 +4674,10 @@
           "Мария Иванова Янева",
           "Панайот Грудев Диманов"
         ],
-        "trManagers": [],
+        "trManagers": [
+          "Панайот Грудев Диманов",
+          "Мария Иванова Янева"
+        ],
         "trOwners": [],
         "zmipUbos": [],
         "kpkLinks": [
@@ -4914,7 +4923,10 @@
           "Хатидже Доанова Стижарлиева",
           "Димитър Георгиев Костов"
         ],
-        "trManagers": [],
+        "trManagers": [
+          "Димитър Георгиев Костов",
+          "Лидия Младенова Георгиева"
+        ],
         "trOwners": [],
         "zmipUbos": [],
         "kpkLinks": [
@@ -5036,7 +5048,10 @@
           "Тодор Атанасов Табаков",
           "Даниел Стефанов Илиев"
         ],
-        "trManagers": [],
+        "trManagers": [
+          "Даниел Стефанов Илиев",
+          "Лилия Василева Вълчева"
+        ],
         "trOwners": [],
         "zmipUbos": [],
         "kpkLinks": [
@@ -5157,7 +5172,10 @@
           "Златка Иванова Атанасова",
           "Васислав Петрониев Петров"
         ],
-        "trManagers": [],
+        "trManagers": [
+          "Васислав Петрониев Петров",
+          "Ивайло Димитров Димитров"
+        ],
         "trOwners": [],
         "zmipUbos": [],
         "kpkLinks": [
@@ -5253,8 +5271,8 @@
     {
       "eik": "130344823",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
-      "rcz": "2325233017",
-      "name": "СПЕЦИАЛИЗИРАНА БОЛНИЦА ЗА РЕХАБИЛИТАЦИЯ - НАЦИОНАЛЕН КОМПЛЕКС ЕАД СОФИЯ, ФИЛИАЛ ПОМОРИЕ",
+      "rcz": "",
+      "name": "СПЕЦИАЛИЗИРАНИ БОЛНИЦИ ЗА РЕХАБИЛИТАЦИЯ - НАЦИОНАЛЕН КОМПЛЕКС ЕАД",
       "ownership": "Държавна",
       "eeofQ4": {
         "period": "2025 Q4",
@@ -5271,16 +5289,16 @@
       "drugMaxRatio": 0.0,
       "drugExcessEur": 0.0,
       "topDrugAnomaly": "",
-      "kpCases2025": 28891,
+      "kpCases2025": 54312,
       "kp6": 0,
       "kp7": 0,
       "kp7SharePct": null,
       "kp39SummerVsWinter": null,
       "kp136Cases": 0,
       "topKpCode": "P265.1",
-      "topKpSharePct": 62.0,
-      "pediatricCases2026": 701,
-      "pediatricEur2026": 54155.14,
+      "topKpSharePct": 65.5,
+      "pediatricCases2026": 734,
+      "pediatricEur2026": 58712.16,
       "nzisExams2026": 1567,
       "zopAuthorityEur": 27502481.9,
       "zopAuthorityContracts": 206,
@@ -5711,9 +5729,9 @@
         ],
         "trManagers": [
           "Марин Димитров Даракчиев",
-          "Марин Димитров Даракчиев-до",
-          "Недялко Живков Славов-до",
-          "Емил Янакиев Караджов-до"
+          "Марин Димитров Даракчиев-До",
+          "Недялко Живков Славов-До",
+          "Емил Янакиев Караджов-До"
         ],
         "trOwners": [],
         "zmipUbos": [],
@@ -5723,7 +5741,7 @@
           "Марин Димитров Даракчиев — Управител @ МБАЛ \"Д-р Братан Шукеров\" АД, гр.Смолян (2022)",
           "Ваня Георгиева Величкова — Главен секретар @ Министерство на здравеопазването (2022)",
           "Недялко Живков Славов — Областен управител @ Област - Смолян (2022)",
-          "Марин Димитров Даракчиев-до — СМДЛ Рудозем ЕООД (КПК 571 (свързано лице))"
+          "Марин Димитров Даракчиев-До — СМДЛ Рудозем ЕООД (КПК 571 (свързано лице))"
         ]
       },
       "signals": {
@@ -5742,7 +5760,7 @@
         "Марин Димитров Даракчиев — Управител @ МБАЛ \"Д-р Братан Шукеров\" АД, гр.Смолян (2022)",
         "Ваня Георгиева Величкова — Главен секретар @ Министерство на здравеопазването (2022)",
         "Недялко Живков Славов — Областен управител @ Област - Смолян (2022)",
-        "Марин Димитров Даракчиев-до — СМДЛ Рудозем ЕООД (КПК 571 (свързано лице))"
+        "Марин Димитров Даракчиев-До — СМДЛ Рудозем ЕООД (КПК 571 (свързано лице))"
       ],
       "wave3Radars": [
         "НЗОК Клинични пътеки 2025",
@@ -6152,10 +6170,15 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
+        "trManagers": [
+          "Николай Пламенов Иванов",
+          "Зпп Николай Пламенов"
+        ],
         "trOwners": [],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Николай Пламенов Иванов — Общински съветник @ Грамада (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -6167,7 +6190,9 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Николай Пламенов Иванов — Общински съветник @ Грамада (2022)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
@@ -6175,6 +6200,7 @@
         "НЗИС Прегледи 2026",
         "МЗ ЕЕОФ / Персонал",
         "ЦАИС ЕОП (ЗОП)",
+        "КПК (2022–2026)",
         "КЗК Производство"
       ],
       "directorMinBgn": 0.0,
@@ -7225,7 +7251,7 @@
       "eik": "114521594",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
       "rcz": "1524211019",
-      "name": "\"Университетска многопрофилна болница за активно лечение \"Св. Марина\" - Плевен\" ООД, гр. Плевен",
+      "name": "\"УНИВЕРСИТЕТСКА МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ\"СВЕТА МАРИНА\"-ПЛЕВЕН\" ООД гр. Плевен",
       "ownership": "Частна",
       "eeofQ4": null,
       "drugSpendEur2025": 11344032.58,
@@ -8076,7 +8102,7 @@
       "eik": "105515902",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
       "rcz": "0306131074",
-      "name": "МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ ''СВЕТА ПЕТКА'' АД",
+      "name": "МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ \"СВЕТА ПЕТКА\" АД",
       "ownership": "Държавна",
       "eeofQ4": {
         "period": "2025 Q4",
@@ -10629,7 +10655,7 @@
       "eik": "115785419",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
       "rcz": "1622211044",
-      "name": "\"Многопрофилна болница за активно лечение - Медицински комплекс Свети Иван Рилски\" ЕООД, клон Стара Загора",
+      "name": "\"Многопрофилна болница за активно лечение - Медицински комплекс Свети Иван Рилски\" ЕООД, гр. Пловдив",
       "ownership": "Частна",
       "eeofQ4": null,
       "drugSpendEur2025": 3875206.4,
@@ -10714,10 +10740,16 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Александър Емилов Юлиянов"
+        ],
+        "trOwners": [
+          "МЕТАЛИК АД"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Александър Емилов Юлиянов — Управител @ МБАЛ \"Тракия\" ЕООД, гр. Стара Загора (2026)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -10729,12 +10761,15 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Александър Емилов Юлиянов — Управител @ МБАЛ \"Тракия\" ЕООД, гр. Стара Загора (2026)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
+        "НЗИС Прегледи 2026",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -10812,10 +10847,16 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Ангел Хараламбиев Пеев"
+        ],
+        "trOwners": [
+          "Държавата Чрез Министъра"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Ангел Хараламбиев Пеев — Управител @ СБР Вита ЕООД, гр. Велинград (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -10827,10 +10868,13 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Ангел Хараламбиев Пеев — Управител @ СБР Вита ЕООД, гр. Велинград (2022)"
+      ],
       "wave3Radars": [
         "НЗОК Клинични пътеки 2025",
-        "ЦАИС ЕОП (ЗОП)"
+        "ЦАИС ЕОП (ЗОП)",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -15266,10 +15310,19 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Александър Владимиров Андреев"
+        ],
+        "trOwners": [
+          "Владимир Василев Андреев",
+          "Симона Петкова Андреева"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Александър Владимиров Андреев — УПРАВИТЕЛ @ Встъпителни и финални декларации (2022)",
+          "Владимир Василев Андреев — Управител @ МБАЛ \"Авис-Медика\" ООД, гр. Плевен (2022)",
+          "Симона Петкова Андреева — Управител @ МБАЛ \"Авис-Медика\" ООД, гр. Плевен (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -15281,12 +15334,17 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Александър Владимиров Андреев — УПРАВИТЕЛ @ Встъпителни и финални декларации (2022)",
+        "Владимир Василев Андреев — Управител @ МБАЛ \"Авис-Медика\" ООД, гр. Плевен (2022)",
+        "Симона Петкова Андреева — Управител @ МБАЛ \"Авис-Медика\" ООД, гр. Плевен (2022)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
+        "НЗИС Прегледи 2026",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -15747,10 +15805,19 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
+        "trManagers": [
+          "Добромир Илиев Илковски",
+          "Александър Василев Щерев",
+          "Емилия Петрова Щерева"
+        ],
         "trOwners": [],
-        "zmipUbos": [],
-        "kpkLinks": []
+        "zmipUbos": [
+          "Александър Василев Щерев",
+          "Емилия Петрова Щерева"
+        ],
+        "kpkLinks": [
+          "Добромир Илиев Илковски — Управител @ МБАЛ \"Пулс\" АД, гр. Благоевград (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -15761,13 +15828,20 @@
       },
       "adfiReports": 0,
       "eissRedFlags": 0,
-      "zmipOwners": [],
-      "kpkOfficials": [],
+      "zmipOwners": [
+        "Александър Василев Щерев",
+        "Емилия Петрова Щерева"
+      ],
+      "kpkOfficials": [
+        "Добромир Илиев Илковски — Управител @ МБАЛ \"Пулс\" АД, гр. Благоевград (2022)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
+        "НЗИС Прегледи 2026",
+        "ТР / ЗМИП Собственик",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -16529,8 +16603,12 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Евелина Атанасова Вакрилова"
+        ],
+        "trOwners": [
+          "Министерство На Отбраната"
+        ],
         "zmipUbos": [],
         "kpkLinks": []
       },
@@ -21868,8 +21946,12 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Димитричка Дучева Близнакова"
+        ],
+        "trOwners": [
+          "\"АЛБЕНА\" АД"
+        ],
         "zmipUbos": [],
         "kpkLinks": []
       },
@@ -21923,8 +22005,12 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Елка Миланова Тодорова-Козарова"
+        ],
+        "trOwners": [
+          "Мая Атанасова Илиева-Пенчева"
+        ],
         "zmipUbos": [],
         "kpkLinks": []
       },
@@ -21977,10 +22063,15 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
+        "trManagers": [
+          "Николай Стоянов Кръстев",
+          "Искра Георгиева Генкова-Капаноглу"
+        ],
         "trOwners": [],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Николай Стоянов Кръстев — Изпълнителен директор @ СБР - Банкя АД (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -21992,11 +22083,14 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Николай Стоянов Кръстев — Изпълнителен директор @ СБР - Банкя АД (2022)"
+      ],
       "wave3Radars": [
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
+        "НЗИС Прегледи 2026",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -25329,8 +25423,14 @@
           "Александър Вълков Вълков",
           "Диян Любомиров Свраков"
         ],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Александър Вълков Вълков",
+          "Мандатът На Членовете",
+          "Добромир Димитров Димитров"
+        ],
+        "trOwners": [
+          "Министерство На Здравеопазването"
+        ],
         "zmipUbos": [],
         "kpkLinks": [
           "Добромир Димитров Димитров — Ректор @ Медицински университет - Плевен (2022)",
@@ -28493,7 +28593,7 @@
       "eik": "205967328",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
       "rcz": "2201211109",
-      "name": "Многопрофилна болница за активно лечение \" Лозенец \" ЕАД",
+      "name": "Многопрофилна болница за активно лечение \"Лозенец\" ЕАД",
       "ownership": "Държавна",
       "eeofQ4": {
         "period": "2025 Q4",
@@ -29299,7 +29399,10 @@
           "Мария Иванова Янева",
           "Панайот Грудев Диманов"
         ],
-        "trManagers": [],
+        "trManagers": [
+          "Панайот Грудев Диманов",
+          "Мария Иванова Янева"
+        ],
         "trOwners": [],
         "zmipUbos": [],
         "kpkLinks": [
@@ -29545,7 +29648,10 @@
           "Хатидже Доанова Стижарлиева",
           "Димитър Георгиев Костов"
         ],
-        "trManagers": [],
+        "trManagers": [
+          "Димитър Георгиев Костов",
+          "Лидия Младенова Георгиева"
+        ],
         "trOwners": [],
         "zmipUbos": [],
         "kpkLinks": [
@@ -29667,7 +29773,10 @@
           "Тодор Атанасов Табаков",
           "Даниел Стефанов Илиев"
         ],
-        "trManagers": [],
+        "trManagers": [
+          "Даниел Стефанов Илиев",
+          "Лилия Василева Вълчева"
+        ],
         "trOwners": [],
         "zmipUbos": [],
         "kpkLinks": [
@@ -29788,7 +29897,10 @@
           "Златка Иванова Атанасова",
           "Васислав Петрониев Петров"
         ],
-        "trManagers": [],
+        "trManagers": [
+          "Васислав Петрониев Петров",
+          "Ивайло Димитров Димитров"
+        ],
         "trOwners": [],
         "zmipUbos": [],
         "kpkLinks": [
@@ -29884,8 +29996,8 @@
     {
       "eik": "130344823",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
-      "rcz": "2325233017",
-      "name": "СПЕЦИАЛИЗИРАНА БОЛНИЦА ЗА РЕХАБИЛИТАЦИЯ - НАЦИОНАЛЕН КОМПЛЕКС ЕАД СОФИЯ, ФИЛИАЛ ПОМОРИЕ",
+      "rcz": "",
+      "name": "СПЕЦИАЛИЗИРАНИ БОЛНИЦИ ЗА РЕХАБИЛИТАЦИЯ - НАЦИОНАЛЕН КОМПЛЕКС ЕАД",
       "ownership": "Държавна",
       "eeofQ4": {
         "period": "2025 Q4",
@@ -29902,16 +30014,16 @@
       "drugMaxRatio": 0.0,
       "drugExcessEur": 0.0,
       "topDrugAnomaly": "",
-      "kpCases2025": 28891,
+      "kpCases2025": 54312,
       "kp6": 0,
       "kp7": 0,
       "kp7SharePct": null,
       "kp39SummerVsWinter": null,
       "kp136Cases": 0,
       "topKpCode": "P265.1",
-      "topKpSharePct": 62.0,
-      "pediatricCases2026": 701,
-      "pediatricEur2026": 54155.14,
+      "topKpSharePct": 65.5,
+      "pediatricCases2026": 734,
+      "pediatricEur2026": 58712.16,
       "nzisExams2026": 1567,
       "zopAuthorityEur": 27502481.9,
       "zopAuthorityContracts": 206,
@@ -30342,9 +30454,9 @@
         ],
         "trManagers": [
           "Марин Димитров Даракчиев",
-          "Марин Димитров Даракчиев-до",
-          "Недялко Живков Славов-до",
-          "Емил Янакиев Караджов-до"
+          "Марин Димитров Даракчиев-До",
+          "Недялко Живков Славов-До",
+          "Емил Янакиев Караджов-До"
         ],
         "trOwners": [],
         "zmipUbos": [],
@@ -30354,7 +30466,7 @@
           "Марин Димитров Даракчиев — Управител @ МБАЛ \"Д-р Братан Шукеров\" АД, гр.Смолян (2022)",
           "Ваня Георгиева Величкова — Главен секретар @ Министерство на здравеопазването (2022)",
           "Недялко Живков Славов — Областен управител @ Област - Смолян (2022)",
-          "Марин Димитров Даракчиев-до — СМДЛ Рудозем ЕООД (КПК 571 (свързано лице))"
+          "Марин Димитров Даракчиев-До — СМДЛ Рудозем ЕООД (КПК 571 (свързано лице))"
         ]
       },
       "signals": {
@@ -30373,7 +30485,7 @@
         "Марин Димитров Даракчиев — Управител @ МБАЛ \"Д-р Братан Шукеров\" АД, гр.Смолян (2022)",
         "Ваня Георгиева Величкова — Главен секретар @ Министерство на здравеопазването (2022)",
         "Недялко Живков Славов — Областен управител @ Област - Смолян (2022)",
-        "Марин Димитров Даракчиев-до — СМДЛ Рудозем ЕООД (КПК 571 (свързано лице))"
+        "Марин Димитров Даракчиев-До — СМДЛ Рудозем ЕООД (КПК 571 (свързано лице))"
       ],
       "wave3Radars": [
         "НЗОК Клинични пътеки 2025",
@@ -30783,10 +30895,15 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
+        "trManagers": [
+          "Николай Пламенов Иванов",
+          "Зпп Николай Пламенов"
+        ],
         "trOwners": [],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Николай Пламенов Иванов — Общински съветник @ Грамада (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -30798,7 +30915,9 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Николай Пламенов Иванов — Общински съветник @ Грамада (2022)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
@@ -30806,6 +30925,7 @@
         "НЗИС Прегледи 2026",
         "МЗ ЕЕОФ / Персонал",
         "ЦАИС ЕОП (ЗОП)",
+        "КПК (2022–2026)",
         "КЗК Производство"
       ],
       "directorMinBgn": 0.0,
@@ -31856,7 +31976,7 @@
       "eik": "114521594",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
       "rcz": "1524211019",
-      "name": "\"Университетска многопрофилна болница за активно лечение \"Св. Марина\" - Плевен\" ООД, гр. Плевен",
+      "name": "\"УНИВЕРСИТЕТСКА МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ\"СВЕТА МАРИНА\"-ПЛЕВЕН\" ООД гр. Плевен",
       "ownership": "Частна",
       "eeofQ4": null,
       "drugSpendEur2025": 11344032.58,
@@ -32707,7 +32827,7 @@
       "eik": "105515902",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
       "rcz": "0306131074",
-      "name": "МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ ''СВЕТА ПЕТКА'' АД",
+      "name": "МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ \"СВЕТА ПЕТКА\" АД",
       "ownership": "Държавна",
       "eeofQ4": {
         "period": "2025 Q4",
@@ -35260,7 +35380,7 @@
       "eik": "115785419",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
       "rcz": "1622211044",
-      "name": "\"Многопрофилна болница за активно лечение - Медицински комплекс Свети Иван Рилски\" ЕООД, клон Стара Загора",
+      "name": "\"Многопрофилна болница за активно лечение - Медицински комплекс Свети Иван Рилски\" ЕООД, гр. Пловдив",
       "ownership": "Частна",
       "eeofQ4": null,
       "drugSpendEur2025": 3875206.4,
@@ -35345,10 +35465,16 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Александър Емилов Юлиянов"
+        ],
+        "trOwners": [
+          "МЕТАЛИК АД"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Александър Емилов Юлиянов — Управител @ МБАЛ \"Тракия\" ЕООД, гр. Стара Загора (2026)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -35360,12 +35486,15 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Александър Емилов Юлиянов — Управител @ МБАЛ \"Тракия\" ЕООД, гр. Стара Загора (2026)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
+        "НЗИС Прегледи 2026",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -35443,10 +35572,16 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Ангел Хараламбиев Пеев"
+        ],
+        "trOwners": [
+          "Държавата Чрез Министъра"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Ангел Хараламбиев Пеев — Управител @ СБР Вита ЕООД, гр. Велинград (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -35458,10 +35593,13 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Ангел Хараламбиев Пеев — Управител @ СБР Вита ЕООД, гр. Велинград (2022)"
+      ],
       "wave3Radars": [
         "НЗОК Клинични пътеки 2025",
-        "ЦАИС ЕОП (ЗОП)"
+        "ЦАИС ЕОП (ЗОП)",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -39897,10 +40035,19 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
+        "trManagers": [
+          "Александър Владимиров Андреев"
+        ],
+        "trOwners": [
+          "Владимир Василев Андреев",
+          "Симона Петкова Андреева"
+        ],
         "zmipUbos": [],
-        "kpkLinks": []
+        "kpkLinks": [
+          "Александър Владимиров Андреев — УПРАВИТЕЛ @ Встъпителни и финални декларации (2022)",
+          "Владимир Василев Андреев — Управител @ МБАЛ \"Авис-Медика\" ООД, гр. Плевен (2022)",
+          "Симона Петкова Андреева — Управител @ МБАЛ \"Авис-Медика\" ООД, гр. Плевен (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -39912,12 +40059,17 @@
       "adfiReports": 0,
       "eissRedFlags": 0,
       "zmipOwners": [],
-      "kpkOfficials": [],
+      "kpkOfficials": [
+        "Александър Владимиров Андреев — УПРАВИТЕЛ @ Встъпителни и финални декларации (2022)",
+        "Владимир Василев Андреев — Управител @ МБАЛ \"Авис-Медика\" ООД, гр. Плевен (2022)",
+        "Симона Петкова Андреева — Управител @ МБАЛ \"Авис-Медика\" ООД, гр. Плевен (2022)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
+        "НЗИС Прегледи 2026",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -40378,10 +40530,19 @@
       "boardsAndOwners": {
         "principal": "",
         "appkBoard": [],
-        "trManagers": [],
+        "trManagers": [
+          "Добромир Илиев Илковски",
+          "Александър Василев Щерев",
+          "Емилия Петрова Щерева"
+        ],
         "trOwners": [],
-        "zmipUbos": [],
-        "kpkLinks": []
+        "zmipUbos": [
+          "Александър Василев Щерев",
+          "Емилия Петрова Щерева"
+        ],
+        "kpkLinks": [
+          "Добромир Илиев Илковски — Управител @ МБАЛ \"Пулс\" АД, гр. Благоевград (2022)"
+        ]
       },
       "signals": {
         "adfiReports": 0,
@@ -40392,13 +40553,20 @@
       },
       "adfiReports": 0,
       "eissRedFlags": 0,
-      "zmipOwners": [],
-      "kpkOfficials": [],
+      "zmipOwners": [
+        "Александър Василев Щерев",
+        "Емилия Петрова Щерева"
+      ],
+      "kpkOfficials": [
+        "Добромир Илиев Илковски — Управител @ МБАЛ \"Пулс\" АД, гр. Благоевград (2022)"
+      ],
       "wave3Radars": [
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
+        "НЗИС Прегледи 2026",
+        "ТР / ЗМИП Собственик",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -41585,60 +41753,6 @@
     {
       "eik": "",
       "eikStatus": "без потвърден ЕИК / само по наименование",
-      "rcz": "1212233004",
-      "name": "СБР НК ЕАД Св. Мина Вършец",
-      "ownership": "Частна / Друга",
-      "eeofQ4": null,
-      "drugSpendEur2025": 0.0,
-      "drugPacks2025": 0.0,
-      "drugAnomalyCount": 0,
-      "drugMaxRatio": 0.0,
-      "drugExcessEur": 0.0,
-      "topDrugAnomaly": "",
-      "kpCases2025": 5052,
-      "kp6": 0,
-      "kp7": 0,
-      "kp7SharePct": null,
-      "kp39SummerVsWinter": null,
-      "kp136Cases": 0,
-      "topKpCode": "P265.1",
-      "topKpSharePct": 55.3,
-      "pediatricCases2026": 21,
-      "pediatricEur2026": 3431.14,
-      "nzisExams2026": 2609,
-      "zopAuthorityEur": 0.0,
-      "zopAuthorityContracts": 0,
-      "zopSingleOfferPct": null,
-      "zopContractorEur": 0.0,
-      "topSuppliers": [],
-      "boardsAndOwners": {
-        "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
-        "zmipUbos": [],
-        "kpkLinks": []
-      },
-      "signals": {
-        "adfiReports": 0,
-        "cpcCases": 0,
-        "eissRedFlags": 0,
-        "viesStatus": null
-      },
-      "adfiReports": 0,
-      "eissRedFlags": 0,
-      "zmipOwners": [],
-      "kpkOfficials": [],
-      "wave3Radars": [
-        "НЗОК Клинични пътеки 2025",
-        "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
-      ],
-      "directorMinBgn": 0.0,
-      "doctorSpecMinBgn": 0.0
-    },
-    {
-      "eik": "",
-      "eikStatus": "без потвърден ЕИК / само по наименование",
       "rcz": "",
       "name": "ДЦ - П",
       "ownership": "Частна / Друга",
@@ -41849,60 +41963,6 @@
     {
       "eik": "",
       "eikStatus": "без потвърден ЕИК / само по наименование",
-      "rcz": "2102232008",
-      "name": "СБР НК ЕАД филиал Баните",
-      "ownership": "Частна / Друга",
-      "eeofQ4": null,
-      "drugSpendEur2025": 0.0,
-      "drugPacks2025": 0.0,
-      "drugAnomalyCount": 0,
-      "drugMaxRatio": 0.0,
-      "drugExcessEur": 0.0,
-      "topDrugAnomaly": "",
-      "kpCases2025": 4725,
-      "kp6": 0,
-      "kp7": 0,
-      "kp7SharePct": null,
-      "kp39SummerVsWinter": null,
-      "kp136Cases": 0,
-      "topKpCode": "P265.1",
-      "topKpSharePct": 77.8,
-      "pediatricCases2026": 1,
-      "pediatricEur2026": 256.14,
-      "nzisExams2026": 2567,
-      "zopAuthorityEur": 0.0,
-      "zopAuthorityContracts": 0,
-      "zopSingleOfferPct": null,
-      "zopContractorEur": 0.0,
-      "topSuppliers": [],
-      "boardsAndOwners": {
-        "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
-        "zmipUbos": [],
-        "kpkLinks": []
-      },
-      "signals": {
-        "adfiReports": 0,
-        "cpcCases": 0,
-        "eissRedFlags": 0,
-        "viesStatus": null
-      },
-      "adfiReports": 0,
-      "eissRedFlags": 0,
-      "zmipOwners": [],
-      "kpkOfficials": [],
-      "wave3Radars": [
-        "НЗОК Клинични пътеки 2025",
-        "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
-      ],
-      "directorMinBgn": 0.0,
-      "doctorSpecMinBgn": 0.0
-    },
-    {
-      "eik": "",
-      "eikStatus": "без потвърден ЕИК / само по наименование",
       "rcz": "",
       "name": "УСБОБАЛ-Варна ЕООД",
       "ownership": "Частна / Друга",
@@ -42000,60 +42060,6 @@
       "kpkOfficials": [],
       "wave3Radars": [
         "НЗОК Клинични пътеки 2025"
-      ],
-      "directorMinBgn": 0.0,
-      "doctorSpecMinBgn": 0.0
-    },
-    {
-      "eik": "",
-      "eikStatus": "без потвърден ЕИК / само по наименование",
-      "rcz": "1637233021",
-      "name": "СБР НК ЕАД филиал Хисар",
-      "ownership": "Частна / Друга",
-      "eeofQ4": null,
-      "drugSpendEur2025": 0.0,
-      "drugPacks2025": 0.0,
-      "drugAnomalyCount": 0,
-      "drugMaxRatio": 0.0,
-      "drugExcessEur": 0.0,
-      "topDrugAnomaly": "",
-      "kpCases2025": 4433,
-      "kp6": 0,
-      "kp7": 0,
-      "kp7SharePct": null,
-      "kp39SummerVsWinter": null,
-      "kp136Cases": 0,
-      "topKpCode": "P265.1",
-      "topKpSharePct": 70.7,
-      "pediatricCases2026": 11,
-      "pediatricEur2026": 869.74,
-      "nzisExams2026": 2259,
-      "zopAuthorityEur": 0.0,
-      "zopAuthorityContracts": 0,
-      "zopSingleOfferPct": null,
-      "zopContractorEur": 0.0,
-      "topSuppliers": [],
-      "boardsAndOwners": {
-        "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
-        "zmipUbos": [],
-        "kpkLinks": []
-      },
-      "signals": {
-        "adfiReports": 0,
-        "cpcCases": 0,
-        "eissRedFlags": 0,
-        "viesStatus": null
-      },
-      "adfiReports": 0,
-      "eissRedFlags": 0,
-      "zmipOwners": [],
-      "kpkOfficials": [],
-      "wave3Radars": [
-        "НЗОК Клинични пътеки 2025",
-        "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -42384,58 +42390,6 @@
     {
       "eik": "",
       "eikStatus": "без потвърден ЕИК / само по наименование",
-      "rcz": "",
-      "name": "СБР НК ЕАД Филиал Сандански",
-      "ownership": "Частна / Друга",
-      "eeofQ4": null,
-      "drugSpendEur2025": 0.0,
-      "drugPacks2025": 0.0,
-      "drugAnomalyCount": 0,
-      "drugMaxRatio": 0.0,
-      "drugExcessEur": 0.0,
-      "topDrugAnomaly": "",
-      "kpCases2025": 3558,
-      "kp6": 0,
-      "kp7": 0,
-      "kp7SharePct": null,
-      "kp39SummerVsWinter": null,
-      "kp136Cases": 0,
-      "topKpCode": "P265.1",
-      "topKpSharePct": 69.8,
-      "pediatricCases2026": 0,
-      "pediatricEur2026": 0.0,
-      "nzisExams2026": 0,
-      "zopAuthorityEur": 0.0,
-      "zopAuthorityContracts": 0,
-      "zopSingleOfferPct": null,
-      "zopContractorEur": 0.0,
-      "topSuppliers": [],
-      "boardsAndOwners": {
-        "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
-        "zmipUbos": [],
-        "kpkLinks": []
-      },
-      "signals": {
-        "adfiReports": 0,
-        "cpcCases": 0,
-        "eissRedFlags": 0,
-        "viesStatus": null
-      },
-      "adfiReports": 0,
-      "eissRedFlags": 0,
-      "zmipOwners": [],
-      "kpkOfficials": [],
-      "wave3Radars": [
-        "НЗОК Клинични пътеки 2025"
-      ],
-      "directorMinBgn": 0.0,
-      "doctorSpecMinBgn": 0.0
-    },
-    {
-      "eik": "",
-      "eikStatus": "без потвърден ЕИК / само по наименование",
       "rcz": "2011252017",
       "name": "СБПЛР - Котел ЕООД",
       "ownership": "Частна / Друга",
@@ -42508,58 +42462,6 @@
       "kp136Cases": 0,
       "topKpCode": "P074.1",
       "topKpSharePct": 28.7,
-      "pediatricCases2026": 0,
-      "pediatricEur2026": 0.0,
-      "nzisExams2026": 0,
-      "zopAuthorityEur": 0.0,
-      "zopAuthorityContracts": 0,
-      "zopSingleOfferPct": null,
-      "zopContractorEur": 0.0,
-      "topSuppliers": [],
-      "boardsAndOwners": {
-        "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
-        "zmipUbos": [],
-        "kpkLinks": []
-      },
-      "signals": {
-        "adfiReports": 0,
-        "cpcCases": 0,
-        "eissRedFlags": 0,
-        "viesStatus": null
-      },
-      "adfiReports": 0,
-      "eissRedFlags": 0,
-      "zmipOwners": [],
-      "kpkOfficials": [],
-      "wave3Radars": [
-        "НЗОК Клинични пътеки 2025"
-      ],
-      "directorMinBgn": 0.0,
-      "doctorSpecMinBgn": 0.0
-    },
-    {
-      "eik": "",
-      "eikStatus": "без потвърден ЕИК / само по наименование",
-      "rcz": "",
-      "name": "СБР НК ЕАД филиал Нареченски бани",
-      "ownership": "Частна / Друга",
-      "eeofQ4": null,
-      "drugSpendEur2025": 0.0,
-      "drugPacks2025": 0.0,
-      "drugAnomalyCount": 0,
-      "drugMaxRatio": 0.0,
-      "drugExcessEur": 0.0,
-      "topDrugAnomaly": "",
-      "kpCases2025": 3236,
-      "kp6": 0,
-      "kp7": 0,
-      "kp7SharePct": null,
-      "kp39SummerVsWinter": null,
-      "kp136Cases": 0,
-      "topKpCode": "P265.1",
-      "topKpSharePct": 72.2,
       "pediatricCases2026": 0,
       "pediatricEur2026": 0.0,
       "nzisExams2026": 0,
@@ -42822,58 +42724,6 @@
       "kp136Cases": 0,
       "topKpCode": "A19",
       "topKpSharePct": 55.5,
-      "pediatricCases2026": 0,
-      "pediatricEur2026": 0.0,
-      "nzisExams2026": 0,
-      "zopAuthorityEur": 0.0,
-      "zopAuthorityContracts": 0,
-      "zopSingleOfferPct": null,
-      "zopContractorEur": 0.0,
-      "topSuppliers": [],
-      "boardsAndOwners": {
-        "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
-        "zmipUbos": [],
-        "kpkLinks": []
-      },
-      "signals": {
-        "adfiReports": 0,
-        "cpcCases": 0,
-        "eissRedFlags": 0,
-        "viesStatus": null
-      },
-      "adfiReports": 0,
-      "eissRedFlags": 0,
-      "zmipOwners": [],
-      "kpkOfficials": [],
-      "wave3Radars": [
-        "НЗОК Клинични пътеки 2025"
-      ],
-      "directorMinBgn": 0.0,
-      "doctorSpecMinBgn": 0.0
-    },
-    {
-      "eik": "",
-      "eikStatus": "без потвърден ЕИК / само по наименование",
-      "rcz": "",
-      "name": "СБР НК ЕАД филиал Поморие",
-      "ownership": "Частна / Друга",
-      "eeofQ4": null,
-      "drugSpendEur2025": 0.0,
-      "drugPacks2025": 0.0,
-      "drugAnomalyCount": 0,
-      "drugMaxRatio": 0.0,
-      "drugExcessEur": 0.0,
-      "topDrugAnomaly": "",
-      "kpCases2025": 2491,
-      "kp6": 0,
-      "kp7": 0,
-      "kp7SharePct": null,
-      "kp39SummerVsWinter": null,
-      "kp136Cases": 0,
-      "topKpCode": "P265.1",
-      "topKpSharePct": 77.1,
       "pediatricCases2026": 0,
       "pediatricEur2026": 0.0,
       "nzisExams2026": 0,
@@ -43559,58 +43409,6 @@
       "kp136Cases": 0,
       "topKpCode": "A21",
       "topKpSharePct": 46.9,
-      "pediatricCases2026": 0,
-      "pediatricEur2026": 0.0,
-      "nzisExams2026": 0,
-      "zopAuthorityEur": 0.0,
-      "zopAuthorityContracts": 0,
-      "zopSingleOfferPct": null,
-      "zopContractorEur": 0.0,
-      "topSuppliers": [],
-      "boardsAndOwners": {
-        "appkBoard": [],
-        "trManagers": [],
-        "trOwners": [],
-        "zmipUbos": [],
-        "kpkLinks": []
-      },
-      "signals": {
-        "adfiReports": 0,
-        "cpcCases": 0,
-        "eissRedFlags": 0,
-        "viesStatus": null
-      },
-      "adfiReports": 0,
-      "eissRedFlags": 0,
-      "zmipOwners": [],
-      "kpkOfficials": [],
-      "wave3Radars": [
-        "НЗОК Клинични пътеки 2025"
-      ],
-      "directorMinBgn": 0.0,
-      "doctorSpecMinBgn": 0.0
-    },
-    {
-      "eik": "",
-      "eikStatus": "без потвърден ЕИК / само по наименование",
-      "rcz": "",
-      "name": "СБР НК ЕАД филиал Овча могила",
-      "ownership": "Частна / Друга",
-      "eeofQ4": null,
-      "drugSpendEur2025": 0.0,
-      "drugPacks2025": 0.0,
-      "drugAnomalyCount": 0,
-      "drugMaxRatio": 0.0,
-      "drugExcessEur": 0.0,
-      "topDrugAnomaly": "",
-      "kpCases2025": 1926,
-      "kp6": 0,
-      "kp7": 0,
-      "kp7SharePct": null,
-      "kp39SummerVsWinter": null,
-      "kp136Cases": 0,
-      "topKpCode": "P265.1",
-      "topKpSharePct": 68.8,
       "pediatricCases2026": 0,
       "pediatricEur2026": 0.0,
       "nzisExams2026": 0,
@@ -47336,7 +47134,7 @@
       "eik": "114521594",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
       "rcz": "1524211019",
-      "hospital": "\"УНИВЕРСИТЕТСКА МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ \"СВЕТА МАРИНА\"-ПЛЕВЕН\" ООД гр. Плевен",
+      "hospital": "\"УНИВЕРСИТЕТСКА МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ\"СВЕТА МАРИНА\"-ПЛЕВЕН\" ООД гр. Плевен",
       "nhifCode": "LH597",
       "inn": "SUNITINIB",
       "brand": "Sunitinib Teva",
@@ -47890,7 +47688,8 @@
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
+        "НЗИС Прегледи 2026",
+        "КПК (2022–2026)"
       ],
       "directorMinBgn": 0.0,
       "doctorSpecMinBgn": 0.0
@@ -47899,7 +47698,7 @@
       "eik": "114521594",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
       "rcz": "1524211019",
-      "name": "\"Университетска многопрофилна болница за активно лечение \"Св. Марина\" - Плевен\" ООД, гр. Плевен",
+      "name": "\"УНИВЕРСИТЕТСКА МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ\"СВЕТА МАРИНА\"-ПЛЕВЕН\" ООД гр. Плевен",
       "ownership": "Частна",
       "eeofQ4": null,
       "drugSpendEur2025": 11344032.58,
@@ -48491,7 +48290,7 @@
       "eik": "205967328",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
       "rcz": "2201211109",
-      "name": "Многопрофилна болница за активно лечение \" Лозенец \" ЕАД",
+      "name": "Многопрофилна болница за активно лечение \"Лозенец\" ЕАД",
       "ownership": "Държавна",
       "kpCases2025": 21999,
       "kp6": 37,
@@ -48640,10 +48439,10 @@
     {
       "eik": "130344823",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
-      "rcz": "2325233017",
-      "name": "СПЕЦИАЛИЗИРАНА БОЛНИЦА ЗА РЕХАБИЛИТАЦИЯ - НАЦИОНАЛЕН КОМПЛЕКС ЕАД СОФИЯ, ФИЛИАЛ ПОМОРИЕ",
+      "rcz": "",
+      "name": "СПЕЦИАЛИЗИРАНИ БОЛНИЦИ ЗА РЕХАБИЛИТАЦИЯ - НАЦИОНАЛЕН КОМПЛЕКС ЕАД",
       "ownership": "Държавна",
-      "kpCases2025": 28891,
+      "kpCases2025": 54312,
       "kp6": 0,
       "kp7": 0,
       "kp7SharePct": null,
@@ -48652,7 +48451,7 @@
       "drugSpendEur2025": 0.0,
       "zopAuthorityEur": 27502481.9,
       "flags": [
-        "Концентрация P265.1: 62.0%"
+        "Концентрация P265.1: 65.5%"
       ],
       "zopSingleOfferPct": 26.8,
       "adfiReports": 0,
@@ -48746,14 +48545,15 @@
       "eissRedFlags": 0,
       "wave3Radars": [
         "НЗОК Клинични пътеки 2025",
-        "ЦАИС ЕОП (ЗОП)"
+        "ЦАИС ЕОП (ЗОП)",
+        "КПК (2022–2026)"
       ]
     },
     {
       "eik": "105515902",
       "eikStatus": "ПОТВЪРДЕН ЕИК",
       "rcz": "0306131074",
-      "name": "МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ ''СВЕТА ПЕТКА'' АД",
+      "name": "МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ \"СВЕТА ПЕТКА\" АД",
       "ownership": "Държавна",
       "kpCases2025": 18043,
       "kp6": 24,
@@ -49022,7 +48822,8 @@
         "НЗОК Лекарства 2025",
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
+        "НЗИС Прегледи 2026",
+        "КПК (2022–2026)"
       ]
     },
     {
@@ -49957,7 +49758,8 @@
       "wave3Radars": [
         "НЗОК Клинични пътеки 2025",
         "НЗОК Деца 2026",
-        "НЗИС Прегледи 2026"
+        "НЗИС Прегледи 2026",
+        "КПК (2022–2026)"
       ]
     },
     {
@@ -51634,12 +51436,12 @@
         }
       ],
       "trManagers": [
-        "Таня Минчева Минчева-базотева",
+        "Таня Минчева Минчева-Базотева",
         "Мина Георгиева Базотева"
       ],
       "trOwners": [],
       "zmipUbos": [
-        "Таня Минчева Минчева-базотева"
+        "Таня Минчева Минчева-Базотева"
       ],
       "kpkLinks": [],
       "adfiReports": 0,
@@ -51855,8 +51657,12 @@
           "single": 15
         }
       ],
-      "trManagers": [],
-      "trOwners": [],
+      "trManagers": [
+        "Йонка Христова Гетова-Христанова"
+      ],
+      "trOwners": [
+        "Славина Христанова Христанова"
+      ],
       "zmipUbos": [],
       "kpkLinks": [],
       "adfiReports": 0,
@@ -51907,22 +51713,30 @@
         },
         {
           "eik": "205967328",
-          "name": "Многопрофилна болница за активно лечение \" Лозенец\" ЕАД",
+          "name": "Многопрофилна болница за активно лечение \"Лозенец\" ЕАД",
           "eur": 4344346.53,
           "cnt": 17,
           "single": 14
         }
       ],
-      "trManagers": [],
-      "trOwners": [],
+      "trManagers": [
+        "Мариела Спасова Гачевска"
+      ],
+      "trOwners": [
+        "Людмил Димитров Георгиев",
+        "Мариела Спасова Гачевска"
+      ],
       "zmipUbos": [],
-      "kpkLinks": [],
+      "kpkLinks": [
+        "Людмил Димитров Георгиев — Общински съветник @ Перник (2022)"
+      ],
       "adfiReports": 0,
       "cpcCases": 0,
       "eissRedFlags": 0,
       "viesValid": true,
       "inWave3Radars": [
-        "Фарма ЗОП"
+        "Фарма ЗОП",
+        "КПК (2022–2026)"
       ]
     },
     {
@@ -51971,8 +51785,13 @@
           "single": 9
         }
       ],
-      "trManagers": [],
-      "trOwners": [],
+      "trManagers": [
+        "Станислав Георгиев Гошев"
+      ],
+      "trOwners": [
+        "Станислав Георгиев Гошев",
+        "Михаил Георгиев Хаджигеоргиев"
+      ],
       "zmipUbos": [],
       "kpkLinks": [],
       "adfiReports": 0,
@@ -52029,9 +51848,13 @@
           "single": 3
         }
       ],
-      "trManagers": [],
+      "trManagers": [
+        "Александър Тодоров Панушев"
+      ],
       "trOwners": [],
-      "zmipUbos": [],
+      "zmipUbos": [
+        "Александър Тодоров Панушев"
+      ],
       "kpkLinks": [
         "Невена Димитрова Цанкова (Министерство на здравеопазването)"
       ],
@@ -52094,8 +51917,13 @@
           "single": 4
         }
       ],
-      "trManagers": [],
-      "trOwners": [],
+      "trManagers": [
+        "Методи Йорданов Тенчев"
+      ],
+      "trOwners": [
+        "Методи Йорданов Тенчев",
+        "Иванка Гатева Генова"
+      ],
       "zmipUbos": [],
       "kpkLinks": [],
       "adfiReports": 0,
@@ -53566,8 +53394,14 @@
             "Александър Вълков Вълков",
             "Диян Любомиров Свраков"
           ],
-          "trManagers": [],
-          "trOwners": [],
+          "trManagers": [
+            "Александър Вълков Вълков",
+            "Мандатът На Членовете",
+            "Добромир Димитров Димитров"
+          ],
+          "trOwners": [
+            "Министерство На Здравеопазването"
+          ],
           "zmipUbos": [],
           "kpkLinks": [
             "Добромир Димитров Димитров — Ректор @ Медицински университет - Плевен (2022)",
@@ -53641,8 +53475,14 @@
             "Александър Вълков Вълков",
             "Диян Любомиров Свраков"
           ],
-          "trManagers": [],
-          "trOwners": [],
+          "trManagers": [
+            "Александър Вълков Вълков",
+            "Мандатът На Членовете",
+            "Добромир Димитров Димитров"
+          ],
+          "trOwners": [
+            "Министерство На Здравеопазването"
+          ],
           "zmipUbos": [],
           "kpkLinks": [
             "Добромир Димитров Димитров — Ректор @ Медицински университет - Плевен (2022)",

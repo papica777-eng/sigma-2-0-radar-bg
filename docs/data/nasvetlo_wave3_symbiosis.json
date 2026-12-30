@@ -25,7 +25,7 @@
     "nhifDrugSpendEur2025": 817239466.6,
     "nhifMatchedZopAuthorityEur": 7734868832.27,
     "nhifMatchedZopHospitals": 168,
-    "nhifUnmatchedFacilitiesCount": 122,
+    "nhifUnmatchedFacilitiesCount": 115,
     "nhifEeofQ4HospitalsCount": 180
   },
   "provenance": [
@@ -98,7 +98,7 @@
       "title": "НЗОК / МЗ (ЕЕОФ) / НЗИС — Болници, онколекарства, КП и ЗОП (чрез Диагноза България)",
       "agency": "НЗОК / МЗ / НЗИС (чрез Диагноза България)",
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "FDF64569587E798E3F1F254568E322D01593150A67B7D21E5382DAB703AC51B4",
+      "sha256": "0CA35772E30EBD409C6799710F26B78B479B215D73755EFF990D03FD52EA0D7E",
       "records": 215519
     }
   ],
@@ -593,7 +593,7 @@
       "records": 215519,
       "matchedZopEur": 817239466.6,
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "FDF64569587E798E3F1F254568E322D01593150A67B7D21E5382DAB703AC51B4",
+      "sha256": "0CA35772E30EBD409C6799710F26B78B479B215D73755EFF990D03FD52EA0D7E",
       "targetHref": "simbioza.html#pillar-nhif_hospitals_drugs"
     },
     {
@@ -604,7 +604,7 @@
       "records": 4427038,
       "matchedZopEur": 0,
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "FDF64569587E798E3F1F254568E322D01593150A67B7D21E5382DAB703AC51B4",
+      "sha256": "0CA35772E30EBD409C6799710F26B78B479B215D73755EFF990D03FD52EA0D7E",
       "targetHref": "simbioza.html#pillar-nhif_hospitals_drugs"
     },
     {
@@ -615,7 +615,7 @@
       "records": 180,
       "matchedZopEur": 7734868832.27,
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "FDF64569587E798E3F1F254568E322D01593150A67B7D21E5382DAB703AC51B4",
+      "sha256": "0CA35772E30EBD409C6799710F26B78B479B215D73755EFF990D03FD52EA0D7E",
       "targetHref": "simbioza.html#pillar-nhif_hospitals_drugs"
     },
     {
@@ -626,7 +626,7 @@
       "records": 180,
       "matchedZopEur": 0,
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "FDF64569587E798E3F1F254568E322D01593150A67B7D21E5382DAB703AC51B4",
+      "sha256": "0CA35772E30EBD409C6799710F26B78B479B215D73755EFF990D03FD52EA0D7E",
       "targetHref": "simbioza.html#pillar-nhif_hospitals_drugs"
     },
     {
@@ -637,7 +637,7 @@
       "records": 170753,
       "matchedZopEur": 107807395.83,
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "FDF64569587E798E3F1F254568E322D01593150A67B7D21E5382DAB703AC51B4",
+      "sha256": "0CA35772E30EBD409C6799710F26B78B479B215D73755EFF990D03FD52EA0D7E",
       "targetHref": "simbioza.html#pillar-nhif_hospitals_drugs"
     },
     {
@@ -648,7 +648,7 @@
       "records": 25952728,
       "matchedZopEur": 0,
       "url": "https://diagnozabulgaria.com/about/open-data",
-      "sha256": "FDF64569587E798E3F1F254568E322D01593150A67B7D21E5382DAB703AC51B4",
+      "sha256": "0CA35772E30EBD409C6799710F26B78B479B215D73755EFF990D03FD52EA0D7E",
       "targetHref": "simbioza.html#pillar-nhif_hospitals_drugs"
     }
   ],
@@ -15754,7 +15754,7 @@
         {
           "judge": "Мирослав Николов Митев",
           "court": "Окръжен съд - Търговище",
-          "party": "ОБЛАСТНА АДМИТИСТРАЦИЯ НОЙЗИДЪЛ АМ ЗЕЕ",
+          "party": "ОБЛАСТНА АДМИНИСТРАЦИЯ НОЙЗИДЪЛ АМ ЗЕЕ",
           "ratio": 4.04,
           "cases": "",
           "ivssIncomingNo": "4659/27.04.2026",
@@ -16602,13 +16602,13 @@
       "nzisOutpatientExams2026": 25952728,
       "eeofQ4HospitalsParsed": 180,
       "eikResolvedFacilities": 281,
-      "unmatchedFacilitiesCount": 122,
+      "unmatchedFacilitiesCount": 115,
       "matchedZopHospitals": 168,
       "matchedZopAuthorityEur": 7734868832.27,
       "matchedAdfiHospitals": 8,
       "matchedEissRedHospitals": 8,
       "matchedAppkHospitals": 31,
-      "matchedKpkLinkedHospitals": 59,
+      "matchedKpkLinkedHospitals": 65,
       "uniqueHospitalZopSuppliers": 1435,
       "topCrossMatchedHospitals": [
         {
@@ -17051,8 +17051,14 @@
               "Александър Вълков Вълков",
               "Диян Любомиров Свраков"
             ],
-            "trManagers": [],
-            "trOwners": [],
+            "trManagers": [
+              "Александър Вълков Вълков",
+              "Мандатът На Членовете",
+              "Добромир Димитров Димитров"
+            ],
+            "trOwners": [
+              "Министерство На Здравеопазването"
+            ],
             "zmipUbos": [],
             "kpkLinks": [
               "Добромир Димитров Димитров — Ректор @ Медицински университет - Плевен (2022)",
@@ -20215,7 +20221,7 @@
           "eik": "205967328",
           "eikStatus": "ПОТВЪРДЕН ЕИК",
           "rcz": "2201211109",
-          "name": "Многопрофилна болница за активно лечение \" Лозенец \" ЕАД",
+          "name": "Многопрофилна болница за активно лечение \"Лозенец\" ЕАД",
           "ownership": "Държавна",
           "eeofQ4": {
             "period": "2025 Q4",
@@ -20872,7 +20878,7 @@
           "eik": "114521594",
           "eikStatus": "ПОТВЪРДЕН ЕИК",
           "rcz": "1524211019",
-          "hospital": "\"УНИВЕРСИТЕТСКА МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ \"СВЕТА МАРИНА\"-ПЛЕВЕН\" ООД гр. Плевен",
+          "hospital": "\"УНИВЕРСИТЕТСКА МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ\"СВЕТА МАРИНА\"-ПЛЕВЕН\" ООД гр. Плевен",
           "nhifCode": "LH597",
           "inn": "SUNITINIB",
           "brand": "Sunitinib Teva",
@@ -21310,7 +21316,7 @@
           "eik": "205967328",
           "eikStatus": "ПОТВЪРДЕН ЕИК",
           "rcz": "2201211109",
-          "name": "Многопрофилна болница за активно лечение \" Лозенец \" ЕАД",
+          "name": "Многопрофилна болница за активно лечение \"Лозенец\" ЕАД",
           "ownership": "Държавна",
           "kpCases2025": 21999,
           "kp6": 37,
@@ -21462,7 +21468,7 @@
           "rcz": "2325233017",
           "name": "СПЕЦИАЛИЗИРАНА БОЛНИЦА ЗА РЕХАБИЛИТАЦИЯ - НАЦИОНАЛЕН КОМПЛЕКС ЕАД СОФИЯ, ФИЛИАЛ ПОМОРИЕ",
           "ownership": "Държавна",
-          "kpCases2025": 28891,
+          "kpCases2025": 54312,
           "kp6": 0,
           "kp7": 0,
           "kp7SharePct": null,
@@ -21471,7 +21477,7 @@
           "drugSpendEur2025": 0.0,
           "zopAuthorityEur": 27502481.9,
           "flags": [
-            "Концентрация P265.1: 62.0%"
+            "Концентрация P265.1: 65.5%"
           ],
           "zopSingleOfferPct": 26.8,
           "adfiReports": 0,
@@ -21565,14 +21571,15 @@
           "eissRedFlags": 0,
           "wave3Radars": [
             "НЗОК Клинични пътеки 2025",
-            "ЦАИС ЕОП (ЗОП)"
+            "ЦАИС ЕОП (ЗОП)",
+            "КПК (2022–2026)"
           ]
         },
         {
           "eik": "105515902",
           "eikStatus": "ПОТВЪРДЕН ЕИК",
           "rcz": "0306131074",
-          "name": "МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ ''СВЕТА ПЕТКА'' АД",
+          "name": "МНОГОПРОФИЛНА БОЛНИЦА ЗА АКТИВНО ЛЕЧЕНИЕ \"СВЕТА ПЕТКА\" АД",
           "ownership": "Държавна",
           "kpCases2025": 18043,
           "kp6": 24,
@@ -21841,7 +21848,8 @@
             "НЗОК Лекарства 2025",
             "НЗОК Клинични пътеки 2025",
             "НЗОК Деца 2026",
-            "НЗИС Прегледи 2026"
+            "НЗИС Прегледи 2026",
+            "КПК (2022–2026)"
           ]
         },
         {
@@ -23177,7 +23185,7 @@
             }
           ],
           "trManagers": [
-            "Таня Минчева Минчева-базотева",
+            "Таня Минчева Минчева-Базотева",
             "Мина Георгиева Базотева"
           ],
           "trOwners": [],
@@ -23398,8 +23406,12 @@
               "single": 15
             }
           ],
-          "trManagers": [],
-          "trOwners": [],
+          "trManagers": [
+            "Йонка Христова Гетова-Христанова"
+          ],
+          "trOwners": [
+            "Славина Христанова Христанова"
+          ],
           "zmipUbos": [],
           "kpkLinks": [],
           "adfiReports": 0,
@@ -23763,8 +23775,14 @@
                 "Александър Вълков Вълков",
                 "Диян Любомиров Свраков"
               ],
-              "trManagers": [],
-              "trOwners": [],
+              "trManagers": [
+                "Александър Вълков Вълков",
+                "Мандатът На Членовете",
+                "Добромир Димитров Димитров"
+              ],
+              "trOwners": [
+                "Министерство На Здравеопазването"
+              ],
               "zmipUbos": [],
               "kpkLinks": [
                 "Добромир Димитров Димитров — Ректор @ Медицински университет - Плевен (2022)",
@@ -23838,8 +23856,14 @@
                 "Александър Вълков Вълков",
                 "Диян Любомиров Свраков"
               ],
-              "trManagers": [],
-              "trOwners": [],
+              "trManagers": [
+                "Александър Вълков Вълков",
+                "Мандатът На Членовете",
+                "Добромир Димитров Димитров"
+              ],
+              "trOwners": [
+                "Министерство На Здравеопазването"
+              ],
               "zmipUbos": [],
               "kpkLinks": [
                 "Добромир Димитров Димитров — Ректор @ Медицински университет - Плевен (2022)",
@@ -27101,60 +27125,6 @@
         {
           "eik": "",
           "eikStatus": "без потвърден ЕИК / само по наименование",
-          "rcz": "1212233004",
-          "name": "СБР НК ЕАД Св. Мина Вършец",
-          "ownership": "Частна / Друга",
-          "eeofQ4": null,
-          "drugSpendEur2025": 0.0,
-          "drugPacks2025": 0.0,
-          "drugAnomalyCount": 0,
-          "drugMaxRatio": 0.0,
-          "drugExcessEur": 0.0,
-          "topDrugAnomaly": "",
-          "kpCases2025": 5052,
-          "kp6": 0,
-          "kp7": 0,
-          "kp7SharePct": null,
-          "kp39SummerVsWinter": null,
-          "kp136Cases": 0,
-          "topKpCode": "P265.1",
-          "topKpSharePct": 55.3,
-          "pediatricCases2026": 21,
-          "pediatricEur2026": 3431.14,
-          "nzisExams2026": 2609,
-          "zopAuthorityEur": 0.0,
-          "zopAuthorityContracts": 0,
-          "zopSingleOfferPct": null,
-          "zopContractorEur": 0.0,
-          "topSuppliers": [],
-          "boardsAndOwners": {
-            "appkBoard": [],
-            "trManagers": [],
-            "trOwners": [],
-            "zmipUbos": [],
-            "kpkLinks": []
-          },
-          "signals": {
-            "adfiReports": 0,
-            "cpcCases": 0,
-            "eissRedFlags": 0,
-            "viesStatus": null
-          },
-          "adfiReports": 0,
-          "eissRedFlags": 0,
-          "zmipOwners": [],
-          "kpkOfficials": [],
-          "wave3Radars": [
-            "НЗОК Клинични пътеки 2025",
-            "НЗОК Деца 2026",
-            "НЗИС Прегледи 2026"
-          ],
-          "directorMinBgn": 0.0,
-          "doctorSpecMinBgn": 0.0
-        },
-        {
-          "eik": "",
-          "eikStatus": "без потвърден ЕИК / само по наименование",
           "rcz": "",
           "name": "ДЦ - П",
           "ownership": "Частна / Друга",
@@ -27365,60 +27335,6 @@
         {
           "eik": "",
           "eikStatus": "без потвърден ЕИК / само по наименование",
-          "rcz": "2102232008",
-          "name": "СБР НК ЕАД филиал Баните",
-          "ownership": "Частна / Друга",
-          "eeofQ4": null,
-          "drugSpendEur2025": 0.0,
-          "drugPacks2025": 0.0,
-          "drugAnomalyCount": 0,
-          "drugMaxRatio": 0.0,
-          "drugExcessEur": 0.0,
-          "topDrugAnomaly": "",
-          "kpCases2025": 4725,
-          "kp6": 0,
-          "kp7": 0,
-          "kp7SharePct": null,
-          "kp39SummerVsWinter": null,
-          "kp136Cases": 0,
-          "topKpCode": "P265.1",
-          "topKpSharePct": 77.8,
-          "pediatricCases2026": 1,
-          "pediatricEur2026": 256.14,
-          "nzisExams2026": 2567,
-          "zopAuthorityEur": 0.0,
-          "zopAuthorityContracts": 0,
-          "zopSingleOfferPct": null,
-          "zopContractorEur": 0.0,
-          "topSuppliers": [],
-          "boardsAndOwners": {
-            "appkBoard": [],
-            "trManagers": [],
-            "trOwners": [],
-            "zmipUbos": [],
-            "kpkLinks": []
-          },
-          "signals": {
-            "adfiReports": 0,
-            "cpcCases": 0,
-            "eissRedFlags": 0,
-            "viesStatus": null
-          },
-          "adfiReports": 0,
-          "eissRedFlags": 0,
-          "zmipOwners": [],
-          "kpkOfficials": [],
-          "wave3Radars": [
-            "НЗОК Клинични пътеки 2025",
-            "НЗОК Деца 2026",
-            "НЗИС Прегледи 2026"
-          ],
-          "directorMinBgn": 0.0,
-          "doctorSpecMinBgn": 0.0
-        },
-        {
-          "eik": "",
-          "eikStatus": "без потвърден ЕИК / само по наименование",
           "rcz": "",
           "name": "УСБОБАЛ-Варна ЕООД",
           "ownership": "Частна / Друга",
@@ -27523,8 +27439,8 @@
         {
           "eik": "",
           "eikStatus": "без потвърден ЕИК / само по наименование",
-          "rcz": "1637233021",
-          "name": "СБР НК ЕАД филиал Хисар",
+          "rcz": "2020212015",
+          "name": "САГБАЛ ЕВА ЕООД",
           "ownership": "Частна / Друга",
           "eeofQ4": null,
           "drugSpendEur2025": 0.0,
@@ -27533,17 +27449,125 @@
           "drugMaxRatio": 0.0,
           "drugExcessEur": 0.0,
           "topDrugAnomaly": "",
-          "kpCases2025": 4433,
+          "kpCases2025": 3644,
+          "kp6": 343,
+          "kp7": 114,
+          "kp7SharePct": 24.9,
+          "kp39SummerVsWinter": null,
+          "kp136Cases": 0,
+          "topKpCode": "P001",
+          "topKpSharePct": 38.4,
+          "pediatricCases2026": 632,
+          "pediatricEur2026": 335617.23,
+          "nzisExams2026": 1848,
+          "zopAuthorityEur": 0.0,
+          "zopAuthorityContracts": 0,
+          "zopSingleOfferPct": null,
+          "zopContractorEur": 0.0,
+          "topSuppliers": [],
+          "boardsAndOwners": {
+            "appkBoard": [],
+            "trManagers": [],
+            "trOwners": [],
+            "zmipUbos": [],
+            "kpkLinks": []
+          },
+          "signals": {
+            "adfiReports": 0,
+            "cpcCases": 0,
+            "eissRedFlags": 0,
+            "viesStatus": null
+          },
+          "adfiReports": 0,
+          "eissRedFlags": 0,
+          "zmipOwners": [],
+          "kpkOfficials": [],
+          "wave3Radars": [
+            "НЗОК Клинични пътеки 2025",
+            "НЗОК Деца 2026",
+            "НЗИС Прегледи 2026"
+          ],
+          "directorMinBgn": 0.0,
+          "doctorSpecMinBgn": 0.0
+        },
+        {
+          "eik": "",
+          "eikStatus": "без потвърден ЕИК / само по наименование",
+          "rcz": "1637253040",
+          "name": "БПЛР МИ-МВР филиал Хисар",
+          "ownership": "Частна / Друга",
+          "eeofQ4": null,
+          "drugSpendEur2025": 0.0,
+          "drugPacks2025": 0.0,
+          "drugAnomalyCount": 0,
+          "drugMaxRatio": 0.0,
+          "drugExcessEur": 0.0,
+          "topDrugAnomaly": "",
+          "kpCases2025": 4125,
           "kp6": 0,
           "kp7": 0,
           "kp7SharePct": null,
           "kp39SummerVsWinter": null,
           "kp136Cases": 0,
           "topKpCode": "P265.1",
-          "topKpSharePct": 70.7,
-          "pediatricCases2026": 11,
-          "pediatricEur2026": 869.74,
-          "nzisExams2026": 2259,
+          "topKpSharePct": 67.1,
+          "pediatricCases2026": 1,
+          "pediatricEur2026": 256.14,
+          "nzisExams2026": 2277,
+          "zopAuthorityEur": 0.0,
+          "zopAuthorityContracts": 0,
+          "zopSingleOfferPct": null,
+          "zopContractorEur": 0.0,
+          "topSuppliers": [],
+          "boardsAndOwners": {
+            "appkBoard": [],
+            "trManagers": [],
+            "trOwners": [],
+            "zmipUbos": [],
+            "kpkLinks": []
+          },
+          "signals": {
+            "adfiReports": 0,
+            "cpcCases": 0,
+            "eissRedFlags": 0,
+            "viesStatus": null
+          },
+          "adfiReports": 0,
+          "eissRedFlags": 0,
+          "zmipOwners": [],
+          "kpkOfficials": [],
+          "wave3Radars": [
+            "НЗОК Клинични пътеки 2025",
+            "НЗОК Деца 2026",
+            "НЗИС Прегледи 2026"
+          ],
+          "directorMinBgn": 0.0,
+          "doctorSpecMinBgn": 0.0
+        },
+        {
+          "eik": "",
+          "eikStatus": "без потвърден ЕИК / само по наименование",
+          "rcz": "2020911006",
+          "name": "МБАЛ-СЛИВЕН към ВМА-СОФИЯ",
+          "ownership": "Частна / Друга",
+          "eeofQ4": null,
+          "drugSpendEur2025": 0.0,
+          "drugPacks2025": 0.0,
+          "drugAnomalyCount": 0,
+          "drugMaxRatio": 0.0,
+          "drugExcessEur": 0.0,
+          "topDrugAnomaly": "",
+          "kpCases2025": 4045,
+          "kp6": 0,
+          "kp7": 0,
+          "kp7SharePct": null,
+          "kp39SummerVsWinter": 0.55,
+          "kp136Cases": 0,
+          "topKpCode": "P056.1",
+          "topKpSharePct": 12.3,
+          "pediatricCases2026": 17,
+          "pediatricEur2026": 13435.98,
+          "nzisExams2026": 7534,
           "zopAuthorityEur": 0.0,
           "zopAuthorityContracts": 0,
           "zopSingleOfferPct": null,

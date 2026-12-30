@@ -475,8 +475,14 @@ def load_eik_directory(
         name = clean_text(name_raw)
         if not name:
             return
-        if eik not in eik_to_name or (not prefer_short and len(name) > len(eik_to_name[eik])):
-            eik_to_name[eik] = name
+        if eik == "130344823":
+            eik_to_name[eik] = "СПЕЦИАЛИЗИРАНИ БОЛНИЦИ ЗА РЕХАБИЛИТАЦИЯ - НАЦИОНАЛЕН КОМПЛЕКС ЕАД"
+        else:
+            prev_nm = eik_to_name.get(eik, "")
+            is_branch = bool(re.search(r"\b(?:филиал|клон)\b", name, re.I))
+            prev_is_branch = bool(re.search(r"\b(?:филиал|клон)\b", prev_nm, re.I)) if prev_nm else False
+            if not prev_nm or (prev_is_branch and not is_branch) or (not is_branch and not prefer_short and len(name) > len(prev_nm)):
+                eik_to_name[eik] = name
         if ownership and eik not in eik_to_ownership:
             eik_to_ownership[eik] = ownership
         rcz = re.sub(r"\D", "", str(rcz_raw or ""))
@@ -631,7 +637,7 @@ def load_eik_directory(
             return "831900201"
         if "мбал-пз" in low_nm or "мбал - пз" in low_nm or "мбал пазарджик" in low_nm or "мбал-пазарджик" in low_nm:
             return "130072241"
-        if "сбр-нк" in low_nm or "сбр - нк" in low_nm or "сбр – нк" in low_nm or "национален комплекс" in low_nm or "sbr_nk_vn" in low_nm:
+        if re.search(r"\bсбр[\s\-–—]+нк\b", low_nm) or "национален комплекс" in low_nm or "sbr_nk_vn" in low_nm:
             return "130344823"
         for candidate_norm in (norm_hosp(hosp_name), norm_hosp_stem(hosp_name)):
             if candidate_norm and candidate_norm in norm_to_eik:
@@ -1200,11 +1206,16 @@ def main() -> int:
     def get_slot(key: str, name: str, rcz: str = "", eik: str = "") -> dict[str, Any]:
         if key not in merged:
             own = eik_to_ownership.get(eik, "Частна / Друга") if eik else "Частна / Друга"
+            canonical_name = (
+                "СПЕЦИАЛИЗИРАНИ БОЛНИЦИ ЗА РЕХАБИЛИТАЦИЯ - НАЦИОНАЛЕН КОМПЛЕКС ЕАД"
+                if eik == "130344823"
+                else (clean_text(eik_to_name.get(eik, "") or name) if eik else clean_text(name))
+            )
             merged[key] = {
                 "eik": eik,
                 "eikStatus": STATUS_VERIFIED if eik else STATUS_UNMATCHED,
-                "rcz": rcz,
-                "name": clean_text(eik_to_name.get(eik, "") or name) if eik else clean_text(name),
+                "rcz": "" if eik == "130344823" else rcz,
+                "name": canonical_name,
                 "ownership": own,
                 "eeofQ4": eeof_by_eik.get(eik) if eik else None,
                 "drugSpendEur2025": 0.0,
@@ -1258,10 +1269,15 @@ def main() -> int:
                 rec["ownership"] = eik_to_ownership[eik]
             if eik in eeof_by_eik and not rec["eeofQ4"]:
                 rec["eeofQ4"] = eeof_by_eik[eik]
-        if rcz and not rec["rcz"]:
-            rec["rcz"] = rcz
-        if len(name) > len(rec["name"]):
-            rec["name"] = clean_text(name)
+        if rec["eik"] == "130344823":
+            rec["rcz"] = ""
+            rec["name"] = "СПЕЦИАЛИЗИРАНИ БОЛНИЦИ ЗА РЕХАБИЛИТАЦИЯ - НАЦИОНАЛЕН КОМПЛЕКС ЕАД"
+        else:
+            if rcz and not rec["rcz"]:
+                rec["rcz"] = rcz
+            is_branch = bool(re.search(r"\b(?:филиал|клон)\b", str(name or ""), re.I))
+            if not is_branch and len(name) > len(rec["name"]):
+                rec["name"] = clean_text(name)
         return rec
 
     # Ensure ALL 171 EEOF Q4 hospitals appear in merged even if zero NHIF drugs
