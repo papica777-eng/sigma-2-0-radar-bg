@@ -46,7 +46,7 @@ test('ot-mrak-kam-svetlina has 1-click signal generator modal, Zenodo DOI badge,
   const js = fs.readFileSync(jsPath, 'utf8');
   const css = fs.readFileSync(cssPath, 'utf8');
 
-  assert.match(html, /sigma3\/ot_mrak_kam_svetlina\.js\?v=2026\d{4}[a-z]/);
+  assert.match(html, /sigma3\/ot_mrak_kam_svetlina\.js\?v=202[67]\d{4}[a-z]/);
   assert.match(html, /sigma3\/styles\.css\?v=2026\d{4}[a-z]/);
   assert.match(html, /id="svetSignalModal"/);
   assert.match(html, /id="svetSignalBackdrop"/);

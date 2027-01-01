@@ -44,9 +44,10 @@
       </div>
 
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn" id="btnRelayout" style="flex:1;justify-content:center;">Преподреди</button>
-        <button class="btn" id="btnResetZoom" style="flex:1;justify-content:center;">Центрирай</button>
-        <button class="btn" id="btnExportGraphPng" style="flex:1;justify-content:center;">PNG</button>
+        <button class="btn" id="btnRelayout" type="button" style="flex:1;justify-content:center;">Преподреди</button>
+        <button class="btn" id="btnResetZoom" type="button" style="flex:1;justify-content:center;">Центрирай</button>
+        <button class="btn" id="btnExportGraphPng" type="button" style="flex:1;justify-content:center;">PNG</button>
+        <button class="btn" id="btnGraphFullscreen" type="button" style="flex:1 1 100%;justify-content:center;" title="Разпъни 9-възловия граф на цял екран (F или Esc)">⛶ Цял екран</button>
       </div>
 
       <div id="graphStatsBox" class="contract-row" style="margin:0;">Интерактивен 9-възлов граф (активира се при отваряне на раздела)</div>
@@ -61,7 +62,7 @@
       <canvas id="networkCanvas"></canvas>
       <div class="graph-tooltip" id="graphTooltip">
         <strong>Институционален граф (9 типа възли)</strong><br/>
-        <span class="muted">Посочете възел за 1-Hop осветяване. Клик: заключване · Двоен клик: досие · Скрол: мащаб.</span>
+        <span class="muted">Посочете възел за N-Hop осветяване. Клик: заключване · Двоен клик: досие · F: Цял екран.</span>
       </div>
       <div class="graph-legend">
         <span><i class="legend-dot" style="background:#ef4444;"></i>Собств. инст.</span>

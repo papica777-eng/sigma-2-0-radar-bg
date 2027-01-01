@@ -604,18 +604,26 @@
     const h = canvas ? (canvas.clientHeight || 680) : 680;
     const PRO = window.NASVETLO_GRAPH_PRO;
 
+    const topo = (PRO && PRO.computeGraphTopologyMetrics) ? PRO.computeGraphTopologyMetrics(nodes, edges) : null;
+
     state.graph.nodes = nodes;
     state.graph.edges = edges;
     state.graph.hovered = null;
     state.graph.selected = null;
     state.graph.layoutMode = state.graph.layoutMode || 'cluster';
+    if (state.graph.hopDepth === undefined) state.graph.hopDepth = 0;
+    if (!Array.isArray(state.graph.matrixBoxes)) state.graph.matrixBoxes = [];
     if (state.graph.canvasDark === undefined) state.graph.canvasDark = true;
     state.graph.columnsMeta = [];
     state.graph.morph = null;
+    if (!customNodes || !customEdges) {
+      state.graph.pathNodeSet = null;
+      state.graph.pathEdgeSet = null;
+    }
 
     applyGraphLayout(state.graph.layoutMode, false);
 
-    document.getElementById('graphStatsBox').innerHTML = `<strong>${nodes.length} възли</strong> · <strong>${edges.length} връзки</strong>`;
+    document.getElementById('graphStatsBox').innerHTML = `<strong>${nodes.length} възли</strong> · <strong>${edges.length} връзки</strong>${topo ? ` · <span class="muted">${topo.componentsCount} комп. · ${topo.bridgeCount} моста</span>` : ''}`;
     document.getElementById('graphNodeList').innerHTML = sideListHtml;
     startGraphLoop();
   }
@@ -630,6 +638,7 @@
     const edges = state.graph.edges || [];
     state.graph.layoutMode = mode || 'cluster';
     state.graph.columnsMeta = [];
+    state.graph.matrixBoxes = [];
     if (!nodes.length) return;
 
     let targets;
@@ -639,7 +648,11 @@
         targets = res.targets;
         state.graph.columnsMeta = res.columns || [];
       } else if (mode === 'radial') {
-        targets = PRO.computeRadialLayout(nodes, edges);
+        targets = PRO.computeRadialLayout(nodes, edges, state.graph.selected ? state.graph.selected.id : undefined);
+      } else if (mode === 'matrix') {
+        const res = PRO.computeMatrixLayout(nodes, edges);
+        targets = res.targets;
+        state.graph.matrixBoxes = res.boxes || [];
       } else {
         targets = PRO.computeClusterLayout(nodes, edges);
       }
@@ -759,7 +772,7 @@
       return;
     }
 
-    // BFS
+    // BFS (up to 8 hops => 9 nodes)
     const queue = starts.map((s) => [s]);
     const visited = new Set(starts);
     let foundPath = null;
@@ -767,7 +780,7 @@
       const path = queue.shift();
       const cur = path[path.length - 1];
       if (targets.has(cur) && path.length > 1) { foundPath = path; break; }
-      if (path.length >= 7) continue;
+      if (path.length >= 9) continue;
       for (const edge of (adj.get(cur) || [])) {
         if (!visited.has(edge.to)) {
           visited.add(edge.to);
@@ -777,15 +790,23 @@
     }
 
     if (!foundPath) {
-      box.innerHTML = `Няма открита верига до 6 стъпки между <strong>${esc(fromQ)}</strong> и <strong>${esc(toQ)}</strong>.`;
+      box.innerHTML = `Няма открита верига до 8 стъпки между <strong>${esc(fromQ)}</strong> и <strong>${esc(toQ)}</strong>.`;
       return;
     }
     const cNodes = foundPath.map((id) => meta.get(id));
     const cEdges = [];
-    for (let i = 0; i < foundPath.length - 1; i++) cEdges.push({ source: foundPath[i], target: foundPath[i + 1], kind: 'own' });
+    const pathNodeSet = Object.create(null);
+    const pathEdgeSet = Object.create(null);
+    foundPath.forEach((id) => { pathNodeSet[id] = true; });
+    for (let i = 0; i < foundPath.length - 1; i++) {
+      cEdges.push({ source: foundPath[i], target: foundPath[i + 1], kind: 'path_highlight' });
+      pathEdgeSet[`${foundPath[i]}->${foundPath[i + 1]}`] = true;
+    }
     box.innerHTML = `<strong>Открита верига (${foundPath.length - 1} стъпки):</strong> ` +
       cNodes.map((n) => `<span class="tag tag-plum">${esc(n.label)}</span>`).join(' &rarr; ');
     buildGraphData('', '', cNodes, cEdges);
+    state.graph.pathNodeSet = pathNodeSet;
+    state.graph.pathEdgeSet = pathEdgeSet;
   }
 
   function startGraphLoop() {
@@ -833,7 +854,8 @@
       }
 
       if (PRO) {
-        PRO.renderProFrame(ctx, {
+        const hopDepth = state.graph.hopDepth || 0;
+        state.graph.minimapMeta = PRO.renderProFrame(ctx, {
           w,
           h,
           dpr,
@@ -845,10 +867,16 @@
           scale: state.graph.scale,
           hovered: state.graph.hovered,
           selected: state.graph.selected,
-          egoOnly: Boolean(state.graph.egoOnly),
+          hopDepth,
+          egoIsolate: hopDepth > 0,
+          egoOnly: Boolean(state.graph.egoOnly || hopDepth > 0),
           canvasDark: state.graph.canvasDark !== false,
           layoutMode: state.graph.layoutMode || 'cluster',
           columnsMeta: state.graph.columnsMeta || [],
+          matrixBoxes: state.graph.matrixBoxes || [],
+          pathNodeSet: state.graph.pathNodeSet || null,
+          pathEdgeSet: state.graph.pathEdgeSet || null,
+          pulsePhase: (performance.now() % 2000) / 2000,
         });
       }
       state.graph.raf = requestAnimationFrame(tick);
@@ -2397,10 +2425,37 @@
     const canvas = document.getElementById('networkCanvas');
     if (canvas) {
       const PRO = window.NASVETLO_GRAPH_PRO;
+      const graphShellEl = document.getElementById('graphShell');
+      const btnFsMain = document.getElementById('btnGraphFullscreen');
+      let hudApi = null;
+
+      const syncFsUi = (isFs) => {
+        if (btnFsMain) {
+          btnFsMain.classList.toggle('is-active', Boolean(isFs));
+          btnFsMain.textContent = isFs ? '✕ Изход (Esc)' : '⛶ Цял екран';
+        }
+        if (hudApi && hudApi.setFullscreenActive) hudApi.setFullscreenActive(Boolean(isFs));
+        requestAnimationFrame(() => fitGraphCamera());
+      };
+
+      const toggleGraphFullscreen = () => {
+        if (!PRO || !PRO.toggleFullscreenElement || !graphShellEl) return false;
+        return PRO.toggleFullscreenElement(graphShellEl, syncFsUi);
+      };
+
+      btnFsMain?.addEventListener('click', toggleGraphFullscreen);
+
       if (PRO && canvas.parentElement) {
-        PRO.mountHud(canvas.parentElement, {
+        hudApi = PRO.mountHud(canvas.parentElement, {
           onLayout: (mode) => applyGraphLayout(mode, true),
-          onToggleEgo: (active) => { state.graph.egoOnly = active; },
+          onHopDepth: (depth) => {
+            state.graph.hopDepth = depth;
+            state.graph.egoOnly = depth > 0;
+          },
+          onToggleEgo: (active, depth) => {
+            state.graph.egoOnly = active;
+            state.graph.hopDepth = depth !== undefined ? depth : (active ? 1 : 0);
+          },
           onZoom: (factor) => {
             const nextScale = Math.max(0.22, Math.min(3.8, state.graph.scale * factor));
             state.graph.camAnim = {
@@ -2413,8 +2468,40 @@
           },
           onFit: () => fitGraphCamera(),
           onCanvasTheme: (isDark) => { state.graph.canvasDark = isDark; },
+          onFullscreen: () => toggleGraphFullscreen(),
+          getFullscreenTarget: () => document.getElementById('graphShell'),
+          onFullscreenStateChange: (isFs) => syncFsUi(isFs),
         });
       }
+
+      const panToMinimapPoint = (clientX, clientY, allowClamp = false) => {
+        const mm = state.graph.minimapMeta;
+        if (!mm) return false;
+        const rect = canvas.getBoundingClientRect();
+        let lx = clientX - rect.left;
+        let ly = clientY - rect.top;
+        const inside = lx >= mm.x && lx <= mm.x + mm.w && ly >= mm.y && ly <= mm.y + mm.h;
+        if (!inside && !allowClamp) return false;
+        if (allowClamp) {
+          lx = Math.max(mm.x, Math.min(mm.x + mm.w, lx));
+          ly = Math.max(mm.y, Math.min(mm.y + mm.h, ly));
+        }
+        const wx = (lx - mm.offX) / mm.scale;
+        const wy = (ly - mm.offY) / mm.scale;
+        state.graph.camAnim = null;
+        state.graph.panX = (rect.width / 2 - wx) * state.graph.scale;
+        state.graph.panY = (rect.height / 2 - wy) * state.graph.scale;
+        return true;
+      };
+
+      const isOverMinimap = (clientX, clientY) => {
+        const mm = state.graph.minimapMeta;
+        if (!mm) return false;
+        const rect = canvas.getBoundingClientRect();
+        const lx = clientX - rect.left;
+        const ly = clientY - rect.top;
+        return lx >= mm.x && lx <= mm.x + mm.w && ly >= mm.y && ly <= mm.y + mm.h;
+      };
 
       const toWorld = (cx, cy) => {
         const rect = canvas.getBoundingClientRect();
@@ -2435,7 +2522,7 @@
         const tip = document.getElementById('graphTooltip');
         if (!tip) return;
         if (!n) {
-          tip.innerHTML = '<strong>Институционален граф (9 типа възли)</strong><br/><span class="muted">Посочете възел за 1-Hop осветяване. Клик: заключване · Двоен клик: досие · Скрол: мащаб.</span>';
+          tip.innerHTML = '<strong>Институционален граф (9 типа възли)</strong><br/><span class="muted">Посочете възел за N-Hop осветяване. Клик: заключване · Двоен клик: досие · F: Цял екран.</span>';
           return;
         }
         if (n.type === 'official') tip.innerHTML = `<strong style="color:#f87171;">${esc(n.meta.name)}</strong><br/><span class="muted">${esc(n.meta.primaryInstitution)}</span><br/>Комбинирано: <strong class="mono">${fmtEur(n.meta.combinedEur)}</strong><br/><button class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px;" data-open-slug="${esc(n.meta.slug)}">Досие &rarr;</button>`;
@@ -2448,14 +2535,21 @@
       };
       let dragMoved = false, downX = 0, downY = 0;
       canvas.addEventListener('mousedown', (e) => {
-        const p = toWorld(e.clientX, e.clientY), hit = hitAt(p.x, p.y);
         downX = e.clientX; downY = e.clientY; dragMoved = false;
+        if (panToMinimapPoint(e.clientX, e.clientY, false)) {
+          state.graph.minimapPanning = true;
+          dragMoved = true;
+          return;
+        }
+        const p = toWorld(e.clientX, e.clientY), hit = hitAt(p.x, p.y);
         state.graph.camAnim = null;
         if (hit) { state.graph.dragging = hit; }
         else { state.graph.panning = true; state.graph.lastX = e.clientX; state.graph.lastY = e.clientY; }
       });
       window.addEventListener('mousemove', (e) => {
-        if (state.graph.dragging) {
+        if (state.graph.minimapPanning) {
+          panToMinimapPoint(e.clientX, e.clientY, true);
+        } else if (state.graph.dragging) {
           if (Math.hypot(e.clientX - downX, e.clientY - downY) >= 4) dragMoved = true;
           const p = toWorld(e.clientX, e.clientY);
           state.graph.dragging.x = p.x; state.graph.dragging.y = p.y;
@@ -2464,13 +2558,22 @@
           state.graph.panX += e.clientX - state.graph.lastX; state.graph.panY += e.clientY - state.graph.lastY;
           state.graph.lastX = e.clientX; state.graph.lastY = e.clientY;
         } else if (e.target === canvas) {
+          if (isOverMinimap(e.clientX, e.clientY)) {
+            state.graph.hovered = null;
+            canvas.style.cursor = 'crosshair';
+            return;
+          }
           const p = toWorld(e.clientX, e.clientY), hit = hitAt(p.x, p.y);
           state.graph.hovered = hit; canvas.style.cursor = hit ? 'pointer' : 'grab';
           if (hit) updateTip(hit);
           else if (!state.graph.selected) updateTip(null);
         }
       });
-      window.addEventListener('mouseup', () => { state.graph.dragging = null; state.graph.panning = false; });
+      window.addEventListener('mouseup', () => {
+        state.graph.minimapPanning = false;
+        state.graph.dragging = null;
+        state.graph.panning = false;
+      });
       canvas.addEventListener('click', (e) => {
         if (dragMoved) return;
         const p = toWorld(e.clientX, e.clientY), hit = hitAt(p.x, p.y);
@@ -2498,6 +2601,37 @@
         state.graph.panY = my - (my - state.graph.panY) * k;
         state.graph.scale = nextScale;
       }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        const tabGraph = document.getElementById('tab-graph');
+        if (tabGraph && tabGraph.classList.contains('active') && state.graph.nodes.length) {
+          fitGraphCamera();
+        }
+      });
+
+      const hasOpenOverlay = () => Boolean(
+        document.querySelector(
+          '#dossierDrawer.open, #cmdBackdrop.open, #contractModalBackdrop.open, #signalModalBackdrop.open, #hofModalBackdrop.open, details.nav-more[open]'
+        )
+      );
+
+      document.addEventListener('keydown', (e) => {
+        const tabGraph = document.getElementById('tab-graph');
+        if (!tabGraph || !tabGraph.classList.contains('active') || tabGraph.hidden) return;
+        if (e.key === 'f' || e.key === 'F') {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          const activeEl = document.activeElement;
+          const tag = activeEl ? activeEl.tagName : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (activeEl && activeEl.isContentEditable)) return;
+          e.preventDefault();
+          toggleGraphFullscreen();
+        } else if (e.key === 'Escape') {
+          if (graphShellEl && graphShellEl.classList.contains('is-fullscreen') && !hasOpenOverlay()) {
+            e.preventDefault();
+            toggleGraphFullscreen();
+          }
+        }
+      }, true);
     }
 
     // ORACLE Copilot events

@@ -1875,6 +1875,7 @@ tbody td {
 .cluster-people li:hover { background: var(--surface-alt); }
 
 /* Network Graph 3.0 */
+body.has-graph-fullscreen { overflow: hidden; }
 .graph-shell { display: grid; grid-template-columns: 315px 1fr; gap: 20px; min-height: 680px; }
 @media (max-width: 980px) { .graph-shell { grid-template-columns: 1fr; } }
 .graph-sidebar {
@@ -1904,6 +1905,42 @@ tbody td {
 }
 #networkCanvas, #svetNetworkCanvas { width: 100%; height: 680px; display: block; cursor: grab; }
 #networkCanvas:active, #svetNetworkCanvas:active { cursor: grabbing; }
+
+.graph-shell.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  z-index: 900;
+  border-radius: 0;
+  overflow: auto;
+  background: var(--paper);
+  padding: 14px 18px;
+}
+.graph-shell.is-fullscreen .graph-sidebar {
+  max-height: none;
+  height: 100%;
+  overflow-y: auto;
+}
+.graph-shell.is-fullscreen .graph-canvas-wrap,
+.graph-shell.is-fullscreen #networkCanvas,
+.graph-shell.is-fullscreen #svetNetworkCanvas {
+  height: 100%;
+  min-height: 420px;
+}
+@media (max-width: 980px) {
+  .graph-shell.is-fullscreen {
+    grid-template-rows: auto minmax(420px, 1fr);
+    padding: 10px 12px;
+    gap: 12px;
+  }
+  .graph-shell.is-fullscreen .graph-sidebar {
+    height: auto;
+    max-height: 40dvh;
+  }
+}
 
 .graph-pro-hud {
   position: absolute;
@@ -2094,9 +2131,10 @@ tbody td {
   position: fixed;
   inset: 0;
   background: rgba(23, 21, 17, 0.52);
-  z-index: 90;
   display: none;
 }
+.drawer-backdrop { z-index: 1010; }
+.modal-backdrop { z-index: 1050; }
 .drawer-backdrop.open, .modal-backdrop.open {
   display: flex;
   align-items: flex-start;
@@ -2114,7 +2152,7 @@ tbody td {
   width: min(740px, 100vw);
   background: var(--paper);
   border-left: 1px solid var(--ink);
-  z-index: 100;
+  z-index: 1020;
   transform: translateX(100%);
   transition: transform 0.22s ease;
   display: none;
@@ -2242,7 +2280,7 @@ tbody td {
 .hof-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 1050;
   background: rgba(23, 21, 17, 0.72);
   display: none;
   overflow-y: auto;

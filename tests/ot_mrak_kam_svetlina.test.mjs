@@ -79,3 +79,96 @@ test('ot_mrak_kam_svetlina.js handles unlock, 28-oblast judicial map & slide-ove
   assert.match(js, /subtle\.digest/);
   assert.doesNotMatch(js, /aeterna1200/);
 });
+
+test('allRedCountEl SSR & client pre-hydration displays "Показани: 50 от 1460 RED флага"', () => {
+  const html = fs.readFileSync(path.join(root, 'docs', 'ot-mrak-kam-svetlina.html'), 'utf8');
+  const js = fs.readFileSync(path.join(root, 'docs', 'sigma3', 'ot_mrak_kam_svetlina.js'), 'utf8');
+  const astro = fs.readFileSync(path.join(root, 'src', 'pages', 'ot-mrak-kam-svetlina.astro'), 'utf8');
+
+  assert.match(astro, /id="svetAllRedCount"[\s\S]*?Показани:\s*\{ssrRedFlagsList\.length\}\s+от\s+\{allRedFlagsList\.length\}\s+RED\s+флага/);
+  assert.match(html, /id="svetAllRedCount"[^>]*>Показани:\s*50\s+от\s+1460\s+RED\s+флага</);
+  assert.match(js, /universeRedTotal/);
+  assert.match(js, /'Показани:\s*'\s*\+\s*secShown\s*\+\s*'\s*от\s*'\s*\+\s*universeRedTotal\s*\+\s*'\s*RED флага'/);
+});
+
+test('EXCLUDED_RE privacy filtering is enforced on liveCommercialCases, liveVasKzkCases, and liveAdfiKandCases', () => {
+  const astro = fs.readFileSync(path.join(root, 'src', 'pages', 'ot-mrak-kam-svetlina.astro'), 'utf8');
+  const js = fs.readFileSync(path.join(root, 'docs', 'sigma3', 'ot_mrak_kam_svetlina.js'), 'utf8');
+  const payloadPath = path.join(root, 'docs', 'data', 'svetlina_runtime_payload.json');
+  const payloadRaw = fs.readFileSync(payloadPath, 'utf8');
+  const payload = JSON.parse(payloadRaw);
+
+  assert.match(astro, /EXCLUDED_RE/);
+  assert.match(js, /EXCLUDED_RE/);
+  assert.match(js, /isExcludedName/);
+
+  const nd = payload.networkData || {};
+  for (const key of ['liveCommercialCases', 'liveVasKzkCases', 'liveAdfiKandCases']) {
+    assert.ok(Array.isArray(nd[key]) && nd[key].length > 0, `networkData.${key} must be a non-empty array`);
+    const serialized = JSON.stringify(nd[key]);
+    assert.doesNotMatch(serialized, /росица.*велкова|велкова-желева|поля.*занева|занева-димитрова/i, `${key} must exclude protected names`);
+    assert.doesNotMatch(serialized, /Вх\.\s*№|20\.Д-72|94-00-322/i, `${key} must not leak incoming numbers`);
+    assert.equal(/\b\d{10}\b/.test(serialized), false, `${key} must contain 0 standalone 10-digit EGNs`);
+  }
+});
+
+test('Judicial v3.0 & 9-Node Graph parity DOM/JS/CSS contracts are present', () => {
+  const svetHtml = fs.readFileSync(path.join(root, 'docs', 'ot-mrak-kam-svetlina.html'), 'utf8');
+  const svetJs = fs.readFileSync(path.join(root, 'docs', 'sigma3', 'ot_mrak_kam_svetlina.js'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(root, 'docs', 'index.html'), 'utf8');
+  const modJs = fs.readFileSync(path.join(root, 'docs', 'sigma3', 'sigma3_modules.js'), 'utf8');
+  const proJs = fs.readFileSync(path.join(root, 'docs', 'sigma3', 'nasvetlo_graph_pro.js'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'docs', 'sigma3', 'styles.css'), 'utf8');
+
+  for (const token of [
+    'id="svetGraphPanel"',
+    'id="svetGraphShell"',
+    'id="svetGraphCanvasWrap"',
+    'id="svetBtnFullscreen"',
+    'id="svetBtnExportJson"',
+    'id="svetBtnClearPath"',
+    'id="svetPathFromAc"',
+    'id="svetPathToAc"',
+    'id="svetGraphTypeFilters"',
+    'id="svetGraphNodeSearch"',
+    'id="svetConnectivityBox"',
+    'data-svet-node-type="eiss_case"',
+    'data-svet-hop="99"',
+    'value="judicial_omni"',
+    'value="live_court_cases"',
+    'nasvetlo_graph_pro.js',
+  ]) {
+    assert.ok(svetHtml.includes(token), `ot-mrak-kam-svetlina.html missing v3.0 token: ${token}`);
+  }
+
+  for (const token of [
+    'eiss_case',
+    'judicial_omni',
+    'live_court_cases',
+    'computeMatrixLayout',
+    'computeGraphTopologyMetrics',
+    'computeHopNeighborhood',
+    'toggleFullscreenElement',
+    'focusNodeByQuery',
+    'data-svet-jump-graph',
+    'minimapMeta',
+    'NASVETLO_JUDICIAL_GRAPH.json',
+    'NASVETLO_OT_MRAK_KAM_SVETLINA_GRAPH_2X.png',
+  ]) {
+    assert.ok(svetJs.includes(token), `ot_mrak_kam_svetlina.js missing v3.0 token: ${token}`);
+  }
+
+  for (const token of [
+    'computeMatrixLayout',
+    'onHopDepth',
+    'toggleFullscreenElement',
+    'minimapMeta',
+  ]) {
+    assert.ok(modJs.includes(token), `sigma3_modules.js missing v3.0 parity token: ${token}`);
+  }
+
+  assert.ok(indexHtml.includes('id="graphShell"') && indexHtml.includes('id="networkCanvas"'));
+  assert.ok(proJs.includes('computeMatrixLayout') && proJs.includes('toggleFullscreenElement'));
+  assert.match(css, /\.is-fullscreen/);
+  assert.match(css, /has-graph-fullscreen/);
+});

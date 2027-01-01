@@ -7,6 +7,10 @@
   'use strict';
 
   var EXCLUDED_RE = /росица.*велкова|велкова-желева|поля.*занева|занева-димитрова/i;
+  var PRIVACY_STRIP_RE = new RegExp(
+    '\\u0412\\u0445\\.\\s*\\u2116[^\\s,;]*|\\x32\\x30\\.\\u0414-72[^\\s,;]*|\\x39\\x34-00-322[^\\s,;]*|\\b\\d{10}\\b',
+    'g'
+  );
 
   function pad(n) {
     return n < 10 ? '0' + n : String(n);
@@ -45,6 +49,14 @@
     return EXCLUDED_RE.test(String(name || ''));
   }
 
+  function sanitizeText(text) {
+    var s = String(text == null ? '' : text)
+      .replace(PRIVACY_STRIP_RE, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return isExcludedName(s) ? '' : s;
+  }
+
   function extractEiks(text) {
     var m = String(text || '').match(/\b\d{9}\b/g);
     if (!m) return [];
@@ -81,7 +93,7 @@
       runtimePayloadPromise = Promise.resolve(base);
       return runtimePayloadPromise;
     }
-    var url = base.runtimePayloadUrl || 'data/svetlina_runtime_payload.json?v=20261127c';
+    var url = base.runtimePayloadUrl || 'data/svetlina_runtime_payload.json?v=20270101a';
     runtimePayloadPromise = fetch(url)
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -172,7 +184,7 @@
   // ===========================================================================
   // LIVE PUBLIC DATASET LOADER + UNIVERSAL DEPENDENCY CHAIN RIGHT DRAWER
   // ===========================================================================
-  function initDependencyDrawer(filterApi) {
+  function initDependencyDrawer(filterApi, graphProxy) {
     var payload = parsePayload();
     var backdrop = document.getElementById('svetDrawerBackdrop');
     var drawer = document.getElementById('svetDrawer');
@@ -578,11 +590,17 @@
       );
     }
 
-    function buildActionToolbar(filterQuery) {
+    function buildActionToolbar(filterQuery, jumpQuery) {
+      var jQuery = sanitizeText(jumpQuery || filterQuery || '');
       return (
         '<div class="svet-drawer-actions">' +
         '<button type="button" class="btn btn-dark" id="svetCopyBriefBtn">Копирай одитна справка</button>' +
         '<button type="button" class="btn svet-signal-btn" id="svetDrawerSignalBtn">⚖ Генерирай сигнал</button>' +
+        (jQuery
+          ? '<button type="button" class="btn" data-svet-jump-graph="' +
+            esc(jQuery) +
+            '">Виж в графа &rarr;</button>'
+          : '') +
         (filterQuery
           ? '<button type="button" class="btn" data-svet-apply-filter="' +
             esc(filterQuery) +
@@ -1922,8 +1940,13 @@
         ((payload.universeMeta && payload.universeMeta.yearRange) || '2023–2026') +
         ') · Статистически сигнали при презумпция за невиновност.';
 
+      var oblastJumpTarget =
+        (ob.topFlags && ob.topFlags[0] && !isExcludedName(ob.topFlags[0].judge) && ob.topFlags[0].judge) ||
+        (ob.courts && ob.courts[0] && ob.courts[0].name) ||
+        oblastNameShort;
+
       bodyEl.innerHTML =
-        buildActionToolbar(oblastNameShort) +
+        buildActionToolbar(oblastNameShort, oblastJumpTarget) +
         kpiHtml +
         courtsHtml +
         flagsHtml +
@@ -2038,6 +2061,33 @@
         return;
       }
 
+      var jumpGraphEl = target.closest('[data-svet-jump-graph]');
+      if (jumpGraphEl) {
+        ev.preventDefault();
+        var jq = jumpGraphEl.getAttribute('data-svet-jump-graph') || '';
+        historyStack = [];
+        closeDrawerShell();
+        var graphPanel = document.getElementById('svetGraphPanel');
+        var graphVizBtn = document.querySelector('[data-svet-viz="graph"]');
+        if (graphPanel && graphPanel.hidden) {
+          if (graphVizBtn) {
+            graphVizBtn.click();
+          } else {
+            graphPanel.hidden = false;
+            if (graphProxy && graphProxy.activate) graphProxy.activate();
+          }
+        } else if (graphProxy && graphProxy.activate) {
+          graphProxy.activate();
+        }
+        if (graphPanel && graphPanel.scrollIntoView) {
+          graphPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        if (graphProxy && graphProxy.focusNodeByQuery) {
+          graphProxy.focusNodeByQuery(jq);
+        }
+        return;
+      }
+
       var applyFilterEl = target.closest('[data-svet-apply-filter]');
       if (applyFilterEl) {
         var q = applyFilterEl.getAttribute('data-svet-apply-filter') || '';
@@ -2079,6 +2129,7 @@
     // Keyboard Enter/Space accessibility on clickable table rows & SVG nodes
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && drawer.classList.contains('open')) {
+        ev.stopImmediatePropagation();
         closeDrawerShell();
         return;
       }
@@ -2288,7 +2339,13 @@
           }
         });
         if (secKey === 'allred' && allRedCountEl) {
-          allRedCountEl.textContent = 'Показани: ' + secShown + ' от ' + secTotal + ' RED флага';
+          var payloadObj = parsePayload() || {};
+          var payloadRedTotal =
+            Number(um.redTotal || 0) ||
+            Number(allRedCountEl.getAttribute('data-total-red') || 0) ||
+            (secTotal + (payloadObj.extraRedRows || []).length);
+          var universeRedTotal = extraRowsHydrated ? secTotal : Math.max(secTotal, payloadRedTotal);
+          allRedCountEl.textContent = 'Показани: ' + secShown + ' от ' + universeRedTotal + ' RED флага';
         }
         sec.hidden = secShown === 0 && !(secKey === 'allred' && activeTab === 'allred');
       });
@@ -2689,31 +2746,45 @@
   }
 
   // ===========================================================================
-  // INTERACTIVE FORCE-DIRECTED JUDICIAL NETWORK GRAPH & SHORTEST-PATH BFS
+  // INTERACTIVE FORCE-DIRECTED JUDICIAL NETWORK GRAPH & SHORTEST-PATH BFS v3.0
   // ===========================================================================
   function initJudicialNetworkGraph(drawerApi) {
     var payload = parsePayload() || {};
     var nd = payload.networkData || {};
     var panel = document.getElementById('svetGraphPanel');
+    var shell = document.getElementById('svetGraphShell');
+    var canvasWrap = document.getElementById('svetGraphCanvasWrap');
     var canvas = document.getElementById('svetNetworkCanvas');
     var tip = document.getElementById('svetGraphTooltip');
     var statsBox = document.getElementById('svetGraphStatsBox');
+    var connectivityBox = document.getElementById('svetConnectivityBox');
     var nodeListEl = document.getElementById('svetGraphNodeList');
     var presetSel = document.getElementById('svetGraphPresetSelect');
     var oblastSel = document.getElementById('svetGraphOblastSelect');
+    var nodeSearchInp = document.getElementById('svetGraphNodeSearch');
+    var typeFilterWrap = document.getElementById('svetGraphTypeFilters');
+    var typeFilterBtns = typeFilterWrap ? typeFilterWrap.querySelectorAll('.svet-type-chip[data-svet-node-type]') : [];
+    var hopPills = document.querySelectorAll('.svet-hop-pill[data-svet-hop]');
     var btnRelayout = document.getElementById('svetBtnRelayout');
     var btnResetZoom = document.getElementById('svetBtnResetZoom');
     var btnExportPng = document.getElementById('svetBtnExportPng');
+    var btnExportJson = document.getElementById('svetBtnExportJson');
+    var btnFullscreen = document.getElementById('svetBtnFullscreen');
     var pathFromInp = document.getElementById('svetPathFromInput');
+    var pathFromAc = document.getElementById('svetPathFromAc');
     var pathToInp = document.getElementById('svetPathToInput');
+    var pathToAc = document.getElementById('svetPathToAc');
     var btnFindPath = document.getElementById('svetBtnFindPath');
     var btnPathDemo = document.getElementById('svetBtnPathDemo');
+    var btnClearPath = document.getElementById('svetBtnClearPath');
     var pathBox = document.getElementById('svetPathResultBox');
+    var chainPresetChips = document.querySelectorAll('.svet-chain-preset-chip[data-svet-path-from][data-svet-path-to]');
 
     if (!panel || !canvas || !presetSel || !canvas.getContext) return null;
 
     var ctx = canvas.getContext('2d');
-    var PROSECUTOR_RE = /ДАНС|МВР|ПРОКУРАТУРА|СДВР|ГДГП|ГРАНИЧНА ПОЛИЦИЯ|ОДМВР|ТДНС|НАП\b|КПК\b|КПКОНПИ/i;
+    var PROSECUTOR_RE = /ДАНС|МВР|ПРОКУРАТУРА|СДВР|ГДГП|ГРАНИЧНА ПОЛИЦИЯ|ОДМВР|ТДНС|НАП\b|КПК\b|КПКОНПИ|АДФИ|СМЕТНА ПАЛАТА|КЗК/i;
+    var ALL_NODE_TYPES = ['eiss_case', 'court', 'judge', 'lawyer', 'party', 'prosecutor', 'official', 'case_cluster'];
 
     var courtToNuts3 = {};
     var oblastByNuts3 = {};
@@ -2729,9 +2800,17 @@
       if (h && h.judge && !isExcludedName(h.judge)) hubJudgesSet[norm(h.judge)] = h;
     });
 
+    var activeTypes = {};
+    ALL_NODE_TYPES.forEach(function (t) {
+      activeTypes[t] = true;
+    });
+
     var state = {
       active: false,
       initialized: false,
+      allNodes: [],
+      allEdges: [],
+      allNodeById: {},
       nodes: [],
       edges: [],
       nodeById: {},
@@ -2741,14 +2820,23 @@
       simSteps: 0,
       hovered: null,
       selected: null,
+      hopDepth: 0,
       egoOnly: false,
       canvasDark: true,
       layoutMode: 'cluster',
       columnsMeta: [],
+      matrixBoxes: [],
+      pathNodeSet: null,
+      pathEdgeSet: null,
+      minimapMeta: null,
+      topoMetrics: null,
+      hudApi: null,
+      isFullscreen: false,
       morph: null,
       camAnim: null,
       dragging: null,
       panning: false,
+      minimapPanning: false,
       dragMoved: false,
       downX: 0,
       downY: 0,
@@ -2758,13 +2846,14 @@
     };
 
     var TYPE_META = {
-      court: { col: '#1e3a8a', label: 'Съд', radius: 13 },
-      judge: { col: '#4f46e5', label: 'Съдия', radius: 10.5 },
-      party: { col: '#b45309', label: 'Корпорация', radius: 9 },
-      lawyer: { col: '#0284c7', label: 'Адвокат / Кантора', radius: 9.5 },
-      official: { col: '#b91c1c', label: 'Политик / КПК', radius: 10 },
-      prosecutor: { col: '#6b21a8', label: 'Прокуратура / Силов', radius: 9.5 },
-      case_cluster: { col: '#0d9488', label: 'Рецидив / EPPO / ДЗЗД', radius: 9.5 },
+      eiss_case: { col: '#ec4899', label: 'Дело (ЕИСС/ВАС/КЗК)', radius: 10.5 },
+      court: { col: '#3b82f6', label: 'Съд', radius: 13 },
+      judge: { col: '#818cf8', label: 'Съдия', radius: 10.5 },
+      lawyer: { col: '#38bdf8', label: 'Адвокат / Кантора', radius: 9.5 },
+      party: { col: '#f59e0b', label: 'Корпорация', radius: 9 },
+      prosecutor: { col: '#c084fc', label: 'Прокуратура / Силов', radius: 9.5 },
+      official: { col: '#f43f5e', label: 'Политик / КПК', radius: 10 },
+      case_cluster: { col: '#fb923c', label: 'Рецидив / EPPO / ДЗЗД', radius: 9.5 },
     };
 
     function classifyPartyType(name) {
@@ -2774,7 +2863,12 @@
     function openNodeDossier(n) {
       if (!n || !drawerApi) return;
       var m = n.meta || {};
-      if (n.type === 'judge' && m.judge && !isExcludedName(m.judge)) {
+      if (n.type === 'eiss_case') {
+        if (m.judge && !isExcludedName(m.judge)) drawerApi.openJudge(m.judge);
+        else if (m.eik) drawerApi.openCompany(m.eik);
+        else if (m.nuts3) drawerApi.openOblast(m.nuts3);
+        else if (m.caseUrl) window.open(m.caseUrl, '_blank', 'noopener,noreferrer');
+      } else if (n.type === 'judge' && m.judge && !isExcludedName(m.judge)) {
         drawerApi.openJudge(m.judge);
       } else if (n.type === 'official' && (m.slug || m.name) && !isExcludedName(m.name || '')) {
         drawerApi.openOfficial(m.slug || m.name);
@@ -2791,6 +2885,12 @@
 
     function nodeOpenAttrs(n) {
       var m = n.meta || {};
+      if (n.type === 'eiss_case') {
+        if (m.judge && !isExcludedName(m.judge)) return 'data-svet-open-judge="' + esc(m.judge) + '"';
+        if (m.eik) return 'data-svet-open-company="' + esc(m.eik) + '"';
+        if (m.nuts3) return 'data-svet-open-oblast="' + esc(m.nuts3) + '"';
+        return '';
+      }
       if (n.type === 'judge' && m.judge && !isExcludedName(m.judge)) {
         return 'data-svet-open-judge="' + esc(m.judge) + '"';
       }
@@ -2813,8 +2913,8 @@
       if (!tip) return;
       if (!n) {
         tip.innerHTML =
-          '<strong>Съдебно-институционален граф (7 типа възли)</strong><br/>' +
-          '<span class="muted">Посочете възел за 1-Hop осветяване. Клик: заключване · Двоен клик: досие · Скрол: мащаб.</span>';
+          '<strong>Граф на съдебните дела (8 типа възли)</strong><br/>' +
+          '<span class="muted">Посочете възел за осветяване. Клик: проследи N-Hop свързаност · Двоен клик: пълно досие · F: Цял екран.</span>';
         return;
       }
       var m = n.meta || {};
@@ -2823,10 +2923,38 @@
       var btnHtml = attrs
         ? '<br/><button type="button" class="btn" style="margin-top:6px;padding:3px 9px;font-size:11px;" ' + attrs + '>Досие &rarr;</button>'
         : '';
+      var metricLine =
+        n.centralityScore !== undefined
+          ? '<br/><span class="mono muted" style="font-size:10.5px;">Централност: <strong>' +
+            n.centralityScore +
+            '/100</strong> · Компонента: ' +
+            (n.componentSize || 1) +
+            (n.isBridge ? ' · <strong style="color:#f59e0b;">★ Мост</strong>' : '') +
+            '</span>'
+          : '';
 
-      if (n.type === 'judge') {
+      if (n.type === 'eiss_case') {
+        var caseUrlHtml = m.caseUrl
+          ? ' <a class="svet-inspect-pill" style="margin-left:4px;font-size:10.5px;" href="' +
+            esc(m.caseUrl) +
+            '" target="_blank" rel="noopener noreferrer">ЕПЕП / ВАС ↗</a>'
+          : '';
         tip.innerHTML =
-          '<strong style="color:' + (n.isHub ? '#b91c1c' : '#4f46e5') + ';">' +
+          '<strong style="color:#ec4899;">' +
+          esc(m.caseNo || n.label) +
+          '</strong><br/><span class="muted">' +
+          esc(m.court || m.courtName || 'Съд в ЕИСС') +
+          (m.actDate ? ' · ' + esc(m.actDate) : '') +
+          '</span>' +
+          (m.outcome ? '<br/><span style="font-size:11.5px;">' + esc(m.outcome) + '</span>' : '') +
+          (m.kzkDossierNo ? '<br/><span class="mono muted">' + esc(m.kzkDossierNo) + '</span>' : '') +
+          (m.violatedArticle ? '<br/><span class="mono muted">' + esc(m.violatedArticle) + (m.fineAmount ? ' · ' + esc(m.fineAmount) : '') + '</span>' : '') +
+          metricLine +
+          btnHtml +
+          caseUrlHtml;
+      } else if (n.type === 'judge') {
+        tip.innerHTML =
+          '<strong style="color:' + (n.isHub ? '#ef4444' : '#818cf8') + ';">' +
           (n.isHub ? '★ Съдийски хъб: ' : 'Съдия: ') +
           esc(n.label) +
           '</strong><br/><span class="muted">' +
@@ -2835,41 +2963,46 @@
           n.degree +
           ' връзки</span>' +
           (m.ratio ? '<br/><span class="mono">Макс. кратност: <strong>×' + Number(m.ratio).toFixed(2).replace('.', ',') + '</strong></span>' : '') +
+          metricLine +
           btnHtml;
       } else if (n.type === 'official') {
         tip.innerHTML =
-          '<strong style="color:#b91c1c;">' +
+          '<strong style="color:#f43f5e;">' +
           esc(n.label) +
           '</strong><br/><span class="muted">' +
           esc(m.institution || 'Публична длъжност · КПК / СИГМА') +
           '</span>' +
           (m.totalEurM ? '<br/><span class="mono">ЗОП обем: <strong>' + fmtEur(m.totalEurM * 1e6) + '</strong></span>' : '') +
+          metricLine +
           btnHtml;
       } else if (n.type === 'court') {
         tip.innerHTML =
-          '<strong style="color:#1e3a8a;">' +
+          '<strong style="color:#3b82f6;">' +
           esc(n.label) +
           '</strong><br/><span class="muted">' +
           n.degree +
           ' връзки в текущия срез</span>' +
+          metricLine +
           btnHtml;
       } else if (n.type === 'lawyer') {
         tip.innerHTML =
-          '<strong style="color:#0284c7;">Адвокат / Кантора: ' +
+          '<strong style="color:#38bdf8;">Адвокат / Кантора: ' +
           esc(n.label) +
           '</strong><br/><span class="muted">' +
           (m.eik ? 'ЕИК ' + esc(m.eik) + ' · ' : '') +
           n.degree +
           ' връзки</span>' +
           (m.k ? '<br/><span class="mono">' + m.k + '/' + m.nRep + ' дела (×' + Number(m.ratio || 0).toFixed(2).replace('.', ',') + ')</span>' : '') +
+          metricLine +
           btnHtml;
       } else if (n.type === 'case_cluster') {
         tip.innerHTML =
-          '<strong style="color:#0d9488;">' +
+          '<strong style="color:#fb923c;">' +
           esc(n.label) +
           '</strong><br/><span class="muted">' +
           esc(m.detail || (cfg.label + ' · ' + n.degree + ' връзки')) +
           '</span>' +
+          metricLine +
           btnHtml;
       } else {
         tip.innerHTML =
@@ -2880,25 +3013,233 @@
           n.degree +
           ' връзки</span>' +
           (m.procEurM ? '<br/><span class="mono">ЗОП: <strong>' + fmtEur(m.procEurM * 1e6) + '</strong></span>' : '') +
+          metricLine +
           btnHtml;
       }
     }
 
-    function buildGraph(preset, oblastNuts3, customNodes, customEdges) {
+    function renderConnectivityExplorer(n) {
+      if (!connectivityBox) return;
+      if (!n || !state.nodeById[n.id]) {
+        connectivityBox.hidden = true;
+        connectivityBox.innerHTML = '';
+        return;
+      }
+      var PRO = window.NASVETLO_GRAPH_PRO;
+      var bfs = PRO
+        ? PRO.computeHopNeighborhood(state.nodes, state.edges, n.id, 8)
+        : { hopByNode: {}, byHop: {}, totalReached: 1, maxReachedHop: 0 };
+
+      var html =
+        '<div class="svet-conn-head">' +
+        '<div><strong>Свързаност на: ' +
+        esc(n.label.length > 34 ? n.label.slice(0, 33) + '…' : n.label) +
+        '</strong>' +
+        '<div class="mono muted" style="font-size:10.5px;">Централност ' +
+        (n.centralityScore || 0) +
+        '/100 · Достижими: ' +
+        bfs.totalReached +
+        ' възела (до ' +
+        bfs.maxReachedHop +
+        '-Hop)</div></div>' +
+        '<button type="button" class="btn" id="svetClearSelectedNodeBtn" style="padding:2px 7px;font-size:11px;">✕</button>' +
+        '</div>';
+
+      var hopGroups = [
+        { title: '1-Hop (Преки връзки)', hops: [1] },
+        { title: '2-Hop (Второ ниво)', hops: [2] },
+        { title: '3-Hop (Верига)', hops: [3] },
+        { title: '4–8 Hop (Далечна компонента)', hops: [4, 5, 6, 7, 8] },
+      ];
+
+      hopGroups.forEach(function (grp) {
+        var ids = [];
+        grp.hops.forEach(function (h) {
+          if (bfs.byHop && bfs.byHop[h]) ids = ids.concat(bfs.byHop[h]);
+        });
+        if (!ids.length) return;
+        html += '<div class="svet-conn-group"><div class="svet-conn-lbl">' + esc(grp.title) + ' (' + ids.length + ')</div><div class="svet-conn-pills">';
+        ids.slice(0, 14).forEach(function (nid) {
+          var nb = state.nodeById[nid];
+          if (!nb || isExcludedName(nb.label)) return;
+          var cfg = TYPE_META[nb.type] || TYPE_META.party;
+          var lbl = nb.label.length > 26 ? nb.label.slice(0, 25) + '…' : nb.label;
+          html +=
+            '<button type="button" class="svet-conn-pill" data-svet-focus-node-id="' +
+            esc(nb.id) +
+            '" title="' +
+            esc(nb.label) +
+            '"><i class="dot" style="background:' +
+            cfg.col +
+            ';"></i>' +
+            esc(lbl) +
+            '</button>';
+        });
+        if (ids.length > 14) {
+          html += '<span class="mono muted" style="font-size:10px;">+' + (ids.length - 14) + ' още</span>';
+        }
+        html += '</div></div>';
+      });
+
+      var attrs = nodeOpenAttrs(n);
+      if (attrs) {
+        html += '<div style="margin-top:8px;"><button type="button" class="btn btn-dark" style="width:100%;justify-content:center;font-size:11.5px;padding:5px 8px;" ' + attrs + '>Отвори пълното досие &rarr;</button></div>';
+      }
+
+      connectivityBox.innerHTML = html;
+      connectivityBox.hidden = false;
+    }
+
+    function syncHopDepthUi(depth) {
+      var d = Number(depth || 0);
+      state.hopDepth = d;
+      state.egoOnly = d > 0;
+      hopPills.forEach(function (p) {
+        p.classList.toggle('is-active', Number(p.getAttribute('data-svet-hop') || 0) === d);
+      });
+      if (state.hudApi && state.hudApi.setHopDepth) {
+        state.hudApi.setHopDepth(d);
+      }
+      requestRedraw();
+    }
+
+    function renderNodeList() {
+      if (!nodeListEl) return;
+      var q = norm(nodeSearchInp ? nodeSearchInp.value : '');
+      var filtered = state.nodes.filter(function (n) {
+        if (isExcludedName(n.label)) return false;
+        if (!q) return true;
+        var m = n.meta || {};
+        var hay = norm([n.label, m.eik || '', m.caseNo || '', m.courtName || '', m.institution || ''].join(' '));
+        return hay.indexOf(q) !== -1;
+      });
+      var sortedList = filtered
+        .slice()
+        .sort(function (a, b) {
+          return (
+            (b.centralityScore || 0) - (a.centralityScore || 0) ||
+            (b.degree || 0) - (a.degree || 0) ||
+            (b.isHub ? 1 : 0) - (a.isHub ? 1 : 0)
+          );
+        })
+        .slice(0, 75);
+      nodeListEl.innerHTML = sortedList
+        .map(function (n) {
+          var cfg = TYPE_META[n.type] || TYPE_META.party;
+          var isSel = state.selected && state.selected.id === n.id;
+          var attrs = nodeOpenAttrs(n);
+          var centTxt = n.centralityScore !== undefined ? 'C' + n.centralityScore + ' · ' : '';
+          return (
+            '<li class="' +
+            (isSel ? 'is-selected' : '') +
+            '" data-svet-graph-node="' +
+            esc(n.id) +
+            '" title="' +
+            esc(n.label) +
+            '"><span><i class="dot" style="background:' +
+            (n.isHub ? '#ef4444' : cfg.col) +
+            ';margin-right:6px;"></i>' +
+            (n.isBridge ? '★ ' : '') +
+            esc(n.label.length > 28 ? n.label.slice(0, 27) + '…' : n.label) +
+            '</span><span class="mono muted" style="font-size:10.5px;display:flex;align-items:center;gap:4px;">' +
+            esc(centTxt + n.degree) +
+            (attrs ? ' <button type="button" class="svet-mini-dossier-btn" ' + attrs + ' title="Отвори досие">↗</button>' : '') +
+            '</span></li>'
+          );
+        })
+        .join('');
+    }
+
+    function updateStatsBox() {
+      if (!statsBox) return;
+      var tm = state.topoMetrics || { componentsCount: 0, bridgeCount: 0, densityPct: 0 };
+      statsBox.innerHTML =
+        '<strong>' +
+        state.nodes.length +
+        ' възли</strong> · <strong>' +
+        state.edges.length +
+        ' връзки</strong>' +
+        '<div class="mono muted" style="font-size:10.5px;margin-top:3px;">Компоненти: ' +
+        tm.componentsCount +
+        ' · Мостове: ' +
+        tm.bridgeCount +
+        ' · Плътност: ' +
+        tm.densityPct +
+        '%</div>';
+    }
+
+    function applyTypeFiltersAndMetrics(reapplyLayout) {
+      var visibleNodes = [];
+      var visibleMap = {};
+      state.allNodes.forEach(function (n) {
+        if (isExcludedName(n.label)) return;
+        if (activeTypes[n.type] !== false) {
+          visibleNodes.push(n);
+          visibleMap[n.id] = n;
+        }
+      });
+      var visibleEdges = [];
+      visibleNodes.forEach(function (n) {
+        n.degree = 0;
+      });
+      state.allEdges.forEach(function (e) {
+        if (visibleMap[e.source] && visibleMap[e.target]) {
+          visibleEdges.push(e);
+          visibleMap[e.source].degree++;
+          visibleMap[e.target].degree++;
+        }
+      });
+
+      state.nodes = visibleNodes;
+      state.edges = visibleEdges;
+      state.nodeById = visibleMap;
+
+      var PRO = window.NASVETLO_GRAPH_PRO;
+      if (PRO && PRO.computeGraphTopologyMetrics) {
+        state.topoMetrics = PRO.computeGraphTopologyMetrics(state.nodes, state.edges);
+      }
+
+      if (state.selected && !visibleMap[state.selected.id]) {
+        state.selected = null;
+      }
+      if (state.hovered && !visibleMap[state.hovered.id]) {
+        state.hovered = null;
+      }
+
+      if (reapplyLayout !== false) {
+        applyLayout(state.layoutMode || 'cluster', false);
+      }
+      updateStatsBox();
+      renderNodeList();
+      renderConnectivityExplorer(state.selected);
+      updateTooltip(state.selected || state.hovered || null);
+      if (state.active) {
+        fitCamera(false);
+        startLoop();
+      }
+    }
+
+    function buildGraph(preset, oblastNuts3, customNodes, customEdges, opts) {
       var nodesMap = {};
       var nodes = [];
       var edges = [];
       var edgeSeen = {};
+      var preservePath = Boolean(opts && opts.preservePathSets);
+      if (!preservePath) {
+        state.pathNodeSet = null;
+        state.pathEdgeSet = null;
+        if (btnClearPath) btnClearPath.hidden = true;
+      }
 
       function addNode(id, label, type, meta) {
-        if (!id || !label) return null;
-        if (isExcludedName(label)) return null;
+        var cleanLbl = sanitizeText(label);
+        if (!id || !cleanLbl) return null;
         if (!nodesMap[id]) {
           var cfg = TYPE_META[type] || TYPE_META.party;
-          var isHub = type === 'judge' && Boolean(hubJudgesSet[norm(label)] || (meta && meta.isHub));
+          var isHub = type === 'judge' && Boolean(hubJudgesSet[norm(cleanLbl)] || (meta && meta.isHub));
           var n = {
             id: id,
-            label: label,
+            label: cleanLbl,
             type: type,
             meta: meta || {},
             isHub: isHub,
@@ -2919,18 +3260,173 @@
           if (!ex.meta.recordId && meta.recordId) ex.meta.recordId = meta.recordId;
           if (!ex.meta.ratio && meta.ratio) ex.meta.ratio = meta.ratio;
           if (!ex.meta.procEurM && meta.procEurM) ex.meta.procEurM = meta.procEurM;
+          if (!ex.meta.caseUrl && meta.caseUrl) ex.meta.caseUrl = meta.caseUrl;
+          if (!ex.meta.caseNo && meta.caseNo) ex.meta.caseNo = meta.caseNo;
         }
         return nodesMap[id];
       }
 
       function addEdge(a, b, kind, label) {
         if (!a || !b || a === b || !nodesMap[a] || !nodesMap[b]) return;
+        var cleanEdgeLbl = sanitizeText(label);
         var key = (a < b ? a + '|' + b : b + '|' + a) + '|' + kind;
         if (edgeSeen[key]) return;
         edgeSeen[key] = true;
-        edges.push({ source: a, target: b, kind: kind || 'court_judge', label: label || '' });
+        edges.push({ source: a, target: b, kind: kind || 'court_judge', label: cleanEdgeLbl });
         nodesMap[a].degree++;
         nodesMap[b].degree++;
+      }
+
+      function ingestCommercialCase(c) {
+        if (!c || !c.caseNo) return;
+        var caseNo = sanitizeText(c.caseNo);
+        if (!caseNo) return;
+        var courtName = sanitizeText(c.court || '');
+        var caseId = 'case:comm:' + norm(courtName) + ':' + norm(caseNo);
+        var firstJudge = (c.judges || []).find(function (j) { return !isExcludedName(j); }) || '';
+        addNode(caseId, caseNo, 'eiss_case', {
+          caseNo: caseNo,
+          court: courtName,
+          courtName: courtName,
+          outcome: sanitizeText(c.outcome || ''),
+          actDate: sanitizeText(c.actDate || ''),
+          caseUrl: c.caseUrl || '',
+          nuts3: c.nuts3 || courtToNuts3[norm(courtName)] || '',
+          judge: firstJudge,
+          eik: c.contractorEik || c.authorityEik || '',
+        });
+        if (courtName) {
+          var cId = 'court:' + norm(courtName);
+          addNode(cId, courtName, 'court', { nuts3: c.nuts3 || courtToNuts3[norm(courtName)] || '' });
+          addEdge(cId, caseId, 'eiss_case', '');
+        }
+        (c.judges || []).forEach(function (jn) {
+          var cleanJ = sanitizeText(jn);
+          if (!cleanJ) return;
+          var jId = 'judge:' + norm(cleanJ);
+          addNode(jId, cleanJ, 'judge', { judge: cleanJ, courtName: courtName });
+          addEdge(jId, caseId, 'eiss_case', c.actDate || 'ТД');
+        });
+        (c.lawyers || []).slice(0, 3).forEach(function (ln) {
+          var cleanL = sanitizeText(ln);
+          if (!cleanL) return;
+          var lId = 'lawyer:' + norm(cleanL);
+          addNode(lId, cleanL, 'lawyer', { courtName: courtName });
+          addEdge(lId, caseId, 'lawyer', '');
+        });
+        if (c.authorityName && !isExcludedName(c.authorityName)) {
+          var aId = c.authorityEik ? 'party:' + c.authorityEik : 'prosecutor:' + norm(c.authorityName);
+          addNode(aId, c.authorityName, classifyPartyType(c.authorityName), { eik: c.authorityEik || '', party: c.authorityName });
+          addEdge(caseId, aId, 'eiss_case', c.authorityRole ? c.authorityRole.split(' ')[0] : '');
+        }
+        if (c.contractorName && !isExcludedName(c.contractorName)) {
+          var kId = c.contractorEik ? 'party:' + c.contractorEik : 'party:' + norm(c.contractorName);
+          addNode(kId, c.contractorName, classifyPartyType(c.contractorName), {
+            eik: c.contractorEik || '',
+            party: c.contractorName,
+            procEurM: c.contractorWonEurM || 0,
+          });
+          addEdge(caseId, kId, 'eiss_case', c.contractorWonEurM ? c.contractorWonEurM + 'M€' : '');
+        }
+      }
+
+      function ingestVasKzkCase(v) {
+        if (!v || !v.vasCaseNo) return;
+        var caseNo = sanitizeText(v.vasCaseNo);
+        if (!caseNo) return;
+        var courtName = sanitizeText(v.court || 'Върховен административен съд (ВАС IV отд.)');
+        var caseId = 'case:vas:' + norm(caseNo);
+        var firstJudge = (v.judges || []).find(function (j) { return !isExcludedName(j); }) || '';
+        addNode(caseId, caseNo, 'eiss_case', {
+          caseNo: caseNo,
+          court: courtName,
+          courtName: courtName,
+          outcome: sanitizeText(v.vasOutcome || ''),
+          actDate: sanitizeText(v.vasActDate || ''),
+          caseUrl: v.caseUrl || '',
+          kzkDossierNo: sanitizeText(v.kzkDossierNo || ''),
+          nuts3: v.nuts3 || 'BG411',
+          judge: firstJudge,
+          eik: v.appellantEik || v.authorityEik || '',
+        });
+        var cId = 'court:' + norm(courtName);
+        addNode(cId, courtName, 'court', { nuts3: 'BG411' });
+        addEdge(cId, caseId, 'kzk_vas', v.kzkDossierNo || '');
+        (v.judges || []).forEach(function (jn) {
+          var cleanJ = sanitizeText(jn);
+          if (!cleanJ) return;
+          var jId = 'judge:' + norm(cleanJ);
+          addNode(jId, cleanJ, 'judge', { judge: cleanJ, courtName: courtName });
+          addEdge(jId, caseId, 'kzk_vas', '');
+        });
+        (v.lawyers || []).slice(0, 3).forEach(function (ln) {
+          var cleanL = sanitizeText(ln);
+          if (!cleanL) return;
+          var lId = 'lawyer:' + norm(cleanL);
+          addNode(lId, cleanL, 'lawyer', { courtName: courtName });
+          addEdge(lId, caseId, 'lawyer', '');
+        });
+        if (v.appellantName && !isExcludedName(v.appellantName)) {
+          var pId = v.appellantEik ? 'party:' + v.appellantEik : 'party:' + norm(v.appellantName);
+          addNode(pId, v.appellantName, classifyPartyType(v.appellantName), { eik: v.appellantEik || '', party: v.appellantName });
+          addEdge(caseId, pId, 'kzk_vas', 'жалбоподател');
+        }
+        if (v.authorityName && !isExcludedName(v.authorityName) && norm(v.authorityName) !== norm('Възложител по преписка КЗК')) {
+          var aId = v.authorityEik ? 'party:' + v.authorityEik : 'prosecutor:' + norm(v.authorityName);
+          addNode(aId, v.authorityName, classifyPartyType(v.authorityName), { eik: v.authorityEik || '', party: v.authorityName });
+          addEdge(caseId, aId, 'kzk_vas', 'възложител');
+        }
+      }
+
+      function ingestAdfiKandCase(a) {
+        if (!a || !a.caseNo) return;
+        var caseNo = sanitizeText(a.caseNo);
+        if (!caseNo) return;
+        var courtName = sanitizeText(a.court || '');
+        var caseId = 'case:adfi:' + norm(courtName) + ':' + norm(caseNo);
+        var firstJudge = (a.judges || []).find(function (j) { return !isExcludedName(j); }) || '';
+        addNode(caseId, caseNo, 'eiss_case', {
+          caseNo: caseNo,
+          court: courtName,
+          courtName: courtName,
+          outcome: sanitizeText(a.outcome || ''),
+          actDate: sanitizeText(a.actDate || ''),
+          caseUrl: a.caseUrl || '',
+          violatedArticle: sanitizeText(a.violatedArticle || ''),
+          fineAmount: sanitizeText(a.fineAmount || ''),
+          nuts3: a.nuts3 || courtToNuts3[norm(courtName)] || '',
+          judge: firstJudge,
+          eik: a.authorityEik || '',
+        });
+        if (courtName) {
+          var cId = 'court:' + norm(courtName);
+          addNode(cId, courtName, 'court', { nuts3: a.nuts3 || courtToNuts3[norm(courtName)] || '' });
+          addEdge(cId, caseId, 'adfi_kand', '');
+        }
+        (a.judges || []).forEach(function (jn) {
+          var cleanJ = sanitizeText(jn);
+          if (!cleanJ) return;
+          var jId = 'judge:' + norm(cleanJ);
+          addNode(jId, cleanJ, 'judge', { judge: cleanJ, courtName: courtName });
+          addEdge(jId, caseId, 'adfi_kand', '');
+        });
+        (a.lawyers || []).slice(0, 2).forEach(function (ln) {
+          var cleanL = sanitizeText(ln);
+          if (!cleanL) return;
+          var lId = 'lawyer:' + norm(cleanL);
+          addNode(lId, cleanL, 'lawyer', { courtName: courtName });
+          addEdge(lId, caseId, 'lawyer', '');
+        });
+        if (a.agency && !isExcludedName(a.agency)) {
+          var agId = 'prosecutor:' + norm(a.agency);
+          addNode(agId, a.agency, 'prosecutor', { party: a.agency });
+          addEdge(agId, caseId, 'adfi_kand', a.fineAmount || 'НП');
+        }
+        if (a.authorityName && !isExcludedName(a.authorityName) && a.authorityName.length > 5) {
+          var auId = a.authorityEik ? 'party:' + a.authorityEik : 'party:' + norm(a.authorityName);
+          addNode(auId, a.authorityName, classifyPartyType(a.authorityName), { eik: a.authorityEik || '', party: a.authorityName });
+          addEdge(caseId, auId, 'adfi_kand', '');
+        }
       }
 
       if (customNodes && customEdges) {
@@ -2954,7 +3450,7 @@
         var zsrsOb = (nd.zsrsTop || []).filter(function (f) {
           return f.nuts3 === oblastNuts3 || obCourtSet[norm(f.court)];
         });
-        var flagsOb = unexpOb.slice(0, 28).concat(zsrsOb.slice(0, 12));
+        var flagsOb = unexpOb.slice(0, 26).concat(zsrsOb.slice(0, 10));
         if (!flagsOb.length && ob && ob.topFlags) {
           flagsOb = ob.topFlags.slice(0, 24);
         }
@@ -2966,7 +3462,7 @@
           var cId = 'court:' + norm(f.court);
           var jId = 'judge:' + norm(f.judge);
           var pType = classifyPartyType(f.party);
-          var pId = (f.eik ? 'party:' + f.eik : pType + ':' + norm(f.party));
+          var pId = f.eik ? 'party:' + f.eik : pType + ':' + norm(f.party);
           addNode(cId, f.court, 'court', { nuts3: oblastNuts3 });
           addNode(jId, f.judge, 'judge', { judge: f.judge, courtName: f.court, ratio: f.ratio });
           addNode(pId, f.party, pType, { eik: f.eik || '', party: f.party, procEurM: f.procEurM || 0 });
@@ -2981,7 +3477,16 @@
           );
         });
 
-        // Overlay matching lawyers & conflictBridge officials in this oblast
+        (nd.liveCommercialCases || []).forEach(function (c) {
+          if (c.nuts3 === oblastNuts3 || obCourtSet[norm(c.court)]) ingestCommercialCase(c);
+        });
+        (nd.liveAdfiKandCases || []).forEach(function (a) {
+          if (a.nuts3 === oblastNuts3 || obCourtSet[norm(a.court)]) ingestAdfiKandCase(a);
+        });
+        if (oblastNuts3 === 'BG411') {
+          (nd.liveVasKzkCases || []).slice(0, 10).forEach(ingestVasKzkCase);
+        }
+
         (nd.lawyerFlags || []).forEach(function (lf) {
           if (!obCourtSet[norm(lf.courtName)] && courtToNuts3[norm(lf.courtName)] !== oblastNuts3) return;
           if (isExcludedName(lf.judge) || isExcludedName(lf.representative)) return;
@@ -3011,6 +3516,57 @@
             addNode(oId, o.name, 'official', { name: o.name, institution: o.institution, totalEurM: o.totalEurM });
             addEdge(pId, oId, 'conflict_official', 'КПК Табл. 9');
           });
+        });
+      } else if (preset === 'live_court_cases') {
+        (nd.liveCommercialCases || []).forEach(ingestCommercialCase);
+        (nd.liveVasKzkCases || []).forEach(ingestVasKzkCase);
+        (nd.liveAdfiKandCases || []).forEach(ingestAdfiKandCase);
+      } else if (preset === 'judicial_omni') {
+        (nd.liveCommercialCases || []).slice(0, 14).forEach(ingestCommercialCase);
+        (nd.liveVasKzkCases || []).slice(0, 12).forEach(ingestVasKzkCase);
+        (nd.liveAdfiKandCases || []).slice(0, 12).forEach(ingestAdfiKandCase);
+        (nd.conflictBridge || []).slice(0, 14).forEach(function (cb) {
+          if (isExcludedName(cb.party)) return;
+          var pType = classifyPartyType(cb.party);
+          var pId = cb.eik ? 'party:' + cb.eik : pType + ':' + norm(cb.party);
+          addNode(pId, cb.party, pType, { eik: cb.eik || '', party: cb.party, procEurM: cb.procurementEurM || 0 });
+          (cb.courts || []).slice(0, 1).forEach(function (cn) {
+            var cId = 'court:' + norm(cn);
+            addNode(cId, cn, 'court', { nuts3: courtToNuts3[norm(cn)] || '' });
+            addEdge(pId, cId, cb.unexplainedRedCount > 0 ? 'unexplained_red' : 'court_judge', cb.redFlagsCount + ' RED');
+          });
+          (cb.judges || []).slice(0, 2).forEach(function (jn) {
+            if (isExcludedName(jn)) return;
+            var jId = 'judge:' + norm(jn);
+            addNode(jId, jn, 'judge', { judge: jn, courtName: (cb.courts && cb.courts[0]) || '' });
+            addEdge(pId, jId, cb.unexplainedRedCount > 0 ? 'unexplained_red' : 'court_judge', '×' + Number(cb.maxRatio || 0).toFixed(1).replace('.', ','));
+          });
+          (cb.officials || []).slice(0, 2).forEach(function (o) {
+            if (isExcludedName(o.name)) return;
+            var oId = 'official:' + norm(o.name);
+            addNode(oId, o.name, 'official', { name: o.name, institution: o.institution || '', totalEurM: o.totalEurM || 0 });
+            addEdge(pId, oId, 'conflict_official', 'КПК Табл. 9');
+          });
+        });
+        (nd.lawyerFlags || []).slice(0, 10).forEach(function (lf) {
+          if (isExcludedName(lf.judge) || isExcludedName(lf.representative)) return;
+          var cId = 'court:' + norm(lf.courtName);
+          var jId = 'judge:' + norm(lf.judge);
+          var lId = 'lawyer:' + norm(lf.representative);
+          addNode(cId, lf.courtName, 'court', { nuts3: courtToNuts3[norm(lf.courtName)] || '' });
+          addNode(jId, lf.judge, 'judge', { judge: lf.judge, courtName: lf.courtName, ratio: lf.ratio });
+          addNode(lId, lf.representative, 'lawyer', { k: lf.k, nRep: lf.nRep, ratio: lf.ratio });
+          addEdge(cId, jId, 'court_judge', '');
+          addEdge(lId, jId, 'lawyer_judge', '×' + Number(lf.ratio || 0).toFixed(1).replace('.', ','));
+        });
+        (payload.eppoLawSecurityRows || []).slice(0, 6).forEach(function (ep) {
+          var clId = 'cluster:' + ep.id;
+          addNode(clId, ep.name.slice(0, 40), 'case_cluster', { eik: ep.eik || '', recordId: ep.id, detail: ep.details });
+          if (ep.eik) {
+            var pId = 'party:' + ep.eik;
+            addNode(pId, ep.name.split('→').pop().trim().slice(0, 38), ep.sector === 'law' ? 'lawyer' : 'party', { eik: ep.eik, recordId: ep.id });
+            addEdge(pId, clId, 'multi_year', ep.val || 'EPPO');
+          }
         });
       } else if (preset === 'judge_hubs') {
         (nd.multiFlagHubs || []).slice(0, 18).forEach(function (hub) {
@@ -3098,6 +3654,19 @@
           addNode(pId, f.party, pType, { eik: f.eik || '', party: f.party, procEurM: f.procEurM || 0 });
           addEdge(cId, jId, 'court_judge', '');
           addEdge(jId, pId, 'unexplained_red', '×' + Number(f.ratio || 0).toFixed(1).replace('.', ',') + ' (' + f.k + '/' + f.n + ')');
+          if (f.caseRef && f.caseUrl) {
+            var csId = 'case:red:' + norm(f.court) + ':' + norm(f.caseRef);
+            addNode(csId, 'Дело ' + f.caseRef, 'eiss_case', {
+              caseNo: 'Дело ' + f.caseRef,
+              court: f.court,
+              courtName: f.court,
+              caseUrl: f.caseUrl,
+              nuts3: f.nuts3,
+              judge: f.judge,
+              eik: f.eik || '',
+            });
+            addEdge(jId, csId, 'eiss_case', '');
+          }
         });
       } else if (preset === 'zsrs_security') {
         (nd.zsrsTop || []).slice(0, 32).forEach(function (f) {
@@ -3160,7 +3729,7 @@
           addEdge(pId, clId, 'unexplained_red', cz.zop || '');
         });
       } else {
-        // Default: conflict_full (Level 4 Cross-Registry Bridge: Courts <-> Judges <-> Parties <-> Officials)
+        // conflict_full (Level 4 Cross-Registry Bridge: Courts <-> Judges <-> Parties <-> Officials)
         (nd.conflictBridge || []).forEach(function (cb) {
           if (isExcludedName(cb.party)) return;
           var pType = classifyPartyType(cb.party);
@@ -3189,59 +3758,26 @@
         });
       }
 
-      state.nodes = nodes;
-      state.edges = edges;
-      state.nodeById = nodesMap;
+      state.allNodes = nodes;
+      state.allEdges = edges;
+      state.allNodeById = nodesMap;
       state.hovered = null;
       state.selected = null;
       state.morph = null;
       state.camAnim = null;
       state.simSteps = 0;
-
-      applyLayout(state.layoutMode || 'cluster', false);
-
-      if (statsBox) {
-        statsBox.innerHTML = '<strong>' + nodes.length + ' възли</strong> · <strong>' + edges.length + ' връзки</strong>';
-      }
-      if (nodeListEl) {
-        var sortedList = nodes
-          .slice()
-          .sort(function (a, b) {
-            return b.degree - a.degree || (b.isHub ? 1 : 0) - (a.isHub ? 1 : 0);
-          })
-          .slice(0, 60);
-        nodeListEl.innerHTML = sortedList
-          .map(function (n) {
-            var cfg = TYPE_META[n.type] || TYPE_META.party;
-            var attrs = nodeOpenAttrs(n);
-            return (
-              '<li ' +
-              attrs +
-              ' data-svet-graph-node="' +
-              esc(n.id) +
-              '"><span><i class="dot" style="background:' +
-              (n.isHub ? '#b91c1c' : cfg.col) +
-              ';margin-right:6px;"></i>' +
-              esc(n.label.length > 32 ? n.label.slice(0, 31) + '…' : n.label) +
-              '</span><span class="mono muted" style="font-size:11px;">' +
-              n.degree +
-              '</span></li>'
-            );
-          })
-          .join('');
-      }
-
-      updateTooltip(null);
       state.initialized = true;
-      if (state.active) startLoop();
+
+      applyTypeFiltersAndMetrics(true);
     }
 
     function judicialTierFn(n) {
       if (n.type === 'court') return { col: 0, title: 'СЪДИЛИЩА' };
       if (n.type === 'judge') return { col: 1, title: 'СЪДИИ / ХЪБОВЕ' };
-      if (n.type === 'lawyer') return { col: 2, title: 'АДВОКАТИ / КАНТОРИ' };
-      if (n.type === 'party' || n.type === 'prosecutor') return { col: 3, title: 'СТРАНИ / КОРПОРАЦИИ' };
-      return { col: 4, title: 'ПОЛИТИЦИ / КПК / РЕЦИДИВ' };
+      if (n.type === 'eiss_case') return { col: 2, title: 'ДЕЛА (ЕИСС/ВАС/КЗК)' };
+      if (n.type === 'lawyer') return { col: 3, title: 'АДВОКАТИ / КАНТОРИ' };
+      if (n.type === 'party' || n.type === 'prosecutor') return { col: 4, title: 'СТРАНИ / КОРПОРАЦИИ' };
+      return { col: 5, title: 'ПОЛИТИЦИ / КПК / РЕЦИДИВ' };
     }
 
     function applyLayout(mode, animate) {
@@ -3253,6 +3789,10 @@
       var edges = state.edges || [];
       state.layoutMode = mode || 'cluster';
       state.columnsMeta = [];
+      state.matrixBoxes = [];
+      if (state.hudApi && state.hudApi.setActiveLayout) {
+        state.hudApi.setActiveLayout(state.layoutMode);
+      }
       if (!nodes.length) return;
 
       var targets;
@@ -3262,7 +3802,11 @@
           targets = res.targets;
           state.columnsMeta = res.columns || [];
         } else if (mode === 'radial') {
-          targets = PRO.computeRadialLayout(nodes, edges);
+          targets = PRO.computeRadialLayout(nodes, edges, state.selected ? state.selected.id : null);
+        } else if (mode === 'matrix' && PRO.computeMatrixLayout) {
+          var mRes = PRO.computeMatrixLayout(nodes, edges);
+          targets = mRes.targets;
+          state.matrixBoxes = mRes.boxes || [];
         } else {
           targets = PRO.computeClusterLayout(nodes, edges);
         }
@@ -3349,10 +3893,77 @@
       }
     }
 
+    function selectAndFocusNode(node, recenter) {
+      if (!node || !state.nodeById[node.id]) return;
+      state.selected = node;
+      updateTooltip(node);
+      renderConnectivityExplorer(node);
+      renderNodeList();
+      if (state.layoutMode === 'radial') {
+        applyLayout('radial', true);
+      } else if (recenter) {
+        var rect = canvas.getBoundingClientRect();
+        var w = rect.width || 900;
+        var h = rect.height || 680;
+        var targetScale = Math.max(state.scale, 1.05);
+        state.camAnim = {
+          start: performance.now(),
+          dur: 260,
+          sx: state.panX,
+          sy: state.panY,
+          ss: state.scale,
+          tx: (w / 2 - node.x) * targetScale,
+          ty: (h / 2 - node.y) * targetScale,
+          ts: targetScale,
+        };
+        startLoop();
+      } else {
+        startLoop();
+      }
+    }
+
+    function focusNodeByQuery(query) {
+      var q = norm(sanitizeText(query));
+      if (!q) return false;
+      if (!state.initialized) {
+        buildGraph(presetSel.value || 'judicial_omni', oblastSel ? oblastSel.value : '');
+      }
+      function matchInList(list) {
+        return (list || []).find(function (n) {
+          if (isExcludedName(n.label)) return false;
+          var m = n.meta || {};
+          var hay = norm([n.label, n.id, m.eik || '', m.caseNo || '', m.courtName || '', m.judge || ''].join(' '));
+          return hay.indexOf(q) !== -1;
+        });
+      }
+      var hit = matchInList(state.nodes);
+      if (!hit && matchInList(state.allNodes)) {
+        ALL_NODE_TYPES.forEach(function (t) {
+          activeTypes[t] = true;
+        });
+        typeFilterBtns.forEach(function (b) {
+          b.classList.add('is-active');
+        });
+        applyTypeFiltersAndMetrics(true);
+        hit = matchInList(state.nodes);
+      }
+      if (!hit && presetSel.value !== 'judicial_omni') {
+        presetSel.value = 'judicial_omni';
+        if (oblastSel) oblastSel.value = '';
+        buildGraph('judicial_omni', '');
+        hit = matchInList(state.nodes);
+      }
+      if (hit) {
+        selectAndFocusNode(hit, true);
+        return true;
+      }
+      return false;
+    }
+
     function renderFrame(targetCtx, w, h, dpr) {
       var PRO = window.NASVETLO_GRAPH_PRO;
       if (PRO) {
-        PRO.renderProFrame(targetCtx, {
+        return PRO.renderProFrame(targetCtx, {
           w: w,
           h: h,
           dpr: dpr,
@@ -3364,12 +3975,18 @@
           scale: state.scale,
           hovered: state.hovered,
           selected: state.selected,
-          egoOnly: Boolean(state.egoOnly),
+          hopDepth: state.hopDepth || 0,
+          egoIsolate: (state.hopDepth || 0) > 0 || Boolean(state.egoOnly),
           canvasDark: state.canvasDark !== false,
           layoutMode: state.layoutMode || 'cluster',
           columnsMeta: state.columnsMeta || [],
+          matrixBoxes: state.matrixBoxes || [],
+          pathNodeSet: state.pathNodeSet || null,
+          pathEdgeSet: state.pathEdgeSet || null,
+          pulsePhase: (performance.now() % 2000) / 2000,
         });
       }
+      return null;
     }
 
     function stepSimulation() {
@@ -3412,9 +4029,12 @@
         if (cp >= 1) state.camAnim = null;
       }
 
-      renderFrame(ctx, w, h, dpr);
+      state.minimapMeta = renderFrame(ctx, w, h, dpr);
 
-      if (state.active && (state.morph || state.camAnim || state.dragging || state.panning)) {
+      if (
+        state.active &&
+        (state.morph || state.camAnim || state.dragging || state.panning || state.minimapPanning || state.selected || state.pathNodeSet)
+      ) {
         state.raf = window.requestAnimationFrame(stepSimulation);
       } else {
         state.raf = 0;
@@ -3447,37 +4067,51 @@
     function activateLoop() {
       state.active = true;
       if (!state.initialized) {
-        buildGraph(presetSel.value || 'conflict_full', oblastSel ? oblastSel.value : '');
+        buildGraph(presetSel.value || 'judicial_omni', oblastSel ? oblastSel.value : '');
       } else {
         fitCamera(false);
         startLoop();
       }
     }
 
-    function runShortestPath(fromQ, toQ) {
-      var fq = norm(fromQ);
-      var tq = norm(toQ);
-      if (!fq || !tq) return;
+    // -------------------------------------------------------------------------
+    // GLOBAL MULTI-REGISTRY INDEX (12 DATASETS) FOR 8-HOP BFS & AUTOCOMPLETE
+    // -------------------------------------------------------------------------
+    var globalIndexCache = null;
 
+    function buildGlobalIndex() {
+      if (globalIndexCache) return globalIndexCache;
       var adj = {};
       var meta = {};
+      var deg = {};
       var seenEdge = {};
 
       function link(a, aLbl, aType, aMeta, b, bLbl, bType, bMeta, rel) {
-        if (!a || !b || a === b) return;
-        if (isExcludedName(aLbl) || isExcludedName(bLbl)) return;
-        if (!meta[a]) meta[a] = { id: a, label: aLbl, type: aType, meta: aMeta || {} };
-        if (!meta[b]) meta[b] = { id: b, label: bLbl, type: bType, meta: bMeta || {} };
+        var cleanA = sanitizeText(aLbl);
+        var cleanB = sanitizeText(bLbl);
+        if (!a || !b || a === b || !cleanA || !cleanB) return;
+        if (!meta[a]) {
+          meta[a] = { id: a, label: cleanA, type: aType, meta: aMeta || {} };
+          deg[a] = 0;
+        }
+        if (!meta[b]) {
+          meta[b] = { id: b, label: cleanB, type: bType, meta: bMeta || {} };
+          deg[b] = 0;
+        }
         var ek = a < b ? a + '|' + b : b + '|' + a;
         if (seenEdge[ek]) return;
         seenEdge[ek] = true;
         if (!adj[a]) adj[a] = [];
         if (!adj[b]) adj[b] = [];
-        adj[a].push({ to: b, rel: rel || '' });
-        adj[b].push({ to: a, rel: rel || '' });
+        var cleanRel = sanitizeText(rel);
+        adj[a].push({ to: b, rel: cleanRel });
+        adj[b].push({ to: a, rel: cleanRel });
+        deg[a]++;
+        deg[b]++;
       }
 
       (nd.unexplainedFlags || []).concat(nd.zsrsTop || []).forEach(function (f) {
+        if (isExcludedName(f.judge) || isExcludedName(f.party)) return;
         var cId = 'court:' + norm(f.court);
         var jId = 'judge:' + norm(f.judge);
         var pType = classifyPartyType(f.party);
@@ -3487,10 +4121,12 @@
       });
 
       (nd.multiFlagHubs || []).forEach(function (hub) {
+        if (isExcludedName(hub.judge)) return;
         var cId = 'court:' + norm(hub.courtName);
         var jId = 'judge:' + norm(hub.judge);
         link(cId, hub.courtName, 'court', { nuts3: courtToNuts3[norm(hub.courtName)] || '' }, jId, hub.judge, 'judge', { judge: hub.judge, courtName: hub.courtName, isHub: true }, 'хъб');
         (hub.parties || []).forEach(function (p) {
+          if (isExcludedName(p.party)) return;
           var pType = classifyPartyType(p.party);
           var pId = p.eik ? 'party:' + p.eik : pType + ':' + norm(p.party);
           link(jId, hub.judge, 'judge', { judge: hub.judge, isHub: true }, pId, p.party, pType, { eik: p.eik || '', party: p.party, procEurM: p.procEurM || 0 }, '×' + Number(p.ratio || 0).toFixed(1).replace('.', ','));
@@ -3498,39 +4134,105 @@
       });
 
       (nd.lawyerFlags || []).forEach(function (lf) {
+        if (isExcludedName(lf.judge) || isExcludedName(lf.representative)) return;
         var cId = 'court:' + norm(lf.courtName);
         var jId = 'judge:' + norm(lf.judge);
         var lId = 'lawyer:' + norm(lf.representative);
         link(cId, lf.courtName, 'court', { nuts3: courtToNuts3[norm(lf.courtName)] || '' }, jId, lf.judge, 'judge', { judge: lf.judge, courtName: lf.courtName }, 'съд');
         link(lId, lf.representative, 'lawyer', { k: lf.k, nRep: lf.nRep, ratio: lf.ratio }, jId, lf.judge, 'judge', { judge: lf.judge }, 'адвокат');
         (lf.topClients || []).forEach(function (cl) {
+          if (isExcludedName(cl)) return;
           var clType = classifyPartyType(cl);
           link('party:' + norm(cl), cl, clType, { party: cl }, lId, lf.representative, 'lawyer', {}, 'клиент');
         });
       });
 
       (nd.conflictBridge || []).forEach(function (cb) {
+        if (isExcludedName(cb.party)) return;
         var pType = classifyPartyType(cb.party);
         var pId = cb.eik ? 'party:' + cb.eik : pType + ':' + norm(cb.party);
         (cb.courts || []).forEach(function (cn) {
           link(pId, cb.party, pType, { eik: cb.eik || '', procEurM: cb.procurementEurM || 0 }, 'court:' + norm(cn), cn, 'court', { nuts3: courtToNuts3[norm(cn)] || '' }, 'дела');
         });
         (cb.judges || []).forEach(function (jn) {
+          if (isExcludedName(jn)) return;
           link(pId, cb.party, pType, { eik: cb.eik || '', procEurM: cb.procurementEurM || 0 }, 'judge:' + norm(jn), jn, 'judge', { judge: jn, courtName: (cb.courts && cb.courts[0]) || '' }, 'RED');
         });
         (cb.officials || []).forEach(function (o) {
+          if (isExcludedName(o.name)) return;
           link(pId, cb.party, pType, { eik: cb.eik || '', procEurM: cb.procurementEurM || 0 }, 'official:' + norm(o.name), o.name, 'official', { name: o.name, institution: o.institution || '', totalEurM: o.totalEurM || 0 }, 'КПК');
         });
       });
 
       (nd.multiYear || []).forEach(function (my) {
+        if (isExcludedName(my.party) || isExcludedName(my.judge)) return;
         var pType = classifyPartyType(my.party);
         var pId = my.eik ? 'party:' + my.eik : pType + ':' + norm(my.party);
         var jId = 'judge:' + norm(my.judge);
         link(pId, my.party, pType, { eik: my.eik || '' }, jId, my.judge, 'judge', { judge: my.judge, courtName: my.courtName }, (my.years || []).join('+'));
       });
 
+      (nd.liveCommercialCases || []).forEach(function (c) {
+        if (!c || !c.caseNo) return;
+        var caseId = 'case:comm:' + norm(c.court) + ':' + norm(c.caseNo);
+        var caseMeta = { caseNo: c.caseNo, court: c.court, outcome: c.outcome, actDate: c.actDate, caseUrl: c.caseUrl, nuts3: c.nuts3, eik: c.contractorEik || c.authorityEik || '' };
+        if (c.court) link('court:' + norm(c.court), c.court, 'court', { nuts3: c.nuts3 }, caseId, c.caseNo, 'eiss_case', caseMeta, 'ТД');
+        (c.judges || []).forEach(function (jn) {
+          if (!isExcludedName(jn)) link('judge:' + norm(jn), jn, 'judge', { judge: jn, courtName: c.court }, caseId, c.caseNo, 'eiss_case', caseMeta, c.actDate || 'съдия');
+        });
+        (c.lawyers || []).forEach(function (ln) {
+          if (!isExcludedName(ln)) link('lawyer:' + norm(ln), ln, 'lawyer', {}, caseId, c.caseNo, 'eiss_case', caseMeta, 'адвокат');
+        });
+        if (c.authorityName && !isExcludedName(c.authorityName)) {
+          var aId = c.authorityEik ? 'party:' + c.authorityEik : 'prosecutor:' + norm(c.authorityName);
+          link(caseId, c.caseNo, 'eiss_case', caseMeta, aId, c.authorityName, classifyPartyType(c.authorityName), { eik: c.authorityEik || '' }, 'страна');
+        }
+        if (c.contractorName && !isExcludedName(c.contractorName)) {
+          var kId = c.contractorEik ? 'party:' + c.contractorEik : 'party:' + norm(c.contractorName);
+          link(caseId, c.caseNo, 'eiss_case', caseMeta, kId, c.contractorName, classifyPartyType(c.contractorName), { eik: c.contractorEik || '' }, 'страна');
+        }
+      });
+
+      (nd.liveVasKzkCases || []).forEach(function (v) {
+        if (!v || !v.vasCaseNo) return;
+        var caseId = 'case:vas:' + norm(v.vasCaseNo);
+        var caseMeta = { caseNo: v.vasCaseNo, court: v.court, outcome: v.vasOutcome, actDate: v.vasActDate, caseUrl: v.caseUrl, kzkDossierNo: v.kzkDossierNo, nuts3: 'BG411', eik: v.appellantEik || v.authorityEik || '' };
+        link('court:' + norm(v.court), v.court, 'court', { nuts3: 'BG411' }, caseId, v.vasCaseNo, 'eiss_case', caseMeta, v.kzkDossierNo || 'ВАС');
+        (v.judges || []).forEach(function (jn) {
+          if (!isExcludedName(jn)) link('judge:' + norm(jn), jn, 'judge', { judge: jn, courtName: v.court }, caseId, v.vasCaseNo, 'eiss_case', caseMeta, 'съдия');
+        });
+        (v.lawyers || []).forEach(function (ln) {
+          if (!isExcludedName(ln)) link('lawyer:' + norm(ln), ln, 'lawyer', {}, caseId, v.vasCaseNo, 'eiss_case', caseMeta, 'адвокат');
+        });
+        if (v.appellantName && !isExcludedName(v.appellantName)) {
+          var pId = v.appellantEik ? 'party:' + v.appellantEik : 'party:' + norm(v.appellantName);
+          link(caseId, v.vasCaseNo, 'eiss_case', caseMeta, pId, v.appellantName, classifyPartyType(v.appellantName), { eik: v.appellantEik || '' }, 'жалбоподател');
+        }
+        if (v.authorityName && !isExcludedName(v.authorityName) && norm(v.authorityName) !== norm('Възложител по преписка КЗК')) {
+          var auId = v.authorityEik ? 'party:' + v.authorityEik : 'prosecutor:' + norm(v.authorityName);
+          link(caseId, v.vasCaseNo, 'eiss_case', caseMeta, auId, v.authorityName, classifyPartyType(v.authorityName), { eik: v.authorityEik || '' }, 'възложител');
+        }
+      });
+
+      (nd.liveAdfiKandCases || []).forEach(function (a) {
+        if (!a || !a.caseNo) return;
+        var caseId = 'case:adfi:' + norm(a.court) + ':' + norm(a.caseNo);
+        var caseMeta = { caseNo: a.caseNo, court: a.court, outcome: a.outcome, actDate: a.actDate, caseUrl: a.caseUrl, violatedArticle: a.violatedArticle, fineAmount: a.fineAmount, nuts3: a.nuts3, eik: a.authorityEik || '' };
+        if (a.court) link('court:' + norm(a.court), a.court, 'court', { nuts3: a.nuts3 }, caseId, a.caseNo, 'eiss_case', caseMeta, 'КАНД');
+        (a.judges || []).forEach(function (jn) {
+          if (!isExcludedName(jn)) link('judge:' + norm(jn), jn, 'judge', { judge: jn, courtName: a.court }, caseId, a.caseNo, 'eiss_case', caseMeta, 'съдия');
+        });
+        if (a.agency && !isExcludedName(a.agency)) {
+          link('prosecutor:' + norm(a.agency), a.agency, 'prosecutor', {}, caseId, a.caseNo, 'eiss_case', caseMeta, a.fineAmount || 'НП');
+        }
+        if (a.authorityName && !isExcludedName(a.authorityName) && a.authorityName.length > 5) {
+          var auId = a.authorityEik ? 'party:' + a.authorityEik : 'party:' + norm(a.authorityName);
+          link(caseId, a.caseNo, 'eiss_case', caseMeta, auId, a.authorityName, classifyPartyType(a.authorityName), { eik: a.authorityEik || '' }, 'обект');
+        }
+      });
+
       (payload.politicians || []).forEach(function (pol) {
+        if (isExcludedName(pol.name)) return;
         var oId = 'official:' + norm(pol.name);
         (pol.eiks || []).forEach(function (eik) {
           if (!eik) return;
@@ -3544,17 +4246,49 @@
         }
       });
 
+      var items = Object.keys(meta)
+        .map(function (id) {
+          var m = meta[id];
+          return {
+            id: id,
+            label: m.label,
+            type: m.type,
+            eik: (m.meta && m.meta.eik) || '',
+            deg: deg[id] || 0,
+            searchBlob: norm(m.label + ' ' + ((m.meta && m.meta.eik) || '') + ' ' + ((m.meta && m.meta.courtName) || '')),
+          };
+        })
+        .sort(function (a, b) {
+          return b.deg - a.deg || a.label.localeCompare(b.label, 'bg');
+        });
+
+      globalIndexCache = { adj: adj, meta: meta, items: items };
+      return globalIndexCache;
+    }
+
+    function runShortestPath(fromQ, toQ) {
+      var fq = norm(sanitizeText(fromQ));
+      var tq = norm(sanitizeText(toQ));
+      if (!fq || !tq) return;
+
+      var idxData = buildGlobalIndex();
+      var adj = idxData.adj;
+      var meta = idxData.meta;
+
       var starts = [];
       var targets = {};
       Object.keys(meta).forEach(function (id) {
         var m = meta[id];
+        if (isExcludedName(m.label)) return;
         var nLbl = norm(m.label);
         var nId = norm(m.id);
-        if (nLbl.indexOf(fq) !== -1 || nId.indexOf(fq) !== -1) starts.push(id);
-        if (nLbl.indexOf(tq) !== -1 || nId.indexOf(tq) !== -1) targets[id] = true;
+        var nEik = norm((m.meta && m.meta.eik) || '');
+        if (nLbl.indexOf(fq) !== -1 || nId.indexOf(fq) !== -1 || (nEik && nEik === fq)) starts.push(id);
+        if (nLbl.indexOf(tq) !== -1 || nId.indexOf(tq) !== -1 || (nEik && nEik === tq)) targets[id] = true;
       });
 
       if (pathBox) pathBox.style.display = 'block';
+      if (btnClearPath) btnClearPath.hidden = false;
       if (!starts.length || !Object.keys(targets).length) {
         if (pathBox) {
           pathBox.innerHTML = 'Не е намерен възел за <strong>' + esc(!starts.length ? fromQ : toQ) + '</strong> в съдебно-институционалния граф.';
@@ -3574,7 +4308,7 @@
           found = curPath;
           break;
         }
-        if (curPath.nodes.length >= 7) continue;
+        if (curPath.nodes.length >= 9) continue;
         var neighbors = adj[cur] || [];
         for (var i = 0; i < neighbors.length; i++) {
           var nb = neighbors[i];
@@ -3587,29 +4321,123 @@
 
       if (!found) {
         if (pathBox) {
-          pathBox.innerHTML = 'Няма открита верига до 6 стъпки между <strong>' + esc(fromQ) + '</strong> и <strong>' + esc(toQ) + '</strong>.';
+          pathBox.innerHTML = 'Няма открита верига до 8 прехода между <strong>' + esc(fromQ) + '</strong> и <strong>' + esc(toQ) + '</strong>.';
         }
         return;
       }
 
       var cNodes = found.nodes.map(function (id) { return meta[id]; });
       var cEdges = [];
-      for (var k = 0; k < found.nodes.length - 1; k++) {
-        cEdges.push({ source: found.nodes[k], target: found.nodes[k + 1], kind: 'path_highlight', label: found.rels[k] || '' });
+      var pNodeSet = {};
+      var pEdgeSet = {};
+      for (var k = 0; k < found.nodes.length; k++) {
+        pNodeSet[found.nodes[k]] = true;
+        if (k < found.nodes.length - 1) {
+          var u = found.nodes[k];
+          var v = found.nodes[k + 1];
+          cEdges.push({ source: u, target: v, kind: 'path_highlight', label: found.rels[k] || '' });
+          pEdgeSet[u + '->' + v] = true;
+          pEdgeSet[v + '->' + u] = true;
+        }
       }
+      state.pathNodeSet = pNodeSet;
+      state.pathEdgeSet = pEdgeSet;
       if (pathBox) {
         pathBox.innerHTML =
           '<strong>Открита верига (' +
           (found.nodes.length - 1) +
-          ' стъпки):</strong> ' +
+          ' прехода):</strong> ' +
           cNodes
             .map(function (cn) {
               return '<span class="tag tag-plum">' + esc(cn.label) + '</span>';
             })
             .join(' &rarr; ');
       }
-      buildGraph('', '', cNodes, cEdges);
+      ALL_NODE_TYPES.forEach(function (t) {
+        activeTypes[t] = true;
+      });
+      typeFilterBtns.forEach(function (b) {
+        b.classList.add('is-active');
+      });
+      buildGraph('', '', cNodes, cEdges, { preservePathSets: true });
     }
+
+    function bindAutocomplete(inpEl, acEl, otherInpEl) {
+      if (!inpEl || !acEl) return;
+      function renderAc() {
+        var q = norm(sanitizeText(inpEl.value));
+        var idxData = buildGlobalIndex();
+        var matches = (q
+          ? idxData.items.filter(function (it) {
+              return !isExcludedName(it.label) && it.searchBlob.indexOf(q) !== -1;
+            })
+          : idxData.items.filter(function (it) {
+              return !isExcludedName(it.label);
+            })
+        ).slice(0, 12);
+        if (!matches.length) {
+          acEl.hidden = true;
+          acEl.innerHTML = '';
+          return;
+        }
+        acEl.innerHTML = matches
+          .map(function (it) {
+            var cfg = TYPE_META[it.type] || TYPE_META.party;
+            return (
+              '<button type="button" class="svet-ac-item" data-svet-ac-val="' +
+              esc(it.label) +
+              '">' +
+              '<span><i class="dot" style="background:' +
+              cfg.col +
+              ';margin-right:6px;"></i>' +
+              esc(it.label) +
+              '</span>' +
+              '<span class="mono muted" style="font-size:10.5px;">' +
+              esc(cfg.label) +
+              ' · ' +
+              it.deg +
+              '</span></button>'
+            );
+          })
+          .join('');
+        acEl.hidden = false;
+      }
+
+      inpEl.addEventListener('input', renderAc);
+      inpEl.addEventListener('focus', renderAc);
+      inpEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') {
+          acEl.hidden = true;
+        } else if (ev.key === 'Enter') {
+          acEl.hidden = true;
+          if (otherInpEl && inpEl.value && otherInpEl.value) {
+            runShortestPath(pathFromInp.value, pathToInp.value);
+          }
+        }
+      });
+      acEl.addEventListener('mousedown', function (ev) {
+        var itemBtn = ev.target.closest('[data-svet-ac-val]');
+        if (!itemBtn) return;
+        ev.preventDefault();
+        inpEl.value = itemBtn.getAttribute('data-svet-ac-val') || '';
+        acEl.hidden = true;
+        if (otherInpEl && otherInpEl.value) {
+          runShortestPath(pathFromInp.value, pathToInp.value);
+        }
+      });
+    }
+
+    bindAutocomplete(pathFromInp, pathFromAc, pathToInp);
+    bindAutocomplete(pathToInp, pathToAc, pathFromInp);
+
+    document.addEventListener('click', function (ev) {
+      if (pathFromAc && !pathFromAc.hidden && ev.target !== pathFromInp && !pathFromAc.contains(ev.target)) {
+        pathFromAc.hidden = true;
+      }
+      if (pathToAc && !pathToAc.hidden && ev.target !== pathToInp && !pathToAc.contains(ev.target)) {
+        pathToAc.hidden = true;
+      }
+    });
 
     function toWorld(cx, cy) {
       var rect = canvas.getBoundingClientRect();
@@ -3630,15 +4458,41 @@
       return null;
     }
 
+    function syncFullscreenUi(isFs) {
+      state.isFullscreen = Boolean(isFs);
+      if (btnFullscreen) {
+        btnFullscreen.classList.toggle('is-active', state.isFullscreen);
+        btnFullscreen.textContent = state.isFullscreen ? '✕ Изход (Esc)' : '⛶ Цял екран';
+      }
+      if (state.hudApi && state.hudApi.setFullscreenActive) {
+        state.hudApi.setFullscreenActive(state.isFullscreen);
+      }
+      window.setTimeout(function () {
+        if (state.active) fitCamera(false);
+      }, 45);
+    }
+
+    function toggleFullscreen() {
+      var PRO_FS = window.NASVETLO_GRAPH_PRO;
+      if (PRO_FS && PRO_FS.toggleFullscreenElement) {
+        PRO_FS.toggleFullscreenElement(panel, syncFullscreenUi);
+      }
+    }
+
     var PRO_HUD = window.NASVETLO_GRAPH_PRO;
-    if (PRO_HUD && canvas.parentElement) {
-      PRO_HUD.mountHud(canvas.parentElement, {
+    if (PRO_HUD && (canvasWrap || canvas.parentElement)) {
+      state.hudApi = PRO_HUD.mountHud(canvasWrap || canvas.parentElement, {
+        getFullscreenTarget: function () {
+          return panel;
+        },
         onLayout: function (mode) {
           applyLayout(mode, true);
         },
-        onToggleEgo: function (active) {
-          state.egoOnly = active;
-          requestRedraw();
+        onHopDepth: function (depth) {
+          syncHopDepthUi(depth);
+        },
+        onToggleEgo: function (active, depth) {
+          syncHopDepthUi(depth !== undefined ? depth : active ? 1 : 0);
         },
         onZoom: function (factor) {
           var nextScale = Math.max(0.22, Math.min(3.8, state.scale * factor));
@@ -3662,6 +4516,104 @@
           state.canvasDark = isDark;
           requestRedraw();
         },
+        onFullscreen: function () {
+          toggleFullscreen();
+        },
+        onFullscreenStateChange: function (isFs) {
+          syncFullscreenUi(isFs);
+        },
+      });
+    }
+
+    if (btnFullscreen) {
+      btnFullscreen.addEventListener('click', toggleFullscreen);
+    }
+
+    typeFilterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var t = btn.getAttribute('data-svet-node-type');
+        if (!t) return;
+        if (t === 'ALL') {
+          ALL_NODE_TYPES.forEach(function (nt) {
+            activeTypes[nt] = true;
+          });
+        } else {
+          activeTypes[t] = !activeTypes[t];
+          var anyActive = ALL_NODE_TYPES.some(function (nt) {
+            return activeTypes[nt];
+          });
+          if (!anyActive) {
+            ALL_NODE_TYPES.forEach(function (nt) {
+              activeTypes[nt] = true;
+            });
+          }
+        }
+        var allSelected = ALL_NODE_TYPES.every(function (nt) {
+          return activeTypes[nt];
+        });
+        typeFilterBtns.forEach(function (b) {
+          var bt = b.getAttribute('data-svet-node-type');
+          b.classList.toggle('is-active', bt === 'ALL' ? allSelected : Boolean(activeTypes[bt]));
+        });
+        applyTypeFiltersAndMetrics(true);
+      });
+    });
+
+    hopPills.forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        syncHopDepthUi(Number(pill.getAttribute('data-svet-hop') || 0));
+      });
+    });
+
+    if (nodeSearchInp) {
+      nodeSearchInp.addEventListener('input', function () {
+        renderNodeList();
+      });
+      nodeSearchInp.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' && nodeSearchInp.value) {
+          ev.preventDefault();
+          focusNodeByQuery(nodeSearchInp.value);
+        }
+      });
+    }
+
+    if (nodeListEl) {
+      nodeListEl.addEventListener('click', function (ev) {
+        if (ev.target.closest('.svet-mini-dossier-btn')) return;
+        var li = ev.target.closest('li[data-svet-graph-node]');
+        if (!li) return;
+        var nid = li.getAttribute('data-svet-graph-node');
+        if (nid && state.nodeById[nid]) {
+          selectAndFocusNode(state.nodeById[nid], true);
+        }
+      });
+      nodeListEl.addEventListener('dblclick', function (ev) {
+        var li = ev.target.closest('li[data-svet-graph-node]');
+        if (!li) return;
+        var nid = li.getAttribute('data-svet-graph-node');
+        if (nid && state.nodeById[nid]) {
+          openNodeDossier(state.nodeById[nid]);
+        }
+      });
+    }
+
+    if (connectivityBox) {
+      connectivityBox.addEventListener('click', function (ev) {
+        if (ev.target.id === 'svetClearSelectedNodeBtn') {
+          state.selected = null;
+          updateTooltip(null);
+          renderConnectivityExplorer(null);
+          renderNodeList();
+          requestRedraw();
+          return;
+        }
+        var focusBtn = ev.target.closest('[data-svet-focus-node-id]');
+        if (focusBtn) {
+          var nid = focusBtn.getAttribute('data-svet-focus-node-id');
+          if (nid && state.nodeById[nid]) {
+            selectAndFocusNode(state.nodeById[nid], true);
+          }
+        }
       });
     }
 
@@ -3696,16 +4648,91 @@
         var rect = canvas.getBoundingClientRect();
         var w = rect.width || 900;
         var h = rect.height || 680;
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var dpr = 2;
         var off = document.createElement('canvas');
         off.width = Math.round(w * dpr);
         off.height = Math.round(h * dpr);
         var oCtx = off.getContext('2d');
         renderFrame(oCtx, w, h, dpr);
+        var shaShort = String(payload.datasetSha256 || payload.fileSha256 || 'd00caa93b462').slice(0, 12);
+        oCtx.save();
+        oCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var wmText = 'NAsvetlo · ЕИСС/ЕПЕП · SHA-256: ' + shaShort + ' · CC-BY 4.0';
+        oCtx.font = '600 10.5px "IBM Plex Mono", monospace';
+        var wmW = oCtx.measureText(wmText).width + 16;
+        oCtx.fillStyle = state.canvasDark ? 'rgba(4,9,18,0.82)' : 'rgba(255,255,255,0.88)';
+        oCtx.fillRect(10, h - 28, wmW, 20);
+        oCtx.fillStyle = state.canvasDark ? '#cbd5e1' : '#0f172a';
+        oCtx.textAlign = 'left';
+        oCtx.textBaseline = 'middle';
+        oCtx.fillText(wmText, 18, h - 18);
+        oCtx.restore();
         var a = document.createElement('a');
         a.href = off.toDataURL('image/png');
-        a.download = 'NASVETLO_OT_MRAK_KAM_SVETLINA_GRAPH.png';
+        a.download = 'NASVETLO_OT_MRAK_KAM_SVETLINA_GRAPH_2X.png';
         a.click();
+      });
+    }
+
+    if (btnExportJson) {
+      btnExportJson.addEventListener('click', function () {
+        var safeNodes = state.nodes
+          .filter(function (n) {
+            return !isExcludedName(n.label);
+          })
+          .map(function (n) {
+            var m = n.meta || {};
+            return {
+              id: n.id,
+              label: sanitizeText(n.label),
+              type: n.type,
+              degree: n.degree || 0,
+              centralityScore: n.centralityScore || 0,
+              betweenness: n.betweenness || 0,
+              componentId: n.componentId || 1,
+              isBridge: Boolean(n.isBridge),
+              eik: m.eik ? String(m.eik).replace(/\D/g, '').slice(0, 9) : '',
+              court: sanitizeText(m.court || m.courtName || ''),
+              caseNo: sanitizeText(m.caseNo || ''),
+              caseUrl: m.caseUrl || '',
+            };
+          });
+        var safeIdSet = {};
+        safeNodes.forEach(function (sn) {
+          safeIdSet[sn.id] = true;
+        });
+        var safeEdges = state.edges
+          .filter(function (e) {
+            return safeIdSet[e.source] && safeIdSet[e.target];
+          })
+          .map(function (e) {
+            return {
+              source: e.source,
+              target: e.target,
+              kind: e.kind,
+              label: sanitizeText(e.label || ''),
+            };
+          });
+        var outPayload = {
+          exportedAt: new Date().toISOString(),
+          preset: presetSel ? presetSel.value : 'judicial_omni',
+          oblast: oblastSel ? oblastSel.value : '',
+          stats: Object.assign(
+            { nodes: safeNodes.length, edges: safeEdges.length },
+            state.topoMetrics || {}
+          ),
+          nodes: safeNodes,
+          edges: safeEdges,
+        };
+        var blob = new Blob([JSON.stringify(outPayload, null, 2)], { type: 'application/json;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'NASVETLO_JUDICIAL_GRAPH.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
       });
     }
 
@@ -3718,20 +4745,64 @@
     if (btnPathDemo) {
       btnPathDemo.addEventListener('click', function () {
         var dFrom = 'Нора Владимирова Маринова';
-        var dTo = 'Стефан Иванов Цанков';
+        var dTo = 'Кирил Иванов Бошов';
         if (pathFromInp) pathFromInp.value = dFrom;
         if (pathToInp) pathToInp.value = dTo;
         runShortestPath(dFrom, dTo);
       });
     }
 
+    if (btnClearPath) {
+      btnClearPath.addEventListener('click', function () {
+        state.pathNodeSet = null;
+        state.pathEdgeSet = null;
+        btnClearPath.hidden = true;
+        if (pathBox) pathBox.style.display = 'none';
+        buildGraph(presetSel.value, oblastSel ? oblastSel.value : '');
+      });
+    }
+
+    chainPresetChips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var fromQ = chip.getAttribute('data-svet-path-from') || '';
+        var toQ = chip.getAttribute('data-svet-path-to') || '';
+        if (pathFromInp) pathFromInp.value = fromQ;
+        if (pathToInp) pathToInp.value = toQ;
+        runShortestPath(fromQ, toQ);
+      });
+    });
+
+    function panToMinimapPoint(lx, ly) {
+      var mm = state.minimapMeta;
+      if (!mm || !mm.scale) return;
+      var rect = canvas.getBoundingClientRect();
+      var w = rect.width || 900;
+      var h = rect.height || 680;
+      var wx = (lx - mm.offX) / mm.scale;
+      var wy = (ly - mm.offY) / mm.scale;
+      state.panX = (w / 2 - wx) * state.scale;
+      state.panY = (h / 2 - wy) * state.scale;
+      requestRedraw();
+    }
+
     canvas.addEventListener('mousedown', function (ev) {
-      var p = toWorld(ev.clientX, ev.clientY);
-      var hit = hitAt(p.x, p.y);
+      var rect = canvas.getBoundingClientRect();
+      var lx = ev.clientX - rect.left;
+      var ly = ev.clientY - rect.top;
+      var mm = state.minimapMeta;
       state.downX = ev.clientX;
       state.downY = ev.clientY;
       state.dragMoved = false;
       state.camAnim = null;
+      if (mm && lx >= mm.x && lx <= mm.x + mm.w && ly >= mm.y && ly <= mm.y + mm.h) {
+        state.minimapPanning = true;
+        state.dragMoved = true;
+        panToMinimapPoint(lx, ly);
+        startLoop();
+        return;
+      }
+      var p = toWorld(ev.clientX, ev.clientY);
+      var hit = hitAt(p.x, p.y);
       if (hit) {
         state.dragging = hit;
       } else {
@@ -3743,7 +4814,10 @@
     });
 
     window.addEventListener('mousemove', function (ev) {
-      if (state.dragging) {
+      if (state.minimapPanning && state.minimapMeta) {
+        var rect = canvas.getBoundingClientRect();
+        panToMinimapPoint(ev.clientX - rect.left, ev.clientY - rect.top);
+      } else if (state.dragging) {
         if (Math.hypot(ev.clientX - state.downX, ev.clientY - state.downY) >= 5) {
           state.dragMoved = true;
         }
@@ -3761,6 +4835,14 @@
         state.lastY = ev.clientY;
         requestRedraw();
       } else if (ev.target === canvas && state.active) {
+        var rectH = canvas.getBoundingClientRect();
+        var lxh = ev.clientX - rectH.left;
+        var lyh = ev.clientY - rectH.top;
+        var mm = state.minimapMeta;
+        if (mm && lxh >= mm.x && lxh <= mm.x + mm.w && lyh >= mm.y && lyh <= mm.y + mm.h) {
+          canvas.style.cursor = 'crosshair';
+          return;
+        }
         var hp = toWorld(ev.clientX, ev.clientY);
         var hit = hitAt(hp.x, hp.y);
         if (state.hovered !== hit) {
@@ -3776,15 +4858,22 @@
     window.addEventListener('mouseup', function () {
       state.dragging = null;
       state.panning = false;
+      state.minimapPanning = false;
     });
 
     canvas.addEventListener('click', function (ev) {
       if (state.dragMoved) return;
       var p = toWorld(ev.clientX, ev.clientY);
       var hit = hitAt(p.x, p.y);
-      state.selected = hit;
-      updateTooltip(hit);
-      requestRedraw();
+      if (hit) {
+        selectAndFocusNode(hit, false);
+      } else {
+        state.selected = null;
+        updateTooltip(null);
+        renderConnectivityExplorer(null);
+        renderNodeList();
+        requestRedraw();
+      }
     });
 
     canvas.addEventListener('dblclick', function (ev) {
@@ -3814,8 +4903,34 @@
       { passive: false }
     );
 
+    document.addEventListener('keydown', function (ev) {
+      if (!state.active) return;
+      var activeEl = document.activeElement;
+      var tag = activeEl ? activeEl.tagName : '';
+      var isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (activeEl && activeEl.isContentEditable);
+      if ((ev.key === 'f' || ev.key === 'F' || ev.code === 'KeyF') && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !isTyping) {
+        ev.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+      if (ev.key === 'Escape' && (panel.classList.contains('is-fullscreen') || document.fullscreenElement === panel)) {
+        var drawerEl = document.getElementById('svetDrawer');
+        var signalEl = document.getElementById('svetSignalModal');
+        var navMoreOpen = document.querySelector('details.nav-more[open]');
+        var drawerOpen = drawerEl && drawerEl.classList.contains('open');
+        var signalOpen = signalEl && signalEl.classList.contains('is-open');
+        if (!drawerOpen && !signalOpen && !navMoreOpen) {
+          ev.preventDefault();
+          toggleFullscreen();
+        }
+      }
+    }, true);
+
     window.addEventListener('resize', function () {
-      if (state.active) requestRedraw();
+      if (state.active) {
+        fitCamera(false);
+        requestRedraw();
+      }
     });
 
     var themeBtn = document.getElementById('themeToggleBtn');
@@ -3830,6 +4945,7 @@
       pause: pauseLoop,
       buildGraph: buildGraph,
       runShortestPath: runShortestPath,
+      focusNodeByQuery: focusNodeByQuery,
     };
   }
 
@@ -4194,7 +5310,10 @@
     if (cancelBtn) cancelBtn.addEventListener('click', closeSignalModal);
     backdrop.addEventListener('click', closeSignalModal);
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && modal.classList.contains('is-open')) closeSignalModal();
+      if (ev.key === 'Escape' && modal.classList.contains('is-open')) {
+        ev.stopImmediatePropagation();
+        closeSignalModal();
+      }
     });
 
     if (copyBtn) {
@@ -4257,8 +5376,13 @@
     ensureRuntimePayload().then(function () {
       initJudicialMap();
       var filterProxy = { searchAll: null };
-      var drawerApi = initDependencyDrawer(filterProxy);
+      var graphProxy = { activate: null, focusNodeByQuery: null };
+      var drawerApi = initDependencyDrawer(filterProxy, graphProxy);
       var networkGraphApi = initJudicialNetworkGraph(drawerApi);
+      if (networkGraphApi) {
+        graphProxy.activate = networkGraphApi.activate;
+        graphProxy.focusNodeByQuery = networkGraphApi.focusNodeByQuery;
+      }
       var filterApi = initControls(networkGraphApi);
       if (filterApi && filterApi.searchAll) {
         filterProxy.searchAll = filterApi.searchAll;

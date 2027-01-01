@@ -15,12 +15,26 @@ const fmtEurShort = (n: number) => {
   return `€${Math.round(v).toLocaleString('bg-BG')}`;
 };
 
+const EXCLUDED_RE = /росица.*велкова|велкова-желева|поля.*занева|занева-димитрова/i;
+const PRIVACY_STRIP_RE = /Вх\.\s*№[^\s,;]*|20\.Д-72[^\s,;]*|94-00-322[^\s,;]*|\b\d{10}\b/g;
+
 const cleanParty = (p: string) =>
   String(p || '')
     .replace(/АДМИТИСТРАЦИЯ/gi, 'АДМИНИСТРАЦИЯ')
+    .replace(PRIVACY_STRIP_RE, '')
     .replace(/\s*\(\s*\)/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+
+const safeLiveText = (v: unknown) => {
+  const s = cleanParty(String(v || ''));
+  return !s || EXCLUDED_RE.test(s) ? '' : s;
+};
+
+const safeLiveList = (arr: unknown) =>
+  Array.isArray(arr)
+    ? arr.map((x) => safeLiveText(x)).filter(Boolean)
+    : [];
 
 const audit = eissAuditRaw as any;
 const u = audit.universe || {};
@@ -726,6 +740,69 @@ const networkData = {
     redFlags: Number(o.redFlags || 0),
     unexplainedRed: Number(o.unexplainedRed || 0),
   })),
+  liveCommercialCases: ((j6.module1_collusiveLitigation?.liveEissCommercialDisputes || []) as any[])
+    .slice(0, 28)
+    .map((c: any) => ({
+      court: safeLiveText(c.court),
+      nuts3: mapCourtToNuts3(c.court || ''),
+      caseNo: safeLiveText(c.caseNo),
+      actNo: safeLiveText(c.actNo),
+      actDate: safeLiveText(c.actDate),
+      caseUrl: c.caseUrl || '',
+      sideLeft: safeLiveText(c.sideLeft),
+      sideRight: safeLiveText(c.sideRight),
+      authorityName: safeLiveText(c.authorityName),
+      authorityEik: String(c.authorityEik || '').replace(/\D/g, '').slice(0, 9),
+      authorityRole: safeLiveText(c.authorityRole),
+      contractorName: safeLiveText(c.contractorName),
+      contractorEik: String(c.contractorEik || '').replace(/\D/g, '').slice(0, 9),
+      contractorWonEurM: Number((Number(c.contractorWonEur || 0) / 1e6).toFixed(2)),
+      outcome: safeLiveText(c.outcome || 'Решено търговско дело (ТД/ВТД)'),
+      judges: safeLiveList(c.judges),
+      lawyers: safeLiveList(c.lawyers),
+    }))
+    .filter((c: any) => c.caseNo && (c.judges.length > 0 || c.sideLeft || c.sideRight || c.contractorName || c.authorityName)),
+  liveVasKzkCases: ((j6.module4_kzkVas?.liveVasFinalActs || []) as any[])
+    .slice(0, 28)
+    .map((v: any) => ({
+      court: 'Върховен административен съд (ВАС IV отд.)',
+      nuts3: 'BG411',
+      vasCaseNo: v.vasCaseNo ? safeLiveText(`Адм. д. № ${v.vasCaseNo}`) : '',
+      vasActNo: safeLiveText(v.vasActNo),
+      vasActDate: safeLiveText(v.vasActDate),
+      caseUrl: v.caseUrl || '',
+      kzkDossierNo: safeLiveText(v.kzkDossierNo),
+      kzkActNo: safeLiveText(v.kzkActNo),
+      appellantName: safeLiveText(v.appellantName || v.appellantRaw),
+      appellantEik: String(v.appellantEik || '').replace(/\D/g, '').slice(0, 9),
+      authorityName: safeLiveText(v.authorityName),
+      authorityEik: String(v.authorityEik || '').replace(/\D/g, '').slice(0, 9),
+      vasOutcome: safeLiveText(v.vasOutcome),
+      severity: v.severity || 'info',
+      judges: safeLiveList(v.judges),
+      lawyers: safeLiveList(v.lawyers),
+    }))
+    .filter((v: any) => v.vasCaseNo && (v.judges.length > 0 || v.appellantName || v.authorityName)),
+  liveAdfiKandCases: ((j6.module2_impunityIndex?.liveEissAndKandCases || []) as any[])
+    .slice(0, 26)
+    .map((a: any) => ({
+      court: safeLiveText(a.court),
+      nuts3: mapCourtToNuts3(a.court || ''),
+      caseNo: safeLiveText(a.caseNo),
+      actNo: safeLiveText(a.actNo),
+      actDate: safeLiveText(a.actDate),
+      caseUrl: a.caseUrl || '',
+      agency: safeLiveText(a.agency || 'АДФИ'),
+      authorityName: safeLiveText(a.authorityName),
+      authorityEik: String(a.authorityEik || '').replace(/\D/g, '').slice(0, 9),
+      violatedArticle: safeLiveText(a.violatedArticle),
+      fineAmount: safeLiveText(a.fineAmount),
+      outcome: safeLiveText(a.outcome),
+      severity: a.severity || 'info',
+      judges: safeLiveList(a.judges),
+      lawyers: safeLiveList(a.lawyers),
+    }))
+    .filter((a: any) => a.caseNo && (a.judges.length > 0 || a.authorityName || a.agency)),
 };
 
 const signalFlags = allRedFlagsList.map((rf: any) => ({
@@ -807,7 +884,7 @@ const graphPayloadJson = JSON.stringify({
   datasetSha256:
     datasetSha256 || 'd00caa93b4622076bc6f6b07d96ea110dc8a96912b27bbd949981e3ab8e44b00',
   fileSha256: RAW_FILE_SHA256,
-  runtimePayloadUrl: 'data/svetlina_runtime_payload.json?v=20261229d',
+  runtimePayloadUrl: 'data/svetlina_runtime_payload.json?v=20270101a',
   universeMeta: {
     casesFmt: totalCasesFmt,
     judgesFmt: totalJudgesFmt,
@@ -924,7 +1001,7 @@ const extraJsonLd = JSON.stringify({
   asOf={asOf}
   subpage={true}
   canonicalPath="/ot-mrak-kam-svetlina.html"
-  subpageScript="sigma3/ot_mrak_kam_svetlina.js?v=20261229d"
+  subpageScript="sigma3/ot_mrak_kam_svetlina.js?v=20270101a"
   subpageSyncHref="data/nasvetlo_eiss_audit.json"
   extraJsonLd={extraJsonLd}
   ogImage="https://nasvetlo.website/sigma3/og-svetlina-bg.png?v=20261229c"
@@ -1163,45 +1240,105 @@ const extraJsonLd = JSON.stringify({
       </div>
     </section>
 
-    <!-- PANEL 1 (TAB 2): INTERACTIVE FORCE-DIRECTED NETWORK GRAPH + SHORTEST-PATH BFS -->
+    <!-- PANEL 1 (TAB 2): INTERACTIVE FORCE-DIRECTED JUDICIAL CASES NETWORK GRAPH + FULL CONNECTIVITY BFS -->
     <section
       class="svetlina-graph-panel"
       id="svetGraphPanel"
       data-svet-chart="graph"
       hidden
-      aria-label="Интерактивен мрежов граф на съдебните концентрации и свързаната власт"
+      aria-label="Интерактивен мрежов граф на съдебните дела, съдебните концентрации и пълната свързаност"
     >
-      <div class="svet-map-header" style="margin-bottom:10px;">
+      <div class="svet-map-header svet-graph-top-header" style="margin-bottom:10px;">
         <div>
-          <h2 class="svet-map-title">Интерактивен мрежов граф — Съдилища &times; Съдии &times; Корпорации &times; Адвокати &times; Политика</h2>
+          <h2 class="svet-map-title">Интерактивен граф на съдебните дела — Съдилища &times; Съдии &times; Конкретни дела (ЕИСС/ВАС/КЗК) &times; Адвокати &times; Корпорации &times; Власт</h2>
           <p class="svet-map-sub">
-            Влачете възли, мащабирайте със скрол, намерете най-краткия път (BFS) между съдия, фирма, адвокат или политик и кликнете върху възел, за да отворите пълното досие в дясното меню.
+            Пълно проследяване на свързаността (1-Hop &rarr; 2-Hop &rarr; 3-Hop &rarr; Цяла компонента + най-кратък BFS път до 8 прехода), Brandes централност, 4 топологични режима (Клъстери, Слоеве, Радиален, Матрица) и режим <strong>Цял екран</strong>.
           </p>
+        </div>
+        <div class="svet-graph-header-actions">
+          <button type="button" class="btn svet-btn-fullscreen-main" id="svetBtnFullscreen" title="Разпъни графа на съдебните дела на цял екран (клавиш F или Esc)">
+            ⛶ Цял екран
+          </button>
+          <button type="button" class="btn" id="svetBtnExportJson" title="Изтегли текущия подграф и връзките като JSON">
+            JSON Експорт
+          </button>
         </div>
       </div>
 
-      <div class="controls-card" style="margin-bottom:14px;">
-        <div class="search-row" style="margin-bottom:6px;">
-          <strong style="font-size:12.5px;white-space:nowrap;">Търсачка на скрити връзки (най-кратка връзка):</strong>
-          <input id="svetPathFromInput" class="search-input" style="flex:1 1 200px;" placeholder="Начало: съдия, съд, фирма, адвокат или политик…" />
+      <div class="controls-card svet-graph-cmd-card" style="margin-bottom:12px;">
+        <div class="search-row" style="margin-bottom:8px;">
+          <strong style="font-size:12.5px;white-space:nowrap;">Проследяване на верига (BFS А &harr; Б):</strong>
+          <div class="svet-ac-wrap" style="flex:1 1 200px;">
+            <input id="svetPathFromInput" class="search-input" style="width:100%;" autocomplete="off" placeholder="Начало: дело (ТД/ВАС), съдия, съд, фирма, адвокат, политик…" />
+            <div class="svet-ac-dropdown" id="svetPathFromAc" hidden></div>
+          </div>
           <span class="muted">&harr;</span>
-          <input id="svetPathToInput" class="search-input" style="flex:1 1 200px;" placeholder="Цел: съдия, съд, фирма, ЕИК или политик…" />
-          <button class="btn btn-dark" id="svetBtnFindPath" type="button">Намери път</button>
-          <button class="btn" id="svetBtnPathDemo" type="button" title="Примерна верига">Демо верига</button>
+          <div class="svet-ac-wrap" style="flex:1 1 200px;">
+            <input id="svetPathToInput" class="search-input" style="width:100%;" autocomplete="off" placeholder="Цел: дело, съдия, съд, фирма, ЕИК или политик…" />
+            <div class="svet-ac-dropdown" id="svetPathToAc" hidden></div>
+          </div>
+          <button class="btn btn-dark" id="svetBtnFindPath" type="button">Проследи път</button>
+          <button class="btn" id="svetBtnPathDemo" type="button" title="Примерна мулти-регистърна съдебна верига">Демо верига</button>
+          <button class="btn" id="svetBtnClearPath" type="button" hidden title="Изчисти активния път и върни пълния граф">Изчисти път</button>
         </div>
+
+        <div class="svet-preset-chains-row">
+          <span class="mono muted" style="font-size:11px;font-weight:700;">1-Клик съдебни вериги:</span>
+          <button type="button" class="svet-chain-preset-chip" data-svet-path-from="Нора Владимирова Маринова" data-svet-path-to="Кирил Иванов Бошов">
+            СРС Н. Маринова &harr; Лев Инс / Евроинс &harr; НОИ
+          </button>
+          <button type="button" class="svet-chain-preset-chip" data-svet-path-from="Стойчо Тодоров Попов" data-svet-path-to="Димитър Иванов Кюмюрджиев">
+            СРС Ст. Попов &harr; Армеец / Химимпорт &harr; КЗК
+          </button>
+          <button type="button" class="svet-chain-preset-chip" data-svet-path-from="ПЪТИНЖЕНЕРИНГСТРОЙ-Т" data-svet-path-to="АГЕНЦИЯ ПЪТНА ИНФРАСТРУКТУРА">
+            ОС-Търговище ТД 59/2026 &harr; АПИ
+          </button>
+          <button type="button" class="svet-chain-preset-chip" data-svet-path-from="Руси Алексиев" data-svet-path-to="Таня Тодорова Митева-Каракаш">
+            СГС Р. Алексиев &harr; ДАНС ЧНД
+          </button>
+          <button type="button" class="svet-chain-preset-chip" data-svet-path-from="ЗАПРЯНОВИ" data-svet-path-to="Галя Костадинова">
+            ОС-Пловдив ТД 65/2026 &harr; Община Асеновград
+          </button>
+        </div>
+
         <div id="svetPathResultBox" class="path-result-box" style="display:none;"></div>
+
+        <!-- Entity Type Filter Pills + Node Search + Hop Depth Bar -->
+        <div class="svet-graph-filter-strip">
+          <div class="svet-type-chips" id="svetGraphTypeFilters" role="group" aria-label="Филтър по тип възел в съдебния граф">
+            <button type="button" class="svet-type-chip is-active" data-svet-node-type="ALL">Всички типове</button>
+            <button type="button" class="svet-type-chip is-active" data-svet-node-type="eiss_case"><i class="chip-diamond" style="background:#ec4899;"></i>Дела ЕИСС/ВАС</button>
+            <button type="button" class="svet-type-chip is-active" data-svet-node-type="court"><i class="chip-dot" style="background:#3b82f6;"></i>Съдилища</button>
+            <button type="button" class="svet-type-chip is-active" data-svet-node-type="judge"><i class="chip-dot" style="background:#818cf8;"></i>Съдии / Хъбове</button>
+            <button type="button" class="svet-type-chip is-active" data-svet-node-type="lawyer"><i class="chip-sq" style="background:#38bdf8;"></i>Адвокати</button>
+            <button type="button" class="svet-type-chip is-active" data-svet-node-type="party"><i class="chip-dot" style="background:#f59e0b;"></i>Корпорации</button>
+            <button type="button" class="svet-type-chip is-active" data-svet-node-type="prosecutor"><i class="chip-dot" style="background:#c084fc;"></i>Прокуратура/Органи</button>
+            <button type="button" class="svet-type-chip is-active" data-svet-node-type="official"><i class="chip-dot" style="background:#f43f5e;"></i>Политици (КПК)</button>
+            <button type="button" class="svet-type-chip is-active" data-svet-node-type="case_cluster"><i class="chip-tri"></i>Рецидив/EPPO</button>
+          </div>
+          <div class="svet-hop-bar" role="group" aria-label="Дълбочина на проследяване на свързаността">
+            <span class="mono muted" style="font-size:11px;">Свързаност:</span>
+            <button type="button" class="svet-hop-pill is-active" data-svet-hop="0" title="Показва целия срез">Всички</button>
+            <button type="button" class="svet-hop-pill" data-svet-hop="1" title="Изолира преките съседи (1-Hop)">1-Hop</button>
+            <button type="button" class="svet-hop-pill" data-svet-hop="2" title="Изолира до 2 стъпки по веригата (2-Hop)">2-Hop</button>
+            <button type="button" class="svet-hop-pill" data-svet-hop="3" title="Изолира до 3 стъпки по веригата (3-Hop)">3-Hop</button>
+            <button type="button" class="svet-hop-pill" data-svet-hop="99" title="Изолира цялата свързана компонента на избрания обект">Компонента</button>
+          </div>
+        </div>
       </div>
 
       <div class="graph-shell" id="svetGraphShell">
         <aside class="graph-sidebar">
           <div>
-            <label class="kpi-label" for="svetGraphPresetSelect" style="display:block;margin-bottom:6px;">Одитен срез на графа</label>
+            <label class="kpi-label" for="svetGraphPresetSelect" style="display:block;margin-bottom:6px;">Одитен срез на съдебните дела</label>
             <select id="svetGraphPresetSelect" class="select-ctrl" style="width:100%;">
-              <option value="conflict_full">Пълен крос-регистърен граф (ЕИСС × ЗОП × Политици · Ниво 4)</option>
+              <option value="judicial_omni">Пълна съдебна мрежа (Дела ЕИСС/ВАС/КЗК × Съдии × Адвокати × Власт)</option>
+              <option value="live_court_cases">Живи съдебни дела (ТД / ВТД · ВАС IV отд. / КЗК · КАНД / АДФИ)</option>
+              <option value="conflict_full">Крос-регистърен мост (ЕИСС RED × ЗОП × Политици · Ниво 4)</option>
               <option value="judge_hubs">31 Мулти-флагови съдийски хъба (Ниво 3 · &ge;2 необяснени RED)</option>
-              <option value="multi_year">Многогодишни повторения {yearRangeLabel} (Ниво 5 · {multiYearUnexplainedTotal} необяснени + Топ)</option>
-              <option value="lawyers_j3">Адвокати &rarr; Съдии (Ниво 3) &amp; Кантори (Модул J3)</option>
-              <option value="unexplained_top">Топ 50 Необяснени RED флагове (Приоритет ИВСС)</option>
+              <option value="multi_year">Многогодишни повторения {yearRangeLabel} (Ниво 5 · {multiYearUnexplainedTotal} необяснени + Дела)</option>
+              <option value="lawyers_j3">Адвокати &rarr; Съдии (Ниво 3) &amp; Кантори по дела (Модул J3)</option>
+              <option value="unexplained_top">Топ 50 Необяснени RED флагове + Примерни дела (Приоритет ИВСС)</option>
               <option value="zsrs_security">Прокуратура, ДАНС &amp; МВР &rarr; Съдилища (ЗСРС / чл. 251г ЗЕС)</option>
               <option value="politicians_eppo">Свързани политици, ДЗЗД картели &amp; EPPO вериги</option>
             </select>
@@ -1222,34 +1359,43 @@ const extraJsonLd = JSON.stringify({
             </select>
           </div>
 
+          <div>
+            <label class="kpi-label" for="svetGraphNodeSearch" style="display:block;margin-bottom:5px;">Бързо търсене и фокус във възлите</label>
+            <input id="svetGraphNodeSearch" type="search" class="search-input" style="width:100%;padding:6px 9px;font-size:12px;" placeholder="Филтрирай списъка по дело, съдия, ЕИК…" />
+          </div>
+
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn" id="svetBtnRelayout" type="button" style="flex:1;justify-content:center;">Преподреди</button>
             <button class="btn" id="svetBtnResetZoom" type="button" style="flex:1;justify-content:center;">Центрирай</button>
-            <button class="btn" id="svetBtnExportPng" type="button" style="flex:1;justify-content:center;">PNG</button>
+            <button class="btn" id="svetBtnExportPng" type="button" style="flex:1;justify-content:center;" title="Високорезолюционен 2x PNG с криптографски печат">2x PNG</button>
           </div>
 
-          <div id="svetGraphStatsBox" class="contract-row" style="margin:0;">Интерактивен мрежов граф (отваря се при избор на таб 2)</div>
+          <div id="svetGraphStatsBox" class="contract-row" style="margin:0;">Интерактивен мрежов граф на съдебните дела</div>
+
+          <!-- LIVE MULTI-HOP CONNECTIVITY EXPLORER FOR SELECTED NODE -->
+          <div id="svetConnectivityBox" class="svet-connectivity-card" hidden></div>
 
           <div>
-            <div class="kpi-label" style="margin-bottom:6px;">Възли в текущия срез (клик за досие)</div>
+            <div class="kpi-label" style="margin-bottom:6px;">Възли по Brandes централност (клик = фокус · двоен = досие)</div>
             <ul class="cluster-people" id="svetGraphNodeList"></ul>
           </div>
         </aside>
 
-        <div class="graph-canvas-wrap">
+        <div class="graph-canvas-wrap" id="svetGraphCanvasWrap">
           <canvas id="svetNetworkCanvas"></canvas>
           <div class="graph-tooltip" id="svetGraphTooltip">
-            <strong>Съдебно-институционален граф (7 типа възли)</strong><br/>
-            <span class="muted">Посочете възел за 1-Hop осветяване. Клик: заключване · Двоен клик: досие · Скрол: мащаб.</span>
+            <strong>Граф на съдебните дела (8 типа възли)</strong><br/>
+            <span class="muted">Посочете възел за осветяване. Клик: проследи N-Hop свързаност · Двоен клик: пълно досие · F: Цял екран.</span>
           </div>
           <div class="graph-legend">
+            <span><i class="legend-diamond" style="background:#ec4899;"></i>Дело (ЕИСС/ВАС/КЗК)</span>
             <span><i class="legend-dot" style="background:#3b82f6;"></i>Съд</span>
             <span><i class="legend-diamond" style="background:#818cf8;"></i>Съдия / Хъб</span>
-            <span><i class="legend-dot" style="background:#f59e0b;"></i>Корпорация / ЕИК</span>
             <span><i class="legend-square" style="background:#38bdf8;"></i>Адвокат / Кантора</span>
+            <span><i class="legend-dot" style="background:#f59e0b;"></i>Корпорация / ЕИК</span>
+            <span><i class="legend-dot" style="background:#c084fc;"></i>Прокуратура / Орган</span>
             <span><i class="legend-dot" style="background:#f43f5e;"></i>Политик / КПК</span>
-            <span><i class="legend-dot" style="background:#c084fc;"></i>Прокуратура / Силов</span>
-            <span><i class="legend-tri"></i>Рецидив / EPPO / ДЗЗД</span>
+            <span><i class="legend-tri"></i>Рецидив / EPPO</span>
           </div>
         </div>
       </div>
@@ -1594,7 +1740,7 @@ const extraJsonLd = JSON.stringify({
     <section class="svetlina-section" data-svet-section="allred">
       <div class="svetlina-section-head">
         <h2>Пълен регистър на всички {allRedFlagsList.length} RED флага в ЕПЕП / ЕИСС — Ниво 1 (Законни vs. Необяснени) &amp; Ниво 2 (Дни/Месеци &amp; ЗОП)</h2>
-        <span class="mono" id="svetAllRedCount" style="font-size:0.74rem;color:var(--crimson);font-weight:700;">Показани: {allRedFlagsList.length} от {allRedFlagsList.length} RED флага</span>
+        <span class="mono" id="svetAllRedCount" data-total-red={allRedFlagsList.length} style="font-size:0.74rem;color:var(--crimson);font-weight:700;">Показани: {ssrRedFlagsList.length} от {allRedFlagsList.length} RED флага</span>
       </div>
       <div class="svet-tier-bar" role="group" aria-label="Бърз филтър по класификация Ниво 1">
         <button type="button" class="svet-tier-pill active" data-svet-tier-pick="">Всички RED <strong>{allRedFlagsList.length}</strong></button>
@@ -2267,6 +2413,6 @@ const extraJsonLd = JSON.stringify({
   </section>
 
   <script type="application/json" id="svetlinaGraphPayload" set:html={graphPayloadJson}></script>
-  <script is:inline src="sigma3/nasvetlo_graph_pro.js?v=20261201a"></script>
+  <script is:inline src="sigma3/nasvetlo_graph_pro.js?v=20270101a"></script>
   <script defer src="sigma3/nasvetlo_verifier.js?v=20261229d"></script>
 </BaseLayout>
