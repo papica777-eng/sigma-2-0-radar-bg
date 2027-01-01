@@ -3168,7 +3168,6 @@
         if (m.judge && !isExcludedName(m.judge)) return 'data-svet-open-judge="' + esc(m.judge) + '"';
         if (m.eik) return 'data-svet-open-company="' + esc(m.eik) + '"';
         if (m.nuts3) return 'data-svet-open-oblast="' + esc(m.nuts3) + '"';
-        return '';
       }
       if (n.type === 'judge' && m.judge && !isExcludedName(m.judge)) {
         return 'data-svet-open-judge="' + esc(m.judge) + '"';
@@ -3184,6 +3183,21 @@
       }
       if (n.type === 'court' && m.nuts3) {
         return 'data-svet-open-oblast="' + esc(m.nuts3) + '"';
+      }
+      // Fallback via direct incident neighbors (ensures 100% of lawyers/prosecutors/unmapped nodes open full dossier)
+      var inc = (state.incidentByNode && state.incidentByNode[n.id]) || [];
+      for (var i = 0; i < inc.length; i++) {
+        var other = inc[i].sourceNode === n ? inc[i].targetNode : inc[i].sourceNode;
+        if (!other || isExcludedName(other.label)) continue;
+        var om = other.meta || {};
+        if (other.type === 'judge' && om.judge && !isExcludedName(om.judge)) {
+          return 'data-svet-open-judge="' + esc(om.judge) + '"';
+        }
+        if (other.type === 'official' && (om.slug || om.name) && !isExcludedName(om.name || '')) {
+          return 'data-svet-open-official="' + esc(om.slug || om.name) + '"';
+        }
+        if (om.eik) return 'data-svet-open-company="' + esc(om.eik) + '"';
+        if (om.nuts3) return 'data-svet-open-oblast="' + esc(om.nuts3) + '"';
       }
       return '';
     }
