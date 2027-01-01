@@ -477,7 +477,21 @@
     var currentView = null;
     var lastCopyText = '';
 
+    function syncOverlayHost(el, zVal) {
+      if (!el) return;
+      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl && el.parentNode !== fsEl) {
+        fsEl.appendChild(el);
+        el.style.zIndex = String(zVal);
+      } else if (!fsEl && el.parentNode !== document.body) {
+        document.body.appendChild(el);
+        el.style.zIndex = '';
+      }
+    }
+
     function openDrawerShell() {
+      syncOverlayHost(backdrop, 20010);
+      syncOverlayHost(drawer, 20020);
       backdrop.classList.add('open');
       backdrop.setAttribute('aria-hidden', 'false');
       drawer.classList.add('open');
@@ -490,6 +504,13 @@
       drawer.classList.remove('open');
       drawer.setAttribute('aria-hidden', 'true');
     }
+
+    function onDrawerFullscreenChange() {
+      syncOverlayHost(backdrop, 20010);
+      syncOverlayHost(drawer, 20020);
+    }
+    document.addEventListener('fullscreenchange', onDrawerFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onDrawerFullscreenChange);
 
     function renderBreadcrumbs() {
       if (!navBar || !crumbsEl) return;
@@ -6947,9 +6968,27 @@
       textEl.value = renderSignalBody();
     }
 
+    function syncSignalOverlayHost() {
+      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        if (backdrop.parentNode !== fsEl) fsEl.appendChild(backdrop);
+        if (modal.parentNode !== fsEl) fsEl.appendChild(modal);
+        backdrop.style.zIndex = '20030';
+        modal.style.zIndex = '20040';
+      } else {
+        if (backdrop.parentNode !== document.body) document.body.appendChild(backdrop);
+        if (modal.parentNode !== document.body) document.body.appendChild(modal);
+        backdrop.style.zIndex = '';
+        modal.style.zIndex = '';
+      }
+    }
+    document.addEventListener('fullscreenchange', syncSignalOverlayHost);
+    document.addEventListener('webkitfullscreenchange', syncSignalOverlayHost);
+
     function openSignalModal(ctx) {
       activeContext = ctx;
       refreshModal();
+      syncSignalOverlayHost();
       backdrop.hidden = false;
       modal.hidden = false;
       backdrop.classList.add('is-open');
