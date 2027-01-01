@@ -996,16 +996,16 @@ const extraJsonLd = JSON.stringify({
 ---
 
 <BaseLayout
-  title={`NAsvetlo · От мрак към светлина — Анализ на ${totalCasesFmt} съдебни дела (${yearRangeLabel}: Съдии, Прокуратура, Адвокати и Свързани политици)`}
-  description={`Статистически анализ на ${totalCasesFmt} дела в ЕПЕП/ЕИСС (${yearRangeLabel}) по 28 области, ${totalCourtsFmt} съдилища и ${totalJudgesFmt} съдии — ${allRedFlagsList.length} RED флага (${unexplainedRedTotal} необяснени), адвокати → съдии и мост към ЗОП и КПК.`}
+  title={`МРЕЖАТА НА ${totalCasesFmt} СЪДЕБНИ ДЕЛА (${yearRangeLabel}) — Съдии, Адвокати и Власт | NAsvetlo`}
+  description={`Отвори интерактивния граф на цял екран: ${totalCasesFmt} дела в ЕИСС, ${totalCourtsFmt} съдилища, ${totalJudgesFmt} съдии — ${unexplainedRedTotal} необяснени RED аномалии (от ${allRedFlagsList.length}), ${multiFlagJudgeHubs.length} съдебни хъба, ${lawyerJudgeFlags.length} адв.→съдия и мост към €53,22 млрд. ЗОП, КПК и EPPO.`}
   asOf={asOf}
   subpage={true}
   canonicalPath="/ot-mrak-kam-svetlina.html"
   subpageScript="sigma3/ot_mrak_kam_svetlina.js?v=20270101b"
   subpageSyncHref="data/nasvetlo_eiss_audit.json"
   extraJsonLd={extraJsonLd}
-  ogImage="https://nasvetlo.website/sigma3/og-svetlina-bg.png?v=20261229c"
-  ogImageAlt={`NAsvetlo · От мрак към светлина — Национален съдебен одит на ${totalCasesFmt} дела в ЕИСС (${yearRangeLabel})`}
+  ogImage="https://nasvetlo.website/sigma3/og-svetlina-bg.png?v=20270101c"
+  ogImageAlt={`NAsvetlo · От мрак към светлина — Интерактивен граф на ${totalCasesFmt} съдебни дела в ЕИСС (${yearRangeLabel}): ${unexplainedRedTotal} необяснени RED аномалии, ${multiFlagJudgeHubs.length} съдебни хъба и мост към ЗОП и EPPO`}
   enAlternateUrl="https://nasvetlo.website/en/"
 >
   <!-- COUNTDOWN VAULT & HERO (JUDICIAL-FIRST NARRATIVE) -->
