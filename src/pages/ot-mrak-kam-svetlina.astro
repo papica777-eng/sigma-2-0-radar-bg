@@ -1001,7 +1001,7 @@ const extraJsonLd = JSON.stringify({
   asOf={asOf}
   subpage={true}
   canonicalPath="/ot-mrak-kam-svetlina.html"
-  subpageScript="sigma3/ot_mrak_kam_svetlina.js?v=20270101a"
+  subpageScript="sigma3/ot_mrak_kam_svetlina.js?v=20270101b"
   subpageSyncHref="data/nasvetlo_eiss_audit.json"
   extraJsonLd={extraJsonLd}
   ogImage="https://nasvetlo.website/sigma3/og-svetlina-bg.png?v=20261229c"
@@ -1034,6 +1034,17 @@ const extraJsonLd = JSON.stringify({
         <div class="svetlina-published-banner">
           <span class="published-badge">● ОФИЦИАЛНО ПУБЛИКУВАН ОДИТ</span>
           <span class="published-desc">Пълен достъп до всички 28 области, {totalCourtsFmt} съдилища, {totalJudgesFmt} съдии и {allRedFlagsList.length} RED флага ({yearRangeLabel})</span>
+          <button type="button" class="svet-open-graph-hero-btn" id="svetOpenGraphQuickBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="12" cy="5" r="2.6"></circle>
+              <circle cx="5" cy="18" r="2.6"></circle>
+              <circle cx="19" cy="18" r="2.6"></circle>
+              <line x1="10.7" y1="7.2" x2="6.3" y2="15.8"></line>
+              <line x1="13.3" y1="7.2" x2="17.7" y2="15.8"></line>
+              <line x1="7.6" y1="18" x2="16.4" y2="18"></line>
+            </svg>
+            <span>Мрежата на делата (Граф &middot; Цял екран) &rarr;</span>
+          </button>
           <a class="svet-zenodo-badge is-en" href="/en/">EN Brief (EPPO / EU) ↗</a>
           <button type="button" class="svet-signal-btn" id="svetOpenSignalQuickBtn">
             ⚖ Генерирай сигнал (ИВСС / АДФИ / EPPO)
@@ -1192,8 +1203,8 @@ const extraJsonLd = JSON.stringify({
         <button type="button" class="svetlina-viz-btn active" data-svet-viz="map">
           1. Радар карта на съдилищата (28 области)
         </button>
-        <button type="button" class="svetlina-viz-btn svetlina-viz-btn--graph" data-svet-viz="graph">
-          2. Интерактивен мрежов граф (ЕИСС &times; Адвокати &times; Власт)
+        <button type="button" class="svetlina-viz-btn svetlina-viz-btn--graph active" data-svet-viz="graph">
+          2. МРЕЖАТА НА ДЕЛАТА &mdash; Мрежов граф (ЕИСС &times; Адвокати &times; Власт)
         </button>
         <button type="button" class="svetlina-viz-btn" data-svet-viz="pair1">
           3. 6-осев Съдебен радар &amp; Схема
@@ -1240,113 +1251,261 @@ const extraJsonLd = JSON.stringify({
       </div>
     </section>
 
-    <!-- PANEL 1 (TAB 2): INTERACTIVE FORCE-DIRECTED JUDICIAL CASES NETWORK GRAPH + FULL CONNECTIVITY BFS -->
+    <!-- PANEL 1 (VISIBLE BY DEFAULT): MREZHATA-GRADE ENTERPRISE JUDICIAL CASES NETWORK GRAPH + FULL 8-HOP CONNECTIVITY -->
     <section
-      class="svetlina-graph-panel"
+      class="svetlina-graph-panel mrezha-graph-section svet-mrezha-panel"
       id="svetGraphPanel"
       data-svet-chart="graph"
-      hidden
-      aria-label="Интерактивен мрежов граф на съдебните дела, съдебните концентрации и пълната свързаност"
+      aria-label="МРЕЖАТА НА ДЕЛАТА — Интерактивен мрежов граф на съдебните дела, съдебните концентрации и пълната свързаност"
     >
-      <div class="svet-map-header svet-graph-top-header" style="margin-bottom:10px;">
+      <div class="svet-mrezha-head">
         <div>
-          <h2 class="svet-map-title">Интерактивен граф на съдебните дела — Съдилища &times; Съдии &times; Конкретни дела (ЕИСС/ВАС/КЗК) &times; Адвокати &times; Корпорации &times; Власт</h2>
+          <div class="mrezha-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span>СЪДЕБНА МРЕЖА v3.0 &middot; ЕПЕП/ЕИСС &times; ВАС/КЗК &times; КАНД/АДФИ &times; МОДУЛ J3 &times; КПК ТАБЛ. 9 &middot; SHA-256</span>
+          </div>
+          <h2 class="svet-map-title">МРЕЖАТА НА СЪДЕБНИТЕ ДЕЛА: Пълна свързаност между съдилища, съдии, дела, адвокати и власт</h2>
           <p class="svet-map-sub">
-            Пълно проследяване на свързаността (1-Hop &rarr; 2-Hop &rarr; 3-Hop &rarr; Цяла компонента + най-кратък BFS път до 8 прехода), Brandes централност, 4 топологични режима (Клъстери, Слоеве, Радиален, Матрица) и режим <strong>Цял екран</strong>.
+            Интерактивна криминалистична система с 4 топологични режима (<strong>Физика</strong>, <strong>Радиален</strong>, <strong>8-слоен</strong>, <strong>Клъстери</strong>),
+            Brandes централност, мулти-хопова изолация (<strong>1-Hop &rarr; 2-Hop &rarr; 3-Hop &rarr; Цяла компонента</strong>), 8-стъпков BFS път през всички 12 регистъра и режим <strong>Цял екран (F / Esc)</strong>.
           </p>
         </div>
-        <div class="svet-graph-header-actions">
-          <button type="button" class="btn svet-btn-fullscreen-main" id="svetBtnFullscreen" title="Разпъни графа на съдебните дела на цял екран (клавиш F или Esc)">
-            ⛶ Цял екран
-          </button>
-          <button type="button" class="btn" id="svetBtnExportJson" title="Изтегли текущия подграф и връзките като JSON">
-            JSON Експорт
-          </button>
+      </div>
+
+      <!-- 6-Tile Live Institutional KPI Grid (Mrezhata Standard) -->
+      <div class="mrezha-kpi-grid svet-mrezha-kpis">
+        <div class="mrezha-kpi-card is-crimson">
+          <div class="mrezha-kpi-val" id="svetKpiCases">82</div>
+          <div class="mrezha-kpi-lbl">Съдебни дела в среза</div>
+        </div>
+        <div class="mrezha-kpi-card is-purple">
+          <div class="mrezha-kpi-val" id="svetKpiJudges">64</div>
+          <div class="mrezha-kpi-lbl">Съдии &amp; съдийски хъбове</div>
+        </div>
+        <div class="mrezha-kpi-card is-teal">
+          <div class="mrezha-kpi-val" id="svetKpiNodes">180</div>
+          <div class="mrezha-kpi-lbl">Картографирани възела</div>
+        </div>
+        <div class="mrezha-kpi-card is-blue">
+          <div class="mrezha-kpi-val" id="svetKpiEdges">240</div>
+          <div class="mrezha-kpi-lbl">Верифицирани връзки</div>
+        </div>
+        <div class="mrezha-kpi-card is-amber">
+          <div class="mrezha-kpi-val" id="svetKpiBridges">28</div>
+          <div class="mrezha-kpi-lbl">Мулти-клъстерни мостове</div>
+        </div>
+        <div class="mrezha-kpi-card is-ink">
+          <div class="mrezha-kpi-val is-compact" id="svetKpiComp">140 / 6</div>
+          <div class="mrezha-kpi-lbl">Макс. компонента / Групи</div>
         </div>
       </div>
 
-      <div class="controls-card svet-graph-cmd-card" style="margin-bottom:12px;">
-        <div class="search-row" style="margin-bottom:8px;">
-          <strong style="font-size:12.5px;white-space:nowrap;">Проследяване на верига (BFS А &harr; Б):</strong>
-          <div class="svet-ac-wrap" style="flex:1 1 200px;">
-            <input id="svetPathFromInput" class="search-input" style="width:100%;" autocomplete="off" placeholder="Начало: дело (ТД/ВАС), съдия, съд, фирма, адвокат, политик…" />
-            <div class="svet-ac-dropdown" id="svetPathFromAc" hidden></div>
+      <!-- Enterprise Command Bar (2 Tiers + Expandable Shortest-Path Drawer) -->
+      <div class="mrezha-command-bar" id="svetMrezhaCommandBar">
+        <div class="mrezha-cmd-row">
+          <!-- Instant Autocomplete Node Search -->
+          <div class="mrezha-search-wrap">
+            <div class="mrezha-search-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="search"
+                id="svetGraphNodeSearch"
+                placeholder="Търси дело (ТД/ВАС/КЗК), съдия, съд, кантора, ЕИК, политик... (натисни /)"
+                autocomplete="off"
+              />
+            </div>
+            <div class="mrezha-ac-dropdown svet-ac-dropdown" id="svetNodeSearchAc" hidden></div>
           </div>
-          <span class="muted">&harr;</span>
-          <div class="svet-ac-wrap" style="flex:1 1 200px;">
-            <input id="svetPathToInput" class="search-input" style="width:100%;" autocomplete="off" placeholder="Цел: дело, съдия, съд, фирма, ЕИК или политик…" />
-            <div class="svet-ac-dropdown" id="svetPathToAc" hidden></div>
+
+          <!-- 4-Mode Segmented SVG Topological Layout Switcher -->
+          <div class="mrezha-layout-group" role="group" aria-label="Топологично оформление на съдебния граф">
+            <button type="button" class="mrezha-layout-btn is-active" data-svet-layout="cluster" data-pro-layout="cluster" title="Клъстерна физика (Force-Directed)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="5" r="2.5"></circle>
+                <circle cx="5" cy="18" r="2.5"></circle>
+                <circle cx="19" cy="18" r="2.5"></circle>
+                <line x1="10.7" y1="7.2" x2="6.3" y2="15.8"></line>
+                <line x1="13.3" y1="7.2" x2="17.7" y2="15.8"></line>
+                <line x1="7.5" y1="18" x2="16.5" y2="18"></line>
+              </svg>
+              <span>Физика</span>
+            </button>
+            <button type="button" class="mrezha-layout-btn" data-svet-layout="radial" data-pro-layout="radial" title="Концентрична йерархия по централност или BFS пръстени около избран възел">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <circle cx="12" cy="12" r="5"></circle>
+                <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+              </svg>
+              <span>Радиален</span>
+            </button>
+            <button type="button" class="mrezha-layout-btn" data-svet-layout="stratified" data-pro-layout="stratified" title="8-слойна съдебно-институционална верига (Съд → Орган → Съдия → Дело → Кантора → Фирма → Политик → Рецидив)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="4" y1="4" x2="4" y2="20"></line>
+                <line x1="12" y1="4" x2="12" y2="20"></line>
+                <line x1="20" y1="4" x2="20" y2="20"></line>
+                <circle cx="4" cy="8" r="2" fill="currentColor"></circle>
+                <circle cx="12" cy="13" r="2" fill="currentColor"></circle>
+                <circle cx="20" cy="9" r="2" fill="currentColor"></circle>
+              </svg>
+              <span>8-слоен</span>
+            </button>
+            <button type="button" class="mrezha-layout-btn" data-svet-layout="matrix" data-pro-layout="matrix" title="Секторна съдебна матрица по съдилища и направления">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="7.5" height="7.5"></rect>
+                <rect x="13.5" y="3" width="7.5" height="7.5"></rect>
+                <rect x="3" y="13.5" width="7.5" height="7.5"></rect>
+                <rect x="13.5" y="13.5" width="7.5" height="7.5"></rect>
+              </svg>
+              <span>Клъстери</span>
+            </button>
           </div>
-          <button class="btn btn-dark" id="svetBtnFindPath" type="button">Проследи път</button>
-          <button class="btn" id="svetBtnPathDemo" type="button" title="Примерна мулти-регистърна съдебна верига">Демо верига</button>
-          <button class="btn" id="svetBtnClearPath" type="button" hidden title="Изчисти активния път и върни пълния граф">Изчисти път</button>
+
+          <!-- Shortest-Path Finder Drawer Toggle -->
+          <button type="button" class="mrezha-tool-btn is-accent is-active" id="svetTogglePathPanelBtn" title="Открий най-кратката документална верига между два субекта (до 8 прехода)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="5" cy="18" r="3"></circle>
+              <circle cx="19" cy="6" r="3"></circle>
+              <path d="M8 18h4a2 2 0 0 0 2-2V8a2 2 0 0 1 2-2h0"></path>
+            </svg>
+            <span>Път A &harr; B</span>
+          </button>
+
+          <!-- Action Utility Buttons -->
+          <div class="mrezha-action-group">
+            <button type="button" class="mrezha-icon-btn" id="svetToggleCanvasThemeBtn" data-pro-action="theme" title="Превключи платното (Тъмно телеметрично #060911 / Светло печатно #f7f5f0)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+              </svg>
+            </button>
+            <button type="button" class="mrezha-icon-btn" id="svetBtnExportPng" title="Експорт на графа във висока резолюция (2x PNG с SHA-256 печат)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>PNG</span>
+            </button>
+            <button type="button" class="mrezha-icon-btn" id="svetBtnExportJson" title="Експорт на видимия подграф в JSON">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              <span>JSON</span>
+            </button>
+            <button type="button" class="mrezha-icon-btn svet-btn-fullscreen-main" id="svetBtnFullscreen" data-pro-action="fullscreen" title="Режим Цял екран (клавиш F или Esc)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+              <span>Цял екран</span>
+            </button>
+          </div>
         </div>
 
-        <div class="svet-preset-chains-row">
-          <span class="mono muted" style="font-size:11px;font-weight:700;">1-Клик съдебни вериги:</span>
-          <button type="button" class="svet-chain-preset-chip" data-svet-path-from="Нора Владимирова Маринова" data-svet-path-to="Кирил Иванов Бошов">
-            СРС Н. Маринова &harr; Лев Инс / Евроинс &harr; НОИ
-          </button>
-          <button type="button" class="svet-chain-preset-chip" data-svet-path-from="Стойчо Тодоров Попов" data-svet-path-to="Димитър Иванов Кюмюрджиев">
-            СРС Ст. Попов &harr; Армеец / Химимпорт &harr; КЗК
-          </button>
-          <button type="button" class="svet-chain-preset-chip" data-svet-path-from="ПЪТИНЖЕНЕРИНГСТРОЙ-Т" data-svet-path-to="АГЕНЦИЯ ПЪТНА ИНФРАСТРУКТУРА">
-            ОС-Търговище ТД 59/2026 &harr; АПИ
-          </button>
-          <button type="button" class="svet-chain-preset-chip" data-svet-path-from="Руси Алексиев" data-svet-path-to="Таня Тодорова Митева-Каракаш">
-            СГС Р. Алексиев &harr; ДАНС ЧНД
-          </button>
-          <button type="button" class="svet-chain-preset-chip" data-svet-path-from="ЗАПРЯНОВИ" data-svet-path-to="Галя Костадинова">
-            ОС-Пловдив ТД 65/2026 &harr; Община Асеновград
-          </button>
+        <!-- Expandable Shortest-Path Finder Drawer (Open by Default for Instant 1-Click Tracing) -->
+        <div class="mrezha-path-panel" id="svetPathPanel">
+          <div class="path-inputs-row">
+            <div class="path-field svet-ac-wrap">
+              <label for="svetPathFromInput">Начален субект / Дело (А)</label>
+              <input type="text" id="svetPathFromInput" placeholder="Дело (ТД/ВАС), съдия, съд, фирма, адвокат, политик…" autocomplete="off" />
+              <div class="mrezha-ac-dropdown svet-ac-dropdown" id="svetPathFromAc" hidden></div>
+            </div>
+            <span class="path-arrow-sep" aria-hidden="true">&harr;</span>
+            <div class="path-field svet-ac-wrap">
+              <label for="svetPathToInput">Целеви субект / Дело (Б)</label>
+              <input type="text" id="svetPathToInput" placeholder="Дело, съдия, съд, фирма, ЕИК или политик…" autocomplete="off" />
+              <div class="mrezha-ac-dropdown svet-ac-dropdown" id="svetPathToAc" hidden></div>
+            </div>
+            <button type="button" class="mrezha-path-run-btn" id="svetBtnFindPath">Открий верига</button>
+            <button type="button" class="mrezha-icon-btn" id="svetBtnPathDemo" title="Примерна мулти-регистърна съдебна верига">Демо верига</button>
+            <button type="button" class="mrezha-icon-btn" id="svetBtnClearPath" hidden title="Изчисти активния път и върни пълния граф">Изчисти път</button>
+          </div>
+          <div class="path-presets-row svet-preset-chains-row">
+            <span class="path-presets-lbl">Верифицирани съдебни вериги (1 клик):</span>
+            <button type="button" class="mrezha-preset-path-btn svet-chain-preset-chip" data-svet-path-from="Нора Владимирова Маринова" data-svet-path-to="Кирил Иванов Бошов">
+              СРС Н. Маринова &harr; Лев Инс / Евроинс &harr; НОИ
+            </button>
+            <button type="button" class="mrezha-preset-path-btn svet-chain-preset-chip" data-svet-path-from="Стойчо Тодоров Попов" data-svet-path-to="Димитър Иванов Кюмюрджиев">
+              СРС Ст. Попов &harr; Армеец / Химимпорт &harr; КЗК
+            </button>
+            <button type="button" class="mrezha-preset-path-btn svet-chain-preset-chip" data-svet-path-from="ПЪТИНЖЕНЕРИНГСТРОЙ-Т" data-svet-path-to="АГЕНЦИЯ ПЪТНА ИНФРАСТРУКТУРА">
+              ОС-Търговище ТД 59/2026 &harr; АПИ
+            </button>
+            <button type="button" class="mrezha-preset-path-btn svet-chain-preset-chip" data-svet-path-from="Руси Алексиев" data-svet-path-to="Таня Тодорова Митева-Каракаш">
+              СГС Р. Алексиев &harr; ДАНС ЧНД
+            </button>
+            <button type="button" class="mrezha-preset-path-btn svet-chain-preset-chip" data-svet-path-from="ЗАПРЯНОВИ" data-svet-path-to="Галя Костадинова">
+              ОС-Пловдив ТД 65/2026 &harr; Община Асеновград
+            </button>
+          </div>
+          <div class="mrezha-path-result" id="svetPathResultBox" style="display:none;"></div>
         </div>
 
-        <div id="svetPathResultBox" class="path-result-box" style="display:none;"></div>
-
-        <!-- Entity Type Filter Pills + Node Search + Hop Depth Bar -->
-        <div class="svet-graph-filter-strip">
-          <div class="svet-type-chips" id="svetGraphTypeFilters" role="group" aria-label="Филтър по тип възел в съдебния граф">
-            <button type="button" class="svet-type-chip is-active" data-svet-node-type="ALL">Всички типове</button>
-            <button type="button" class="svet-type-chip is-active" data-svet-node-type="eiss_case"><i class="chip-diamond" style="background:#ec4899;"></i>Дела ЕИСС/ВАС</button>
-            <button type="button" class="svet-type-chip is-active" data-svet-node-type="court"><i class="chip-dot" style="background:#3b82f6;"></i>Съдилища</button>
-            <button type="button" class="svet-type-chip is-active" data-svet-node-type="judge"><i class="chip-dot" style="background:#818cf8;"></i>Съдии / Хъбове</button>
-            <button type="button" class="svet-type-chip is-active" data-svet-node-type="lawyer"><i class="chip-sq" style="background:#38bdf8;"></i>Адвокати</button>
-            <button type="button" class="svet-type-chip is-active" data-svet-node-type="party"><i class="chip-dot" style="background:#f59e0b;"></i>Корпорации</button>
-            <button type="button" class="svet-type-chip is-active" data-svet-node-type="prosecutor"><i class="chip-dot" style="background:#c084fc;"></i>Прокуратура/Органи</button>
-            <button type="button" class="svet-type-chip is-active" data-svet-node-type="official"><i class="chip-dot" style="background:#f43f5e;"></i>Политици (КПК)</button>
-            <button type="button" class="svet-type-chip is-active" data-svet-node-type="case_cluster"><i class="chip-tri"></i>Рецидив/EPPO</button>
+        <!-- Tier 2: Geometric SVG Entity Type Chips + Analytical Filters -->
+        <div class="mrezha-cmd-row is-filters">
+          <div class="mrezha-filters svet-type-chips" id="svetGraphTypeFilters" role="group" aria-label="Филтър по тип обект в съдебния граф">
+            <button type="button" class="mrezha-filter-btn svet-type-chip is-active" data-svet-node-type="ALL">
+              <span data-svet-type-lbl="ALL">Всички</span>
+            </button>
+            <button type="button" class="mrezha-filter-btn svet-type-chip is-active" data-svet-node-type="eiss_case">
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1.2 14.8,8 8,14.8 1.2,8" fill="#db2777" fill-opacity="0.25" stroke="#db2777" stroke-width="1.7"/></svg>
+              <span data-svet-type-lbl="eiss_case">Дела</span>
+            </button>
+            <button type="button" class="mrezha-filter-btn svet-type-chip is-active" data-svet-node-type="court">
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5L13.5 3.8V8.2C13.5 11.4 11.1 13.7 8 14.8C4.9 13.7 2.5 11.4 2.5 8.2V3.8L8 1.5Z" fill="#2563eb" fill-opacity="0.25" stroke="#2563eb" stroke-width="1.7"/></svg>
+              <span data-svet-type-lbl="court">Съдилища</span>
+            </button>
+            <button type="button" class="mrezha-filter-btn svet-type-chip is-active" data-svet-node-type="judge">
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><polygon points="5.2,1.5 10.8,1.5 14.5,5.2 14.5,10.8 10.8,14.5 5.2,14.5 1.5,10.8 1.5,5.2" fill="#7c3aed" fill-opacity="0.25" stroke="#7c3aed" stroke-width="1.7"/></svg>
+              <span data-svet-type-lbl="judge">Съдии</span>
+            </button>
+            <button type="button" class="mrezha-filter-btn svet-type-chip is-active" data-svet-node-type="lawyer">
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="2.2" width="11.6" height="11.6" rx="2.2" fill="#0891b2" fill-opacity="0.25" stroke="#0891b2" stroke-width="1.7"/></svg>
+              <span data-svet-type-lbl="lawyer">Кантори</span>
+            </button>
+            <button type="button" class="mrezha-filter-btn svet-type-chip is-active" data-svet-node-type="party">
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5" fill="#e11d48" fill-opacity="0.25" stroke="#e11d48" stroke-width="1.7"/></svg>
+              <span data-svet-type-lbl="party">Фирми</span>
+            </button>
+            <button type="button" class="mrezha-filter-btn svet-type-chip is-active" data-svet-node-type="prosecutor">
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1.2 14.5,6 12,14 4,14 1.5,6" fill="#9333ea" fill-opacity="0.25" stroke="#9333ea" stroke-width="1.7"/></svg>
+              <span data-svet-type-lbl="prosecutor">Прокуратура/Органи</span>
+            </button>
+            <button type="button" class="mrezha-filter-btn svet-type-chip is-active" data-svet-node-type="official">
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#d97706" fill-opacity="0.25" stroke="#d97706" stroke-width="1.7"/><circle cx="8" cy="8" r="2.2" fill="#d97706"/></svg>
+              <span data-svet-type-lbl="official">ЗПК лица</span>
+            </button>
+            <button type="button" class="mrezha-filter-btn svet-type-chip is-active" data-svet-node-type="case_cluster">
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1.2 14.5,6 12,14 4,14 1.5,6" fill="#059669" fill-opacity="0.28" stroke="#059669" stroke-width="1.7"/><circle cx="8" cy="8.2" r="2" fill="#059669"/></svg>
+              <span data-svet-type-lbl="case_cluster">Рецидиви</span>
+            </button>
           </div>
-          <div class="svet-hop-bar" role="group" aria-label="Дълбочина на проследяване на свързаността">
-            <span class="mono muted" style="font-size:11px;">Свързаност:</span>
-            <button type="button" class="svet-hop-pill is-active" data-svet-hop="0" title="Показва целия срез">Всички</button>
-            <button type="button" class="svet-hop-pill" data-svet-hop="1" title="Изолира преките съседи (1-Hop)">1-Hop</button>
-            <button type="button" class="svet-hop-pill" data-svet-hop="2" title="Изолира до 2 стъпки по веригата (2-Hop)">2-Hop</button>
-            <button type="button" class="svet-hop-pill" data-svet-hop="3" title="Изолира до 3 стъпки по веригата (3-Hop)">3-Hop</button>
-            <button type="button" class="svet-hop-pill" data-svet-hop="99" title="Изолира цялата свързана компонента на избрания обект">Компонента</button>
-          </div>
-        </div>
-      </div>
 
-      <div class="graph-shell" id="svetGraphShell">
-        <aside class="graph-sidebar">
-          <div>
-            <label class="kpi-label" for="svetGraphPresetSelect" style="display:block;margin-bottom:6px;">Одитен срез на съдебните дела</label>
-            <select id="svetGraphPresetSelect" class="select-ctrl" style="width:100%;">
-              <option value="judicial_omni">Пълна съдебна мрежа (Дела ЕИСС/ВАС/КЗК × Съдии × Адвокати × Власт)</option>
-              <option value="live_court_cases">Живи съдебни дела (ТД / ВТД · ВАС IV отд. / КЗК · КАНД / АДФИ)</option>
-              <option value="conflict_full">Крос-регистърен мост (ЕИСС RED × ЗОП × Политици · Ниво 4)</option>
-              <option value="judge_hubs">31 Мулти-флагови съдийски хъба (Ниво 3 · &ge;2 необяснени RED)</option>
-              <option value="multi_year">Многогодишни повторения {yearRangeLabel} (Ниво 5 · {multiYearUnexplainedTotal} необяснени + Дела)</option>
-              <option value="lawyers_j3">Адвокати &rarr; Съдии (Ниво 3) &amp; Кантори по дела (Модул J3)</option>
-              <option value="unexplained_top">Топ 50 Необяснени RED флагове + Примерни дела (Приоритет ИВСС)</option>
-              <option value="zsrs_security">Прокуратура, ДАНС &amp; МВР &rarr; Съдилища (ЗСРС / чл. 251г ЗЕС)</option>
-              <option value="politicians_eppo">Свързани политици, ДЗЗД картели &amp; EPPO вериги</option>
+          <div class="mrezha-selects">
+            <select id="svetGraphPresetSelect" class="mrezha-select" aria-label="Одитен срез на съдебните дела">
+              <option value="judicial_omni">Срез: Пълна съдебна мрежа (ЕИСС/ВАС/КЗК × Съдии × Адвокати × Власт)</option>
+              <option value="live_court_cases">Срез: Живи съдебни дела (ТД / ВТД · ВАС IV отд. / КЗК · КАНД / АДФИ)</option>
+              <option value="conflict_full">Срез: Крос-регистърен мост (ЕИСС RED × ЗОП × Политици · Ниво 4)</option>
+              <option value="judge_hubs">Срез: 31 Мулти-флагови съдийски хъба (Ниво 3 · &ge;2 необяснени RED)</option>
+              <option value="multi_year">Срез: Многогодишни повторения {yearRangeLabel} (Ниво 5 · {multiYearUnexplainedTotal} необяснени)</option>
+              <option value="lawyers_j3">Срез: Адвокати &rarr; Съдии (Ниво 3) &amp; Кантори по дела (Модул J3)</option>
+              <option value="unexplained_top">Срез: Топ 50 Необяснени RED флагове + Дела (Приоритет ИВСС)</option>
+              <option value="zsrs_security">Срез: Прокуратура, ДАНС &amp; МВР &rarr; Съдилища (ЗСРС / чл. 251г ЗЕС)</option>
+              <option value="politicians_eppo">Срез: Свързани политици, ДЗЗД картели &amp; EPPO вериги</option>
             </select>
-          </div>
 
-          <div>
-            <label class="kpi-label" for="svetGraphOblastSelect" style="display:block;margin-bottom:6px;">Филтър по област (28 области)</label>
-            <select id="svetGraphOblastSelect" class="select-ctrl" style="width:100%;">
+            <select id="svetGraphOblastSelect" class="mrezha-select" aria-label="Филтър по област (28 области)">
               <option value="">Всички 28 области</option>
               {judicialOblasts
                 .slice()
@@ -1357,47 +1516,188 @@ const extraJsonLd = JSON.stringify({
                   </option>
                 ))}
             </select>
-          </div>
 
-          <div>
-            <label class="kpi-label" for="svetGraphNodeSearch" style="display:block;margin-bottom:5px;">Бързо търсене и фокус във възлите</label>
-            <input id="svetGraphNodeSearch" type="search" class="search-input" style="width:100%;padding:6px 9px;font-size:12px;" placeholder="Филтрирай списъка по дело, съдия, ЕИК…" />
-          </div>
+            <select id="svetEdgeKindSelect" class="mrezha-select" aria-label="Филтър по тип съдебна връзка">
+              <option value="ALL">Всички връзки</option>
+              <option value="eiss_case">Търговско / Гражданско дело (ЕИСС)</option>
+              <option value="kzk_vas">ВАС IV отд. / КЗК преписка</option>
+              <option value="adfi_kand">КАНД / АДФИ наказателно постановление</option>
+              <option value="unexplained_red">Необяснена RED концентрация (q &lt; 0,01)</option>
+              <option value="lawyer_judge">Адвокат &rarr; Съдия / Кантора (J3)</option>
+              <option value="conflict_official">КПК Таблица 9 / ЗПК свързаност</option>
+              <option value="zsrs_duty">Прокуратура / ДАНС / МВР (ЗСРС)</option>
+              <option value="multi_year">Многогодишен рецидив / EPPO</option>
+              <option value="court_judge">Съд &rarr; Съдия-докладчик</option>
+            </select>
 
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn" id="svetBtnRelayout" type="button" style="flex:1;justify-content:center;">Преподреди</button>
-            <button class="btn" id="svetBtnResetZoom" type="button" style="flex:1;justify-content:center;">Центрирай</button>
-            <button class="btn" id="svetBtnExportPng" type="button" style="flex:1;justify-content:center;" title="Високорезолюционен 2x PNG с криптографски печат">2x PNG</button>
-          </div>
+            <select id="svetSizeMetricSelect" class="mrezha-select" aria-label="Мащабиране на възлите по показател">
+              <option value="centrality">Размер: Централност</option>
+              <option value="amount">Размер: Кратност / ЗОП</option>
+              <option value="risk">Размер: Риск индекс</option>
+              <option value="degree">Размер: Брой връзки</option>
+            </select>
 
-          <div id="svetGraphStatsBox" class="contract-row" style="margin:0;">Интерактивен мрежов граф на съдебните дела</div>
+            <div class="svet-hop-bar" role="group" aria-label="Дълбочина на проследяване на свързаността">
+              <span class="svet-hop-lbl">Хоп:</span>
+              <button type="button" class="svet-hop-pill is-active" data-svet-hop="0" title="Показва целия срез">Цял</button>
+              <button type="button" class="svet-hop-pill" data-svet-hop="1" title="Изолира преките съседи (1-Hop)">1H</button>
+              <button type="button" class="svet-hop-pill" data-svet-hop="2" title="Изолира до 2 стъпки по веригата (2-Hop)">2H</button>
+              <button type="button" class="svet-hop-pill" data-svet-hop="3" title="Изолира до 3 стъпки по веригата (3-Hop)">3H</button>
+              <button type="button" class="svet-hop-pill" data-svet-hop="99" title="Изолира цялата свързана компонента на избрания обект">Комп.</button>
+            </div>
 
-          <!-- LIVE MULTI-HOP CONNECTIVITY EXPLORER FOR SELECTED NODE -->
-          <div id="svetConnectivityBox" class="svet-connectivity-card" hidden></div>
+            <label class="mrezha-risk-control" for="svetRiskSlider">
+              <span>Мин. риск:</span>
+              <input type="range" id="svetRiskSlider" min="0" max="90" step="5" value="0" />
+              <strong id="svetRiskVal">Всички</strong>
+            </label>
 
-          <div>
-            <div class="kpi-label" style="margin-bottom:6px;">Възли по Brandes централност (клик = фокус · двоен = досие)</div>
-            <ul class="cluster-people" id="svetGraphNodeList"></ul>
-          </div>
-        </aside>
-
-        <div class="graph-canvas-wrap" id="svetGraphCanvasWrap">
-          <canvas id="svetNetworkCanvas"></canvas>
-          <div class="graph-tooltip" id="svetGraphTooltip">
-            <strong>Граф на съдебните дела (8 типа възли)</strong><br/>
-            <span class="muted">Посочете възел за осветяване. Клик: проследи N-Hop свързаност · Двоен клик: пълно досие · F: Цял екран.</span>
-          </div>
-          <div class="graph-legend">
-            <span><i class="legend-diamond" style="background:#ec4899;"></i>Дело (ЕИСС/ВАС/КЗК)</span>
-            <span><i class="legend-dot" style="background:#3b82f6;"></i>Съд</span>
-            <span><i class="legend-diamond" style="background:#818cf8;"></i>Съдия / Хъб</span>
-            <span><i class="legend-square" style="background:#38bdf8;"></i>Адвокат / Кантора</span>
-            <span><i class="legend-dot" style="background:#f59e0b;"></i>Корпорация / ЕИК</span>
-            <span><i class="legend-dot" style="background:#c084fc;"></i>Прокуратура / Орган</span>
-            <span><i class="legend-dot" style="background:#f43f5e;"></i>Политик / КПК</span>
-            <span><i class="legend-tri"></i>Рецидив / EPPO</span>
+            <button type="button" class="mrezha-reset-btn" id="svetBtnResetFilters" title="Нулирай всички филтри и възстанови целия граф">Нулирай</button>
           </div>
         </div>
+
+        <!-- High-DPI Tactical Obsidian Canvas Stage (Exact Mrezhata Architecture) -->
+        <div class="mrezha-canvas-container" id="svetGraphShell">
+          <div class="svet-stage-canvas-host" id="svetGraphCanvasWrap">
+            <canvas id="svetNetworkCanvas"></canvas>
+
+            <!-- Floating Glass Hover Tooltip -->
+            <div class="mrezha-hover-tooltip" id="svetGraphTooltip" hidden></div>
+
+            <!-- Top-Left Precision Geometric Glass Legend (Nodes + Edges) -->
+            <div class="mrezha-canvas-legend" id="svetCanvasLegend">
+              <div class="legend-section-title">ВЪЗЛИ (ГЕОМЕТРИЯ)</div>
+              <div class="legend-item">
+                <svg width="11" height="11" viewBox="0 0 16 16"><polygon points="8,1 15,8 8,15 1,8" fill="#db2777"/></svg>
+                <span>Съдебно дело (ЕИСС / ВАС / КАНД)</span>
+              </div>
+              <div class="legend-item">
+                <svg width="11" height="11" viewBox="0 0 16 16"><path d="M8 1.5L13.5 3.8V8.2C13.5 11.4 11.1 13.7 8 14.8C4.9 13.7 2.5 11.4 2.5 8.2V3.8L8 1.5Z" fill="#2563eb"/></svg>
+                <span>Съд / Съдебна инстанция</span>
+              </div>
+              <div class="legend-item">
+                <svg width="11" height="11" viewBox="0 0 16 16"><polygon points="5.2,1.5 10.8,1.5 14.5,5.2 14.5,10.8 10.8,14.5 5.2,14.5 1.5,10.8 1.5,5.2" fill="#7c3aed"/></svg>
+                <span>Съдия / Съдийски хъб</span>
+              </div>
+              <div class="legend-item">
+                <svg width="11" height="11" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="2" fill="#0891b2"/></svg>
+                <span>Адвокат / Кантора (Модул J3)</span>
+              </div>
+              <div class="legend-item">
+                <svg width="11" height="11" viewBox="0 0 16 16"><polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5" fill="#e11d48"/></svg>
+                <span>Фирма / Страна по дело (ЕИК)</span>
+              </div>
+              <div class="legend-item">
+                <svg width="11" height="11" viewBox="0 0 16 16"><polygon points="8,1.2 14.5,6 12,14 4,14 1.5,6" fill="#9333ea"/></svg>
+                <span>Прокуратура / Орган / АДФИ</span>
+              </div>
+              <div class="legend-item">
+                <svg width="11" height="11" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="#d97706" stroke-width="2.4"/><circle cx="8" cy="8" r="2.2" fill="#d97706"/></svg>
+                <span>Публично лице (КПК Табл. 9)</span>
+              </div>
+              <div class="legend-item">
+                <svg width="11" height="11" viewBox="0 0 16 16"><polygon points="8,1.2 14.5,6 12,14 4,14 1.5,6" fill="#059669"/></svg>
+                <span>Многогодишен рецидив / EPPO</span>
+              </div>
+              <div class="legend-divider"></div>
+              <div class="legend-section-title">РЕБРА &amp; МАРКЕРИ</div>
+              <div class="legend-item"><span class="legend-line" style="background:#ec4899;"></span><span>ЕИСС / ВАС / КАНД дело</span></div>
+              <div class="legend-item"><span class="legend-line" style="background:#ef4444;"></span><span>Необяснен RED (q &lt; 0,01)</span></div>
+              <div class="legend-item"><span class="legend-line is-dashed" style="border-color:#06b6d4;"></span><span>Адвокат &rarr; Съдия (Модул J3)</span></div>
+              <div class="legend-item"><span class="legend-line is-dashed" style="border-color:#f59e0b;"></span><span>Чл. 49 ЗПК / КПК Табл. 9</span></div>
+              <div class="legend-item"><span class="legend-ring-bridge"></span><span>Brandes мулти-клъстерен мост</span></div>
+            </div>
+
+            <!-- Bottom-Left Dedicated Interactive Radar Minimap -->
+            <div class="mrezha-minimap-wrap" id="svetMinimapWrap" title="Интерактивна радарна карта — кликнете или плъзнете за навигация">
+              <div class="minimap-hdr">РАДАР &middot; ОБЗОР</div>
+              <canvas id="svetMinimapCanvas" width="186" height="122"></canvas>
+            </div>
+
+            <!-- Bottom-Center Live Telemetry Bar -->
+            <div class="mrezha-telemetry-bar" id="svetGraphStatsBox">Интерактивен мрежов граф на съдебните дела</div>
+
+            <!-- Bottom-Right Tactical Camera & Physics Dock -->
+            <div class="mrezha-canvas-controls">
+              <button type="button" id="svetZoomInBtn" data-pro-action="zoom-in" title="Приближи (+)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              </button>
+              <button type="button" id="svetZoomOutBtn" data-pro-action="zoom-out" title="Отдалечи (-)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              </button>
+              <button type="button" id="svetBtnResetZoom" data-pro-action="fit" title="Помести целия граф (0)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </button>
+              <button type="button" id="svetHopCycleBtn" data-pro-action="ego" title="Циклично превключване на N-Hop изолация (1H → 2H → 3H → Компонента → Всички)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"></circle></svg>
+              </button>
+              <button type="button" id="svetTogglePhysicsBtn" title="Паузирай / Продължи физиката (Space)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+              </button>
+              <button type="button" id="svetBtnRelayout" title="Отключи закачените възли и преподреди">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              </button>
+            </div>
+
+            <!-- 4-Layer Slide-Over Judicial Forensic Inspector Drawer (Inside Canvas Stage) -->
+            <aside class="mrezha-inspector" id="svetGraphInspector" aria-hidden="true">
+              <div class="mrezha-inspector-top">
+                <span class="mrezha-inspector-badge" id="svetInspectorBadge">СУБЕКТ</span>
+                <button type="button" class="mrezha-inspector-close" id="svetInspectorCloseBtn" aria-label="Затвори">&times;</button>
+              </div>
+              <h3 class="mrezha-inspector-title" id="svetInspectorTitle">Изберете обект от графа</h3>
+              <div class="mrezha-inspector-meta" id="svetInspectorMeta"></div>
+
+              <!-- Multi-Hop Connectivity & Primary Registry Connections -->
+              <div id="svetConnectivityBox" class="svet-mrezha-connectivity" hidden></div>
+
+              <div class="mrezha-inspector-connections">
+                <h4>Първични регистрови връзки (клик за преход)</h4>
+                <div id="svetInspectorConnectionsList"></div>
+              </div>
+
+              <div id="svetInspectorActionsWrap"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synced Master Judicial Registry Table Below Canvas (Mrezhata Parity) -->
+      <div class="svet-mrezha-registry-section">
+        <div class="mrezha-table-hdr-bar">
+          <div class="mrezha-section-hdr" style="margin-bottom:0;">
+            <h3 class="svet-reg-title">Регистър на картографираните обекти в съдебния граф <span class="mrezha-count-pill" id="svetGraphTableCount">0 / 0</span></h3>
+            <p>Brandes централност, степен на свързаност, риск индекс и кратност. Кликнете на ред за фокус в графа или досие.</p>
+          </div>
+          <div class="mrezha-table-controls">
+            <input type="text" id="svetGraphTableSearch" class="mrezha-table-input" placeholder="Филтрирай таблицата по дело, съдия, съд, ЕИК..." />
+            <select id="svetGraphTableSort" class="mrezha-select" aria-label="Подредба на таблицата">
+              <option value="centrality">Подреди: Централност</option>
+              <option value="risk">Подреди: Риск индекс</option>
+              <option value="degree">Подреди: Брой връзки</option>
+              <option value="amount">Подреди: Кратност / ЗОП</option>
+              <option value="name">Подреди: Азбучен ред</option>
+            </select>
+          </div>
+        </div>
+        <div class="mrezha-table-container svet-mrezha-table-scroll">
+          <table id="svetGraphMasterTable">
+            <thead>
+              <tr>
+                <th>Обект / Дело / Субект</th>
+                <th>Категория</th>
+                <th>Съд / Идентификатор</th>
+                <th>Централност</th>
+                <th>Връзки</th>
+                <th>Кратност / ЗОП</th>
+                <th>Риск индекс</th>
+                <th>Действие</th>
+              </tr>
+            </thead>
+            <tbody id="svetGraphMasterTbody"></tbody>
+          </table>
+        </div>
+        <ul class="cluster-people svet-sr-nodelist" id="svetGraphNodeList"></ul>
       </div>
     </section>
 

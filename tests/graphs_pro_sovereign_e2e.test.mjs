@@ -784,15 +784,16 @@ test('Sovereign Raw WebSocket CDP E2E: 9-Node Graph (index.html) & Judicial Grap
       `Expected pre-hydration #svetAllRedCount === "Показани: 50 от 1460 RED флага", got "${preHydrationCountText}"`
     );
 
-    await cdp.clickSelector('[data-svet-viz="graph"]');
+    // Verify Judicial Graph is immediately visible on initial load (no hidden tab hunting!)
     await cdp.waitFor(
       `(() => {
         const panel = document.getElementById('svetGraphPanel');
         const c = document.getElementById('svetNetworkCanvas');
-        return Boolean(panel && !panel.hidden && c && c.getBoundingClientRect().width >= 600 && c.width > 0);
+        const mm = document.getElementById('svetMinimapCanvas');
+        return Boolean(panel && !panel.hidden && c && mm && c.getBoundingClientRect().width >= 650 && c.width > 0);
       })()`,
       15000,
-      'svetGraphPanel activation'
+      'svetGraphPanel visible by default on boot'
     );
     await sleep(450);
 
@@ -801,13 +802,17 @@ test('Sovereign Raw WebSocket CDP E2E: 9-Node Graph (index.html) & Judicial Grap
       const r = c.getBoundingClientRect();
       const ctx = c.getContext('2d');
       const px = ctx.getImageData(Math.round(c.width / 2), Math.round(c.height / 2), 1, 1).data;
-      const hudBtns = document.querySelectorAll('#svetGraphPanel .graph-pro-hud button').length;
+      const proControls = document.querySelectorAll('#svetGraphPanel [data-pro-layout], #svetGraphPanel [data-pro-action]').length;
+      const tableRows = document.querySelectorAll('#svetGraphMasterTbody tr').length;
       const stats = (document.getElementById('svetGraphStatsBox') || {}).textContent || '';
       const preset = (document.getElementById('svetGraphPresetSelect') || {}).value || '';
-      return { w: r.width, h: r.height, centerAlpha: px[3], hudBtns, stats, preset };
+      const hasHeroBtn = Boolean(document.getElementById('svetOpenGraphQuickBtn'));
+      return { w: r.width, h: r.height, centerAlpha: px[3], proControls, tableRows, stats, preset, hasHeroBtn };
     })()`);
     assert.equal(svetInit.preset, 'judicial_omni', `Expected default preset judicial_omni, got ${svetInit.preset}`);
-    assert.equal(svetInit.hudBtns, 10, `Expected 10 HUD buttons on #svetGraphPanel, got ${svetInit.hudBtns}`);
+    assert.equal(svetInit.proControls, 10, `Expected 10 core pro layout/action controls on #svetGraphPanel, got ${svetInit.proControls}`);
+    assert.equal(svetInit.hasHeroBtn, true, 'Expected #svetOpenGraphQuickBtn in top Hero banner');
+    assert.ok(svetInit.tableRows >= 20, `Expected >= 20 rows in #svetGraphMasterTable, got ${svetInit.tableRows}`);
     assert.ok(svetInit.stats.includes('възли') && svetInit.stats.includes('връзки'), `Missing judicial stats: ${svetInit.stats}`);
     assert.ok(svetInit.w >= 650 && svetInit.h >= 600, `Unexpected #svetNetworkCanvas size: ${JSON.stringify(svetInit)}`);
     assert.equal(svetInit.centerAlpha, 255, 'Judicial #svetNetworkCanvas must not be blank');
@@ -840,9 +845,9 @@ test('Sovereign Raw WebSocket CDP E2E: 9-Node Graph (index.html) & Judicial Grap
 
     // All 4 layouts: stratified, radial, matrix, cluster
     for (const mode of ['stratified', 'radial', 'matrix', 'cluster']) {
-      await cdp.clickSelector(`#svetGraphPanel .graph-pro-hud [data-pro-layout="${mode}"]`);
+      await cdp.clickSelector(`#svetGraphPanel [data-pro-layout="${mode}"]`);
       await sleep(420);
-      const isAct = await cdp.evaluate(`Boolean(document.querySelector('#svetGraphPanel .graph-pro-hud [data-pro-layout="${mode}"]')?.classList.contains('is-active'))`);
+      const isAct = await cdp.evaluate(`Boolean(document.querySelector('#svetGraphPanel [data-pro-layout="${mode}"]')?.classList.contains('is-active'))`);
       assert.equal(isAct, true, `Judicial layout ${mode} button must become active`);
     }
 
@@ -853,8 +858,17 @@ test('Sovereign Raw WebSocket CDP E2E: 9-Node Graph (index.html) & Judicial Grap
     await cdp.clickSelector('.svet-hop-pill[data-svet-hop="0"]');
     await sleep(150);
 
-    await cdp.clickSelector('#svetGraphNodeList li[data-svet-graph-node]');
-    await cdp.waitFor('!document.getElementById("svetConnectivityBox").hidden && document.getElementById("svetConnectivityBox").textContent.trim().length > 20', 5000, 'svetConnectivityBox populated');
+    await cdp.clickSelector('#svetGraphMasterTbody tr[data-svet-table-focus]');
+    await cdp.waitFor(
+      `(() => {
+        const insp = document.getElementById('svetGraphInspector');
+        const cb = document.getElementById('svetConnectivityBox');
+        const layers = document.querySelectorAll('#svetGraphInspector .mrezha-four-layers .mrezha-layer-box').length;
+        return Boolean(insp && insp.classList.contains('is-open') && layers === 4 && cb && !cb.hidden && cb.textContent.trim().length > 20);
+      })()`,
+      5000,
+      'Mrezhata 4-layer judicial inspector + svetConnectivityBox populated'
+    );
 
     // Autocomplete + 8-hop BFS preset chain + Clear Path
     await cdp.typeInto('#svetPathFromInput', 'Маринова');
@@ -944,19 +958,20 @@ test('Sovereign Raw WebSocket CDP E2E: 9-Node Graph (index.html) & Judicial Grap
     await sleep(150);
     assert.equal(await cdp.evaluate('Boolean(document.getElementById("svetGraphPanel").classList.contains("is-fullscreen"))'), false);
 
-    // Minimap click-to-pan on #svetNetworkCanvas (ensure canvas is scrolled into 1440x960 viewport first)
-    await cdp.evaluate('document.getElementById("svetNetworkCanvas")?.scrollIntoView({ behavior: "instant", block: "center", inline: "center" })');
+    // Dedicated Mrezhata Radar Minimap (#svetMinimapCanvas) click-to-pan
+    await cdp.evaluate('document.getElementById("svetMinimapCanvas")?.scrollIntoView({ behavior: "instant", block: "center", inline: "center" })');
     await sleep(100);
     const mmBefore = await cdp.evaluate(`(() => {
       const c = document.getElementById('svetNetworkCanvas');
-      const r = c.getBoundingClientRect();
+      const mm = document.getElementById('svetMinimapCanvas');
+      const mr = mm.getBoundingClientRect();
       const ctx = c.getContext('2d');
       const d = ctx.getImageData(Math.round(c.width * 0.2), Math.round(c.height * 0.2), 180, 180).data;
       let sig = 0;
       for (let i = 0; i < d.length; i += 4) sig = (sig * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) >>> 0;
-      return { sig, right: r.right, bottom: r.bottom };
+      return { sig, clickX: mr.left + 32, clickY: mr.top + 24 };
     })()`);
-    await cdp.clickPoint(mmBefore.right - 155, mmBefore.bottom - 94);
+    await cdp.clickPoint(mmBefore.clickX, mmBefore.clickY);
     await sleep(220);
     const mmAfter = await cdp.evaluate(`(() => {
       const c = document.getElementById('svetNetworkCanvas');
@@ -968,7 +983,7 @@ test('Sovereign Raw WebSocket CDP E2E: 9-Node Graph (index.html) & Judicial Grap
       return { sig, centerAlpha: center[3] };
     })()`);
     assert.equal(mmAfter.centerAlpha, 255, 'Canvas must remain non-blank after minimap click-to-pan');
-    assert.notEqual(mmAfter.sig, mmBefore.sig, 'Minimap click-to-pan must pan the judicial graph viewport');
+    assert.notEqual(mmAfter.sig, mmBefore.sig, 'Minimap click-to-pan on #svetMinimapCanvas must pan the judicial graph viewport');
 
     // PNG & JSON Export handlers + privacy sanitization check
     await cdp.evaluate(`(() => {

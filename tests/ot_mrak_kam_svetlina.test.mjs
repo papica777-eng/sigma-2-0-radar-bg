@@ -124,6 +124,10 @@ test('Judicial v3.0 & 9-Node Graph parity DOM/JS/CSS contracts are present', () 
     'id="svetGraphPanel"',
     'id="svetGraphShell"',
     'id="svetGraphCanvasWrap"',
+    'id="svetMinimapCanvas"',
+    'id="svetGraphInspector"',
+    'id="svetGraphMasterTable"',
+    'id="svetOpenGraphQuickBtn"',
     'id="svetBtnFullscreen"',
     'id="svetBtnExportJson"',
     'id="svetBtnClearPath"',
@@ -132,13 +136,15 @@ test('Judicial v3.0 & 9-Node Graph parity DOM/JS/CSS contracts are present', () 
     'id="svetGraphTypeFilters"',
     'id="svetGraphNodeSearch"',
     'id="svetConnectivityBox"',
+    'mrezha-command-bar',
+    'mrezha-canvas-container',
     'data-svet-node-type="eiss_case"',
     'data-svet-hop="99"',
     'value="judicial_omni"',
     'value="live_court_cases"',
     'nasvetlo_graph_pro.js',
   ]) {
-    assert.ok(svetHtml.includes(token), `ot-mrak-kam-svetlina.html missing v3.0 token: ${token}`);
+    assert.ok(svetHtml.includes(token), `ot-mrak-kam-svetlina.html missing v3.0 Mrezhata token: ${token}`);
   }
 
   for (const token of [

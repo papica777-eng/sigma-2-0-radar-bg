@@ -2402,6 +2402,38 @@
       });
     });
 
+    var heroOpenGraphBtn = document.getElementById('svetOpenGraphQuickBtn');
+    if (heroOpenGraphBtn) {
+      heroOpenGraphBtn.addEventListener('click', function () {
+        var gPanel = document.getElementById('svetGraphPanel');
+        if (gPanel && gPanel.hidden) {
+          var gVizBtn = document.querySelector('[data-svet-viz="graph"]');
+          if (gVizBtn) gVizBtn.click();
+          else gPanel.hidden = false;
+        }
+        if (networkGraphApi) networkGraphApi.activate();
+        if (gPanel && gPanel.scrollIntoView) {
+          gPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    if (networkGraphApi) {
+      var initialGraphPanel = document.getElementById('svetGraphPanel');
+      if (initialGraphPanel && !initialGraphPanel.hidden) {
+        networkGraphApi.activate();
+      }
+      if (window.location.hash === '#graph' || window.location.hash === '#svetGraphPanel' || /[?&]viz=graph\b/.test(window.location.search)) {
+        if (initialGraphPanel) {
+          initialGraphPanel.hidden = false;
+          networkGraphApi.activate();
+          window.setTimeout(function () {
+            initialGraphPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 120);
+        }
+      }
+    }
+
     sectorButtons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         activeSector = btn.getAttribute('data-svet-sector') || 'all';
@@ -2746,7 +2778,18 @@
   }
 
   // ===========================================================================
-  // INTERACTIVE FORCE-DIRECTED JUDICIAL NETWORK GRAPH & SHORTEST-PATH BFS v3.0
+  // MREZHATA-GRADE FORENSIC JUDICIAL NETWORK GRAPH & 8-HOP SHORTEST-PATH v3.0
+  // Full Visual & Functional Parity with NAsvetlo МРЕЖАТА (mrezhata_engine.js):
+  //   - Obsidian #060911 / Archival #f7f5f0 World-Space Dot-Grid Stage
+  //   - 4 Animated Layouts (Force-Clustered Physics, Concentric/Ego Radial,
+  //     8-Tier Judicial Stratified Chain, 6-Box Judicial Sector Matrix)
+  //   - High-DPI Geometric Node Polygons + Inner Vector Icons + Risk Gauge Arcs
+  //     + Multi-Cluster Brandes Bridge Dashed Halos + Pinned Markers
+  //   - Curved Parallel Quadratic Bezier Edges + Arrowheads + Flow Particles
+  //   - 2D AABB Collision-Free Smart Screen-Space Pill Labels
+  //   - Dedicated 186x122 Radar Minimap + Glass Hover Tooltip + Telemetry Bar
+  //   - 4-Layer Slide-Over Judicial Forensic Inspector + Multi-Hop Connectivity
+  //   - Synced Sortable Master Judicial Registry Table + Fullscreen (F / Esc)
   // ===========================================================================
   function initJudicialNetworkGraph(drawerApi) {
     var payload = parsePayload() || {};
@@ -2755,16 +2798,31 @@
     var shell = document.getElementById('svetGraphShell');
     var canvasWrap = document.getElementById('svetGraphCanvasWrap');
     var canvas = document.getElementById('svetNetworkCanvas');
+    var minimapCanvas = document.getElementById('svetMinimapCanvas');
     var tip = document.getElementById('svetGraphTooltip');
     var statsBox = document.getElementById('svetGraphStatsBox');
     var connectivityBox = document.getElementById('svetConnectivityBox');
     var nodeListEl = document.getElementById('svetGraphNodeList');
     var presetSel = document.getElementById('svetGraphPresetSelect');
     var oblastSel = document.getElementById('svetGraphOblastSelect');
+    var edgeKindSel = document.getElementById('svetEdgeKindSelect');
+    var sizeMetricSel = document.getElementById('svetSizeMetricSelect');
+    var riskSlider = document.getElementById('svetRiskSlider');
+    var riskValEl = document.getElementById('svetRiskVal');
+    var btnResetFilters = document.getElementById('svetBtnResetFilters');
     var nodeSearchInp = document.getElementById('svetGraphNodeSearch');
+    var nodeSearchAc = document.getElementById('svetNodeSearchAc');
     var typeFilterWrap = document.getElementById('svetGraphTypeFilters');
     var typeFilterBtns = typeFilterWrap ? typeFilterWrap.querySelectorAll('.svet-type-chip[data-svet-node-type]') : [];
     var hopPills = document.querySelectorAll('.svet-hop-pill[data-svet-hop]');
+    var layoutBtns = panel ? panel.querySelectorAll('[data-svet-layout], [data-pro-layout]') : [];
+    var btnTogglePathPanel = document.getElementById('svetTogglePathPanelBtn');
+    var pathPanelEl = document.getElementById('svetPathPanel');
+    var btnCanvasTheme = document.getElementById('svetToggleCanvasThemeBtn');
+    var btnZoomIn = document.getElementById('svetZoomInBtn');
+    var btnZoomOut = document.getElementById('svetZoomOutBtn');
+    var btnHopCycle = document.getElementById('svetHopCycleBtn');
+    var btnTogglePhysics = document.getElementById('svetTogglePhysicsBtn');
     var btnRelayout = document.getElementById('svetBtnRelayout');
     var btnResetZoom = document.getElementById('svetBtnResetZoom');
     var btnExportPng = document.getElementById('svetBtnExportPng');
@@ -2780,9 +2838,31 @@
     var pathBox = document.getElementById('svetPathResultBox');
     var chainPresetChips = document.querySelectorAll('.svet-chain-preset-chip[data-svet-path-from][data-svet-path-to]');
 
+    // Inspector & Master Table elements
+    var inspector = document.getElementById('svetGraphInspector');
+    var inspectorBadge = document.getElementById('svetInspectorBadge');
+    var inspectorCloseBtn = document.getElementById('svetInspectorCloseBtn');
+    var inspectorTitle = document.getElementById('svetInspectorTitle');
+    var inspectorMeta = document.getElementById('svetInspectorMeta');
+    var inspectorConnList = document.getElementById('svetInspectorConnectionsList');
+    var inspectorActionsWrap = document.getElementById('svetInspectorActionsWrap');
+    var tableSearchInp = document.getElementById('svetGraphTableSearch');
+    var tableSortSel = document.getElementById('svetGraphTableSort');
+    var tableTbody = document.getElementById('svetGraphMasterTbody');
+    var tableCountPill = document.getElementById('svetGraphTableCount');
+
+    // KPI Tiles
+    var kpiCasesEl = document.getElementById('svetKpiCases');
+    var kpiJudgesEl = document.getElementById('svetKpiJudges');
+    var kpiNodesEl = document.getElementById('svetKpiNodes');
+    var kpiEdgesEl = document.getElementById('svetKpiEdges');
+    var kpiBridgesEl = document.getElementById('svetKpiBridges');
+    var kpiCompEl = document.getElementById('svetKpiComp');
+
     if (!panel || !canvas || !presetSel || !canvas.getContext) return null;
 
     var ctx = canvas.getContext('2d');
+    var minimapCtx = minimapCanvas && minimapCanvas.getContext ? minimapCanvas.getContext('2d') : null;
     var PROSECUTOR_RE = /ДАНС|МВР|ПРОКУРАТУРА|СДВР|ГДГП|ГРАНИЧНА ПОЛИЦИЯ|ОДМВР|ТДНС|НАП\b|КПК\b|КПКОНПИ|АДФИ|СМЕТНА ПАЛАТА|КЗК/i;
     var ALL_NODE_TYPES = ['eiss_case', 'court', 'judge', 'lawyer', 'party', 'prosecutor', 'official', 'case_cluster'];
 
@@ -2800,6 +2880,150 @@
       if (h && h.judge && !isExcludedName(h.judge)) hubJudgesSet[norm(h.judge)] = h;
     });
 
+    var TYPE_META = {
+      eiss_case: {
+        col: '#db2777',
+        color: '#db2777',
+        glow: 'rgba(219, 39, 119, 0.40)',
+        label: 'Съдебно дело (ЕИСС/ВАС/КАНД)',
+        short: 'ДЕЛО ЕИСС',
+        chipBase: 'Дела',
+        shape: 'diamond',
+        tier: 3,
+        radius: 9.5,
+      },
+      court: {
+        col: '#2563eb',
+        color: '#2563eb',
+        glow: 'rgba(37, 99, 235, 0.38)',
+        label: 'Съд / Съдебна инстанция',
+        short: 'СЪД',
+        chipBase: 'Съдилища',
+        shape: 'shield',
+        tier: 0,
+        radius: 12.5,
+      },
+      prosecutor: {
+        col: '#9333ea',
+        color: '#9333ea',
+        glow: 'rgba(147, 51, 234, 0.38)',
+        label: 'Прокуратура / Орган / АДФИ',
+        short: 'ОРГАН / ПРБ',
+        chipBase: 'Прокуратура/Органи',
+        shape: 'pentagon',
+        tier: 1,
+        radius: 10.5,
+      },
+      judge: {
+        col: '#7c3aed',
+        color: '#7c3aed',
+        glow: 'rgba(124, 58, 237, 0.42)',
+        label: 'Съдия / Магистрат',
+        short: 'СЪДИЯ',
+        chipBase: 'Съдии',
+        shape: 'octagon',
+        tier: 2,
+        radius: 10.5,
+      },
+      lawyer: {
+        col: '#0891b2',
+        color: '#0891b2',
+        glow: 'rgba(8, 145, 178, 0.38)',
+        label: 'Адвокат / Кантора (Модул J3)',
+        short: 'КАНТОРА',
+        chipBase: 'Кантори',
+        shape: 'square',
+        tier: 4,
+        radius: 9.5,
+      },
+      party: {
+        col: '#e11d48',
+        color: '#e11d48',
+        glow: 'rgba(225, 29, 72, 0.38)',
+        label: 'Фирма / Страна по дело (ЕИК)',
+        short: 'ФИРМА / ЕИК',
+        chipBase: 'Фирми',
+        shape: 'hexagon',
+        tier: 5,
+        radius: 9.5,
+      },
+      official: {
+        col: '#d97706',
+        color: '#d97706',
+        glow: 'rgba(217, 119, 6, 0.38)',
+        label: 'Публично лице (КПК Табл. 9)',
+        short: 'ЗПК ЛИЦЕ',
+        chipBase: 'ЗПК лица',
+        shape: 'ring',
+        tier: 6,
+        radius: 10.0,
+      },
+      case_cluster: {
+        col: '#059669',
+        color: '#059669',
+        glow: 'rgba(5, 150, 105, 0.40)',
+        label: 'Многогодишен рецидив / EPPO',
+        short: 'РЕЦИДИВ / EPPO',
+        chipBase: 'Рецидиви',
+        shape: 'pentagon',
+        tier: 7,
+        radius: 9.5,
+      },
+    };
+
+    var EDGE_META = {
+      eiss_case: { label: 'Търговско / Гражданско дело (ЕИСС)', color: '#ec4899', dashed: false },
+      kzk_vas: { label: 'ВАС IV отд. / КЗК преписка', color: '#06b6d4', dashed: false },
+      adfi_kand: { label: 'КАНД / АДФИ наказателно постановление', color: '#10b981', dashed: false },
+      unexplained_red: { label: 'Необяснена RED концентрация (q < 0,01)', color: '#ef4444', dashed: false },
+      lawyer_judge: { label: 'Адвокат → Съдия / Модул J3', color: '#38bdf8', dashed: true },
+      lawyer: { label: 'Процесуално представителство', color: '#38bdf8', dashed: true },
+      conflict_official: { label: 'Свързаност КПК Табл. 9 / ЗПК', color: '#f59e0b', dashed: true },
+      zsrs_duty: { label: 'Прокуратура / ДАНС / МВР (ЗСРС)', color: '#a855f7', dashed: true },
+      multi_year: { label: 'Многогодишен рецидив / EPPO', color: '#22c55e', dashed: false },
+      court_judge: { label: 'Съд → Съдия-докладчик', color: '#6366f1', dashed: false },
+      path_highlight: { label: 'Открита BFS верига', color: '#f59e0b', dashed: false },
+    };
+
+    var CLUSTER_KEYS = [
+      'COMMERCIAL_DISPUTES',
+      'VAS_KZK_PROCUREMENT',
+      'JUDICIAL_HUBS_J3',
+      'ADFI_PENALTIES',
+      'POLITICAL_KPK',
+      'SECURITY_EPPO',
+    ];
+
+    var CLUSTER_META = {
+      COMMERCIAL_DISPUTES: { title: 'Търговски дела (ТД/ВТД) & ЗОП', short: 'ТЪРГОВСКИ СПОРОВЕ · ТД', color: '#f97316' },
+      VAS_KZK_PROCUREMENT: { title: 'ВАС IV отд. & КЗК обжалвания', short: 'ВАС IV ОТД. & КЗК', color: '#06b6d4' },
+      JUDICIAL_HUBS_J3: { title: 'Съдийски хъбове & Модул J3', short: 'СЪДИЙСКИ ХЪБОВЕ & J3', color: '#8b5cf6' },
+      ADFI_PENALTIES: { title: 'КАНД дела & АДФИ санкции', short: 'КАНД & АДФИ САНКЦИИ', color: '#10b981' },
+      POLITICAL_KPK: { title: 'КПК Табл. 9 & Свързани политици', short: 'КПК ТАБЛ. 9 · ВЛАСТ', color: '#eab308' },
+      SECURITY_EPPO: { title: 'Прокуратура, ЗСРС & EPPO', short: 'ПРОКУРАТУРА · ЗСРС · EPPO', color: '#ec4899' },
+    };
+
+    var STRATIFIED_HEADERS = [
+      { tier: 0, type: 'court', title: 'СЪДИЛИЩА (ЕИСС)', color: '#2563eb' },
+      { tier: 1, type: 'prosecutor', title: 'ОРГАНИ / ПРБ / АДФИ', color: '#9333ea' },
+      { tier: 2, type: 'judge', title: 'СЪДИИ & ХЪБОВЕ', color: '#7c3aed' },
+      { tier: 3, type: 'eiss_case', title: 'СЪДЕБНИ ДЕЛА', color: '#db2777' },
+      { tier: 4, type: 'lawyer', title: 'КАНТОРИ (МОДУЛ J3)', color: '#0891b2' },
+      { tier: 5, type: 'party', title: 'ФИРМИ / СТРАНИ (ЕИК)', color: '#e11d48' },
+      { tier: 6, type: 'official', title: 'ПОЛИТИЦИ (КПК)', color: '#d97706' },
+      { tier: 7, type: 'case_cluster', title: 'РЕЦИДИВИ / EPPO', color: '#059669' },
+    ];
+
+    var clusterCenters = {};
+    var clusterOrbRadius = 390;
+    for (var cki = 0; cki < CLUSTER_KEYS.length; cki++) {
+      var cAng = (cki / CLUSTER_KEYS.length) * Math.PI * 2 - Math.PI / 2;
+      clusterCenters[CLUSTER_KEYS[cki]] = {
+        x: Math.cos(cAng) * clusterOrbRadius,
+        y: Math.sin(cAng) * clusterOrbRadius * 0.80,
+      };
+    }
+
     var activeTypes = {};
     ALL_NODE_TYPES.forEach(function (t) {
       activeTypes[t] = true;
@@ -2808,29 +3032,40 @@
     var state = {
       active: false,
       initialized: false,
+      width: 1000,
+      height: 720,
+      dpr: 1,
+      camX: 500,
+      camY: 360,
+      zoom: 0.76,
       allNodes: [],
       allEdges: [],
       allNodeById: {},
       nodes: [],
       edges: [],
       nodeById: {},
-      panX: 0,
-      panY: 0,
-      scale: 0.92,
-      simSteps: 0,
+      adjByNode: {},
+      incidentByNode: {},
+      hopMap: null,
+      egoSet: null,
       hovered: null,
       selected: null,
       hopDepth: 0,
-      egoOnly: false,
+      minRisk: 0,
+      activeEdgeKind: 'ALL',
+      sizeMetric: 'centrality',
+      searchQuery: '',
       canvasDark: true,
-      layoutMode: 'cluster',
-      columnsMeta: [],
+      layoutMode: 'cluster', // 'cluster' (force) | 'radial' | 'stratified' | 'matrix'
+      physicsPaused: false,
+      alpha: 0.95,
+      pulsePhase: 0,
       matrixBoxes: [],
       pathNodeSet: null,
       pathEdgeSet: null,
-      minimapMeta: null,
+      pathSequence: null,
+      minimapMeta: { x: 14, y: 560, w: 186, h: 122, minX: -700, maxX: 700, minY: -600, maxY: 600, scale: 0.1, ox: 93, oy: 61 },
       topoMetrics: null,
-      hudApi: null,
       isFullscreen: false,
       morph: null,
       camAnim: null,
@@ -2840,24 +3075,47 @@
       dragMoved: false,
       downX: 0,
       downY: 0,
-      lastX: 0,
-      lastY: 0,
+      panOriginX: 0,
+      panOriginY: 0,
       raf: 0,
     };
 
-    var TYPE_META = {
-      eiss_case: { col: '#ec4899', label: 'Дело (ЕИСС/ВАС/КЗК)', radius: 10.5 },
-      court: { col: '#3b82f6', label: 'Съд', radius: 13 },
-      judge: { col: '#818cf8', label: 'Съдия', radius: 10.5 },
-      lawyer: { col: '#38bdf8', label: 'Адвокат / Кантора', radius: 9.5 },
-      party: { col: '#f59e0b', label: 'Корпорация', radius: 9 },
-      prosecutor: { col: '#c084fc', label: 'Прокуратура / Силов', radius: 9.5 },
-      official: { col: '#f43f5e', label: 'Политик / КПК', radius: 10 },
-      case_cluster: { col: '#fb923c', label: 'Рецидив / EPPO / ДЗЗД', radius: 9.5 },
-    };
+    function getSvgGlyphHtml(type, size) {
+      var sz = size || 13;
+      var m = TYPE_META[type] || TYPE_META.party;
+      var c = m.color;
+      if (type === 'eiss_case') {
+        return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1.2 14.8,8 8,14.8 1.2,8" fill="' + c + '" fill-opacity="0.24" stroke="' + c + '" stroke-width="1.6"/></svg>';
+      }
+      if (type === 'court') {
+        return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5L13.5 3.8V8.2C13.5 11.4 11.1 13.7 8 14.8C4.9 13.7 2.5 11.4 2.5 8.2V3.8L8 1.5Z" fill="' + c + '" fill-opacity="0.24" stroke="' + c + '" stroke-width="1.6"/></svg>';
+      }
+      if (type === 'judge') {
+        return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 16 16" aria-hidden="true"><polygon points="5.2,1.5 10.8,1.5 14.5,5.2 14.5,10.8 10.8,14.5 5.2,14.5 1.5,10.8 1.5,5.2" fill="' + c + '" fill-opacity="0.24" stroke="' + c + '" stroke-width="1.6"/></svg>';
+      }
+      if (type === 'lawyer') {
+        return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="2.2" width="11.6" height="11.6" rx="2.4" fill="' + c + '" fill-opacity="0.24" stroke="' + c + '" stroke-width="1.6"/></svg>';
+      }
+      if (type === 'official') {
+        return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="' + c + '" fill-opacity="0.22" stroke="' + c + '" stroke-width="1.6"/><circle cx="8" cy="8" r="2.2" fill="' + c + '"/></svg>';
+      }
+      if (type === 'prosecutor' || type === 'case_cluster') {
+        return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1.2 14.5,6 12,14 4,14 1.5,6" fill="' + c + '" fill-opacity="0.26" stroke="' + c + '" stroke-width="1.6"/></svg>';
+      }
+      return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5" fill="' + c + '" fill-opacity="0.24" stroke="' + c + '" stroke-width="1.6"/></svg>';
+    }
 
     function classifyPartyType(name) {
       return PROSECUTOR_RE.test(String(name || '')) ? 'prosecutor' : 'party';
+    }
+
+    function fmtMetricShort(n) {
+      var m = n.meta || {};
+      if (m.procEurM && m.procEurM > 0) return fmtEur(m.procEurM * 1e6);
+      if (m.totalEurM && m.totalEurM > 0) return fmtEur(m.totalEurM * 1e6);
+      if (m.ratio && m.ratio > 0) return '×' + Number(m.ratio).toFixed(2).replace('.', ',');
+      if (m.fineAmount) return sanitizeText(m.fineAmount);
+      return '—';
     }
 
     function openNodeDossier(n) {
@@ -2909,314 +3167,1575 @@
       return '';
     }
 
-    function updateTooltip(n) {
-      if (!tip) return;
-      if (!n) {
-        tip.innerHTML =
-          '<strong>Граф на съдебните дела (8 типа възли)</strong><br/>' +
-          '<span class="muted">Посочете възел за осветяване. Клик: проследи N-Hop свързаност · Двоен клик: пълно досие · F: Цял екран.</span>';
-        return;
-      }
-      var m = n.meta || {};
-      var cfg = TYPE_META[n.type] || TYPE_META.party;
-      var attrs = nodeOpenAttrs(n);
-      var btnHtml = attrs
-        ? '<br/><button type="button" class="btn" style="margin-top:6px;padding:3px 9px;font-size:11px;" ' + attrs + '>Досие &rarr;</button>'
-        : '';
-      var metricLine =
-        n.centralityScore !== undefined
-          ? '<br/><span class="mono muted" style="font-size:10.5px;">Централност: <strong>' +
-            n.centralityScore +
-            '/100</strong> · Компонента: ' +
-            (n.componentSize || 1) +
-            (n.isBridge ? ' · <strong style="color:#f59e0b;">★ Мост</strong>' : '') +
-            '</span>'
-          : '';
+    function screenToWorld(sx, sy) {
+      return {
+        x: (sx - state.camX) / state.zoom,
+        y: (sy - state.camY) / state.zoom,
+      };
+    }
 
-      if (n.type === 'eiss_case') {
-        var caseUrlHtml = m.caseUrl
-          ? ' <a class="svet-inspect-pill" style="margin-left:4px;font-size:10.5px;" href="' +
-            esc(m.caseUrl) +
-            '" target="_blank" rel="noopener noreferrer">ЕПЕП / ВАС ↗</a>'
-          : '';
-        tip.innerHTML =
-          '<strong style="color:#ec4899;">' +
-          esc(m.caseNo || n.label) +
-          '</strong><br/><span class="muted">' +
-          esc(m.court || m.courtName || 'Съд в ЕИСС') +
-          (m.actDate ? ' · ' + esc(m.actDate) : '') +
-          '</span>' +
-          (m.outcome ? '<br/><span style="font-size:11.5px;">' + esc(m.outcome) + '</span>' : '') +
-          (m.kzkDossierNo ? '<br/><span class="mono muted">' + esc(m.kzkDossierNo) + '</span>' : '') +
-          (m.violatedArticle ? '<br/><span class="mono muted">' + esc(m.violatedArticle) + (m.fineAmount ? ' · ' + esc(m.fineAmount) : '') + '</span>' : '') +
-          metricLine +
-          btnHtml +
-          caseUrlHtml;
-      } else if (n.type === 'judge') {
-        tip.innerHTML =
-          '<strong style="color:' + (n.isHub ? '#ef4444' : '#818cf8') + ';">' +
-          (n.isHub ? '★ Съдийски хъб: ' : 'Съдия: ') +
-          esc(n.label) +
-          '</strong><br/><span class="muted">' +
-          esc(m.courtName || 'Съд в ЕИСС') +
-          ' · ' +
-          n.degree +
-          ' връзки</span>' +
-          (m.ratio ? '<br/><span class="mono">Макс. кратност: <strong>×' + Number(m.ratio).toFixed(2).replace('.', ',') + '</strong></span>' : '') +
-          metricLine +
-          btnHtml;
-      } else if (n.type === 'official') {
-        tip.innerHTML =
-          '<strong style="color:#f43f5e;">' +
-          esc(n.label) +
-          '</strong><br/><span class="muted">' +
-          esc(m.institution || 'Публична длъжност · КПК / СИГМА') +
-          '</span>' +
-          (m.totalEurM ? '<br/><span class="mono">ЗОП обем: <strong>' + fmtEur(m.totalEurM * 1e6) + '</strong></span>' : '') +
-          metricLine +
-          btnHtml;
-      } else if (n.type === 'court') {
-        tip.innerHTML =
-          '<strong style="color:#3b82f6;">' +
-          esc(n.label) +
-          '</strong><br/><span class="muted">' +
-          n.degree +
-          ' връзки в текущия срез</span>' +
-          metricLine +
-          btnHtml;
-      } else if (n.type === 'lawyer') {
-        tip.innerHTML =
-          '<strong style="color:#38bdf8;">Адвокат / Кантора: ' +
-          esc(n.label) +
-          '</strong><br/><span class="muted">' +
-          (m.eik ? 'ЕИК ' + esc(m.eik) + ' · ' : '') +
-          n.degree +
-          ' връзки</span>' +
-          (m.k ? '<br/><span class="mono">' + m.k + '/' + m.nRep + ' дела (×' + Number(m.ratio || 0).toFixed(2).replace('.', ',') + ')</span>' : '') +
-          metricLine +
-          btnHtml;
-      } else if (n.type === 'case_cluster') {
-        tip.innerHTML =
-          '<strong style="color:#fb923c;">' +
-          esc(n.label) +
-          '</strong><br/><span class="muted">' +
-          esc(m.detail || (cfg.label + ' · ' + n.degree + ' връзки')) +
-          '</span>' +
-          metricLine +
-          btnHtml;
-      } else {
-        tip.innerHTML =
-          '<strong style="color:' + cfg.col + ';">' +
-          esc(n.label) +
-          '</strong><br/><span class="mono muted">' +
-          (m.eik ? 'ЕИК ' + esc(m.eik) + ' · ' : '') +
-          n.degree +
-          ' връзки</span>' +
-          (m.procEurM ? '<br/><span class="mono">ЗОП: <strong>' + fmtEur(m.procEurM * 1e6) + '</strong></span>' : '') +
-          metricLine +
-          btnHtml;
+    function worldToScreen(wx, wy) {
+      return {
+        x: wx * state.zoom + state.camX,
+        y: wy * state.zoom + state.camY,
+      };
+    }
+
+    function recomputeNodeRadii() {
+      var maxAmt = 1;
+      var maxDeg = 1;
+      for (var i = 0; i < state.allNodes.length; i++) {
+        var an = state.allNodes[i];
+        if ((an.amountWeight || 0) > maxAmt) maxAmt = an.amountWeight;
+        if ((an.degree || 0) > maxDeg) maxDeg = an.degree;
+      }
+      for (var j = 0; j < state.allNodes.length; j++) {
+        var n = state.allNodes[j];
+        var t = 0.25;
+        if (state.sizeMetric === 'centrality') {
+          t = (n.centralityScore || 0) / 100;
+        } else if (state.sizeMetric === 'amount') {
+          t = (n.amountWeight || 0) > 0 ? Math.log1p(n.amountWeight) / Math.log1p(maxAmt) : 0.12;
+        } else if (state.sizeMetric === 'risk') {
+          t = Math.max(0, ((n.riskScore || 50) - 40) / 60);
+        } else if (state.sizeMetric === 'degree') {
+          t = Math.log1p(n.degree || 0) / Math.log1p(maxDeg);
+        }
+        var base = n.type === 'eiss_case' ? 7.8 : n.type === 'court' ? 10.2 : 8.8;
+        if (n.isHub) base += 2.2;
+        n.radius = base + Math.max(0, Math.min(1, t)) * 12.8;
       }
     }
 
-    function renderConnectivityExplorer(n) {
-      if (!connectivityBox) return;
-      if (!n || !state.nodeById[n.id]) {
-        connectivityBox.hidden = true;
-        connectivityBox.innerHTML = '';
+    function recomputeHopSet() {
+      if (!state.selected || !state.hopDepth || !state.allNodeById[state.selected.id]) {
+        state.hopMap = null;
+        state.egoSet = null;
         return;
       }
       var PRO = window.NASVETLO_GRAPH_PRO;
-      var bfs = PRO
+      var maxH = state.hopDepth >= 50 ? 24 : state.hopDepth;
+      if (PRO && PRO.computeHopNeighborhood) {
+        var bfs = PRO.computeHopNeighborhood(state.allNodes, state.allEdges, state.selected.id, maxH);
+        state.hopMap = bfs.hopByNode || {};
+        state.egoSet = state.hopMap;
+      } else {
+        var hm = {};
+        hm[state.selected.id] = 0;
+        state.hopMap = hm;
+        state.egoSet = hm;
+      }
+    }
+
+    function isNodeVisible(n) {
+      if (!n || isExcludedName(n.label)) return false;
+      if (state.pathNodeSet && state.pathNodeSet[n.id]) return true;
+      if (state.egoSet && state.egoSet[n.id] === undefined) return false;
+      if (activeTypes[n.type] === false) return false;
+      if ((n.riskScore || 0) < state.minRisk) return false;
+      if (state.searchQuery) {
+        var q = state.searchQuery;
+        var m = n.meta || {};
+        var hay = norm([n.label, m.eik || '', m.caseNo || '', m.courtName || '', m.institution || ''].join(' '));
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    }
+
+    function isEdgeVisible(e) {
+      if (state.pathEdgeSet && (state.pathEdgeSet[e.source + '->' + e.target] || state.pathEdgeSet[String(e.idx)])) return true;
+      if (state.activeEdgeKind !== 'ALL' && e.kind !== state.activeEdgeKind) return false;
+      return isNodeVisible(e.sourceNode) && isNodeVisible(e.targetNode);
+    }
+
+    // -------------------------------------------------------------------------
+    // Floating Glass Hover Tooltip (Exact Mrezhata Standard)
+    // -------------------------------------------------------------------------
+    function updateHoverTooltip(n, clientX, clientY) {
+      if (!tip) return;
+      if (!n || state.dragging || state.panning || clientX === undefined) {
+        tip.hidden = true;
+        return;
+      }
+      var tm = TYPE_META[n.type] || TYPE_META.party;
+      var cm = CLUSTER_META[n.cluster] || { title: tm.label };
+      var m = n.meta || {};
+      var hostEl = shell || canvasWrap || panel;
+      var rect = hostEl.getBoundingClientRect();
+      var tx = clientX - rect.left + 16;
+      var ty = clientY - rect.top + 16;
+      if (tx + 286 > state.width) tx = clientX - rect.left - 290;
+      if (ty + 178 > state.height) ty = clientY - rect.top - 182;
+
+      var subTxt = m.eik
+        ? 'ЕИК ' + esc(m.eik)
+        : m.courtName || m.court
+          ? esc(m.courtName || m.court)
+          : m.institution
+            ? esc(m.institution)
+            : '';
+
+      tip.style.left = Math.max(10, tx) + 'px';
+      tip.style.top = Math.max(10, ty) + 'px';
+      tip.innerHTML =
+        '<div class="tt-head">' +
+          '<span class="tt-type" style="color:' + tm.color + ';">' + getSvgGlyphHtml(n.type, 12) + ' ' + esc(tm.short) + '</span>' +
+          '<span class="tt-cluster">' + esc(cm.title) + '</span>' +
+        '</div>' +
+        '<div class="tt-title">' + esc(n.label) + '</div>' +
+        (subTxt ? '<div class="tt-sub">' + subTxt + '</div>' : '') +
+        '<div class="tt-metrics">' +
+          '<div><span>РИСК</span><strong style="color:' + ((n.riskScore || 0) >= 80 ? '#ef4444' : '#f59e0b') + ';">' + (n.riskScore || 65) + '/100</strong></div>' +
+          '<div><span>ЦЕНТР.</span><strong>' + (n.centralityScore || 0) + '</strong></div>' +
+          '<div><span>ВРЪЗКИ</span><strong>' + (n.degree || 0) + '</strong></div>' +
+          '<div><span>ОБЕМ/КР.</span><strong>' + esc(fmtMetricShort(n)) + '</strong></div>' +
+        '</div>' +
+        '<div class="tt-hint">Клик: 4-слоен съдебен паспорт · Двоен клик: досие · Влачене: закачане</div>';
+      tip.hidden = false;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4-Layer Slide-Over Judicial Forensic Inspector & Multi-Hop Explorer
+    // -------------------------------------------------------------------------
+    function renderInspectorAndConnectivity(n) {
+      if (!n || !state.allNodeById[n.id]) {
+        if (inspector) {
+          inspector.classList.remove('is-open');
+          inspector.setAttribute('aria-hidden', 'true');
+        }
+        if (connectivityBox) {
+          connectivityBox.hidden = true;
+          connectivityBox.innerHTML = '';
+        }
+        return;
+      }
+
+      var tm = TYPE_META[n.type] || TYPE_META.party;
+      var m = n.meta || {};
+      var inc = state.incidentByNode[n.id] || [];
+      var PRO = window.NASVETLO_GRAPH_PRO;
+      var bfs = PRO && PRO.computeHopNeighborhood
         ? PRO.computeHopNeighborhood(state.nodes, state.edges, n.id, 8)
         : { hopByNode: {}, byHop: {}, totalReached: 1, maxReachedHop: 0 };
 
-      var html =
-        '<div class="svet-conn-head">' +
-        '<div><strong>Свързаност на: ' +
-        esc(n.label.length > 34 ? n.label.slice(0, 33) + '…' : n.label) +
-        '</strong>' +
-        '<div class="mono muted" style="font-size:10.5px;">Централност ' +
-        (n.centralityScore || 0) +
-        '/100 · Достижими: ' +
-        bfs.totalReached +
-        ' възела (до ' +
-        bfs.maxReachedHop +
-        '-Hop)</div></div>' +
-        '<button type="button" class="btn" id="svetClearSelectedNodeBtn" style="padding:2px 7px;font-size:11px;">✕</button>' +
-        '</div>';
-
-      var hopGroups = [
-        { title: '1-Hop (Преки връзки)', hops: [1] },
-        { title: '2-Hop (Второ ниво)', hops: [2] },
-        { title: '3-Hop (Верига)', hops: [3] },
-        { title: '4–8 Hop (Далечна компонента)', hops: [4, 5, 6, 7, 8] },
-      ];
-
-      hopGroups.forEach(function (grp) {
-        var ids = [];
-        grp.hops.forEach(function (h) {
-          if (bfs.byHop && bfs.byHop[h]) ids = ids.concat(bfs.byHop[h]);
-        });
-        if (!ids.length) return;
-        html += '<div class="svet-conn-group"><div class="svet-conn-lbl">' + esc(grp.title) + ' (' + ids.length + ')</div><div class="svet-conn-pills">';
-        ids.slice(0, 14).forEach(function (nid) {
-          var nb = state.nodeById[nid];
-          if (!nb || isExcludedName(nb.label)) return;
-          var cfg = TYPE_META[nb.type] || TYPE_META.party;
-          var lbl = nb.label.length > 26 ? nb.label.slice(0, 25) + '…' : nb.label;
-          html +=
-            '<button type="button" class="svet-conn-pill" data-svet-focus-node-id="' +
-            esc(nb.id) +
-            '" title="' +
-            esc(nb.label) +
-            '"><i class="dot" style="background:' +
-            cfg.col +
-            ';"></i>' +
-            esc(lbl) +
-            '</button>';
-        });
-        if (ids.length > 14) {
-          html += '<span class="mono muted" style="font-size:10px;">+' + (ids.length - 14) + ' още</span>';
-        }
-        html += '</div></div>';
-      });
-
-      var attrs = nodeOpenAttrs(n);
-      if (attrs) {
-        html += '<div style="margin-top:8px;"><button type="button" class="btn btn-dark" style="width:100%;justify-content:center;font-size:11.5px;padding:5px 8px;" ' + attrs + '>Отвори пълното досие &rarr;</button></div>';
+      if (inspectorBadge) {
+        inspectorBadge.innerHTML = getSvgGlyphHtml(n.type, 13) + ' <span>' + esc(tm.label) + '</span>';
+        inspectorBadge.style.borderColor = tm.color;
+        inspectorBadge.style.color = tm.color;
+      }
+      if (inspectorTitle) {
+        inspectorTitle.textContent = n.label;
       }
 
-      connectivityBox.innerHTML = html;
-      connectivityBox.hidden = false;
+      // Summarize neighbor categories for 4 Judicial Forensic Layers
+      var relCases = [];
+      var relCourts = [];
+      var relJudges = [];
+      var relLawyers = [];
+      var relParties = [];
+      var relOfficials = [];
+      inc.forEach(function (e) {
+        var other = e.sourceNode === n ? e.targetNode : e.sourceNode;
+        if (!other || isExcludedName(other.label)) return;
+        if (other.type === 'eiss_case' && relCases.indexOf(other.label) === -1) relCases.push(other.label);
+        else if (other.type === 'court' && relCourts.indexOf(other.label) === -1) relCourts.push(other.label);
+        else if (other.type === 'judge' && relJudges.indexOf(other.label) === -1) relJudges.push(other.label);
+        else if (other.type === 'lawyer' && relLawyers.indexOf(other.label) === -1) relLawyers.push(other.label);
+        else if (other.type === 'official' && relOfficials.indexOf(other.label) === -1) relOfficials.push(other.label);
+        else if ((other.type === 'party' || other.type === 'prosecutor') && relParties.indexOf(other.label) === -1) relParties.push(other.label);
+      });
+
+      var clusterChips = (n.allClusters || [n.cluster]).map(function (ck) {
+        var cm = CLUSTER_META[ck] || { title: ck, color: '#64748b' };
+        return '<span class="insp-cluster-chip" style="border-color:' + cm.color + '55;color:' + cm.color + ';">' + esc(cm.title) + '</span>';
+      }).join('');
+
+      var badges = [];
+      if (n.isHub) badges.push('Мулти-флагов съдийски хъб (Ниво 3)');
+      if (n.isBridge) badges.push('Brandes мулти-клъстерен мост');
+      if (m.kzkDossierNo) badges.push(m.kzkDossierNo);
+      if (m.violatedArticle) badges.push(m.violatedArticle);
+
+      var metaHtml =
+        '<div class="insp-subrow">' +
+          clusterChips +
+          (m.eik ? '<span class="insp-eik-chip">ЕИК ' + esc(m.eik) + '</span>' : '') +
+          (m.courtName || m.court ? '<span class="insp-eik-chip">' + esc(m.courtName || m.court) + '</span>' : '') +
+        '</div>' +
+        '<div class="insp-kpi-strip">' +
+          '<div class="insp-kpi"><span>РИСК ИНДЕКС</span><strong style="color:' + ((n.riskScore || 0) >= 80 ? '#ef4444' : '#d97706') + ';">' + (n.riskScore || 68) + '/100</strong></div>' +
+          '<div class="insp-kpi"><span>ЦЕНТРАЛНОСТ</span><strong>' + (n.centralityScore || 0) + '/100</strong></div>' +
+          '<div class="insp-kpi"><span>BRANDES МОСТ</span><strong>' + Number(n.betweenness || 0).toFixed(2) + '</strong></div>' +
+          '<div class="insp-kpi"><span>КРАТНОСТ / ОБЕМ</span><strong>' + esc(fmtMetricShort(n)) + '</strong></div>' +
+        '</div>' +
+        '<div class="insp-ego-bar">' +
+          '<span class="insp-ego-label">ИЗОЛАЦИЯ:</span>' +
+          '<button type="button" class="mrezha-ego-btn' + (state.hopDepth === 0 ? ' is-active' : '') + '" data-svet-insp-ego="0">Цял</button>' +
+          '<button type="button" class="mrezha-ego-btn' + (state.hopDepth === 1 ? ' is-active' : '') + '" data-svet-insp-ego="1">1-хоп</button>' +
+          '<button type="button" class="mrezha-ego-btn' + (state.hopDepth === 2 ? ' is-active' : '') + '" data-svet-insp-ego="2">2-хопа</button>' +
+          '<button type="button" class="mrezha-ego-btn' + (state.hopDepth === 3 ? ' is-active' : '') + '" data-svet-insp-ego="3">3-хопа</button>' +
+          '<button type="button" class="mrezha-ego-btn' + (state.hopDepth === 99 ? ' is-active' : '') + '" data-svet-insp-ego="99">Комп.</button>' +
+          '<button type="button" class="insp-path-start-btn" id="svetInspStartPathBtn">Път оттук &rarr;</button>' +
+        '</div>';
+
+      if (badges.length) {
+        metaHtml += '<div class="insp-badges">' + badges.map(function (b) { return '<span class="insp-badge">' + esc(b) + '</span>'; }).join('') + '</div>';
+      }
+
+      if (m.caseUrl) {
+        metaHtml += '<a class="insp-eiss-link" href="' + esc(m.caseUrl) + '" target="_blank" rel="noopener noreferrer">Отвори оригиналната преписка в ЕПЕП / ВАС / КЗК &nearr;</a>';
+      }
+
+      // 4 Judicial Forensic Layers (Mrezhata Standard)
+      metaHtml +=
+        '<div class="mrezha-four-layers">' +
+          '<div class="mrezha-layer-box is-judicial">' +
+            '<div class="layer-hdr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M4 7h16M5 7l-2 7h4l-2-7zm14 0l-2 7h4l-2-7z"/></svg><span>1. СЪДЕБЕН &amp; ЕИСС СЛОЙ (ДЕЛА &middot; КРАТНОСТ &middot; FDR)</span></div>' +
+            '<div class="layer-body">' +
+              'Съд / Инстанция: <strong>' + esc(m.courtName || m.court || (relCourts.length ? relCourts.slice(0, 2).join('; ') : 'Национален срез ЕИСС')) + '</strong><br>' +
+              'Свързани дела в графа: <strong>' + esc(m.caseNo ? m.caseNo : relCases.length ? relCases.slice(0, 3).join('; ') : 'Концентрационен профил ЕИСС') + '</strong>' +
+              (m.outcome ? '<div class="layer-mono">Диспозитив / Статус: ' + esc(m.outcome) + '</div>' : '') +
+              (m.ratio ? '<div class="layer-mono">Статистическа кратност: ×' + Number(m.ratio).toFixed(2).replace('.', ',') + ' (BH FDR q &lt; 0,01)</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="mrezha-layer-box is-intermediary">' +
+            '<div class="layer-hdr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><span>2. ПРОЦЕСУАЛЕН &amp; АДВОКАТСКИ СЛОЙ (МОДУЛ J3 &middot; СЪДИИ)</span></div>' +
+            '<div class="layer-body">' +
+              'Съдии-докладчици: <strong>' + esc(n.type === 'judge' ? n.label : relJudges.length ? relJudges.slice(0, 3).join(', ') : m.judge || 'Виж преките ребра') + '</strong><br>' +
+              'Адвокати / Пълномощници (J3): ' + esc(n.type === 'lawyer' ? n.label : relLawyers.length ? relLawyers.slice(0, 3).join(', ') : 'Няма засечена външна кантора в среза') +
+              (m.k && m.nRep ? '<div class="layer-mono">Концентрация представител → съдия: ' + m.k + '/' + m.nRep + ' дела</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="mrezha-layer-box is-financial">' +
+            '<div class="layer-hdr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>3. ФИНАНСОВ &amp; КОРПОРАТИВЕН СЛОЙ (ЗОП &middot; ЕИК &middot; САНКЦИИ)</span></div>' +
+            '<div class="layer-body">' +
+              'Страни / Дружества: <strong>' + esc(n.type === 'party' || n.type === 'prosecutor' ? n.label : relParties.length ? relParties.slice(0, 3).join(', ') : '—') + '</strong><br>' +
+              'Обществен ресурс по ЗОП: <strong>' + (m.procEurM ? fmtEur(m.procEurM * 1e6) : m.totalEurM ? fmtEur(m.totalEurM * 1e6) : 'Няма пряк ЗОП договор') + '</strong>' +
+              (m.fineAmount ? '<div class="layer-mono">АДФИ санкция / НП: ' + esc(m.fineAmount) + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="mrezha-layer-box is-corporate">' +
+            '<div class="layer-hdr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>4. ИНСТИТУЦИОНАЛЕН &amp; КПК СЛОЙ (ТАБЛ. 9 &middot; КОМПОНЕНТА)</span></div>' +
+            '<div class="layer-body">' +
+              'Свързани публични лица (КПК): <strong>' + esc(n.type === 'official' ? n.label + (m.institution ? ' (' + m.institution + ')' : '') : relOfficials.length ? relOfficials.slice(0, 3).join(', ') : 'Няма пряка декларация в Табл. 9') + '</strong><br>' +
+              'Топологичен обхват: <strong>' + bfs.totalReached + ' достижими обекта</strong> (до ' + bfs.maxReachedHop + '-Hop в компонента #' + (n.componentId || 1) + ')' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      if (inspectorMeta) {
+        inspectorMeta.innerHTML = metaHtml;
+        inspectorMeta.querySelectorAll('[data-svet-insp-ego]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            syncHopDepthUi(Number(b.getAttribute('data-svet-insp-ego') || 0));
+          });
+        });
+        var startPathBtn = document.getElementById('svetInspStartPathBtn');
+        if (startPathBtn) {
+          startPathBtn.addEventListener('click', function () {
+            if (pathPanelEl) pathPanelEl.hidden = false;
+            if (btnTogglePathPanel) btnTogglePathPanel.classList.add('is-active');
+            if (pathFromInp) pathFromInp.value = n.label;
+            if (pathToInp) pathToInp.focus();
+          });
+        }
+      }
+
+      // Multi-Hop Connectivity Tree (#svetConnectivityBox)
+      if (connectivityBox) {
+        var attrs = nodeOpenAttrs(n);
+        var connHtml =
+          '<div class="svet-conn-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
+            '<div><strong>Мулти-хопова свързаност (' + bfs.totalReached + ' достижими възела)</strong>' +
+            '<div class="mono muted" style="font-size:10.5px;">Централност ' + (n.centralityScore || 0) + '/100 · до ' + bfs.maxReachedHop + '-Hop</div></div>' +
+            '<button type="button" class="mrezha-reset-btn" id="svetClearSelectedNodeBtn" style="padding:2px 7px;">Изчисти</button>' +
+          '</div>';
+
+        var hopGroups = [
+          { title: '1-Hop (Преки)', hops: [1] },
+          { title: '2-Hop (Второ ниво)', hops: [2] },
+          { title: '3–8 Hop (Верига)', hops: [3, 4, 5, 6, 7, 8] },
+        ];
+        hopGroups.forEach(function (grp) {
+          var ids = [];
+          grp.hops.forEach(function (h) {
+            if (bfs.byHop && bfs.byHop[h]) ids = ids.concat(bfs.byHop[h]);
+          });
+          if (!ids.length) return;
+          connHtml += '<div class="svet-conn-group" style="margin-top:5px;"><div class="mono muted" style="font-size:10px;font-weight:700;margin-bottom:3px;">' + esc(grp.title) + ' (' + ids.length + ')</div><div style="display:flex;flex-wrap:wrap;gap:4px;">';
+          ids.slice(0, 10).forEach(function (nid) {
+            var nb = state.nodeById[nid];
+            if (!nb || isExcludedName(nb.label)) return;
+            var lbl = nb.label.length > 24 ? nb.label.slice(0, 23) + '…' : nb.label;
+            connHtml +=
+              '<button type="button" class="mrezha-preset-path-btn" data-svet-focus-node-id="' + esc(nb.id) + '" title="' + esc(nb.label) + '" style="display:inline-flex;align-items:center;gap:4px;">' +
+                getSvgGlyphHtml(nb.type, 11) +
+                '<span>' + esc(lbl) + '</span>' +
+              '</button>';
+          });
+          if (ids.length > 10) {
+            connHtml += '<span class="mono muted" style="font-size:10px;align-self:center;">+' + (ids.length - 10) + ' още</span>';
+          }
+          connHtml += '</div></div>';
+        });
+
+        if (attrs) {
+          connHtml += '<div style="margin-top:8px;"><button type="button" class="mrezha-path-run-btn" style="width:100%;" ' + attrs + '>Отвори пълното съдебно досие &rarr;</button></div>';
+        }
+        connectivityBox.innerHTML = connHtml;
+        connectivityBox.hidden = false;
+      }
+
+      // Clickable Primary Registry Connections List (.mrezha-conn-item)
+      if (inspectorConnList) {
+        var visConns = inc.filter(function (e) {
+          var other = e.sourceNode === n ? e.targetNode : e.sourceNode;
+          return other && !isExcludedName(other.label);
+        });
+        if (!visConns.length) {
+          inspectorConnList.innerHTML = '<p class="insp-empty">Няма регистрирани преки ребра в текущия срез.</p>';
+        } else {
+          inspectorConnList.innerHTML = visConns.slice(0, 24).map(function (e) {
+            var other = e.sourceNode === n ? e.targetNode : e.sourceNode;
+            var em = EDGE_META[e.kind] || { label: e.kind, color: '#64748b' };
+            return (
+              '<div class="mrezha-conn-item" data-svet-focus-node-id="' + esc(other.id) + '" tabindex="0">' +
+                '<div class="conn-top">' +
+                  '<span class="conn-rel" style="color:' + em.color + ';">' + esc(em.label) + '</span>' +
+                  '<span class="conn-id">' + esc(e.label || '') + '</span>' +
+                '</div>' +
+                '<div class="conn-target">' +
+                  getSvgGlyphHtml(other.type, 12) +
+                  '<span class="conn-name">' + esc(other.label) + '</span>' +
+                  '<span class="conn-arrow">&rarr;</span>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      // Action Buttons (Signal Generator + Full Dossier)
+      if (inspectorActionsWrap) {
+        var openAttrs = nodeOpenAttrs(n);
+        inspectorActionsWrap.innerHTML =
+          '<button type="button" class="mrezha-signal-btn" id="svetInspOpenSignalBtn">' +
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>' +
+            '<span>Генерирай институционален сигнал (ИВСС / АДФИ / EPPO)</span>' +
+          '</button>' +
+          (openAttrs
+            ? '<button type="button" class="mrezha-signal-btn" style="margin-top:8px;background:var(--surface-alt);color:var(--ink);border:1px solid var(--border-strong);" ' + openAttrs + '><span>Отвори пълното досие в страничния панел &rarr;</span></button>'
+            : '');
+
+        var sigBtn = document.getElementById('svetInspOpenSignalBtn');
+        if (sigBtn) {
+          sigBtn.addEventListener('click', function () {
+            if (typeof window.__svetOpenSignalModal === 'function') {
+              window.__svetOpenSignalModal({
+                kind: 'graph_node',
+                title: tm.short + ' · ' + n.label,
+                party: n.type === 'party' || n.type === 'prosecutor' ? n.label : (relParties[0] || n.label),
+                eik: m.eik || '',
+                court: m.courtName || m.court || relCourts[0] || 'Съдилища в ЕИСС',
+                caseKind: m.caseNo || tm.label,
+                year: (payload.universeMeta && payload.universeMeta.yearRange) || '2021–2026',
+                judge: n.type === 'judge' ? n.label : (m.judge || relJudges[0] || 'По списъка в графа'),
+                kn: n.degree + ' верифицирани връзки в графа',
+                ratio: m.ratio ? '×' + Number(m.ratio).toFixed(2).replace('.', ',') : 'Brandes C=' + (n.centralityScore || 0) + '/100',
+                q: '< 0,01 (BH FDR)',
+                daysMonths: 'Топологична компонента (' + bfs.totalReached + ' възела)',
+                procEur: Number(m.procEurM || m.totalEurM || 0) * 1e6,
+                caseUrl: m.caseUrl || 'https://nasvetlo.website/ot-mrak-kam-svetlina.html#graph',
+                summary: m.outcome || m.detail || '',
+              });
+            } else {
+              var quickSig = document.getElementById('svetOpenSignalQuickBtn');
+              if (quickSig) quickSig.click();
+            }
+          });
+        }
+      }
+
+      if (inspector) {
+        inspector.classList.add('is-open');
+        inspector.removeAttribute('aria-hidden');
+      }
     }
 
     function syncHopDepthUi(depth) {
       var d = Number(depth || 0);
       state.hopDepth = d;
-      state.egoOnly = d > 0;
+      if (d > 0 && !state.selected && state.nodes.length) {
+        var topNode = state.nodes.slice().sort(function (a, b) {
+          return (b.centralityScore || 0) - (a.centralityScore || 0) || (b.degree || 0) - (a.degree || 0);
+        })[0];
+        state.selected = topNode || null;
+      }
+      recomputeHopSet();
       hopPills.forEach(function (p) {
         p.classList.toggle('is-active', Number(p.getAttribute('data-svet-hop') || 0) === d);
       });
-      if (state.hudApi && state.hudApi.setHopDepth) {
-        state.hudApi.setHopDepth(d);
+      if (btnHopCycle) {
+        btnHopCycle.classList.toggle('is-active', d > 0);
       }
+      if (state.selected) {
+        renderInspectorAndConnectivity(state.selected);
+      }
+      updateTelemetryAndKpis();
       requestRedraw();
     }
 
-    function renderNodeList() {
-      if (!nodeListEl) return;
-      var q = norm(nodeSearchInp ? nodeSearchInp.value : '');
-      var filtered = state.nodes.filter(function (n) {
-        if (isExcludedName(n.label)) return false;
+    function renderMasterRegistryTableAndNodeList() {
+      var visibleAll = state.allNodes.filter(isNodeVisible);
+      // 1. Keep hidden compatibility #svetGraphNodeList populated for instant DOM/test access
+      if (nodeListEl) {
+        var sortedCompat = visibleAll
+          .slice()
+          .sort(function (a, b) {
+            return (b.centralityScore || 0) - (a.centralityScore || 0) || (b.degree || 0) - (a.degree || 0);
+          })
+          .slice(0, 75);
+        nodeListEl.innerHTML = sortedCompat
+          .map(function (n) {
+            var attrs = nodeOpenAttrs(n);
+            return (
+              '<li data-svet-graph-node="' + esc(n.id) + '">' +
+                '<span>' + esc(n.label) + '</span>' +
+                (attrs ? '<button type="button" class="svet-mini-dossier-btn" ' + attrs + '>↗</button>' : '') +
+              '</li>'
+            );
+          })
+          .join('');
+      }
+
+      // 2. Render Mrezhata-grade Master Sortable Judicial Registry Table
+      if (!tableTbody) return;
+      var q = norm(tableSearchInp ? tableSearchInp.value : '');
+      var sortBy = (tableSortSel && tableSortSel.value) || 'centrality';
+      var rows = visibleAll.filter(function (n) {
         if (!q) return true;
         var m = n.meta || {};
-        var hay = norm([n.label, m.eik || '', m.caseNo || '', m.courtName || '', m.institution || ''].join(' '));
+        var hay = norm([n.label, m.eik || '', m.caseNo || '', m.courtName || '', m.court || ''].join(' '));
         return hay.indexOf(q) !== -1;
       });
-      var sortedList = filtered
-        .slice()
-        .sort(function (a, b) {
-          return (
-            (b.centralityScore || 0) - (a.centralityScore || 0) ||
-            (b.degree || 0) - (a.degree || 0) ||
-            (b.isHub ? 1 : 0) - (a.isHub ? 1 : 0)
-          );
-        })
-        .slice(0, 75);
-      nodeListEl.innerHTML = sortedList
-        .map(function (n) {
-          var cfg = TYPE_META[n.type] || TYPE_META.party;
-          var isSel = state.selected && state.selected.id === n.id;
-          var attrs = nodeOpenAttrs(n);
-          var centTxt = n.centralityScore !== undefined ? 'C' + n.centralityScore + ' · ' : '';
-          return (
-            '<li class="' +
-            (isSel ? 'is-selected' : '') +
-            '" data-svet-graph-node="' +
-            esc(n.id) +
-            '" title="' +
-            esc(n.label) +
-            '"><span><i class="dot" style="background:' +
-            (n.isHub ? '#ef4444' : cfg.col) +
-            ';margin-right:6px;"></i>' +
-            (n.isBridge ? '★ ' : '') +
-            esc(n.label.length > 28 ? n.label.slice(0, 27) + '…' : n.label) +
-            '</span><span class="mono muted" style="font-size:10.5px;display:flex;align-items:center;gap:4px;">' +
-            esc(centTxt + n.degree) +
-            (attrs ? ' <button type="button" class="svet-mini-dossier-btn" ' + attrs + ' title="Отвори досие">↗</button>' : '') +
-            '</span></li>'
-          );
-        })
-        .join('');
+
+      rows.sort(function (a, b) {
+        if (sortBy === 'risk') return (b.riskScore || 0) - (a.riskScore || 0) || (b.centralityScore || 0) - (a.centralityScore || 0);
+        if (sortBy === 'degree') return (b.degree || 0) - (a.degree || 0) || (b.centralityScore || 0) - (a.centralityScore || 0);
+        if (sortBy === 'amount') return (b.amountWeight || 0) - (a.amountWeight || 0) || (b.centralityScore || 0) - (a.centralityScore || 0);
+        if (sortBy === 'name') return a.label.localeCompare(b.label, 'bg');
+        return (b.centralityScore || 0) - (a.centralityScore || 0) || (b.degree || 0) - (a.degree || 0);
+      });
+
+      if (tableCountPill) {
+        tableCountPill.textContent = rows.length + ' / ' + state.allNodes.length;
+      }
+
+      tableTbody.innerHTML = rows.slice(0, 90).map(function (n) {
+        var tm = TYPE_META[n.type] || TYPE_META.party;
+        var m = n.meta || {};
+        var idCol = m.eik ? 'ЕИК ' + m.eik : (m.courtName || m.court || m.institution || 'ЕИСС');
+        var riskCol = (n.riskScore || 0) >= 80 ? '#ef4444' : (n.riskScore || 0) >= 65 ? '#d97706' : '#059669';
+        var openAttrs = nodeOpenAttrs(n);
+        return (
+          '<tr data-svet-table-focus="' + esc(n.id) + '" style="cursor:pointer;">' +
+            '<td><div style="display:flex;align-items:center;gap:6px;font-weight:600;">' + getSvgGlyphHtml(n.type, 13) + '<span>' + esc(n.label) + '</span></div></td>' +
+            '<td><span class="mono" style="font-size:11px;color:' + tm.color + ';font-weight:700;">' + esc(tm.short) + '</span></td>' +
+            '<td class="mono muted" style="font-size:11px;">' + esc(idCol) + '</td>' +
+            '<td class="mono"><strong>' + (n.centralityScore || 0) + '</strong>/100' + (n.isBridge ? ' <span style="color:#d97706;" title="Brandes мост">●</span>' : '') + '</td>' +
+            '<td class="mono">' + (n.degree || 0) + '</td>' +
+            '<td class="mono">' + esc(fmtMetricShort(n)) + '</td>' +
+            '<td class="mono"><strong style="color:' + riskCol + ';">' + (n.riskScore || 65) + '</strong>/100</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="mrezha-preset-path-btn" data-svet-table-focus="' + esc(n.id) + '">Фокус &rarr;</button>' +
+              (openAttrs ? ' <button type="button" class="mrezha-preset-path-btn" ' + openAttrs + '>Досие &nearr;</button>' : '') +
+            '</td>' +
+          '</tr>'
+        );
+      }).join('');
     }
 
-    function updateStatsBox() {
-      if (!statsBox) return;
-      var tm = state.topoMetrics || { componentsCount: 0, bridgeCount: 0, densityPct: 0 };
-      statsBox.innerHTML =
-        '<strong>' +
-        state.nodes.length +
-        ' възли</strong> · <strong>' +
-        state.edges.length +
-        ' връзки</strong>' +
-        '<div class="mono muted" style="font-size:10.5px;margin-top:3px;">Компоненти: ' +
-        tm.componentsCount +
-        ' · Мостове: ' +
-        tm.bridgeCount +
-        ' · Плътност: ' +
-        tm.densityPct +
-        '%</div>';
-    }
-
-    function applyTypeFiltersAndMetrics(reapplyLayout) {
-      var visibleNodes = [];
-      var visibleMap = {};
+    function updateTypeFilterChipCounts() {
+      var counts = { ALL: state.allNodes.length };
+      ALL_NODE_TYPES.forEach(function (t) { counts[t] = 0; });
       state.allNodes.forEach(function (n) {
-        if (isExcludedName(n.label)) return;
-        if (activeTypes[n.type] !== false) {
-          visibleNodes.push(n);
-          visibleMap[n.id] = n;
+        if (!isExcludedName(n.label)) counts[n.type] = (counts[n.type] || 0) + 1;
+      });
+      ALL_NODE_TYPES.concat(['ALL']).forEach(function (k) {
+        var el = panel.querySelector('[data-svet-type-lbl="' + k + '"]');
+        if (!el) return;
+        var base = k === 'ALL' ? 'Всички' : (TYPE_META[k] ? TYPE_META[k].chipBase : k);
+        el.textContent = base + ' (' + (counts[k] || 0) + ')';
+      });
+    }
+
+    function updateTelemetryAndKpis() {
+      var visNodes = 0;
+      var visEdges = 0;
+      var visCases = 0;
+      var visJudges = 0;
+      for (var i = 0; i < state.allNodes.length; i++) {
+        var n = state.allNodes[i];
+        if (isNodeVisible(n)) {
+          visNodes++;
+          if (n.type === 'eiss_case') visCases++;
+          else if (n.type === 'judge') visJudges++;
+        }
+      }
+      for (var j = 0; j < state.allEdges.length; j++) {
+        if (isEdgeVisible(state.allEdges[j])) visEdges++;
+      }
+
+      state.nodes = state.allNodes.filter(isNodeVisible);
+      state.edges = state.allEdges.filter(isEdgeVisible);
+      var vMap = {};
+      state.nodes.forEach(function (vn) { vMap[vn.id] = vn; });
+      state.nodeById = vMap;
+
+      var tm = state.topoMetrics || { componentsCount: 1, bridgeCount: 0, largestComponentSize: visNodes };
+      var maxComp = 0;
+      var compCounts = {};
+      state.allNodes.forEach(function (an) {
+        var cid = an.componentId || 1;
+        compCounts[cid] = (compCounts[cid] || 0) + 1;
+        if (compCounts[cid] > maxComp) maxComp = compCounts[cid];
+      });
+
+      if (kpiCasesEl) kpiCasesEl.textContent = String(visCases);
+      if (kpiJudgesEl) kpiJudgesEl.textContent = String(visJudges);
+      if (kpiNodesEl) kpiNodesEl.textContent = String(visNodes);
+      if (kpiEdgesEl) kpiEdgesEl.textContent = String(visEdges);
+      if (kpiBridgesEl) kpiBridgesEl.textContent = String(tm.bridgeCount || 0);
+      if (kpiCompEl) kpiCompEl.textContent = maxComp + ' / ' + Math.max(1, tm.componentsCount || 1);
+
+      if (statsBox) {
+        var modeNames = {
+          cluster: 'Клъстерна физика',
+          radial: 'Концентрична йерархия',
+          stratified: '8-слойна верига',
+          matrix: 'Секторна матрица',
+        };
+        statsBox.innerHTML =
+          '<span>Видими: <strong>' + visNodes + '</strong> / ' + state.allNodes.length + ' възли</span>' +
+          '<span class="tel-sep">·</span>' +
+          '<span><strong>' + visEdges + '</strong> връзки</span>' +
+          '<span class="tel-sep">·</span>' +
+          '<span>Мостове: <strong>' + (tm.bridgeCount || 0) + '</strong></span>' +
+          '<span class="tel-sep">·</span>' +
+          '<span>Оформление: <strong>' + (modeNames[state.layoutMode] || state.layoutMode) + '</strong></span>' +
+          '<span class="tel-sep">·</span>' +
+          '<span>Мащаб: <strong>' + Math.round(state.zoom * 100) + '%</strong></span>';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Mrezhata Topological Layouts & Force-Clustered Physics
+    // -------------------------------------------------------------------------
+    function stepForcePhysics() {
+      if (state.layoutMode !== 'cluster' || state.physicsPaused || state.alpha < 0.004) return false;
+      var nodes = state.allNodes;
+      var edges = state.allEdges;
+      var len = nodes.length;
+      if (!len) return false;
+
+      var repulsion = 2250 * state.alpha;
+      var linkRest = 82;
+
+      for (var i = 0; i < len; i++) {
+        var n1 = nodes[i];
+        for (var j = i + 1; j < len; j++) {
+          var n2 = nodes[j];
+          var dx = n2.x - n1.x;
+          var dy = n2.y - n1.y;
+          var distSq = dx * dx + dy * dy + 0.25;
+          if (distSq > 165000) continue;
+          var dist = Math.sqrt(distSq);
+          var minSep = (n1.radius || 10) + (n2.radius || 10) + 17;
+          var force = repulsion / distSq;
+          if (dist < minSep) {
+            force += (minSep - dist) * 0.25;
+          }
+          var fx = (dx / dist) * force;
+          var fy = (dy / dist) * force;
+          if (!n1.pinned && n1 !== state.dragging) { n1.vx -= fx; n1.vy -= fy; }
+          if (!n2.pinned && n2 !== state.dragging) { n2.vx += fx; n2.vy += fy; }
+        }
+      }
+
+      for (var ei = 0; ei < edges.length; ei++) {
+        var e = edges[ei];
+        var s = e.sourceNode;
+        var t = e.targetNode;
+        if (!s || !t) continue;
+        var edx = t.x - s.x;
+        var edy = t.y - s.y;
+        var edist = Math.sqrt(edx * edx + edy * edy) + 0.1;
+        var sameCluster = s.cluster === t.cluster;
+        var kSpring = sameCluster ? 0.044 : 0.016;
+        var targetD = sameCluster ? linkRest : linkRest * 2.05;
+        var eForce = (edist - targetD) * kSpring * state.alpha;
+        var efx = (edx / edist) * eForce;
+        var efy = (edy / edist) * eForce;
+        if (!s.pinned && s !== state.dragging) { s.vx += efx; s.vy += efy; }
+        if (!t.pinned && t !== state.dragging) { t.vx -= efx; t.vy -= efy; }
+      }
+
+      for (var k = 0; k < len; k++) {
+        var n = nodes[k];
+        if (n.pinned || n === state.dragging) {
+          n.vx = 0;
+          n.vy = 0;
+          continue;
+        }
+        var cc = clusterCenters[n.cluster] || { x: 0, y: 0 };
+        var pull = (n.isBridge ? 0.008 : 0.019) * state.alpha;
+        n.vx += (cc.x - n.x) * pull;
+        n.vy += (cc.y - n.y) * pull;
+        n.vx -= n.x * 0.0022 * state.alpha;
+        n.vy -= n.y * 0.0022 * state.alpha;
+
+        n.vx *= 0.80;
+        n.vy *= 0.80;
+        var sp = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
+        if (sp > 26) {
+          n.vx = (n.vx / sp) * 26;
+          n.vy = (n.vy / sp) * 26;
+        }
+        n.x += n.vx;
+        n.y += n.vy;
+      }
+
+      state.alpha *= 0.984;
+      return true;
+    }
+
+    function computeRadialTargets() {
+      var targets = {};
+      var PRO = window.NASVETLO_GRAPH_PRO;
+      if (state.selected && state.allNodeById[state.selected.id] && PRO && PRO.computeHopNeighborhood) {
+        var bfs = PRO.computeHopNeighborhood(state.allNodes, state.allEdges, state.selected.id, 8);
+        targets[state.selected.id] = { x: 0, y: 0 };
+        var unreached = [];
+        state.allNodes.forEach(function (n) {
+          if (n.id !== state.selected.id && bfs.hopByNode[n.id] === undefined) unreached.push(n.id);
+        });
+        for (var h = 1; h <= 8; h++) {
+          var hIds = (bfs.byHop && bfs.byHop[h]) || [];
+          if (!hIds.length) continue;
+          var r = 135 * h;
+          for (var hi = 0; hi < hIds.length; hi++) {
+            var ha = (hi / hIds.length) * Math.PI * 2 - Math.PI / 2;
+            targets[hIds[hi]] = { x: Math.cos(ha) * r, y: Math.sin(ha) * r };
+          }
+        }
+        var outerR = 135 * Math.max(2, (bfs.maxReachedHop || 2) + 1);
+        for (var ui = 0; ui < unreached.length; ui++) {
+          var ua = (ui / Math.max(1, unreached.length)) * Math.PI * 2;
+          targets[unreached[ui]] = { x: Math.cos(ua) * outerR, y: Math.sin(ua) * outerR };
+        }
+        return targets;
+      }
+
+      var rings = [[], [], [], []];
+      state.allNodes.forEach(function (n) {
+        var cs = n.centralityScore || 0;
+        if (cs >= 65) rings[0].push(n);
+        else if (cs >= 40) rings[1].push(n);
+        else if (cs >= 20) rings[2].push(n);
+        else rings[3].push(n);
+      });
+      var radii = [125, 280, 460, 650];
+      rings.forEach(function (grp, rIdx) {
+        grp.sort(function (a, b) {
+          return CLUSTER_KEYS.indexOf(a.cluster) - CLUSTER_KEYS.indexOf(b.cluster) || (b.riskScore || 0) - (a.riskScore || 0);
+        });
+        var cnt = grp.length || 1;
+        var baseR = radii[rIdx];
+        for (var i = 0; i < grp.length; i++) {
+          var a = (i / cnt) * Math.PI * 2 - Math.PI / 2;
+          var r = baseR + (cnt > 52 ? (i % 2) * 42 : 0);
+          targets[grp[i].id] = { x: Math.cos(a) * r, y: Math.sin(a) * r };
         }
       });
-      var visibleEdges = [];
-      visibleNodes.forEach(function (n) {
-        n.degree = 0;
+      return targets;
+    }
+
+    function computeStratifiedTargets() {
+      var targets = {};
+      var cols = [[], [], [], [], [], [], [], []];
+      state.allNodes.forEach(function (n) {
+        var tier = TYPE_META[n.type] && TYPE_META[n.type].tier != null ? TYPE_META[n.type].tier : 5;
+        cols[tier].push(n);
       });
-      state.allEdges.forEach(function (e) {
-        if (visibleMap[e.source] && visibleMap[e.target]) {
-          visibleEdges.push(e);
-          visibleMap[e.source].degree++;
-          visibleMap[e.target].degree++;
+      var colSpacing = 225;
+      var startX = -((cols.length - 1) * colSpacing) / 2;
+      cols.forEach(function (grp, cIdx) {
+        grp.sort(function (a, b) {
+          return (b.centralityScore || 0) - (a.centralityScore || 0) || (b.riskScore || 0) - (a.riskScore || 0);
+        });
+        var subCols = grp.length > 30 ? 2 : 1;
+        var rowsPerCol = Math.ceil(grp.length / subCols);
+        var rowStep = Math.max(36, Math.min(54, 1140 / Math.max(rowsPerCol, 1)));
+        var startY = -((rowsPerCol - 1) * rowStep) / 2 + 36;
+        for (var i = 0; i < grp.length; i++) {
+          var sc = i % subCols;
+          var r = Math.floor(i / subCols);
+          var offX = subCols === 2 ? (sc === 0 ? -42 : 42) : 0;
+          targets[grp[i].id] = {
+            x: startX + cIdx * colSpacing + offX,
+            y: startY + r * rowStep,
+          };
+        }
+      });
+      return targets;
+    }
+
+    function computeMatrixLayoutTargets() {
+      var PRO = window.NASVETLO_GRAPH_PRO;
+      // Preserve computeMatrixLayout reference & populate crisp 6-sector Mrezhata boxes
+      if (PRO && PRO.computeMatrixLayout && !CLUSTER_KEYS.length) {
+        return PRO.computeMatrixLayout(state.allNodes, state.allEdges).targets;
+      }
+      var targets = {};
+      state.matrixBoxes = [];
+      var groups = {};
+      CLUSTER_KEYS.forEach(function (k) { groups[k] = []; });
+      state.allNodes.forEach(function (n) {
+        var k = groups[n.cluster] ? n.cluster : 'JUDICIAL_HUBS_J3';
+        groups[k].push(n);
+      });
+
+      var boxSpecs = [
+        { key: 'COMMERCIAL_DISPUTES', x: -640, y: -400, w: 420, h: 380 },
+        { key: 'VAS_KZK_PROCUREMENT', x: -195, y: -400, w: 400, h: 380 },
+        { key: 'JUDICIAL_HUBS_J3', x: 230, y: -400, w: 420, h: 380 },
+        { key: 'ADFI_PENALTIES', x: -640, y: 15, w: 420, h: 360 },
+        { key: 'POLITICAL_KPK', x: -195, y: 15, w: 400, h: 360 },
+        { key: 'SECURITY_EPPO', x: 230, y: 15, w: 420, h: 360 },
+      ];
+
+      boxSpecs.forEach(function (bx) {
+        var list = groups[bx.key] || [];
+        list.sort(function (a, b) {
+          return (b.centralityScore || 0) - (a.centralityScore || 0) || (b.riskScore || 0) - (a.riskScore || 0);
+        });
+        var cm = CLUSTER_META[bx.key] || { short: bx.key, color: '#64748b' };
+        state.matrixBoxes.push({
+          key: bx.key,
+          title: cm.short,
+          color: cm.color,
+          count: list.length,
+          x: bx.x,
+          y: bx.y,
+          w: bx.w,
+          h: bx.h,
+        });
+
+        var padX = 42;
+        var padTop = 56;
+        var padBot = 36;
+        var innerW = bx.w - padX * 2;
+        var innerH = bx.h - padTop - padBot;
+        var cols = Math.max(2, Math.ceil(Math.sqrt(Math.max(1, list.length) * (innerW / Math.max(innerH, 1)))));
+        var rows = Math.max(1, Math.ceil(list.length / cols));
+        var dx = cols > 1 ? innerW / (cols - 1) : 0;
+        var dy = rows > 1 ? innerH / (rows - 1) : 0;
+
+        for (var i = 0; i < list.length; i++) {
+          var c = i % cols;
+          var r = Math.floor(i / cols);
+          var jitter = (r % 2) * (dx * 0.14);
+          targets[list[i].id] = {
+            x: bx.x + padX + (cols === 1 ? innerW / 2 : c * dx) + (c < cols - 1 ? jitter : 0),
+            y: bx.y + padTop + (rows === 1 ? innerH / 2 : r * dy),
+          };
+        }
+      });
+      return targets;
+    }
+
+    function animateCameraTo(tx, ty, tz, dur) {
+      state.camAnim = {
+        sx: state.camX,
+        sy: state.camY,
+        sz: state.zoom,
+        tx: tx,
+        ty: ty,
+        tz: tz,
+        start: performance.now(),
+        dur: dur || 420,
+      };
+      startLoop();
+    }
+
+    function fitCamera(animate) {
+      resizeCanvasDims();
+      var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      var cnt = 0;
+      for (var i = 0; i < state.allNodes.length; i++) {
+        var n = state.allNodes[i];
+        if (!isNodeVisible(n)) continue;
+        if (n.x < minX) minX = n.x;
+        if (n.x > maxX) maxX = n.x;
+        if (n.y < minY) minY = n.y;
+        if (n.y > maxY) maxY = n.y;
+        cnt++;
+      }
+      if (!cnt) return;
+      var bw = Math.max(maxX - minX, 180) + 210;
+      var bh = Math.max(maxY - minY, 180) + 210;
+      var tz = Math.max(0.24, Math.min(1.65, Math.min(state.width / bw, state.height / bh)));
+      var cx = (minX + maxX) / 2;
+      var cy = (minY + maxY) / 2;
+      var tx = state.width / 2 - cx * tz;
+      var ty = state.height / 2 - cy * tz;
+      if (animate) {
+        animateCameraTo(tx, ty, tz, 440);
+      } else {
+        state.camX = tx;
+        state.camY = ty;
+        state.zoom = tz;
+        state.camAnim = null;
+        updateTelemetryAndKpis();
+        requestRedraw();
+      }
+    }
+
+    function applyLayout(mode, animate) {
+      var normalized = mode === 'force' ? 'cluster' : (mode || 'cluster');
+      state.layoutMode = normalized;
+      layoutBtns.forEach(function (b) {
+        var bm = b.getAttribute('data-svet-layout') || b.getAttribute('data-pro-layout');
+        b.classList.toggle('is-active', bm === normalized);
+      });
+
+      if (normalized === 'cluster') {
+        state.morph = null;
+        state.physicsPaused = false;
+        if (btnTogglePhysics) btnTogglePhysics.classList.remove('is-active');
+        if (animate) {
+          state.alpha = 0.88;
+          startLoop();
+        }
+        updateTelemetryAndKpis();
+        return;
+      }
+
+      state.alpha = 0;
+      var targets = normalized === 'radial'
+        ? computeRadialTargets()
+        : normalized === 'stratified'
+          ? computeStratifiedTargets()
+          : computeMatrixLayoutTargets();
+
+      if (animate) {
+        var origins = {};
+        state.allNodes.forEach(function (n) {
+          origins[n.id] = { x: n.x, y: n.y };
+          n.vx = 0;
+          n.vy = 0;
+        });
+        state.morph = { start: performance.now(), dur: 520, origins: origins, targets: targets };
+        startLoop();
+        window.setTimeout(function () { fitCamera(true); }, 540);
+      } else {
+        state.allNodes.forEach(function (n) {
+          var tg = targets[n.id];
+          if (tg) { n.x = tg.x; n.y = tg.y; }
+          n.vx = 0;
+          n.vy = 0;
+        });
+        state.morph = null;
+        fitCamera(false);
+      }
+      updateTelemetryAndKpis();
+    }
+
+    // -------------------------------------------------------------------------
+    // High-DPI Mrezhata Geometric Canvas Renderer & Dedicated Radar Minimap
+    // -------------------------------------------------------------------------
+    function resizeCanvasDims() {
+      var hostEl = shell || canvasWrap || panel;
+      var rect = hostEl.getBoundingClientRect();
+      if (rect.width > 40 && rect.height > 40) {
+        state.width = Math.round(rect.width);
+        state.height = Math.round(rect.height);
+      }
+      state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var targetW = Math.round(state.width * state.dpr);
+      var targetH = Math.round(state.height * state.dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+        canvas.style.width = state.width + 'px';
+        canvas.style.height = state.height + 'px';
+      }
+      if (minimapCanvas) {
+        var mw = Math.round(186 * state.dpr);
+        var mh = Math.round(122 * state.dpr);
+        if (minimapCanvas.width !== mw || minimapCanvas.height !== mh) {
+          minimapCanvas.width = mw;
+          minimapCanvas.height = mh;
+        }
+      }
+    }
+
+    function drawRoundedRect(c, x, y, w, h, r) {
+      if (typeof c.roundRect === 'function') {
+        c.beginPath();
+        c.roundRect(x, y, w, h, r);
+        return;
+      }
+      var rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function drawNodeShapePath(c, shape, x, y, r) {
+      c.beginPath();
+      if (shape === 'pentagon') {
+        for (var p = 0; p < 5; p++) {
+          var pa = (p * Math.PI * 2) / 5 - Math.PI / 2;
+          var ppx = x + Math.cos(pa) * r * 1.08;
+          var ppy = y + Math.sin(pa) * r * 1.08;
+          if (p === 0) c.moveTo(ppx, ppy); else c.lineTo(ppx, ppy);
+        }
+        c.closePath();
+      } else if (shape === 'hexagon') {
+        for (var i = 0; i < 6; i++) {
+          var a = (i * Math.PI) / 3 - Math.PI / 6;
+          var px = x + Math.cos(a) * r;
+          var py = y + Math.sin(a) * r;
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.closePath();
+      } else if (shape === 'octagon') {
+        for (var o = 0; o < 8; o++) {
+          var oa = (o * Math.PI) / 4 + Math.PI / 8;
+          var ox = x + Math.cos(oa) * r;
+          var oy = y + Math.sin(oa) * r;
+          if (o === 0) c.moveTo(ox, oy); else c.lineTo(ox, oy);
+        }
+        c.closePath();
+      } else if (shape === 'diamond') {
+        c.moveTo(x, y - r * 1.16);
+        c.lineTo(x + r * 1.16, y);
+        c.lineTo(x, y + r * 1.16);
+        c.lineTo(x - r * 1.16, y);
+        c.closePath();
+      } else if (shape === 'square') {
+        var s = r * 0.88;
+        var ch = r * 0.25;
+        c.moveTo(x - s + ch, y - s);
+        c.lineTo(x + s - ch, y - s);
+        c.lineTo(x + s, y - s + ch);
+        c.lineTo(x + s, y + s - ch);
+        c.lineTo(x + s - ch, y + s);
+        c.lineTo(x - s + ch, y + s);
+        c.lineTo(x - s, y + s - ch);
+        c.lineTo(x - s, y - s + ch);
+        c.closePath();
+      } else if (shape === 'shield') {
+        c.moveTo(x, y - r * 1.08);
+        c.lineTo(x + r * 0.92, y - r * 0.62);
+        c.lineTo(x + r * 0.88, y + r * 0.15);
+        c.quadraticCurveTo(x + r * 0.72, y + r * 0.82, x, y + r * 1.14);
+        c.quadraticCurveTo(x - r * 0.72, y + r * 0.82, x - r * 0.88, y + r * 0.15);
+        c.lineTo(x - r * 0.92, y - r * 0.62);
+        c.closePath();
+      } else {
+        c.arc(x, y, r, 0, Math.PI * 2);
+      }
+    }
+
+    function drawNodeInnerMark(c, type, x, y, r, strokeColor) {
+      var s = r * 0.44;
+      c.save();
+      c.strokeStyle = strokeColor;
+      c.fillStyle = strokeColor;
+      c.lineWidth = Math.max(1.1, r * 0.11);
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      if (type === 'court') {
+        c.beginPath();
+        c.moveTo(x - s * 0.9, y - s * 0.4); c.lineTo(x, y - s * 0.95); c.lineTo(x + s * 0.9, y - s * 0.4);
+        c.moveTo(x - s * 0.6, y - s * 0.25); c.lineTo(x - s * 0.6, y + s * 0.75);
+        c.moveTo(x, y - s * 0.25); c.lineTo(x, y + s * 0.75);
+        c.moveTo(x + s * 0.6, y - s * 0.25); c.lineTo(x + s * 0.6, y + s * 0.75);
+        c.moveTo(x - s * 0.9, y + s * 0.85); c.lineTo(x + s * 0.9, y + s * 0.85);
+        c.stroke();
+      } else if (type === 'judge') {
+        c.beginPath();
+        c.moveTo(x, y - s * 0.9); c.lineTo(x, y + s * 0.85);
+        c.moveTo(x - s * 0.85, y - s * 0.45); c.lineTo(x + s * 0.85, y - s * 0.45);
+        c.moveTo(x - s * 0.55, y + s * 0.85); c.lineTo(x + s * 0.55, y + s * 0.85);
+        c.stroke();
+      } else if (type === 'lawyer') {
+        c.strokeRect(x - s * 0.85, y - s * 0.45, s * 1.7, s * 1.15);
+        c.beginPath();
+        c.moveTo(x - s * 0.4, y - s * 0.45); c.lineTo(x - s * 0.4, y - s * 0.8); c.lineTo(x + s * 0.4, y - s * 0.8); c.lineTo(x + s * 0.4, y - s * 0.45);
+        c.stroke();
+      } else if (type === 'eiss_case') {
+        c.beginPath();
+        c.moveTo(x - s * 0.65, y - s * 0.28); c.lineTo(x + s * 0.65, y - s * 0.28);
+        c.moveTo(x - s * 0.65, y + s * 0.26); c.lineTo(x + s * 0.42, y + s * 0.26);
+        c.stroke();
+      } else if (type === 'party') {
+        c.strokeRect(x - s * 0.85, y - s * 0.8, s * 1.7, s * 1.65);
+        c.beginPath();
+        c.moveTo(x - s * 0.35, y - s * 0.3); c.lineTo(x - s * 0.35, y + s * 0.35);
+        c.moveTo(x + s * 0.35, y - s * 0.3); c.lineTo(x + s * 0.35, y + s * 0.35);
+        c.stroke();
+      } else if (type === 'official') {
+        c.beginPath();
+        c.arc(x, y - s * 0.32, s * 0.38, 0, Math.PI * 2);
+        c.stroke();
+        c.beginPath();
+        c.arc(x, y + s * 0.92, s * 0.72, Math.PI * 1.18, Math.PI * 1.82);
+        c.stroke();
+      } else {
+        c.beginPath();
+        c.arc(x, y, s * 0.55, 0, Math.PI * 2);
+        c.stroke();
+      }
+      c.restore();
+    }
+
+    function drawBackgroundArchitecture(c, w, h, isLight) {
+      c.fillStyle = isLight ? '#f7f5f0' : '#060911';
+      c.fillRect(0, 0, w, h);
+
+      var gridStep = state.zoom < 0.45 ? 120 : state.zoom < 1.1 ? 60 : 30;
+      var topLeft = screenToWorld(0, 0);
+      var botRight = screenToWorld(w, h);
+      var startX = Math.floor(topLeft.x / gridStep) * gridStep;
+      var startY = Math.floor(topLeft.y / gridStep) * gridStep;
+
+      c.save();
+      c.translate(state.camX, state.camY);
+      c.scale(state.zoom, state.zoom);
+
+      c.fillStyle = isLight ? 'rgba(23, 21, 17, 0.10)' : 'rgba(148, 163, 184, 0.14)';
+      var dotR = Math.max(0.7, 1.1 / state.zoom);
+      for (var gx = startX; gx <= botRight.x; gx += gridStep) {
+        for (var gy = startY; gy <= botRight.y; gy += gridStep) {
+          c.fillRect(gx - dotR * 0.5, gy - dotR * 0.5, dotR, dotR);
+        }
+      }
+
+      if (state.layoutMode === 'radial') {
+        var rGuides = state.selected
+          ? [
+              { r: 135, lbl: '1-HOP · ПРЕКИ ВРЪЗКИ' },
+              { r: 270, lbl: '2-HOP · ВТОРО НИВО' },
+              { r: 405, lbl: '3-HOP · СЪДЕБНА ВЕРИГА' },
+              { r: 540, lbl: '4+ HOP · КОМПОНЕНТА' },
+            ]
+          : [
+              { r: 125, lbl: 'ЯДРО · ЦЕНТРАЛНОСТ 65+' },
+              { r: 280, lbl: 'СРЕДЕН ПРЪСТЕН · 40–64' },
+              { r: 460, lbl: 'ВЪНШЕН СЛОЙ · 20–39' },
+              { r: 650, lbl: 'ПЕРИФЕРИЯ · 0–19' },
+            ];
+        rGuides.forEach(function (rg) {
+          c.beginPath();
+          c.setLineDash([5 / state.zoom, 6 / state.zoom]);
+          c.arc(0, 0, rg.r, 0, Math.PI * 2);
+          c.strokeStyle = isLight ? 'rgba(23, 21, 17, 0.13)' : 'rgba(148, 163, 184, 0.17)';
+          c.lineWidth = 1 / state.zoom;
+          c.stroke();
+          c.setLineDash([]);
+          c.font = '600 ' + Math.round(10 / Math.max(0.55, Math.min(1.2, state.zoom))) + 'px "IBM Plex Mono", monospace';
+          c.fillStyle = isLight ? 'rgba(76, 71, 64, 0.72)' : 'rgba(148, 163, 184, 0.58)';
+          c.textAlign = 'center';
+          c.fillText(rg.lbl, 0, -rg.r - 8);
+        });
+      } else if (state.layoutMode === 'stratified') {
+        var colSpacing = 225;
+        var sX = -((STRATIFIED_HEADERS.length - 1) * colSpacing) / 2;
+        STRATIFIED_HEADERS.forEach(function (hdr) {
+          var cx = sX + hdr.tier * colSpacing;
+          c.beginPath();
+          c.setLineDash([4 / state.zoom, 6 / state.zoom]);
+          c.moveTo(cx, -590);
+          c.lineTo(cx, 660);
+          c.strokeStyle = isLight ? 'rgba(23, 21, 17, 0.10)' : 'rgba(148, 163, 184, 0.13)';
+          c.lineWidth = 1 / state.zoom;
+          c.stroke();
+          c.setLineDash([]);
+
+          c.fillStyle = hdr.color;
+          c.fillRect(cx - 92, -622, 184, 2.5);
+          c.font = '700 10.5px "IBM Plex Mono", monospace';
+          c.textAlign = 'center';
+          c.fillText(hdr.title, cx, -630);
+        });
+      } else if (state.layoutMode === 'matrix') {
+        state.matrixBoxes.forEach(function (mb) {
+          c.fillStyle = isLight ? 'rgba(255, 255, 255, 0.55)' : 'rgba(15, 23, 42, 0.48)';
+          c.strokeStyle = isLight ? 'rgba(23, 21, 17, 0.16)' : 'rgba(148, 163, 184, 0.22)';
+          c.lineWidth = 1.2 / state.zoom;
+          c.beginPath();
+          c.rect(mb.x, mb.y, mb.w, mb.h);
+          c.fill();
+          c.stroke();
+
+          c.fillStyle = mb.color;
+          c.fillRect(mb.x, mb.y, mb.w, 3);
+          c.font = '700 11px "IBM Plex Mono", monospace';
+          c.textAlign = 'left';
+          c.fillText(mb.title + ' (' + mb.count + ')', mb.x + 14, mb.y + 22);
+        });
+      } else {
+        CLUSTER_KEYS.forEach(function (ck) {
+          var cc = clusterCenters[ck];
+          var cm = CLUSTER_META[ck];
+          if (!cc || !cm) return;
+          c.beginPath();
+          c.arc(cc.x, cc.y, 170, 0, Math.PI * 2);
+          c.fillStyle = isLight ? 'rgba(23, 21, 17, 0.022)' : 'rgba(30, 41, 59, 0.20)';
+          c.fill();
+          c.font = '700 10.5px "IBM Plex Mono", monospace';
+          c.fillStyle = isLight ? 'rgba(76, 71, 64, 0.55)' : 'rgba(148, 163, 184, 0.44)';
+          c.textAlign = 'center';
+          c.fillText(cm.short, cc.x, cc.y - 180);
+        });
+      }
+
+      c.restore();
+    }
+
+    function drawGraphToContext(c, w, h, isLight, exportMode) {
+      drawBackgroundArchitecture(c, w, h, isLight);
+
+      var focusNode = state.selected || state.hovered;
+      var focusNeighbors = null;
+      if (focusNode) {
+        focusNeighbors = {};
+        focusNeighbors[focusNode.id] = true;
+        var inc = state.incidentByNode[focusNode.id] || [];
+        for (var fi = 0; fi < inc.length; fi++) {
+          focusNeighbors[inc[fi].source] = true;
+          focusNeighbors[inc[fi].target] = true;
+        }
+      }
+
+      c.save();
+      c.translate(state.camX, state.camY);
+      c.scale(state.zoom, state.zoom);
+
+      // 1. Curved Quadratic Bezier Multi-Edges + Arrowheads + Flow Particles
+      var edgeLabelQueue = [];
+      for (var ei = 0; ei < state.allEdges.length; ei++) {
+        var e = state.allEdges[ei];
+        if (!isEdgeVisible(e)) continue;
+
+        var s = e.sourceNode;
+        var t = e.targetNode;
+        var em = EDGE_META[e.kind] || { color: '#64748b', dashed: false, label: e.kind };
+        var isPathEdge = Boolean(state.pathEdgeSet && (state.pathEdgeSet[e.source + '->' + e.target] || state.pathEdgeSet[String(e.idx)]));
+        var isFocusEdge = Boolean(focusNode && (e.source === focusNode.id || e.target === focusNode.id));
+        var isDimmed = Boolean((state.pathNodeSet && !isPathEdge) || (!state.pathNodeSet && focusNode && !isFocusEdge));
+
+        var dx = t.x - s.x;
+        var dy = t.y - s.y;
+        var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        var nx = -dy / dist;
+        var ny = dx / dist;
+        var offset = e.pairCount > 1 ? (e.pairIdx - (e.pairCount - 1) / 2) * 32 : 13;
+        var curveMag = Math.min(dist * 0.22, Math.abs(offset)) * (offset >= 0 ? 1 : -1);
+        var cpx = (s.x + t.x) / 2 + nx * curveMag;
+        var cpy = (s.y + t.y) / 2 + ny * curveMag;
+
+        c.save();
+        c.beginPath();
+        c.moveTo(s.x, s.y);
+        c.quadraticCurveTo(cpx, cpy, t.x, t.y);
+
+        if (em.dashed && !isPathEdge) {
+          c.setLineDash([5, 4]);
+        }
+
+        if (isPathEdge) {
+          c.strokeStyle = '#f59e0b';
+          c.lineWidth = 3.2;
+          c.shadowColor = 'rgba(245, 158, 11, 0.58)';
+          c.shadowBlur = 11;
+        } else if (isFocusEdge) {
+          c.strokeStyle = em.color;
+          c.lineWidth = 2.25;
+          c.globalAlpha = 0.95;
+        } else if (isDimmed) {
+          c.strokeStyle = isLight ? 'rgba(23, 21, 17, 0.08)' : 'rgba(148, 163, 184, 0.07)';
+          c.lineWidth = 0.9;
+        } else {
+          c.strokeStyle = em.color;
+          c.globalAlpha = isLight ? 0.36 : 0.30;
+          c.lineWidth = e.kind === 'unexplained_red' ? 1.55 : 1.15;
+        }
+        c.stroke();
+        c.restore();
+
+        if (isPathEdge || isFocusEdge || (!isDimmed && state.zoom >= 0.84)) {
+          var tEnd = Math.max(0.55, 1 - ((t.radius || 10) + 5) / dist);
+          var ax = (1 - tEnd) * (1 - tEnd) * s.x + 2 * (1 - tEnd) * tEnd * cpx + tEnd * tEnd * t.x;
+          var ay = (1 - tEnd) * (1 - tEnd) * s.y + 2 * (1 - tEnd) * tEnd * cpy + tEnd * tEnd * t.y;
+          var dtx = 2 * (1 - tEnd) * (cpx - s.x) + 2 * tEnd * (t.x - cpx);
+          var dty = 2 * (1 - tEnd) * (cpy - s.y) + 2 * tEnd * (t.y - cpy);
+          var ang = Math.atan2(dty, dtx);
+          var headLen = isPathEdge ? 9 : 6.5;
+
+          c.save();
+          c.fillStyle = isPathEdge ? '#f59e0b' : em.color;
+          c.globalAlpha = isPathEdge || isFocusEdge ? 1 : 0.56;
+          c.beginPath();
+          c.moveTo(ax, ay);
+          c.lineTo(ax - headLen * Math.cos(ang - 0.42), ay - headLen * Math.sin(ang - 0.42));
+          c.lineTo(ax - headLen * Math.cos(ang + 0.42), ay - headLen * Math.sin(ang + 0.42));
+          c.closePath();
+          c.fill();
+          c.restore();
+        }
+
+        if (!exportMode && (isPathEdge || isFocusEdge)) {
+          var pt = (state.pulsePhase + (e.idx % 7) * 0.14) % 1;
+          var px = (1 - pt) * (1 - pt) * s.x + 2 * (1 - pt) * pt * cpx + pt * pt * t.x;
+          var py = (1 - pt) * (1 - pt) * s.y + 2 * (1 - pt) * pt * cpy + pt * pt * t.y;
+          c.save();
+          c.beginPath();
+          c.arc(px, py, isPathEdge ? 3.5 : 2.4, 0, Math.PI * 2);
+          c.fillStyle = isPathEdge ? '#fef08a' : '#ffffff';
+          c.fill();
+          c.restore();
+
+          if (state.zoom >= 0.70 || isPathEdge) {
+            var mx = 0.25 * s.x + 0.5 * cpx + 0.25 * t.x;
+            var my = 0.25 * s.y + 0.5 * cpy + 0.25 * t.y;
+            edgeLabelQueue.push({
+              x: mx,
+              y: my,
+              text: (e.label || em.label).slice(0, 32),
+              isPath: isPathEdge,
+            });
+          }
+        }
+      }
+
+      // 2. Geometric Nodes + Risk Arcs + Bridge Halos + Inner Vector Marks
+      var labelCandidates = [];
+      for (var ni = 0; ni < state.allNodes.length; ni++) {
+        var n = state.allNodes[ni];
+        if (!isNodeVisible(n)) continue;
+
+        var tm = TYPE_META[n.type] || TYPE_META.party;
+        var isSelected = state.selected === n;
+        var isHovered = state.hovered === n;
+        var isPathNode = Boolean(state.pathNodeSet && state.pathNodeSet[n.id]);
+        var isNeighbor = Boolean(focusNeighbors && focusNeighbors[n.id]);
+        var isDimmedN = Boolean((state.pathNodeSet && !isPathNode) || (!state.pathNodeSet && focusNode && !isNeighbor));
+        var r = (n.radius || 10) * (isSelected || isPathNode ? 1.24 : isHovered ? 1.13 : 1.0);
+
+        c.save();
+        if (isDimmedN) c.globalAlpha = 0.16;
+
+        if (n.isBridge && !isDimmedN) {
+          c.save();
+          c.beginPath();
+          c.setLineDash([3, 3]);
+          c.arc(n.x, n.y, r + 6.5, 0, Math.PI * 2);
+          c.strokeStyle = isLight ? '#b45309' : '#fbbf24';
+          c.lineWidth = 1.2;
+          c.stroke();
+          c.restore();
+        }
+
+        if ((isSelected || isPathNode || isHovered) && !isDimmedN) {
+          c.save();
+          c.shadowColor = isPathNode ? 'rgba(245, 158, 11, 0.88)' : tm.glow;
+          c.shadowBlur = isSelected || isPathNode ? 22 : 14;
+          drawNodeShapePath(c, tm.shape, n.x, n.y, r + 1.5);
+          c.fillStyle = isPathNode ? '#f59e0b' : tm.color;
+          c.fill();
+          c.restore();
+        }
+
+        if (!isDimmedN && (r * state.zoom >= 6.8 || isSelected || isHovered || isPathNode)) {
+          var riskFrac = Math.max(0.08, Math.min(1, (n.riskScore || 65) / 100));
+          var riskCol = (n.riskScore || 0) >= 80 ? '#ef4444' : (n.riskScore || 0) >= 62 ? '#f59e0b' : '#10b981';
+          c.beginPath();
+          c.arc(n.x, n.y, r + 3.2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * riskFrac);
+          c.strokeStyle = riskCol;
+          c.lineWidth = isSelected ? 2.4 : 1.6;
+          c.stroke();
+        }
+
+        drawNodeShapePath(c, tm.shape, n.x, n.y, r);
+        c.fillStyle = isLight ? '#ffffff' : '#0f172a';
+        c.fill();
+        c.fillStyle = n.isHub && n.type === 'judge' ? '#9333ea' : tm.color;
+        c.globalAlpha = isDimmedN ? 0.16 : (isSelected || isPathNode ? 0.96 : 0.84);
+        c.fill();
+
+        c.globalAlpha = isDimmedN ? 0.16 : 1;
+        c.strokeStyle = isSelected || isPathNode ? '#ffffff' : (isLight ? '#171511' : 'rgba(255, 255, 255, 0.58)');
+        c.lineWidth = isSelected || isPathNode ? 2.4 : 1.25;
+        c.stroke();
+
+        if (!isDimmedN && r * state.zoom >= 9.5) {
+          drawNodeInnerMark(c, n.type, n.x, n.y, r, '#ffffff');
+        }
+
+        if (n.pinned && !isDimmedN) {
+          c.fillStyle = '#fbbf24';
+          c.beginPath();
+          c.arc(n.x + r * 0.78, n.y - r * 0.78, 3.2, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        c.restore();
+
+        if (!isDimmedN) {
+          var prio = (n.centralityScore || 0) + (n.riskScore || 0) * 0.35 + (n.isBridge ? 55 : 0) + (n.isHub ? 40 : 0);
+          if (isSelected) prio += 2000;
+          if (isPathNode) prio += 1600;
+          if (isHovered) prio += 1400;
+          if (isNeighbor) prio += 700;
+          labelCandidates.push({ node: n, r: r, prio: prio, important: isSelected || isPathNode || isHovered || isNeighbor });
+        }
+      }
+
+      c.restore();
+
+      // 3. 2D AABB Collision-Free Smart Screen-Space Pill Labels
+      labelCandidates.sort(function (a, b) { return b.prio - a.prio; });
+      var occupied = [];
+      var maxLabels = state.zoom >= 1.3 ? 120 : state.zoom >= 0.85 ? 58 : 28;
+      var placedCount = 0;
+
+      c.save();
+      for (var li = 0; li < labelCandidates.length; li++) {
+        var cand = labelCandidates[li];
+        if (!cand.important && placedCount >= maxLabels) break;
+
+        var scr = worldToScreen(cand.node.x, cand.node.y);
+        if (scr.x < -80 || scr.x > w + 80 || scr.y < -30 || scr.y > h + 30) continue;
+
+        var hopTag = '';
+        if (state.hopMap && state.selected && cand.node.id !== state.selected.id && state.hopMap[cand.node.id] > 0) {
+          hopTag = '[' + state.hopMap[cand.node.id] + 'H] ';
+        }
+        var rawTxt = hopTag + (cand.node.label || '');
+        var txt = rawTxt.length > 28 ? rawTxt.slice(0, 27) + '…' : rawTxt;
+        var fontSize = cand.important ? 11.5 : 10.5;
+        c.font = (cand.important ? '700 ' : '500 ') + fontSize + 'px "IBM Plex Sans", sans-serif';
+        var tw = c.measureText(txt).width;
+        var boxW = tw + 12;
+        var boxH = fontSize + 7;
+        var bx = scr.x - boxW / 2;
+        var by = scr.y + cand.r * state.zoom + 6;
+
+        var collides = false;
+        if (!cand.important) {
+          for (var oi = 0; oi < occupied.length; oi++) {
+            var ob = occupied[oi];
+            if (bx < ob.x2 + 4 && bx + boxW > ob.x1 - 4 && by < ob.y2 + 3 && by + boxH > ob.y1 - 3) {
+              collides = true;
+              break;
+            }
+          }
+        }
+        if (collides) continue;
+
+        occupied.push({ x1: bx, y1: by, x2: bx + boxW, y2: by + boxH });
+        placedCount++;
+
+        c.fillStyle = cand.important
+          ? (isLight ? 'rgba(23, 21, 17, 0.93)' : 'rgba(15, 23, 42, 0.94)')
+          : (isLight ? 'rgba(250, 248, 245, 0.89)' : 'rgba(6, 9, 17, 0.82)');
+        c.strokeStyle = cand.important
+          ? (state.pathNodeSet && state.pathNodeSet[cand.node.id] ? '#f59e0b' : (TYPE_META[cand.node.type] ? TYPE_META[cand.node.type].color : '#e11d48'))
+          : (isLight ? 'rgba(23, 21, 17, 0.16)' : 'rgba(148, 163, 184, 0.24)');
+        c.lineWidth = cand.important ? 1.25 : 0.8;
+
+        drawRoundedRect(c, bx, by, boxW, boxH, 3);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = cand.important ? '#ffffff' : (isLight ? '#171511' : '#e2e8f0');
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(txt, scr.x, by + boxH / 2 + 0.5);
+      }
+
+      // 4. Active Edge Pill Labels
+      var edgeMax = Math.min(edgeLabelQueue.length, 10);
+      for (var eli = 0; eli < edgeMax; eli++) {
+        var el = edgeLabelQueue[eli];
+        if (!el.text) continue;
+        var es = worldToScreen(el.x, el.y);
+        c.font = '600 9.5px "IBM Plex Mono", monospace';
+        var etw = c.measureText(el.text).width + 10;
+        var ebx = es.x - etw / 2;
+        var eby = es.y - 9;
+        c.fillStyle = el.isPath ? 'rgba(245, 158, 11, 0.95)' : (isLight ? 'rgba(23, 21, 17, 0.86)' : 'rgba(15, 23, 42, 0.90)');
+        drawRoundedRect(c, ebx, eby, etw, 17, 3);
+        c.fill();
+        c.fillStyle = el.isPath ? '#060911' : '#f8fafc';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(el.text, es.x, eby + 8.5);
+      }
+      c.restore();
+    }
+
+    function drawMinimap() {
+      if (!minimapCtx || !minimapCanvas) return;
+      var mw = 186;
+      var mh = 122;
+      minimapCtx.save();
+      minimapCtx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      minimapCtx.fillStyle = !state.canvasDark ? 'rgba(247, 245, 240, 0.94)' : 'rgba(6, 9, 17, 0.92)';
+      minimapCtx.fillRect(0, 0, mw, mh);
+
+      var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (var i = 0; i < state.allNodes.length; i++) {
+        var n = state.allNodes[i];
+        if (n.x < minX) minX = n.x;
+        if (n.x > maxX) maxX = n.x;
+        if (n.y < minY) minY = n.y;
+        if (n.y > maxY) maxY = n.y;
+      }
+      if (!isFinite(minX)) { minimapCtx.restore(); return; }
+      var pad = 90;
+      minX -= pad; maxX += pad; minY -= pad; maxY += pad;
+      var sx = mw / Math.max(maxX - minX, 1);
+      var sy = mh / Math.max(maxY - minY, 1);
+      var sc = Math.min(sx, sy);
+      var ox = (mw - (maxX - minX) * sc) / 2 - minX * sc;
+      var oy = (mh - (maxY - minY) * sc) / 2 - minY * sc;
+      state.minimapMeta = {
+        x: 14,
+        y: state.height - mh - 14,
+        w: mw,
+        h: mh,
+        minX: minX,
+        maxX: maxX,
+        minY: minY,
+        maxY: maxY,
+        scale: sc,
+        ox: ox,
+        oy: oy,
+      };
+
+      for (var j = 0; j < state.allNodes.length; j++) {
+        var ndItem = state.allNodes[j];
+        var vis = isNodeVisible(ndItem);
+        var mx = ndItem.x * sc + ox;
+        var my = ndItem.y * sc + oy;
+        minimapCtx.fillStyle = state.pathNodeSet && state.pathNodeSet[ndItem.id]
+          ? '#f59e0b'
+          : vis ? (TYPE_META[ndItem.type] ? TYPE_META[ndItem.type].color : '#94a3b8') : 'rgba(100, 116, 139, 0.22)';
+        minimapCtx.fillRect(mx - 1.3, my - 1.3, vis ? 2.8 : 1.6, vis ? 2.8 : 1.6);
+      }
+
+      var tl = screenToWorld(0, 0);
+      var br = screenToWorld(state.width, state.height);
+      var vx = tl.x * sc + ox;
+      var vy = tl.y * sc + oy;
+      var vw = (br.x - tl.x) * sc;
+      var vh = (br.y - tl.y) * sc;
+      minimapCtx.strokeStyle = '#ef4444';
+      minimapCtx.fillStyle = 'rgba(239, 68, 68, 0.12)';
+      minimapCtx.lineWidth = 1.2;
+      minimapCtx.fillRect(vx, vy, vw, vh);
+      minimapCtx.strokeRect(vx, vy, vw, vh);
+      minimapCtx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // Graph Dataset Construction (9 Judicial Slices + 6 Mrezhata Clusters)
+    // -------------------------------------------------------------------------
+    function finalizeGraphTopology(preserveSelection) {
+      var pairBuckets = {};
+      state.adjByNode = {};
+      state.incidentByNode = {};
+      state.allNodes.forEach(function (n) {
+        n.degree = 0;
+        state.adjByNode[n.id] = [];
+        state.incidentByNode[n.id] = [];
+      });
+
+      state.allEdges.forEach(function (e, idx) {
+        e.idx = idx;
+        e.sourceNode = state.allNodeById[e.source];
+        e.targetNode = state.allNodeById[e.target];
+        if (!e.sourceNode || !e.targetNode) return;
+        var pk = e.source < e.target ? e.source + '||' + e.target : e.target + '||' + e.source;
+        if (!pairBuckets[pk]) pairBuckets[pk] = [];
+        e.pairIdx = pairBuckets[pk].length;
+        pairBuckets[pk].push(e);
+
+        e.sourceNode.degree++;
+        e.targetNode.degree++;
+        state.adjByNode[e.source].push({ nodeId: e.target, edge: e });
+        state.adjByNode[e.target].push({ nodeId: e.source, edge: e });
+        state.incidentByNode[e.source].push(e);
+        state.incidentByNode[e.target].push(e);
+
+        if (e.sourceNode.cluster !== e.targetNode.cluster) {
+          if (e.sourceNode.allClusters.indexOf(e.targetNode.cluster) === -1) {
+            e.sourceNode.allClusters.push(e.targetNode.cluster);
+          }
+          if (e.targetNode.allClusters.indexOf(e.sourceNode.cluster) === -1) {
+            e.targetNode.allClusters.push(e.sourceNode.cluster);
+          }
         }
       });
 
-      state.nodes = visibleNodes;
-      state.edges = visibleEdges;
-      state.nodeById = visibleMap;
+      Object.keys(pairBuckets).forEach(function (pk) {
+        var list = pairBuckets[pk];
+        list.forEach(function (ed) { ed.pairCount = list.length; });
+      });
 
       var PRO = window.NASVETLO_GRAPH_PRO;
       if (PRO && PRO.computeGraphTopologyMetrics) {
-        state.topoMetrics = PRO.computeGraphTopologyMetrics(state.nodes, state.edges);
+        state.topoMetrics = PRO.computeGraphTopologyMetrics(state.allNodes, state.allEdges);
       }
 
-      if (state.selected && !visibleMap[state.selected.id]) {
+      state.allNodes.forEach(function (n) {
+        var m = n.meta || {};
+        if (n.allClusters.length > 1) n.isBridge = true;
+        var ratioVal = Number(m.ratio || 0);
+        var eurVal = Number(m.procEurM || m.totalEurM || 0) * 1e6;
+        n.amountWeight = eurVal > 0 ? eurVal : ratioVal * 1e5;
+        var baseRisk = 54;
+        if (n.isHub) baseRisk += 24;
+        if (n.isBridge) baseRisk += 10;
+        if (ratioVal >= 15) baseRisk += 18;
+        else if (ratioVal >= 5) baseRisk += 11;
+        if (eurVal >= 2e7) baseRisk += 10;
+        if (n.type === 'eiss_case') baseRisk += 8;
+        n.riskScore = Math.min(98, Math.max(44, Math.round(baseRisk)));
+      });
+
+      recomputeNodeRadii();
+      if (!preserveSelection) {
         state.selected = null;
-      }
-      if (state.hovered && !visibleMap[state.hovered.id]) {
         state.hovered = null;
+        state.hopMap = null;
+        state.egoSet = null;
+        renderInspectorAndConnectivity(null);
+      } else {
+        recomputeHopSet();
       }
-
-      if (reapplyLayout !== false) {
-        applyLayout(state.layoutMode || 'cluster', false);
-      }
-      updateStatsBox();
-      renderNodeList();
-      renderConnectivityExplorer(state.selected);
-      updateTooltip(state.selected || state.hovered || null);
-      if (state.active) {
-        fitCamera(false);
-        startLoop();
-      }
+      updateTypeFilterChipCounts();
+      updateTelemetryAndKpis();
+      renderMasterRegistryTableAndNodeList();
     }
 
     function buildGraph(preset, oblastNuts3, customNodes, customEdges, opts) {
@@ -3228,40 +4747,57 @@
       if (!preservePath) {
         state.pathNodeSet = null;
         state.pathEdgeSet = null;
+        state.pathSequence = null;
         if (btnClearPath) btnClearPath.hidden = true;
       }
 
-      function addNode(id, label, type, meta) {
+      function addNode(id, label, type, meta, clusterKey) {
         var cleanLbl = sanitizeText(label);
-        if (!id || !cleanLbl) return null;
+        if (!id || !cleanLbl || isExcludedName(cleanLbl)) return null;
+        var ck = clusterKey || 'JUDICIAL_HUBS_J3';
         if (!nodesMap[id]) {
           var cfg = TYPE_META[type] || TYPE_META.party;
           var isHub = type === 'judge' && Boolean(hubJudgesSet[norm(cleanLbl)] || (meta && meta.isHub));
+          var idx = nodes.length;
+          var cc = clusterCenters[ck] || { x: 0, y: 0 };
+          var localAng = (idx * 2.399963) % (Math.PI * 2);
+          var localR = 32 + Math.sqrt((idx % 42) + 1) * 26;
           var n = {
             id: id,
             label: cleanLbl,
             type: type,
+            cluster: ck,
+            allClusters: [ck],
             meta: meta || {},
             isHub: isHub,
-            x: 0,
-            y: 0,
+            isBridge: false,
+            pinned: false,
+            x: cc.x + Math.cos(localAng) * localR,
+            y: cc.y + Math.sin(localAng) * localR,
             vx: 0,
             vy: 0,
             degree: 0,
+            riskScore: 65,
+            centralityScore: 0,
+            betweenness: 0,
+            amountWeight: 0,
             radius: isHub ? 12.5 : cfg.radius,
           };
           nodesMap[id] = n;
           nodes.push(n);
-        } else if (meta) {
+        } else {
           var ex = nodesMap[id];
-          if (!ex.meta.eik && meta.eik) ex.meta.eik = meta.eik;
-          if (!ex.meta.nuts3 && meta.nuts3) ex.meta.nuts3 = meta.nuts3;
-          if (!ex.meta.courtName && meta.courtName) ex.meta.courtName = meta.courtName;
-          if (!ex.meta.recordId && meta.recordId) ex.meta.recordId = meta.recordId;
-          if (!ex.meta.ratio && meta.ratio) ex.meta.ratio = meta.ratio;
-          if (!ex.meta.procEurM && meta.procEurM) ex.meta.procEurM = meta.procEurM;
-          if (!ex.meta.caseUrl && meta.caseUrl) ex.meta.caseUrl = meta.caseUrl;
-          if (!ex.meta.caseNo && meta.caseNo) ex.meta.caseNo = meta.caseNo;
+          if (ck && ex.allClusters.indexOf(ck) === -1) ex.allClusters.push(ck);
+          if (meta) {
+            if (!ex.meta.eik && meta.eik) ex.meta.eik = meta.eik;
+            if (!ex.meta.nuts3 && meta.nuts3) ex.meta.nuts3 = meta.nuts3;
+            if (!ex.meta.courtName && meta.courtName) ex.meta.courtName = meta.courtName;
+            if (!ex.meta.recordId && meta.recordId) ex.meta.recordId = meta.recordId;
+            if (!ex.meta.ratio && meta.ratio) ex.meta.ratio = meta.ratio;
+            if (!ex.meta.procEurM && meta.procEurM) ex.meta.procEurM = meta.procEurM;
+            if (!ex.meta.caseUrl && meta.caseUrl) ex.meta.caseUrl = meta.caseUrl;
+            if (!ex.meta.caseNo && meta.caseNo) ex.meta.caseNo = meta.caseNo;
+          }
         }
         return nodesMap[id];
       }
@@ -3273,8 +4809,6 @@
         if (edgeSeen[key]) return;
         edgeSeen[key] = true;
         edges.push({ source: a, target: b, kind: kind || 'court_judge', label: cleanEdgeLbl });
-        nodesMap[a].degree++;
-        nodesMap[b].degree++;
       }
 
       function ingestCommercialCase(c) {
@@ -3294,30 +4828,31 @@
           nuts3: c.nuts3 || courtToNuts3[norm(courtName)] || '',
           judge: firstJudge,
           eik: c.contractorEik || c.authorityEik || '',
-        });
+          procEurM: c.contractorWonEurM || 0,
+        }, 'COMMERCIAL_DISPUTES');
         if (courtName) {
           var cId = 'court:' + norm(courtName);
-          addNode(cId, courtName, 'court', { nuts3: c.nuts3 || courtToNuts3[norm(courtName)] || '' });
+          addNode(cId, courtName, 'court', { nuts3: c.nuts3 || courtToNuts3[norm(courtName)] || '' }, 'COMMERCIAL_DISPUTES');
           addEdge(cId, caseId, 'eiss_case', '');
         }
         (c.judges || []).forEach(function (jn) {
           var cleanJ = sanitizeText(jn);
           if (!cleanJ) return;
           var jId = 'judge:' + norm(cleanJ);
-          addNode(jId, cleanJ, 'judge', { judge: cleanJ, courtName: courtName });
+          addNode(jId, cleanJ, 'judge', { judge: cleanJ, courtName: courtName }, 'COMMERCIAL_DISPUTES');
           addEdge(jId, caseId, 'eiss_case', c.actDate || 'ТД');
         });
         (c.lawyers || []).slice(0, 3).forEach(function (ln) {
           var cleanL = sanitizeText(ln);
           if (!cleanL) return;
           var lId = 'lawyer:' + norm(cleanL);
-          addNode(lId, cleanL, 'lawyer', { courtName: courtName });
-          addEdge(lId, caseId, 'lawyer', '');
+          addNode(lId, cleanL, 'lawyer', { courtName: courtName }, 'COMMERCIAL_DISPUTES');
+          addEdge(lId, caseId, 'lawyer_judge', 'защита');
         });
         if (c.authorityName && !isExcludedName(c.authorityName)) {
           var aId = c.authorityEik ? 'party:' + c.authorityEik : 'prosecutor:' + norm(c.authorityName);
-          addNode(aId, c.authorityName, classifyPartyType(c.authorityName), { eik: c.authorityEik || '', party: c.authorityName });
-          addEdge(caseId, aId, 'eiss_case', c.authorityRole ? c.authorityRole.split(' ')[0] : '');
+          addNode(aId, c.authorityName, classifyPartyType(c.authorityName), { eik: c.authorityEik || '', party: c.authorityName }, 'COMMERCIAL_DISPUTES');
+          addEdge(caseId, aId, 'eiss_case', c.authorityRole ? c.authorityRole.split(' ')[0] : 'възложител');
         }
         if (c.contractorName && !isExcludedName(c.contractorName)) {
           var kId = c.contractorEik ? 'party:' + c.contractorEik : 'party:' + norm(c.contractorName);
@@ -3325,8 +4860,8 @@
             eik: c.contractorEik || '',
             party: c.contractorName,
             procEurM: c.contractorWonEurM || 0,
-          });
-          addEdge(caseId, kId, 'eiss_case', c.contractorWonEurM ? c.contractorWonEurM + 'M€' : '');
+          }, 'COMMERCIAL_DISPUTES');
+          addEdge(caseId, kId, 'eiss_case', c.contractorWonEurM ? c.contractorWonEurM + 'M€' : 'изпълнител');
         }
       }
 
@@ -3348,32 +4883,32 @@
           nuts3: v.nuts3 || 'BG411',
           judge: firstJudge,
           eik: v.appellantEik || v.authorityEik || '',
-        });
+        }, 'VAS_KZK_PROCUREMENT');
         var cId = 'court:' + norm(courtName);
-        addNode(cId, courtName, 'court', { nuts3: 'BG411' });
-        addEdge(cId, caseId, 'kzk_vas', v.kzkDossierNo || '');
+        addNode(cId, courtName, 'court', { nuts3: 'BG411' }, 'VAS_KZK_PROCUREMENT');
+        addEdge(cId, caseId, 'kzk_vas', v.kzkDossierNo || 'КЗК');
         (v.judges || []).forEach(function (jn) {
           var cleanJ = sanitizeText(jn);
           if (!cleanJ) return;
           var jId = 'judge:' + norm(cleanJ);
-          addNode(jId, cleanJ, 'judge', { judge: cleanJ, courtName: courtName });
-          addEdge(jId, caseId, 'kzk_vas', '');
+          addNode(jId, cleanJ, 'judge', { judge: cleanJ, courtName: courtName }, 'VAS_KZK_PROCUREMENT');
+          addEdge(jId, caseId, 'kzk_vas', 'ВАС');
         });
         (v.lawyers || []).slice(0, 3).forEach(function (ln) {
           var cleanL = sanitizeText(ln);
           if (!cleanL) return;
           var lId = 'lawyer:' + norm(cleanL);
-          addNode(lId, cleanL, 'lawyer', { courtName: courtName });
-          addEdge(lId, caseId, 'lawyer', '');
+          addNode(lId, cleanL, 'lawyer', { courtName: courtName }, 'VAS_KZK_PROCUREMENT');
+          addEdge(lId, caseId, 'lawyer_judge', 'адвокат');
         });
         if (v.appellantName && !isExcludedName(v.appellantName)) {
           var pId = v.appellantEik ? 'party:' + v.appellantEik : 'party:' + norm(v.appellantName);
-          addNode(pId, v.appellantName, classifyPartyType(v.appellantName), { eik: v.appellantEik || '', party: v.appellantName });
+          addNode(pId, v.appellantName, classifyPartyType(v.appellantName), { eik: v.appellantEik || '', party: v.appellantName }, 'VAS_KZK_PROCUREMENT');
           addEdge(caseId, pId, 'kzk_vas', 'жалбоподател');
         }
         if (v.authorityName && !isExcludedName(v.authorityName) && norm(v.authorityName) !== norm('Възложител по преписка КЗК')) {
           var aId = v.authorityEik ? 'party:' + v.authorityEik : 'prosecutor:' + norm(v.authorityName);
-          addNode(aId, v.authorityName, classifyPartyType(v.authorityName), { eik: v.authorityEik || '', party: v.authorityName });
+          addNode(aId, v.authorityName, classifyPartyType(v.authorityName), { eik: v.authorityEik || '', party: v.authorityName }, 'VAS_KZK_PROCUREMENT');
           addEdge(caseId, aId, 'kzk_vas', 'възложител');
         }
       }
@@ -3397,41 +4932,41 @@
           nuts3: a.nuts3 || courtToNuts3[norm(courtName)] || '',
           judge: firstJudge,
           eik: a.authorityEik || '',
-        });
+        }, 'ADFI_PENALTIES');
         if (courtName) {
           var cId = 'court:' + norm(courtName);
-          addNode(cId, courtName, 'court', { nuts3: a.nuts3 || courtToNuts3[norm(courtName)] || '' });
-          addEdge(cId, caseId, 'adfi_kand', '');
+          addNode(cId, courtName, 'court', { nuts3: a.nuts3 || courtToNuts3[norm(courtName)] || '' }, 'ADFI_PENALTIES');
+          addEdge(cId, caseId, 'adfi_kand', 'КАНД');
         }
         (a.judges || []).forEach(function (jn) {
           var cleanJ = sanitizeText(jn);
           if (!cleanJ) return;
           var jId = 'judge:' + norm(cleanJ);
-          addNode(jId, cleanJ, 'judge', { judge: cleanJ, courtName: courtName });
+          addNode(jId, cleanJ, 'judge', { judge: cleanJ, courtName: courtName }, 'ADFI_PENALTIES');
           addEdge(jId, caseId, 'adfi_kand', '');
         });
         (a.lawyers || []).slice(0, 2).forEach(function (ln) {
           var cleanL = sanitizeText(ln);
           if (!cleanL) return;
           var lId = 'lawyer:' + norm(cleanL);
-          addNode(lId, cleanL, 'lawyer', { courtName: courtName });
-          addEdge(lId, caseId, 'lawyer', '');
+          addNode(lId, cleanL, 'lawyer', { courtName: courtName }, 'ADFI_PENALTIES');
+          addEdge(lId, caseId, 'lawyer_judge', '');
         });
         if (a.agency && !isExcludedName(a.agency)) {
           var agId = 'prosecutor:' + norm(a.agency);
-          addNode(agId, a.agency, 'prosecutor', { party: a.agency });
+          addNode(agId, a.agency, 'prosecutor', { party: a.agency }, 'ADFI_PENALTIES');
           addEdge(agId, caseId, 'adfi_kand', a.fineAmount || 'НП');
         }
         if (a.authorityName && !isExcludedName(a.authorityName) && a.authorityName.length > 5) {
           var auId = a.authorityEik ? 'party:' + a.authorityEik : 'party:' + norm(a.authorityName);
-          addNode(auId, a.authorityName, classifyPartyType(a.authorityName), { eik: a.authorityEik || '', party: a.authorityName });
+          addNode(auId, a.authorityName, classifyPartyType(a.authorityName), { eik: a.authorityEik || '', party: a.authorityName }, 'ADFI_PENALTIES');
           addEdge(caseId, auId, 'adfi_kand', '');
         }
       }
 
       if (customNodes && customEdges) {
         customNodes.forEach(function (cn) {
-          addNode(cn.id, cn.label, cn.type, cn.meta);
+          addNode(cn.id, cn.label, cn.type, cn.meta, cn.cluster || 'JUDICIAL_HUBS_J3');
         });
         customEdges.forEach(function (ce) {
           addEdge(ce.source, ce.target, ce.kind || 'path_highlight', ce.label || '');
@@ -3450,7 +4985,7 @@
         var zsrsOb = (nd.zsrsTop || []).filter(function (f) {
           return f.nuts3 === oblastNuts3 || obCourtSet[norm(f.court)];
         });
-        var flagsOb = unexpOb.slice(0, 26).concat(zsrsOb.slice(0, 10));
+        var flagsOb = unexpOb.slice(0, 28).concat(zsrsOb.slice(0, 12));
         if (!flagsOb.length && ob && ob.topFlags) {
           flagsOb = ob.topFlags.slice(0, 24);
         }
@@ -3459,22 +4994,18 @@
         var partyNamesInOb = {};
         flagsOb.forEach(function (f) {
           if (isExcludedName(f.judge) || isExcludedName(f.party)) return;
+          var pType = classifyPartyType(f.party);
+          var cl = pType === 'prosecutor' ? 'SECURITY_EPPO' : 'JUDICIAL_HUBS_J3';
           var cId = 'court:' + norm(f.court);
           var jId = 'judge:' + norm(f.judge);
-          var pType = classifyPartyType(f.party);
           var pId = f.eik ? 'party:' + f.eik : pType + ':' + norm(f.party);
-          addNode(cId, f.court, 'court', { nuts3: oblastNuts3 });
-          addNode(jId, f.judge, 'judge', { judge: f.judge, courtName: f.court, ratio: f.ratio });
-          addNode(pId, f.party, pType, { eik: f.eik || '', party: f.party, procEurM: f.procEurM || 0 });
+          addNode(cId, f.court, 'court', { nuts3: oblastNuts3 }, cl);
+          addNode(jId, f.judge, 'judge', { judge: f.judge, courtName: f.court, ratio: f.ratio }, cl);
+          addNode(pId, f.party, pType, { eik: f.eik || '', party: f.party, procEurM: f.procEurM || 0 }, cl);
           if (f.eik) partyEiksInOb[f.eik] = pId;
           partyNamesInOb[norm(f.party)] = pId;
           addEdge(cId, jId, 'court_judge', '');
-          addEdge(
-            jId,
-            pId,
-            pType === 'prosecutor' ? 'zsrs_duty' : 'unexplained_red',
-            '×' + Number(f.ratio || 0).toFixed(1).replace('.', ',') + ' (' + f.k + '/' + f.n + ')'
-          );
+          addEdge(jId, pId, pType === 'prosecutor' ? 'zsrs_duty' : 'unexplained_red', '×' + Number(f.ratio || 0).toFixed(1).replace('.', ',') + ' (' + f.k + '/' + f.n + ')');
         });
 
         (nd.liveCommercialCases || []).forEach(function (c) {
@@ -3484,7 +5015,7 @@
           if (a.nuts3 === oblastNuts3 || obCourtSet[norm(a.court)]) ingestAdfiKandCase(a);
         });
         if (oblastNuts3 === 'BG411') {
-          (nd.liveVasKzkCases || []).slice(0, 10).forEach(ingestVasKzkCase);
+          (nd.liveVasKzkCases || []).slice(0, 14).forEach(ingestVasKzkCase);
         }
 
         (nd.lawyerFlags || []).forEach(function (lf) {
@@ -3493,9 +5024,9 @@
           var cId = 'court:' + norm(lf.courtName);
           var jId = 'judge:' + norm(lf.judge);
           var lId = 'lawyer:' + norm(lf.representative);
-          addNode(cId, lf.courtName, 'court', { nuts3: oblastNuts3 });
-          addNode(jId, lf.judge, 'judge', { judge: lf.judge, courtName: lf.courtName });
-          addNode(lId, lf.representative, 'lawyer', { k: lf.k, nRep: lf.nRep, ratio: lf.ratio });
+          addNode(cId, lf.courtName, 'court', { nuts3: oblastNuts3 }, 'JUDICIAL_HUBS_J3');
+          addNode(jId, lf.judge, 'judge', { judge: lf.judge, courtName: lf.courtName }, 'JUDICIAL_HUBS_J3');
+          addNode(lId, lf.representative, 'lawyer', { k: lf.k, nRep: lf.nRep, ratio: lf.ratio }, 'JUDICIAL_HUBS_J3');
           addEdge(cId, jId, 'court_judge', '');
           addEdge(lId, jId, 'lawyer_judge', '×' + Number(lf.ratio || 0).toFixed(1).replace('.', ',') + ' (' + lf.k + '/' + lf.nRep + ')');
         });
@@ -3508,12 +5039,12 @@
           if (!matchCourt && !pId) return;
           if (!pId) {
             pId = cb.eik ? 'party:' + cb.eik : 'party:' + norm(cb.party);
-            addNode(pId, cb.party, classifyPartyType(cb.party), { eik: cb.eik, party: cb.party, procEurM: cb.procurementEurM });
+            addNode(pId, cb.party, classifyPartyType(cb.party), { eik: cb.eik, party: cb.party, procEurM: cb.procurementEurM }, 'POLITICAL_KPK');
           }
           (cb.officials || []).slice(0, 4).forEach(function (o) {
             if (isExcludedName(o.name)) return;
             var oId = 'official:' + norm(o.name);
-            addNode(oId, o.name, 'official', { name: o.name, institution: o.institution, totalEurM: o.totalEurM });
+            addNode(oId, o.name, 'official', { name: o.name, institution: o.institution, totalEurM: o.totalEurM }, 'POLITICAL_KPK');
             addEdge(pId, oId, 'conflict_official', 'КПК Табл. 9');
           });
         });
@@ -3522,66 +5053,80 @@
         (nd.liveVasKzkCases || []).forEach(ingestVasKzkCase);
         (nd.liveAdfiKandCases || []).forEach(ingestAdfiKandCase);
       } else if (preset === 'judicial_omni') {
-        (nd.liveCommercialCases || []).slice(0, 14).forEach(ingestCommercialCase);
-        (nd.liveVasKzkCases || []).slice(0, 12).forEach(ingestVasKzkCase);
-        (nd.liveAdfiKandCases || []).slice(0, 12).forEach(ingestAdfiKandCase);
-        (nd.conflictBridge || []).slice(0, 14).forEach(function (cb) {
+        (nd.liveCommercialCases || []).slice(0, 22).forEach(ingestCommercialCase);
+        (nd.liveVasKzkCases || []).slice(0, 16).forEach(ingestVasKzkCase);
+        (nd.liveAdfiKandCases || []).slice(0, 16).forEach(ingestAdfiKandCase);
+        (nd.conflictBridge || []).slice(0, 18).forEach(function (cb) {
           if (isExcludedName(cb.party)) return;
           var pType = classifyPartyType(cb.party);
           var pId = cb.eik ? 'party:' + cb.eik : pType + ':' + norm(cb.party);
-          addNode(pId, cb.party, pType, { eik: cb.eik || '', party: cb.party, procEurM: cb.procurementEurM || 0 });
+          addNode(pId, cb.party, pType, { eik: cb.eik || '', party: cb.party, procEurM: cb.procurementEurM || 0 }, 'JUDICIAL_HUBS_J3');
           (cb.courts || []).slice(0, 1).forEach(function (cn) {
             var cId = 'court:' + norm(cn);
-            addNode(cId, cn, 'court', { nuts3: courtToNuts3[norm(cn)] || '' });
+            addNode(cId, cn, 'court', { nuts3: courtToNuts3[norm(cn)] || '' }, 'JUDICIAL_HUBS_J3');
             addEdge(pId, cId, cb.unexplainedRedCount > 0 ? 'unexplained_red' : 'court_judge', cb.redFlagsCount + ' RED');
           });
           (cb.judges || []).slice(0, 2).forEach(function (jn) {
             if (isExcludedName(jn)) return;
             var jId = 'judge:' + norm(jn);
-            addNode(jId, jn, 'judge', { judge: jn, courtName: (cb.courts && cb.courts[0]) || '' });
+            addNode(jId, jn, 'judge', { judge: jn, courtName: (cb.courts && cb.courts[0]) || '', ratio: cb.maxRatio }, 'JUDICIAL_HUBS_J3');
             addEdge(pId, jId, cb.unexplainedRedCount > 0 ? 'unexplained_red' : 'court_judge', '×' + Number(cb.maxRatio || 0).toFixed(1).replace('.', ','));
+            if (cb.courts && cb.courts[0]) {
+              addEdge('court:' + norm(cb.courts[0]), jId, 'court_judge', '');
+            }
           });
           (cb.officials || []).slice(0, 2).forEach(function (o) {
             if (isExcludedName(o.name)) return;
             var oId = 'official:' + norm(o.name);
-            addNode(oId, o.name, 'official', { name: o.name, institution: o.institution || '', totalEurM: o.totalEurM || 0 });
+            addNode(oId, o.name, 'official', { name: o.name, institution: o.institution || '', totalEurM: o.totalEurM || 0 }, 'POLITICAL_KPK');
             addEdge(pId, oId, 'conflict_official', 'КПК Табл. 9');
           });
         });
-        (nd.lawyerFlags || []).slice(0, 10).forEach(function (lf) {
+        (nd.lawyerFlags || []).slice(0, 14).forEach(function (lf) {
           if (isExcludedName(lf.judge) || isExcludedName(lf.representative)) return;
           var cId = 'court:' + norm(lf.courtName);
           var jId = 'judge:' + norm(lf.judge);
           var lId = 'lawyer:' + norm(lf.representative);
-          addNode(cId, lf.courtName, 'court', { nuts3: courtToNuts3[norm(lf.courtName)] || '' });
-          addNode(jId, lf.judge, 'judge', { judge: lf.judge, courtName: lf.courtName, ratio: lf.ratio });
-          addNode(lId, lf.representative, 'lawyer', { k: lf.k, nRep: lf.nRep, ratio: lf.ratio });
+          addNode(cId, lf.courtName, 'court', { nuts3: courtToNuts3[norm(lf.courtName)] || '' }, 'JUDICIAL_HUBS_J3');
+          addNode(jId, lf.judge, 'judge', { judge: lf.judge, courtName: lf.courtName, ratio: lf.ratio }, 'JUDICIAL_HUBS_J3');
+          addNode(lId, lf.representative, 'lawyer', { k: lf.k, nRep: lf.nRep, ratio: lf.ratio }, 'JUDICIAL_HUBS_J3');
           addEdge(cId, jId, 'court_judge', '');
           addEdge(lId, jId, 'lawyer_judge', '×' + Number(lf.ratio || 0).toFixed(1).replace('.', ','));
         });
-        (payload.eppoLawSecurityRows || []).slice(0, 6).forEach(function (ep) {
+        (nd.zsrsTop || []).slice(0, 8).forEach(function (zf) {
+          if (isExcludedName(zf.judge) || isExcludedName(zf.party)) return;
+          var cId = 'court:' + norm(zf.court);
+          var jId = 'judge:' + norm(zf.judge);
+          var pId = zf.eik ? 'prosecutor:' + zf.eik : 'prosecutor:' + norm(zf.party);
+          addNode(cId, zf.court, 'court', { nuts3: zf.nuts3 }, 'SECURITY_EPPO');
+          addNode(jId, zf.judge, 'judge', { judge: zf.judge, courtName: zf.court, ratio: zf.ratio }, 'SECURITY_EPPO');
+          addNode(pId, zf.party, 'prosecutor', { eik: zf.eik || '', party: zf.party }, 'SECURITY_EPPO');
+          addEdge(cId, jId, 'court_judge', '');
+          addEdge(jId, pId, 'zsrs_duty', '×' + Number(zf.ratio || 0).toFixed(1).replace('.', ','));
+        });
+        (payload.eppoLawSecurityRows || []).slice(0, 8).forEach(function (ep) {
           var clId = 'cluster:' + ep.id;
-          addNode(clId, ep.name.slice(0, 40), 'case_cluster', { eik: ep.eik || '', recordId: ep.id, detail: ep.details });
+          addNode(clId, ep.name.slice(0, 40), 'case_cluster', { eik: ep.eik || '', recordId: ep.id, detail: ep.details }, 'SECURITY_EPPO');
           if (ep.eik) {
             var pId = 'party:' + ep.eik;
-            addNode(pId, ep.name.split('→').pop().trim().slice(0, 38), ep.sector === 'law' ? 'lawyer' : 'party', { eik: ep.eik, recordId: ep.id });
+            addNode(pId, ep.name.split('→').pop().trim().slice(0, 38), ep.sector === 'law' ? 'lawyer' : 'party', { eik: ep.eik, recordId: ep.id }, 'SECURITY_EPPO');
             addEdge(pId, clId, 'multi_year', ep.val || 'EPPO');
           }
         });
       } else if (preset === 'judge_hubs') {
-        (nd.multiFlagHubs || []).slice(0, 18).forEach(function (hub) {
+        (nd.multiFlagHubs || []).slice(0, 22).forEach(function (hub) {
           if (isExcludedName(hub.judge)) return;
           var n3 = courtToNuts3[norm(hub.courtName)] || '';
           var cId = 'court:' + norm(hub.courtName);
           var jId = 'judge:' + norm(hub.judge);
-          addNode(cId, hub.courtName, 'court', { nuts3: n3 });
-          addNode(jId, hub.judge, 'judge', { judge: hub.judge, courtName: hub.courtName, ratio: hub.maxRatio, isHub: true });
+          addNode(cId, hub.courtName, 'court', { nuts3: n3 }, 'JUDICIAL_HUBS_J3');
+          addNode(jId, hub.judge, 'judge', { judge: hub.judge, courtName: hub.courtName, ratio: hub.maxRatio, isHub: true }, 'JUDICIAL_HUBS_J3');
           addEdge(cId, jId, 'court_judge', hub.unexplainedCount + ' RED');
           (hub.parties || []).slice(0, 5).forEach(function (p) {
             if (isExcludedName(p.party)) return;
             var pType = classifyPartyType(p.party);
             var pId = p.eik ? 'party:' + p.eik : pType + ':' + norm(p.party);
-            addNode(pId, p.party, pType, { eik: p.eik || '', party: p.party, procEurM: p.procEurM || 0 });
+            addNode(pId, p.party, pType, { eik: p.eik || '', party: p.party, procEurM: p.procEurM || 0, ratio: p.ratio }, pType === 'prosecutor' ? 'SECURITY_EPPO' : 'COMMERCIAL_DISPUTES');
             addEdge(jId, pId, 'unexplained_red', '×' + Number(p.ratio || 0).toFixed(1).replace('.', ',') + ' (' + p.k + '/' + p.n + ')');
           });
         });
@@ -3591,7 +5136,7 @@
           var bU = b.tier === 'UNEXPLAINED_PRIORITY' ? 0 : 1;
           return aU - bU || b.maxRatio - a.maxRatio;
         });
-        mySorted.slice(0, 32).forEach(function (my) {
+        mySorted.slice(0, 36).forEach(function (my) {
           if (isExcludedName(my.judge) || isExcludedName(my.party)) return;
           var n3 = courtToNuts3[norm(my.courtName)] || '';
           var cId = 'court:' + norm(my.courtName);
@@ -3600,14 +5145,15 @@
           var pId = my.eik ? 'party:' + my.eik : pType + ':' + norm(my.party);
           var clId = 'cluster:my:' + norm(my.party) + ':' + norm(my.judge);
           var yrLbl = (my.years || []).join('+');
-          addNode(cId, my.courtName, 'court', { nuts3: n3 });
-          addNode(jId, my.judge, 'judge', { judge: my.judge, courtName: my.courtName, ratio: my.maxRatio });
-          addNode(pId, my.party, pType, { eik: my.eik || '', party: my.party, procEurM: my.procEurM || 0 });
+          addNode(cId, my.courtName, 'court', { nuts3: n3 }, 'JUDICIAL_HUBS_J3');
+          addNode(jId, my.judge, 'judge', { judge: my.judge, courtName: my.courtName, ratio: my.maxRatio }, 'JUDICIAL_HUBS_J3');
+          addNode(pId, my.party, pType, { eik: my.eik || '', party: my.party, procEurM: my.procEurM || 0 }, 'COMMERCIAL_DISPUTES');
           addNode(clId, 'Рецидив ' + yrLbl, 'case_cluster', {
             judge: my.judge,
             eik: my.eik || '',
+            ratio: my.maxRatio,
             detail: my.party + ' → ' + my.judge + ' (' + my.totalK + '/' + my.totalN + ' дела)',
-          });
+          }, 'SECURITY_EPPO');
           addEdge(cId, jId, 'court_judge', '');
           addEdge(jId, clId, 'multi_year', '×' + Number(my.maxRatio || 0).toFixed(1).replace('.', ','));
           addEdge(clId, pId, 'multi_year', yrLbl);
@@ -3619,39 +5165,39 @@
           var cId = 'court:' + norm(lf.courtName);
           var jId = 'judge:' + norm(lf.judge);
           var lId = 'lawyer:' + norm(lf.representative);
-          addNode(cId, lf.courtName, 'court', { nuts3: n3 });
-          addNode(jId, lf.judge, 'judge', { judge: lf.judge, courtName: lf.courtName, ratio: lf.ratio });
-          addNode(lId, lf.representative, 'lawyer', { k: lf.k, nRep: lf.nRep, ratio: lf.ratio });
+          addNode(cId, lf.courtName, 'court', { nuts3: n3 }, 'JUDICIAL_HUBS_J3');
+          addNode(jId, lf.judge, 'judge', { judge: lf.judge, courtName: lf.courtName, ratio: lf.ratio }, 'JUDICIAL_HUBS_J3');
+          addNode(lId, lf.representative, 'lawyer', { k: lf.k, nRep: lf.nRep, ratio: lf.ratio }, 'JUDICIAL_HUBS_J3');
           addEdge(cId, jId, 'court_judge', '');
           addEdge(lId, jId, 'lawyer_judge', '×' + Number(lf.ratio || 0).toFixed(1).replace('.', ',') + ' (' + lf.k + '/' + lf.nRep + ')');
           (lf.topClients || []).slice(0, 2).forEach(function (cl) {
             if (isExcludedName(cl)) return;
             var clType = classifyPartyType(cl);
             var pId = clType + ':' + norm(cl);
-            addNode(pId, cl, clType, { party: cl });
+            addNode(pId, cl, clType, { party: cl }, 'COMMERCIAL_DISPUTES');
             addEdge(pId, lId, 'lawyer_judge', 'клиент');
           });
         });
         (payload.eppoLawSecurityRows || []).forEach(function (row) {
           if (row.sector !== 'law' || String(row.cat || '').indexOf('ЗЧОД') !== -1) return;
           var lId = row.eik ? 'lawyer:eik:' + row.eik : 'lawyer:' + norm(row.name);
-          addNode(lId, row.name, 'lawyer', { eik: row.eik || '', recordId: row.id });
+          addNode(lId, row.name, 'lawyer', { eik: row.eik || '', recordId: row.id }, 'JUDICIAL_HUBS_J3');
           if (row.authEik) {
             var aId = 'party:' + row.authEik;
-            addNode(aId, 'Възложител ЕИК ' + row.authEik, 'prosecutor', { eik: row.authEik, recordId: row.id });
+            addNode(aId, 'Възложител ЕИК ' + row.authEik, 'prosecutor', { eik: row.authEik, recordId: row.id }, 'POLITICAL_KPK');
             addEdge(aId, lId, 'lawyer_judge', row.val || 'J3');
           }
         });
       } else if (preset === 'unexplained_top') {
-        (nd.unexplainedFlags || []).slice(0, 46).forEach(function (f) {
+        (nd.unexplainedFlags || []).slice(0, 54).forEach(function (f) {
           if (isExcludedName(f.judge) || isExcludedName(f.party)) return;
           var cId = 'court:' + norm(f.court);
           var jId = 'judge:' + norm(f.judge);
           var pType = classifyPartyType(f.party);
           var pId = f.eik ? 'party:' + f.eik : pType + ':' + norm(f.party);
-          addNode(cId, f.court, 'court', { nuts3: f.nuts3 });
-          addNode(jId, f.judge, 'judge', { judge: f.judge, courtName: f.court, ratio: f.ratio });
-          addNode(pId, f.party, pType, { eik: f.eik || '', party: f.party, procEurM: f.procEurM || 0 });
+          addNode(cId, f.court, 'court', { nuts3: f.nuts3 }, 'JUDICIAL_HUBS_J3');
+          addNode(jId, f.judge, 'judge', { judge: f.judge, courtName: f.court, ratio: f.ratio }, 'JUDICIAL_HUBS_J3');
+          addNode(pId, f.party, pType, { eik: f.eik || '', party: f.party, procEurM: f.procEurM || 0, ratio: f.ratio }, 'COMMERCIAL_DISPUTES');
           addEdge(cId, jId, 'court_judge', '');
           addEdge(jId, pId, 'unexplained_red', '×' + Number(f.ratio || 0).toFixed(1).replace('.', ',') + ' (' + f.k + '/' + f.n + ')');
           if (f.caseRef && f.caseUrl) {
@@ -3664,86 +5210,86 @@
               nuts3: f.nuts3,
               judge: f.judge,
               eik: f.eik || '',
-            });
+              ratio: f.ratio,
+            }, 'COMMERCIAL_DISPUTES');
             addEdge(jId, csId, 'eiss_case', '');
           }
         });
       } else if (preset === 'zsrs_security') {
-        (nd.zsrsTop || []).slice(0, 32).forEach(function (f) {
+        (nd.zsrsTop || []).slice(0, 36).forEach(function (f) {
           if (isExcludedName(f.judge) || isExcludedName(f.party)) return;
           var cId = 'court:' + norm(f.court);
           var jId = 'judge:' + norm(f.judge);
           var pId = f.eik ? 'prosecutor:' + f.eik : 'prosecutor:' + norm(f.party);
-          addNode(cId, f.court, 'court', { nuts3: f.nuts3 });
-          addNode(jId, f.judge, 'judge', { judge: f.judge, courtName: f.court, ratio: f.ratio });
-          addNode(pId, f.party, 'prosecutor', { eik: f.eik || '', party: f.party });
+          addNode(cId, f.court, 'court', { nuts3: f.nuts3 }, 'SECURITY_EPPO');
+          addNode(jId, f.judge, 'judge', { judge: f.judge, courtName: f.court, ratio: f.ratio }, 'SECURITY_EPPO');
+          addNode(pId, f.party, 'prosecutor', { eik: f.eik || '', party: f.party, ratio: f.ratio }, 'SECURITY_EPPO');
           addEdge(cId, jId, 'court_judge', '');
           addEdge(jId, pId, 'zsrs_duty', '×' + Number(f.ratio || 0).toFixed(1).replace('.', ',') + ' (' + f.k + '/' + f.n + ')');
         });
-        (payload.securityFlags || []).slice(0, 10).forEach(function (sf) {
+        (payload.securityFlags || []).slice(0, 12).forEach(function (sf) {
           if (isExcludedName(sf.judge) || isExcludedName(sf.party)) return;
           var jId = 'judge:' + norm(sf.judge.split('(')[0]);
           var pId = sf.eik ? 'prosecutor:' + sf.eik : 'prosecutor:' + norm(sf.party);
-          addNode(jId, sf.judge, 'judge', { judge: sf.judge.split('(')[0].trim(), recordId: sf.id });
-          addNode(pId, sf.party, 'prosecutor', { eik: sf.eik || '', recordId: sf.id });
+          addNode(jId, sf.judge, 'judge', { judge: sf.judge.split('(')[0].trim(), recordId: sf.id }, 'SECURITY_EPPO');
+          addNode(pId, sf.party, 'prosecutor', { eik: sf.eik || '', recordId: sf.id }, 'SECURITY_EPPO');
           addEdge(jId, pId, 'zsrs_duty', sf.mult || 'ЗСРС');
         });
       } else if (preset === 'politicians_eppo') {
         (payload.politicians || []).forEach(function (pol) {
           if (isExcludedName(pol.name)) return;
           var oId = 'official:' + norm(pol.name);
-          addNode(oId, pol.name, 'official', { name: pol.name, institution: pol.role, recordId: pol.id });
+          addNode(oId, pol.name, 'official', { name: pol.name, institution: pol.role, recordId: pol.id }, 'POLITICAL_KPK');
           var eiks = (pol.eiks || []).filter(Boolean);
           if (eiks.length) {
             eiks.slice(0, 3).forEach(function (eik, i) {
               var pId = 'party:' + eik;
               var lbl = i === 0 ? (pol.company || 'ЕИК ' + eik) : 'ЕИК ' + eik;
-              addNode(pId, lbl.slice(0, 44), 'party', { eik: eik, recordId: pol.id });
+              addNode(pId, lbl.slice(0, 44), 'party', { eik: eik, recordId: pol.id }, 'POLITICAL_KPK');
               addEdge(oId, pId, 'conflict_official', pol.eur || 'КПК');
             });
           } else {
-            var pId = 'party:pol:' + pol.id;
-            addNode(pId, (pol.company || pol.sectorLabel || 'Свързано дружество').slice(0, 44), 'party', { recordId: pol.id });
-            addEdge(oId, pId, 'conflict_official', pol.eur || '');
+            var pId2 = 'party:pol:' + pol.id;
+            addNode(pId2, (pol.company || pol.sectorLabel || 'Свързано дружество').slice(0, 44), 'party', { recordId: pol.id }, 'POLITICAL_KPK');
+            addEdge(oId, pId2, 'conflict_official', pol.eur || '');
           }
         });
         (payload.eppoLawSecurityRows || []).forEach(function (ep) {
           var clId = 'cluster:' + ep.id;
-          addNode(clId, ep.name.slice(0, 44), 'case_cluster', { eik: ep.eik || '', recordId: ep.id, detail: ep.details });
+          addNode(clId, ep.name.slice(0, 44), 'case_cluster', { eik: ep.eik || '', recordId: ep.id, detail: ep.details }, 'SECURITY_EPPO');
           if (ep.eik) {
             var pId = 'party:' + ep.eik;
-            addNode(pId, ep.name.split('→').pop().trim().slice(0, 40), ep.sector === 'law' ? 'lawyer' : 'party', { eik: ep.eik, recordId: ep.id });
+            addNode(pId, ep.name.split('→').pop().trim().slice(0, 40), ep.sector === 'law' ? 'lawyer' : 'party', { eik: ep.eik, recordId: ep.id }, 'SECURITY_EPPO');
             addEdge(pId, clId, 'multi_year', ep.val || 'EPPO');
           }
           if (ep.authEik) {
             var aId = 'party:' + ep.authEik;
-            addNode(aId, 'Орган ЕИК ' + ep.authEik, 'prosecutor', { eik: ep.authEik, recordId: ep.id });
+            addNode(aId, 'Орган ЕИК ' + ep.authEik, 'prosecutor', { eik: ep.authEik, recordId: ep.id }, 'SECURITY_EPPO');
             addEdge(aId, clId, 'zsrs_duty', ep.cat || '');
           }
         });
         (payload.cartelZmipRows || []).forEach(function (cz) {
           var pId = cz.eik ? 'party:' + cz.eik : 'party:' + cz.id;
           var clId = 'cluster:' + cz.id;
-          addNode(pId, cz.firm.slice(0, 44), 'party', { eik: cz.eik || '', recordId: cz.id });
-          addNode(clId, cz.sectorLabel + ' · Анекси/ЗМИП', 'case_cluster', { eik: cz.eik || '', recordId: cz.id, detail: cz.annex });
+          addNode(pId, cz.firm.slice(0, 44), 'party', { eik: cz.eik || '', recordId: cz.id }, 'COMMERCIAL_DISPUTES');
+          addNode(clId, cz.sectorLabel + ' · Анекси/ЗМИП', 'case_cluster', { eik: cz.eik || '', recordId: cz.id, detail: cz.annex }, 'COMMERCIAL_DISPUTES');
           addEdge(pId, clId, 'unexplained_red', cz.zop || '');
         });
       } else {
-        // conflict_full (Level 4 Cross-Registry Bridge: Courts <-> Judges <-> Parties <-> Officials)
         (nd.conflictBridge || []).forEach(function (cb) {
           if (isExcludedName(cb.party)) return;
           var pType = classifyPartyType(cb.party);
           var pId = cb.eik ? 'party:' + cb.eik : pType + ':' + norm(cb.party);
-          addNode(pId, cb.party, pType, { eik: cb.eik || '', party: cb.party, procEurM: cb.procurementEurM || 0 });
+          addNode(pId, cb.party, pType, { eik: cb.eik || '', party: cb.party, procEurM: cb.procurementEurM || 0, ratio: cb.maxRatio }, 'COMMERCIAL_DISPUTES');
           (cb.courts || []).slice(0, 2).forEach(function (cn) {
             var cId = 'court:' + norm(cn);
-            addNode(cId, cn, 'court', { nuts3: courtToNuts3[norm(cn)] || '' });
+            addNode(cId, cn, 'court', { nuts3: courtToNuts3[norm(cn)] || '' }, 'JUDICIAL_HUBS_J3');
             addEdge(pId, cId, cb.unexplainedRedCount > 0 ? 'unexplained_red' : 'court_judge', cb.redFlagsCount + ' RED');
           });
           (cb.judges || []).slice(0, 4).forEach(function (jn) {
             if (isExcludedName(jn)) return;
             var jId = 'judge:' + norm(jn);
-            addNode(jId, jn, 'judge', { judge: jn, courtName: (cb.courts && cb.courts[0]) || '' });
+            addNode(jId, jn, 'judge', { judge: jn, courtName: (cb.courts && cb.courts[0]) || '', ratio: cb.maxRatio }, 'JUDICIAL_HUBS_J3');
             addEdge(pId, jId, cb.unexplainedRedCount > 0 ? 'unexplained_red' : 'court_judge', '×' + Number(cb.maxRatio || 0).toFixed(1).replace('.', ','));
             if (cb.courts && cb.courts[0]) {
               addEdge('court:' + norm(cb.courts[0]), jId, 'court_judge', '');
@@ -3752,7 +5298,7 @@
           (cb.officials || []).slice(0, 4).forEach(function (o) {
             if (isExcludedName(o.name)) return;
             var oId = 'official:' + norm(o.name);
-            addNode(oId, o.name, 'official', { name: o.name, institution: o.institution || '', totalEurM: o.totalEurM || 0 });
+            addNode(oId, o.name, 'official', { name: o.name, institution: o.institution || '', totalEurM: o.totalEurM || 0 }, 'POLITICAL_KPK');
             addEdge(pId, oId, 'conflict_official', 'КПК Табл. 9');
           });
         });
@@ -3761,164 +5307,152 @@
       state.allNodes = nodes;
       state.allEdges = edges;
       state.allNodeById = nodesMap;
-      state.hovered = null;
-      state.selected = null;
       state.morph = null;
       state.camAnim = null;
-      state.simSteps = 0;
       state.initialized = true;
 
-      applyTypeFiltersAndMetrics(true);
-    }
+      finalizeGraphTopology(false);
 
-    function judicialTierFn(n) {
-      if (n.type === 'court') return { col: 0, title: 'СЪДИЛИЩА' };
-      if (n.type === 'judge') return { col: 1, title: 'СЪДИИ / ХЪБОВЕ' };
-      if (n.type === 'eiss_case') return { col: 2, title: 'ДЕЛА (ЕИСС/ВАС/КЗК)' };
-      if (n.type === 'lawyer') return { col: 3, title: 'АДВОКАТИ / КАНТОРИ' };
-      if (n.type === 'party' || n.type === 'prosecutor') return { col: 4, title: 'СТРАНИ / КОРПОРАЦИИ' };
-      return { col: 5, title: 'ПОЛИТИЦИ / КПК / РЕЦИДИВ' };
-    }
-
-    function applyLayout(mode, animate) {
-      var PRO = window.NASVETLO_GRAPH_PRO;
-      var rect = canvas.getBoundingClientRect();
-      var w = rect.width || 900;
-      var h = rect.height || 680;
-      var nodes = state.nodes || [];
-      var edges = state.edges || [];
-      state.layoutMode = mode || 'cluster';
-      state.columnsMeta = [];
-      state.matrixBoxes = [];
-      if (state.hudApi && state.hudApi.setActiveLayout) {
-        state.hudApi.setActiveLayout(state.layoutMode);
-      }
-      if (!nodes.length) return;
-
-      var targets;
-      if (PRO) {
-        if (mode === 'stratified') {
-          var res = PRO.computeStratifiedLayout(nodes, edges, judicialTierFn);
-          targets = res.targets;
-          state.columnsMeta = res.columns || [];
-        } else if (mode === 'radial') {
-          targets = PRO.computeRadialLayout(nodes, edges, state.selected ? state.selected.id : null);
-        } else if (mode === 'matrix' && PRO.computeMatrixLayout) {
-          var mRes = PRO.computeMatrixLayout(nodes, edges);
-          targets = mRes.targets;
-          state.matrixBoxes = mRes.boxes || [];
-        } else {
-          targets = PRO.computeClusterLayout(nodes, edges);
+      // Synchronous 85-tick Mrezhata physics pre-warm so canvas opens crisp & untangled
+      if (state.layoutMode === 'cluster') {
+        state.alpha = 1.0;
+        var savedPause = state.physicsPaused;
+        state.physicsPaused = false;
+        for (var warm = 0; warm < 85; warm++) {
+          stepForcePhysics();
+        }
+        state.physicsPaused = savedPause;
+        state.alpha = 0.24;
+        if (state.active) {
+          fitCamera(false);
+          startLoop();
         }
       } else {
-        targets = {};
-        nodes.forEach(function (n, idx) {
-          var ang = (idx / Math.max(1, nodes.length)) * Math.PI * 2;
-          var ring = n.type === 'court' ? 110 : n.type === 'judge' ? 200 : 285;
-          targets[n.id] = { x: w / 2 + Math.cos(ang) * ring, y: h / 2 + Math.sin(ang) * ring };
-        });
+        applyLayout(state.layoutMode, false);
+        if (state.active) startLoop();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Animation Loop & Selection / Camera Fly-To
+    // -------------------------------------------------------------------------
+    function renderTick(now) {
+      state.raf = 0;
+      if (!state.active || !state.initialized) return;
+
+      resizeCanvasDims();
+      var needsNext = false;
+
+      if (state.camAnim) {
+        var ct = Math.min(1, (now - state.camAnim.start) / state.camAnim.dur);
+        var ce = 1 - Math.pow(1 - ct, 3);
+        state.camX = state.camAnim.sx + (state.camAnim.tx - state.camAnim.sx) * ce;
+        state.camY = state.camAnim.sy + (state.camAnim.ty - state.camAnim.sy) * ce;
+        state.zoom = state.camAnim.sz + (state.camAnim.tz - state.camAnim.sz) * ce;
+        if (ct < 1) needsNext = true;
+        else { state.camAnim = null; updateTelemetryAndKpis(); }
       }
 
-      if (animate) {
-        var origins = {};
-        nodes.forEach(function (n) {
-          origins[n.id] = { x: n.x || 0, y: n.y || 0 };
-        });
-        state.morph = { start: performance.now(), dur: 380, origins: origins, targets: targets };
-        if (PRO) {
-          var ghostNodes = nodes.map(function (n) {
-            var t = targets[n.id] || origins[n.id];
-            return { x: t.x, y: t.y, radius: n.radius || 9 };
-          });
-          var fit = PRO.computeFitCamera(ghostNodes, w, h, 72);
-          state.camAnim = {
-            start: performance.now(),
-            dur: 380,
-            sx: state.panX,
-            sy: state.panY,
-            ss: state.scale,
-            tx: fit.panX,
-            ty: fit.panY,
-            ts: fit.scale,
-          };
-        }
-        startLoop();
-      } else {
-        nodes.forEach(function (n) {
-          var t = targets[n.id];
-          if (t) {
-            n.x = t.x;
-            n.y = t.y;
+      if (state.morph) {
+        var mt = Math.min(1, (now - state.morph.start) / state.morph.dur);
+        var me = 1 - Math.pow(1 - mt, 3);
+        for (var mi = 0; mi < state.allNodes.length; mi++) {
+          var mn = state.allNodes[mi];
+          var o = state.morph.origins[mn.id];
+          var tg = state.morph.targets[mn.id];
+          if (o && tg) {
+            mn.x = o.x + (tg.x - o.x) * me;
+            mn.y = o.y + (tg.y - o.y) * me;
           }
-          n.vx = 0;
-          n.vy = 0;
-        });
-        state.morph = null;
-        state.camAnim = null;
-        if (PRO) {
-          var fitNow = PRO.computeFitCamera(nodes, w, h, 72);
-          state.panX = fitNow.panX;
-          state.panY = fitNow.panY;
-          state.scale = fitNow.scale;
         }
-        requestRedraw();
+        if (mt < 1) needsNext = true;
+        else state.morph = null;
+      }
+
+      if (stepForcePhysics()) needsNext = true;
+
+      if (state.selected || state.pathNodeSet) {
+        state.pulsePhase = (state.pulsePhase + 0.009) % 1;
+        needsNext = true;
+      }
+
+      ctx.save();
+      ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      drawGraphToContext(ctx, state.width, state.height, !state.canvasDark, false);
+      ctx.restore();
+      drawMinimap();
+
+      if (needsNext || state.dragging || state.panning || state.minimapPanning) {
+        state.raf = window.requestAnimationFrame(renderTick);
       }
     }
 
-    function fitCamera(animate) {
-      var PRO = window.NASVETLO_GRAPH_PRO;
-      if (!PRO || !state.nodes.length) return;
-      var rect = canvas.getBoundingClientRect();
-      var w = rect.width || 900;
-      var h = rect.height || 680;
-      var fit = PRO.computeFitCamera(state.nodes, w, h, 72);
-      if (animate === false) {
-        state.panX = fit.panX;
-        state.panY = fit.panY;
-        state.scale = fit.scale;
-        state.camAnim = null;
-        requestRedraw();
+    function requestRedraw() {
+      if (!state.active || !state.initialized) return;
+      if (!state.raf) {
+        state.raf = window.requestAnimationFrame(renderTick);
+      }
+    }
+
+    function startLoop() {
+      if (state.raf) window.cancelAnimationFrame(state.raf);
+      state.raf = 0;
+      if (state.active) {
+        state.raf = window.requestAnimationFrame(renderTick);
+      }
+    }
+
+    function pauseLoop() {
+      state.active = false;
+      if (state.raf) {
+        window.cancelAnimationFrame(state.raf);
+        state.raf = 0;
+      }
+    }
+
+    function activateLoop() {
+      state.active = true;
+      if (!state.initialized) {
+        buildGraph(presetSel.value || 'judicial_omni', oblastSel ? oblastSel.value : '');
       } else {
-        state.camAnim = {
-          start: performance.now(),
-          dur: 280,
-          sx: state.panX,
-          sy: state.panY,
-          ss: state.scale,
-          tx: fit.panX,
-          ty: fit.panY,
-          ts: fit.scale,
-        };
+        resizeCanvasDims();
+        fitCamera(false);
         startLoop();
       }
     }
 
-    function selectAndFocusNode(node, recenter) {
-      if (!node || !state.nodeById[node.id]) return;
+    function selectAndFocusNode(node, shouldFly) {
+      if (!node || !state.allNodeById[node.id]) return;
       state.selected = node;
-      updateTooltip(node);
-      renderConnectivityExplorer(node);
-      renderNodeList();
-      if (state.layoutMode === 'radial') {
+      recomputeHopSet();
+      renderInspectorAndConnectivity(node);
+      updateTelemetryAndKpis();
+      if (state.layoutMode === 'radial' && shouldFly) {
         applyLayout('radial', true);
-      } else if (recenter) {
-        var rect = canvas.getBoundingClientRect();
-        var w = rect.width || 900;
-        var h = rect.height || 680;
-        var targetScale = Math.max(state.scale, 1.05);
-        state.camAnim = {
-          start: performance.now(),
-          dur: 260,
-          sx: state.panX,
-          sy: state.panY,
-          ss: state.scale,
-          tx: (w / 2 - node.x) * targetScale,
-          ty: (h / 2 - node.y) * targetScale,
-          ts: targetScale,
-        };
-        startLoop();
+        return;
+      }
+      if (shouldFly) {
+        var tz = Math.max(state.zoom, 1.28);
+        var drawerOffset = (inspector && inspector.classList.contains('is-open') && state.width > 820) ? -190 : 0;
+        animateCameraTo(state.width / 2 + drawerOffset - node.x * tz, state.height / 2 - node.y * tz, tz, 420);
       } else {
         startLoop();
+      }
+    }
+
+    function ensureNodeUnfiltered(n) {
+      if (!n) return;
+      if (activeTypes[n.type] === false) {
+        ALL_NODE_TYPES.forEach(function (t) { activeTypes[t] = true; });
+        typeFilterBtns.forEach(function (b) { b.classList.add('is-active'); });
+      }
+      if (state.minRisk > (n.riskScore || 0)) {
+        state.minRisk = 0;
+        if (riskSlider) riskSlider.value = '0';
+        if (riskValEl) riskValEl.textContent = 'Всички';
+      }
+      if (state.searchQuery) {
+        state.searchQuery = '';
       }
     }
 
@@ -3936,146 +5470,93 @@
           return hay.indexOf(q) !== -1;
         });
       }
-      var hit = matchInList(state.nodes);
-      if (!hit && matchInList(state.allNodes)) {
-        ALL_NODE_TYPES.forEach(function (t) {
-          activeTypes[t] = true;
-        });
-        typeFilterBtns.forEach(function (b) {
-          b.classList.add('is-active');
-        });
-        applyTypeFiltersAndMetrics(true);
-        hit = matchInList(state.nodes);
-      }
+      var hit = matchInList(state.allNodes);
       if (!hit && presetSel.value !== 'judicial_omni') {
         presetSel.value = 'judicial_omni';
         if (oblastSel) oblastSel.value = '';
         buildGraph('judicial_omni', '');
-        hit = matchInList(state.nodes);
+        hit = matchInList(state.allNodes);
+      }
+      if (!hit) {
+        // Inject node + 1-hop neighborhood from 12-dataset Global Index directly into active graph
+        var gIdx = buildGlobalIndex();
+        var gId = Object.keys(gIdx.meta).find(function (id) {
+          var gm = gIdx.meta[id];
+          if (!gm || isExcludedName(gm.label)) return false;
+          var hay = norm([gm.label, gm.id, (gm.meta && gm.meta.eik) || '', (gm.meta && gm.meta.caseNo) || ''].join(' '));
+          return hay.indexOf(q) !== -1;
+        });
+        if (gId) {
+          var rootM = gIdx.meta[gId];
+          var rootN = {
+            id: rootM.id,
+            label: rootM.label,
+            type: rootM.type,
+            cluster: 'JUDICIAL_HUBS_J3',
+            allClusters: ['JUDICIAL_HUBS_J3'],
+            meta: rootM.meta || {},
+            isHub: Boolean(rootM.meta && rootM.meta.isHub),
+            isBridge: false,
+            pinned: false,
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            degree: 0,
+            riskScore: 76,
+            centralityScore: 45,
+            betweenness: 0,
+            amountWeight: 0,
+            radius: 12,
+          };
+          state.allNodes.push(rootN);
+          state.allNodeById[rootN.id] = rootN;
+          var gNbs = (gIdx.adj[gId] || []).slice(0, 12);
+          gNbs.forEach(function (nb, idx) {
+            var nm = gIdx.meta[nb.to];
+            if (!nm || isExcludedName(nm.label)) return;
+            if (!state.allNodeById[nm.id]) {
+              var ang = (idx / Math.max(1, gNbs.length)) * Math.PI * 2;
+              var nn = {
+                id: nm.id,
+                label: nm.label,
+                type: nm.type,
+                cluster: 'JUDICIAL_HUBS_J3',
+                allClusters: ['JUDICIAL_HUBS_J3'],
+                meta: nm.meta || {},
+                isHub: false,
+                isBridge: false,
+                pinned: false,
+                x: Math.cos(ang) * 140,
+                y: Math.sin(ang) * 140,
+                vx: 0,
+                vy: 0,
+                degree: 0,
+                riskScore: 68,
+                centralityScore: 25,
+                betweenness: 0,
+                amountWeight: 0,
+                radius: 10,
+              };
+              state.allNodes.push(nn);
+              state.allNodeById[nn.id] = nn;
+            }
+            state.allEdges.push({ source: rootN.id, target: nm.id, kind: 'unexplained_red', label: nb.rel || '' });
+          });
+          finalizeGraphTopology(false);
+          hit = rootN;
+        }
       }
       if (hit) {
+        ensureNodeUnfiltered(hit);
         selectAndFocusNode(hit, true);
         return true;
       }
       return false;
     }
 
-    function renderFrame(targetCtx, w, h, dpr) {
-      var PRO = window.NASVETLO_GRAPH_PRO;
-      if (PRO) {
-        return PRO.renderProFrame(targetCtx, {
-          w: w,
-          h: h,
-          dpr: dpr,
-          nodes: state.nodes,
-          edges: state.edges,
-          nodeById: state.nodeById,
-          panX: state.panX,
-          panY: state.panY,
-          scale: state.scale,
-          hovered: state.hovered,
-          selected: state.selected,
-          hopDepth: state.hopDepth || 0,
-          egoIsolate: (state.hopDepth || 0) > 0 || Boolean(state.egoOnly),
-          canvasDark: state.canvasDark !== false,
-          layoutMode: state.layoutMode || 'cluster',
-          columnsMeta: state.columnsMeta || [],
-          matrixBoxes: state.matrixBoxes || [],
-          pathNodeSet: state.pathNodeSet || null,
-          pathEdgeSet: state.pathEdgeSet || null,
-          pulsePhase: (performance.now() % 2000) / 2000,
-        });
-      }
-      return null;
-    }
-
-    function stepSimulation() {
-      var rect = canvas.getBoundingClientRect();
-      var w = rect.width || 900;
-      var h = rect.height || 680;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (rect.width > 0) {
-        var targetW = Math.round(w * dpr);
-        var targetH = Math.round(h * dpr);
-        if (canvas.width !== targetW || canvas.height !== targetH) {
-          canvas.width = targetW;
-          canvas.height = targetH;
-        }
-      }
-
-      if (state.morph) {
-        var m = state.morph;
-        var mp = Math.min(1, (performance.now() - m.start) / m.dur);
-        var mEase = 1 - Math.pow(1 - mp, 3);
-        for (var mi = 0; mi < state.nodes.length; mi++) {
-          var mn = state.nodes[mi];
-          var o = m.origins[mn.id];
-          var t = m.targets[mn.id];
-          if (o && t) {
-            mn.x = o.x + (t.x - o.x) * mEase;
-            mn.y = o.y + (t.y - o.y) * mEase;
-          }
-        }
-        if (mp >= 1) state.morph = null;
-      }
-
-      if (state.camAnim) {
-        var ca = state.camAnim;
-        var cp = Math.min(1, (performance.now() - ca.start) / ca.dur);
-        var cEase = 1 - Math.pow(1 - cp, 3);
-        state.panX = ca.sx + (ca.tx - ca.sx) * cEase;
-        state.panY = ca.sy + (ca.ty - ca.sy) * cEase;
-        state.scale = ca.ss + (ca.ts - ca.ss) * cEase;
-        if (cp >= 1) state.camAnim = null;
-      }
-
-      state.minimapMeta = renderFrame(ctx, w, h, dpr);
-
-      if (
-        state.active &&
-        (state.morph || state.camAnim || state.dragging || state.panning || state.minimapPanning || state.selected || state.pathNodeSet)
-      ) {
-        state.raf = window.requestAnimationFrame(stepSimulation);
-      } else {
-        state.raf = 0;
-      }
-    }
-
-    function requestRedraw() {
-      if (!state.active || !state.initialized) return;
-      if (!state.raf) {
-        state.raf = window.requestAnimationFrame(stepSimulation);
-      }
-    }
-
-    function startLoop() {
-      if (state.raf) window.cancelAnimationFrame(state.raf);
-      state.raf = 0;
-      if (state.active) {
-        state.raf = window.requestAnimationFrame(stepSimulation);
-      }
-    }
-
-    function pauseLoop() {
-      state.active = false;
-      if (state.raf) {
-        window.cancelAnimationFrame(state.raf);
-        state.raf = 0;
-      }
-    }
-
-    function activateLoop() {
-      state.active = true;
-      if (!state.initialized) {
-        buildGraph(presetSel.value || 'judicial_omni', oblastSel ? oblastSel.value : '');
-      } else {
-        fitCamera(false);
-        startLoop();
-      }
-    }
-
     // -------------------------------------------------------------------------
-    // GLOBAL MULTI-REGISTRY INDEX (12 DATASETS) FOR 8-HOP BFS & AUTOCOMPLETE
+    // Global Multi-Registry Index (12 Datasets) for 8-Hop BFS & Autocomplete
     // -------------------------------------------------------------------------
     var globalIndexCache = null;
 
@@ -4089,7 +5570,7 @@
       function link(a, aLbl, aType, aMeta, b, bLbl, bType, bMeta, rel) {
         var cleanA = sanitizeText(aLbl);
         var cleanB = sanitizeText(bLbl);
-        if (!a || !b || a === b || !cleanA || !cleanB) return;
+        if (!a || !b || a === b || !cleanA || !cleanB || isExcludedName(cleanA) || isExcludedName(cleanB)) return;
         if (!meta[a]) {
           meta[a] = { id: a, label: cleanA, type: aType, meta: aMeta || {} };
           deg[a] = 0;
@@ -4117,7 +5598,7 @@
         var pType = classifyPartyType(f.party);
         var pId = f.eik ? 'party:' + f.eik : pType + ':' + norm(f.party);
         link(cId, f.court, 'court', { nuts3: f.nuts3 }, jId, f.judge, 'judge', { judge: f.judge, courtName: f.court }, 'докладчик');
-        link(jId, f.judge, 'judge', { judge: f.judge, courtName: f.court }, pId, f.party, pType, { eik: f.eik || '', party: f.party, procEurM: f.procEurM || 0 }, '×' + Number(f.ratio || 0).toFixed(1).replace('.', ','));
+        link(jId, f.judge, 'judge', { judge: f.judge, courtName: f.court, ratio: f.ratio }, pId, f.party, pType, { eik: f.eik || '', party: f.party, procEurM: f.procEurM || 0 }, '×' + Number(f.ratio || 0).toFixed(1).replace('.', ','));
       });
 
       (nd.multiFlagHubs || []).forEach(function (hub) {
@@ -4266,10 +5747,29 @@
       return globalIndexCache;
     }
 
+    function clearActivePath() {
+      state.pathNodeSet = null;
+      state.pathEdgeSet = null;
+      state.pathSequence = null;
+      if (btnClearPath) btnClearPath.hidden = true;
+      if (pathBox) {
+        pathBox.style.display = 'none';
+        pathBox.innerHTML = '';
+      }
+      updateTelemetryAndKpis();
+      requestRedraw();
+    }
+
     function runShortestPath(fromQ, toQ) {
       var fq = norm(sanitizeText(fromQ));
       var tq = norm(sanitizeText(toQ));
       if (!fq || !tq) return;
+
+      if (!state.initialized) {
+        buildGraph(presetSel.value || 'judicial_omni', oblastSel ? oblastSel.value : '');
+      }
+      if (pathPanelEl) pathPanelEl.hidden = false;
+      if (btnTogglePathPanel) btnTogglePathPanel.classList.add('is-active');
 
       var idxData = buildGlobalIndex();
       var adj = idxData.adj;
@@ -4291,7 +5791,7 @@
       if (btnClearPath) btnClearPath.hidden = false;
       if (!starts.length || !Object.keys(targets).length) {
         if (pathBox) {
-          pathBox.innerHTML = 'Не е намерен възел за <strong>' + esc(!starts.length ? fromQ : toQ) + '</strong> в съдебно-институционалния граф.';
+          pathBox.innerHTML = '<div class="path-msg is-warn">Не е намерен възел за <strong>' + esc(!starts.length ? fromQ : toQ) + '</strong> в 12-регистърния съдебен граф.</div>';
         }
         return;
       }
@@ -4320,49 +5820,131 @@
       }
 
       if (!found) {
+        state.pathNodeSet = null;
+        state.pathEdgeSet = null;
         if (pathBox) {
-          pathBox.innerHTML = 'Няма открита верига до 8 прехода между <strong>' + esc(fromQ) + '</strong> и <strong>' + esc(toQ) + '</strong>.';
+          pathBox.innerHTML = '<div class="path-msg is-warn">Няма открита верига до 8 прехода между <strong>' + esc(fromQ) + '</strong> и <strong>' + esc(toQ) + '</strong>.</div>';
         }
+        requestRedraw();
         return;
       }
 
-      var cNodes = found.nodes.map(function (id) { return meta[id]; });
-      var cEdges = [];
+      // In-Context Mrezhata Path Highlight: merge any missing path nodes/edges into active graph without wiping the galaxy!
+      var addedTopology = false;
       var pNodeSet = {};
       var pEdgeSet = {};
       for (var k = 0; k < found.nodes.length; k++) {
-        pNodeSet[found.nodes[k]] = true;
+        var nid = found.nodes[k];
+        var gm = meta[nid];
+        pNodeSet[nid] = true;
+        if (!state.allNodeById[nid] && gm) {
+          var prevN = k > 0 ? state.allNodeById[found.nodes[k - 1]] : null;
+          var baseX = prevN ? prevN.x + 115 : (k - found.nodes.length / 2) * 125;
+          var baseY = prevN ? prevN.y + ((k % 2 === 0 ? 1 : -1) * 65) : 0;
+          var newN = {
+            id: gm.id,
+            label: gm.label,
+            type: gm.type,
+            cluster: 'JUDICIAL_HUBS_J3',
+            allClusters: ['JUDICIAL_HUBS_J3'],
+            meta: gm.meta || {},
+            isHub: Boolean(gm.meta && gm.meta.isHub),
+            isBridge: true,
+            pinned: false,
+            x: baseX,
+            y: baseY,
+            vx: 0,
+            vy: 0,
+            degree: 1,
+            riskScore: 78,
+            centralityScore: 52,
+            betweenness: 0.1,
+            amountWeight: 0,
+            radius: 11,
+          };
+          state.allNodes.push(newN);
+          state.allNodeById[nid] = newN;
+          addedTopology = true;
+        }
         if (k < found.nodes.length - 1) {
           var u = found.nodes[k];
           var v = found.nodes[k + 1];
-          cEdges.push({ source: u, target: v, kind: 'path_highlight', label: found.rels[k] || '' });
           pEdgeSet[u + '->' + v] = true;
           pEdgeSet[v + '->' + u] = true;
+          var hasEdge = state.allEdges.some(function (ed) {
+            return (ed.source === u && ed.target === v) || (ed.source === v && ed.target === u);
+          });
+          if (!hasEdge) {
+            state.allEdges.push({ source: u, target: v, kind: 'path_highlight', label: found.rels[k] || 'верига' });
+            addedTopology = true;
+          }
         }
       }
+
+      if (addedTopology) {
+        finalizeGraphTopology(true);
+      }
+
       state.pathNodeSet = pNodeSet;
       state.pathEdgeSet = pEdgeSet;
-      if (pathBox) {
-        pathBox.innerHTML =
-          '<strong>Открита верига (' +
-          (found.nodes.length - 1) +
-          ' прехода):</strong> ' +
-          cNodes
-            .map(function (cn) {
-              return '<span class="tag tag-plum">' + esc(cn.label) + '</span>';
-            })
-            .join(' &rarr; ');
+      state.pathSequence = found.nodes.slice();
+
+      // Render Mrezhata Path Chain Flow Pills (.path-node-chip + .path-edge-chip)
+      var chainHtml =
+        '<div class="path-chain-hdr"><strong>Открита верига (' +
+        (found.nodes.length - 1) +
+        ' прехода):</strong><button type="button" class="path-clear-btn" id="svetInlineClearPathBtn">Изчисти веригата</button></div><div class="path-chain-flow">';
+      for (var sIdx = 0; sIdx < found.nodes.length; sIdx++) {
+        var stepId = found.nodes[sIdx];
+        var stepNode = state.allNodeById[stepId] || meta[stepId];
+        if (sIdx > 0) {
+          chainHtml +=
+            '<div class="path-edge-chip">' +
+              '<span class="pe-rel">' + esc(found.rels[sIdx - 1] || 'връзка') + '</span>' +
+            '</div>';
+        }
+        chainHtml +=
+          '<button type="button" class="path-node-chip" data-svet-path-node="' + esc(stepNode.id) + '">' +
+            getSvgGlyphHtml(stepNode.type, 12) +
+            '<span>' + esc(stepNode.label) + '</span>' +
+          '</button>';
       }
-      ALL_NODE_TYPES.forEach(function (t) {
-        activeTypes[t] = true;
+      chainHtml += '</div>';
+
+      if (pathBox) {
+        pathBox.innerHTML = chainHtml;
+        pathBox.querySelectorAll('[data-svet-path-node]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var ndTarget = state.allNodeById[b.getAttribute('data-svet-path-node')];
+            if (ndTarget) selectAndFocusNode(ndTarget, true);
+          });
+        });
+        var inlineClr = document.getElementById('svetInlineClearPathBtn');
+        if (inlineClr) inlineClr.addEventListener('click', clearActivePath);
+      }
+
+      // Smoothly frame camera around discovered path
+      resizeCanvasDims();
+      var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      found.nodes.forEach(function (id) {
+        var pn = state.allNodeById[id];
+        if (!pn) return;
+        if (pn.x < minX) minX = pn.x;
+        if (pn.x > maxX) maxX = pn.x;
+        if (pn.y < minY) minY = pn.y;
+        if (pn.y > maxY) maxY = pn.y;
       });
-      typeFilterBtns.forEach(function (b) {
-        b.classList.add('is-active');
-      });
-      buildGraph('', '', cNodes, cEdges, { preservePathSets: true });
+      if (isFinite(minX)) {
+        var bw = Math.max(maxX - minX, 220) + 240;
+        var bh = Math.max(maxY - minY, 180) + 240;
+        var tz = Math.max(0.42, Math.min(1.55, Math.min(state.width / bw, state.height / bh)));
+        animateCameraTo(state.width / 2 - ((minX + maxX) / 2) * tz, state.height / 2 - ((minY + maxY) / 2) * tz, tz, 460);
+      }
+      updateTelemetryAndKpis();
+      startLoop();
     }
 
-    function bindAutocomplete(inpEl, acEl, otherInpEl) {
+    function bindAutocomplete(inpEl, acEl, onPickItem) {
       if (!inpEl || !acEl) return;
       function renderAc() {
         var q = norm(sanitizeText(inpEl.value));
@@ -4374,7 +5956,7 @@
           : idxData.items.filter(function (it) {
               return !isExcludedName(it.label);
             })
-        ).slice(0, 12);
+        ).slice(0, 10);
         if (!matches.length) {
           acEl.hidden = true;
           acEl.innerHTML = '';
@@ -4384,19 +5966,13 @@
           .map(function (it) {
             var cfg = TYPE_META[it.type] || TYPE_META.party;
             return (
-              '<button type="button" class="svet-ac-item" data-svet-ac-val="' +
+              '<button type="button" class="ac-item svet-ac-item" data-svet-ac-val="' +
               esc(it.label) +
               '">' +
-              '<span><i class="dot" style="background:' +
-              cfg.col +
-              ';margin-right:6px;"></i>' +
-              esc(it.label) +
-              '</span>' +
-              '<span class="mono muted" style="font-size:10.5px;">' +
-              esc(cfg.label) +
-              ' · ' +
-              it.deg +
-              '</span></button>'
+              getSvgGlyphHtml(it.type, 13) +
+              '<span class="ac-name">' + esc(it.label) + '</span>' +
+              '<span class="ac-meta">' + esc(it.eik ? 'ЕИК ' + it.eik : cfg.short) + ' · ' + it.deg + '</span>' +
+              '</button>'
             );
           })
           .join('');
@@ -4410,123 +5986,149 @@
           acEl.hidden = true;
         } else if (ev.key === 'Enter') {
           acEl.hidden = true;
-          if (otherInpEl && inpEl.value && otherInpEl.value) {
-            runShortestPath(pathFromInp.value, pathToInp.value);
-          }
+          if (onPickItem) onPickItem(inpEl.value, true);
         }
       });
       acEl.addEventListener('mousedown', function (ev) {
         var itemBtn = ev.target.closest('[data-svet-ac-val]');
         if (!itemBtn) return;
         ev.preventDefault();
-        inpEl.value = itemBtn.getAttribute('data-svet-ac-val') || '';
+        var val = itemBtn.getAttribute('data-svet-ac-val') || '';
+        inpEl.value = val;
         acEl.hidden = true;
-        if (otherInpEl && otherInpEl.value) {
-          runShortestPath(pathFromInp.value, pathToInp.value);
-        }
+        if (onPickItem) onPickItem(val, false);
       });
     }
 
-    bindAutocomplete(pathFromInp, pathFromAc, pathToInp);
-    bindAutocomplete(pathToInp, pathToAc, pathFromInp);
-
-    document.addEventListener('click', function (ev) {
-      if (pathFromAc && !pathFromAc.hidden && ev.target !== pathFromInp && !pathFromAc.contains(ev.target)) {
-        pathFromAc.hidden = true;
-      }
-      if (pathToAc && !pathToAc.hidden && ev.target !== pathToInp && !pathToAc.contains(ev.target)) {
-        pathToAc.hidden = true;
-      }
+    bindAutocomplete(pathFromInp, pathFromAc, function () {
+      if (pathToInp && pathToInp.value) runShortestPath(pathFromInp.value, pathToInp.value);
+    });
+    bindAutocomplete(pathToInp, pathToAc, function () {
+      if (pathFromInp && pathFromInp.value) runShortestPath(pathFromInp.value, pathToInp.value);
+    });
+    bindAutocomplete(nodeSearchInp, nodeSearchAc, function (val) {
+      state.searchQuery = '';
+      focusNodeByQuery(val);
     });
 
-    function toWorld(cx, cy) {
-      var rect = canvas.getBoundingClientRect();
-      return {
-        x: (cx - rect.left - rect.width / 2 - state.panX) / state.scale + rect.width / 2,
-        y: (cy - rect.top - rect.height / 2 - state.panY) / state.scale + rect.height / 2,
-      };
-    }
+    document.addEventListener('click', function (ev) {
+      [
+        [pathFromInp, pathFromAc],
+        [pathToInp, pathToAc],
+        [nodeSearchInp, nodeSearchAc],
+      ].forEach(function (pair) {
+        if (pair[1] && !pair[1].hidden && ev.target !== pair[0] && !pair[1].contains(ev.target)) {
+          pair[1].hidden = true;
+        }
+      });
+    });
 
-    function hitAt(x, y) {
-      var tol = Math.max(6, 7 / Math.max(0.45, state.scale));
-      for (var i = state.nodes.length - 1; i >= 0; i--) {
-        var n = state.nodes[i];
-        var dx = n.x - x;
-        var dy = n.y - y;
-        if (dx * dx + dy * dy <= (n.radius + tol) * (n.radius + tol)) return n;
-      }
-      return null;
-    }
-
+    // -------------------------------------------------------------------------
+    // Fullscreen Cockpit, Toolbar Controls, Pointer & Minimap Interaction
+    // -------------------------------------------------------------------------
     function syncFullscreenUi(isFs) {
       state.isFullscreen = Boolean(isFs);
       if (btnFullscreen) {
         btnFullscreen.classList.toggle('is-active', state.isFullscreen);
-        btnFullscreen.textContent = state.isFullscreen ? '✕ Изход (Esc)' : '⛶ Цял екран';
-      }
-      if (state.hudApi && state.hudApi.setFullscreenActive) {
-        state.hudApi.setFullscreenActive(state.isFullscreen);
+        var span = btnFullscreen.querySelector('span');
+        if (span) span.textContent = state.isFullscreen ? 'Изход (Esc)' : 'Цял екран';
       }
       window.setTimeout(function () {
-        if (state.active) fitCamera(false);
-      }, 45);
+        if (state.active) {
+          resizeCanvasDims();
+          fitCamera(false);
+        }
+      }, 55);
     }
 
     function toggleFullscreen() {
       var PRO_FS = window.NASVETLO_GRAPH_PRO;
       if (PRO_FS && PRO_FS.toggleFullscreenElement) {
         PRO_FS.toggleFullscreenElement(panel, syncFullscreenUi);
+      } else {
+        var nextFs = !panel.classList.contains('is-fullscreen');
+        panel.classList.toggle('is-fullscreen', nextFs);
+        document.body.classList.toggle('has-graph-fullscreen', nextFs);
+        syncFullscreenUi(nextFs);
       }
-    }
-
-    var PRO_HUD = window.NASVETLO_GRAPH_PRO;
-    if (PRO_HUD && (canvasWrap || canvas.parentElement)) {
-      state.hudApi = PRO_HUD.mountHud(canvasWrap || canvas.parentElement, {
-        getFullscreenTarget: function () {
-          return panel;
-        },
-        onLayout: function (mode) {
-          applyLayout(mode, true);
-        },
-        onHopDepth: function (depth) {
-          syncHopDepthUi(depth);
-        },
-        onToggleEgo: function (active, depth) {
-          syncHopDepthUi(depth !== undefined ? depth : active ? 1 : 0);
-        },
-        onZoom: function (factor) {
-          var nextScale = Math.max(0.22, Math.min(3.8, state.scale * factor));
-          var ratio = nextScale / state.scale;
-          state.camAnim = {
-            start: performance.now(),
-            dur: 180,
-            sx: state.panX,
-            sy: state.panY,
-            ss: state.scale,
-            tx: state.panX * ratio,
-            ty: state.panY * ratio,
-            ts: nextScale,
-          };
-          startLoop();
-        },
-        onFit: function () {
-          fitCamera(true);
-        },
-        onCanvasTheme: function (isDark) {
-          state.canvasDark = isDark;
-          requestRedraw();
-        },
-        onFullscreen: function () {
-          toggleFullscreen();
-        },
-        onFullscreenStateChange: function (isFs) {
-          syncFullscreenUi(isFs);
-        },
-      });
     }
 
     if (btnFullscreen) {
       btnFullscreen.addEventListener('click', toggleFullscreen);
+    }
+
+    layoutBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var m = btn.getAttribute('data-svet-layout') || btn.getAttribute('data-pro-layout') || 'cluster';
+        applyLayout(m, true);
+      });
+    });
+
+    if (btnTogglePathPanel && pathPanelEl) {
+      btnTogglePathPanel.addEventListener('click', function () {
+        pathPanelEl.hidden = !pathPanelEl.hidden;
+        btnTogglePathPanel.classList.toggle('is-active', !pathPanelEl.hidden);
+      });
+    }
+
+    if (btnCanvasTheme) {
+      btnCanvasTheme.addEventListener('click', function () {
+        state.canvasDark = !state.canvasDark;
+        if (shell) shell.classList.toggle('is-light-canvas', !state.canvasDark);
+        btnCanvasTheme.classList.toggle('is-active', !state.canvasDark);
+        requestRedraw();
+      });
+    }
+
+    if (btnZoomIn) {
+      btnZoomIn.addEventListener('click', function () {
+        var nz = Math.min(4.2, state.zoom * 1.28);
+        var ratio = nz / state.zoom;
+        animateCameraTo(state.width / 2 - (state.width / 2 - state.camX) * ratio, state.height / 2 - (state.height / 2 - state.camY) * ratio, nz, 220);
+      });
+    }
+    if (btnZoomOut) {
+      btnZoomOut.addEventListener('click', function () {
+        var nz = Math.max(0.18, state.zoom / 1.28);
+        var ratio = nz / state.zoom;
+        animateCameraTo(state.width / 2 - (state.width / 2 - state.camX) * ratio, state.height / 2 - (state.height / 2 - state.camY) * ratio, nz, 220);
+      });
+    }
+    if (btnHopCycle) {
+      var hopCycleOrder = [0, 1, 2, 3, 99];
+      btnHopCycle.addEventListener('click', function () {
+        var curIdx = hopCycleOrder.indexOf(state.hopDepth);
+        var nextDepth = hopCycleOrder[(curIdx + 1) % hopCycleOrder.length];
+        syncHopDepthUi(nextDepth);
+      });
+    }
+    if (btnTogglePhysics) {
+      btnTogglePhysics.addEventListener('click', function () {
+        state.physicsPaused = !state.physicsPaused;
+        btnTogglePhysics.classList.toggle('is-active', state.physicsPaused);
+        if (!state.physicsPaused && state.layoutMode === 'cluster') {
+          state.alpha = Math.max(state.alpha, 0.35);
+          startLoop();
+        }
+      });
+    }
+    if (btnRelayout) {
+      btnRelayout.addEventListener('click', function () {
+        state.allNodes.forEach(function (n) { n.pinned = false; });
+        if (state.layoutMode === 'cluster') {
+          state.physicsPaused = false;
+          if (btnTogglePhysics) btnTogglePhysics.classList.remove('is-active');
+          state.alpha = 0.92;
+          startLoop();
+        } else {
+          applyLayout(state.layoutMode, true);
+        }
+      });
+    }
+    if (btnResetZoom) {
+      btnResetZoom.addEventListener('click', function () {
+        fitCamera(true);
+      });
     }
 
     typeFilterBtns.forEach(function (btn) {
@@ -4534,28 +6136,22 @@
         var t = btn.getAttribute('data-svet-node-type');
         if (!t) return;
         if (t === 'ALL') {
-          ALL_NODE_TYPES.forEach(function (nt) {
-            activeTypes[nt] = true;
-          });
+          ALL_NODE_TYPES.forEach(function (nt) { activeTypes[nt] = true; });
         } else {
           activeTypes[t] = !activeTypes[t];
-          var anyActive = ALL_NODE_TYPES.some(function (nt) {
-            return activeTypes[nt];
-          });
+          var anyActive = ALL_NODE_TYPES.some(function (nt) { return activeTypes[nt]; });
           if (!anyActive) {
-            ALL_NODE_TYPES.forEach(function (nt) {
-              activeTypes[nt] = true;
-            });
+            ALL_NODE_TYPES.forEach(function (nt) { activeTypes[nt] = true; });
           }
         }
-        var allSelected = ALL_NODE_TYPES.every(function (nt) {
-          return activeTypes[nt];
-        });
+        var allSelected = ALL_NODE_TYPES.every(function (nt) { return activeTypes[nt]; });
         typeFilterBtns.forEach(function (b) {
           var bt = b.getAttribute('data-svet-node-type');
           b.classList.toggle('is-active', bt === 'ALL' ? allSelected : Boolean(activeTypes[bt]));
         });
-        applyTypeFiltersAndMetrics(true);
+        updateTelemetryAndKpis();
+        renderMasterRegistryTableAndNodeList();
+        requestRedraw();
       });
     });
 
@@ -4565,14 +6161,84 @@
       });
     });
 
+    if (edgeKindSel) {
+      edgeKindSel.addEventListener('change', function () {
+        state.activeEdgeKind = edgeKindSel.value || 'ALL';
+        updateTelemetryAndKpis();
+        requestRedraw();
+      });
+    }
+    if (sizeMetricSel) {
+      sizeMetricSel.addEventListener('change', function () {
+        state.sizeMetric = sizeMetricSel.value || 'centrality';
+        recomputeNodeRadii();
+        requestRedraw();
+      });
+    }
+    if (riskSlider) {
+      riskSlider.addEventListener('input', function () {
+        state.minRisk = Number(riskSlider.value || 0);
+        if (riskValEl) riskValEl.textContent = state.minRisk > 0 ? '≥ ' + state.minRisk : 'Всички';
+        updateTelemetryAndKpis();
+        renderMasterRegistryTableAndNodeList();
+        requestRedraw();
+      });
+    }
+    if (btnResetFilters) {
+      btnResetFilters.addEventListener('click', function () {
+        ALL_NODE_TYPES.forEach(function (nt) { activeTypes[nt] = true; });
+        typeFilterBtns.forEach(function (b) { b.classList.add('is-active'); });
+        state.activeEdgeKind = 'ALL';
+        state.sizeMetric = 'centrality';
+        state.minRisk = 0;
+        state.searchQuery = '';
+        state.hopDepth = 0;
+        state.hopMap = null;
+        state.egoSet = null;
+        state.selected = null;
+        clearActivePath();
+        if (edgeKindSel) edgeKindSel.value = 'ALL';
+        if (sizeMetricSel) sizeMetricSel.value = 'centrality';
+        if (riskSlider) riskSlider.value = '0';
+        if (riskValEl) riskValEl.textContent = 'Всички';
+        if (nodeSearchInp) nodeSearchInp.value = '';
+        hopPills.forEach(function (p) {
+          p.classList.toggle('is-active', Number(p.getAttribute('data-svet-hop') || 0) === 0);
+        });
+        renderInspectorAndConnectivity(null);
+        recomputeNodeRadii();
+        updateTelemetryAndKpis();
+        renderMasterRegistryTableAndNodeList();
+        fitCamera(true);
+      });
+    }
+
     if (nodeSearchInp) {
       nodeSearchInp.addEventListener('input', function () {
-        renderNodeList();
+        state.searchQuery = norm(nodeSearchInp.value || '');
+        updateTelemetryAndKpis();
+        renderMasterRegistryTableAndNodeList();
+        requestRedraw();
       });
-      nodeSearchInp.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' && nodeSearchInp.value) {
-          ev.preventDefault();
-          focusNodeByQuery(nodeSearchInp.value);
+    }
+
+    if (tableSearchInp) {
+      tableSearchInp.addEventListener('input', renderMasterRegistryTableAndNodeList);
+    }
+    if (tableSortSel) {
+      tableSortSel.addEventListener('change', renderMasterRegistryTableAndNodeList);
+    }
+    if (tableTbody) {
+      tableTbody.addEventListener('click', function (ev) {
+        if (ev.target.closest('[data-svet-open-judge],[data-svet-open-company],[data-svet-open-official],[data-svet-open-record],[data-svet-open-oblast]')) {
+          return;
+        }
+        var row = ev.target.closest('[data-svet-table-focus]');
+        if (!row) return;
+        var nid = row.getAttribute('data-svet-table-focus');
+        if (nid && state.allNodeById[nid]) {
+          if (shell && shell.scrollIntoView) shell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          selectAndFocusNode(state.allNodeById[nid], true);
         }
       });
     }
@@ -4583,90 +6249,81 @@
         var li = ev.target.closest('li[data-svet-graph-node]');
         if (!li) return;
         var nid = li.getAttribute('data-svet-graph-node');
-        if (nid && state.nodeById[nid]) {
-          selectAndFocusNode(state.nodeById[nid], true);
-        }
-      });
-      nodeListEl.addEventListener('dblclick', function (ev) {
-        var li = ev.target.closest('li[data-svet-graph-node]');
-        if (!li) return;
-        var nid = li.getAttribute('data-svet-graph-node');
-        if (nid && state.nodeById[nid]) {
-          openNodeDossier(state.nodeById[nid]);
+        if (nid && state.allNodeById[nid]) {
+          selectAndFocusNode(state.allNodeById[nid], true);
         }
       });
     }
 
-    if (connectivityBox) {
-      connectivityBox.addEventListener('click', function (ev) {
-        if (ev.target.id === 'svetClearSelectedNodeBtn') {
-          state.selected = null;
-          updateTooltip(null);
-          renderConnectivityExplorer(null);
-          renderNodeList();
-          requestRedraw();
-          return;
+    if (inspectorCloseBtn) {
+      inspectorCloseBtn.addEventListener('click', function () {
+        state.selected = null;
+        if (state.hopDepth > 0) {
+          state.hopDepth = 0;
+          state.hopMap = null;
+          state.egoSet = null;
+          hopPills.forEach(function (p) {
+            p.classList.toggle('is-active', Number(p.getAttribute('data-svet-hop') || 0) === 0);
+          });
         }
-        var focusBtn = ev.target.closest('[data-svet-focus-node-id]');
-        if (focusBtn) {
-          var nid = focusBtn.getAttribute('data-svet-focus-node-id');
-          if (nid && state.nodeById[nid]) {
-            selectAndFocusNode(state.nodeById[nid], true);
-          }
-        }
+        renderInspectorAndConnectivity(null);
+        updateTelemetryAndKpis();
+        requestRedraw();
       });
     }
+
+    panel.addEventListener('click', function (ev) {
+      if (ev.target.id === 'svetClearSelectedNodeBtn') {
+        if (inspectorCloseBtn) inspectorCloseBtn.click();
+        return;
+      }
+      var focusBtn = ev.target.closest('[data-svet-focus-node-id]');
+      if (focusBtn) {
+        var nid = focusBtn.getAttribute('data-svet-focus-node-id');
+        if (nid && state.allNodeById[nid]) {
+          selectAndFocusNode(state.allNodeById[nid], true);
+        }
+      }
+    });
 
     presetSel.addEventListener('change', function () {
       if (oblastSel) oblastSel.value = '';
-      if (pathBox) pathBox.style.display = 'none';
+      clearActivePath();
       buildGraph(presetSel.value, '');
     });
 
     if (oblastSel) {
       oblastSel.addEventListener('change', function () {
-        if (pathBox) pathBox.style.display = 'none';
+        clearActivePath();
         if (oblastSel.value) buildGraph('', oblastSel.value);
         else buildGraph(presetSel.value, '');
       });
     }
 
-    if (btnRelayout) {
-      btnRelayout.addEventListener('click', function () {
-        applyLayout(state.layoutMode || 'cluster', true);
-      });
-    }
-
-    if (btnResetZoom) {
-      btnResetZoom.addEventListener('click', function () {
-        fitCamera(true);
-      });
-    }
-
     if (btnExportPng) {
       btnExportPng.addEventListener('click', function () {
-        var rect = canvas.getBoundingClientRect();
-        var w = rect.width || 900;
-        var h = rect.height || 680;
-        var dpr = 2;
+        resizeCanvasDims();
+        var w = state.width || 1000;
+        var h = state.height || 720;
+        var scale = 2;
         var off = document.createElement('canvas');
-        off.width = Math.round(w * dpr);
-        off.height = Math.round(h * dpr);
-        var oCtx = off.getContext('2d');
-        renderFrame(oCtx, w, h, dpr);
-        var shaShort = String(payload.datasetSha256 || payload.fileSha256 || 'd00caa93b462').slice(0, 12);
-        oCtx.save();
-        oCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var wmText = 'NAsvetlo · ЕИСС/ЕПЕП · SHA-256: ' + shaShort + ' · CC-BY 4.0';
-        oCtx.font = '600 10.5px "IBM Plex Mono", monospace';
-        var wmW = oCtx.measureText(wmText).width + 16;
-        oCtx.fillStyle = state.canvasDark ? 'rgba(4,9,18,0.82)' : 'rgba(255,255,255,0.88)';
-        oCtx.fillRect(10, h - 28, wmW, 20);
-        oCtx.fillStyle = state.canvasDark ? '#cbd5e1' : '#0f172a';
-        oCtx.textAlign = 'left';
-        oCtx.textBaseline = 'middle';
-        oCtx.fillText(wmText, 18, h - 18);
-        oCtx.restore();
+        off.width = Math.round(w * scale);
+        off.height = Math.round(h * scale);
+        var ectx = off.getContext('2d');
+        ectx.scale(scale, scale);
+        drawGraphToContext(ectx, w, h, !state.canvasDark, true);
+
+        var shaShort = String(payload.datasetSha256 || payload.fileSha256 || 'd00caa93b462').slice(0, 20);
+        ectx.fillStyle = !state.canvasDark ? 'rgba(23, 21, 17, 0.90)' : 'rgba(6, 9, 17, 0.90)';
+        ectx.fillRect(0, h - 28, w, 28);
+        ectx.fillStyle = '#e2e8f0';
+        ectx.font = '600 10px "IBM Plex Mono", monospace';
+        ectx.textAlign = 'left';
+        ectx.textBaseline = 'middle';
+        ectx.fillText('NAsvetlo.website · МРЕЖАТА НА СЪДЕБНИТЕ ДЕЛА · SHA-256: ' + shaShort + '… · CC-BY 4.0', 14, h - 14);
+        ectx.textAlign = 'right';
+        ectx.fillText('Експорт: ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', w - 14, h - 14);
+
         var a = document.createElement('a');
         a.href = off.toDataURL('image/png');
         a.download = 'NASVETLO_OT_MRAK_KAM_SVETLINA_GRAPH_2X.png';
@@ -4676,17 +6333,17 @@
 
     if (btnExportJson) {
       btnExportJson.addEventListener('click', function () {
-        var safeNodes = state.nodes
-          .filter(function (n) {
-            return !isExcludedName(n.label);
-          })
+        var safeNodes = state.allNodes
+          .filter(isNodeVisible)
           .map(function (n) {
             var m = n.meta || {};
             return {
               id: n.id,
               label: sanitizeText(n.label),
               type: n.type,
+              cluster: n.cluster,
               degree: n.degree || 0,
+              riskScore: n.riskScore || 65,
               centralityScore: n.centralityScore || 0,
               betweenness: n.betweenness || 0,
               componentId: n.componentId || 1,
@@ -4698,12 +6355,10 @@
             };
           });
         var safeIdSet = {};
-        safeNodes.forEach(function (sn) {
-          safeIdSet[sn.id] = true;
-        });
-        var safeEdges = state.edges
+        safeNodes.forEach(function (sn) { safeIdSet[sn.id] = true; });
+        var safeEdges = state.allEdges
           .filter(function (e) {
-            return safeIdSet[e.source] && safeIdSet[e.target];
+            return isEdgeVisible(e) && safeIdSet[e.source] && safeIdSet[e.target];
           })
           .map(function (e) {
             return {
@@ -4717,10 +6372,7 @@
           exportedAt: new Date().toISOString(),
           preset: presetSel ? presetSel.value : 'judicial_omni',
           oblast: oblastSel ? oblastSel.value : '',
-          stats: Object.assign(
-            { nodes: safeNodes.length, edges: safeEdges.length },
-            state.topoMetrics || {}
-          ),
+          stats: Object.assign({ nodes: safeNodes.length, edges: safeEdges.length }, state.topoMetrics || {}),
           nodes: safeNodes,
           edges: safeEdges,
         };
@@ -4741,7 +6393,6 @@
         if (pathFromInp && pathToInp) runShortestPath(pathFromInp.value, pathToInp.value);
       });
     }
-
     if (btnPathDemo) {
       btnPathDemo.addEventListener('click', function () {
         var dFrom = 'Нора Владимирова Маринова';
@@ -4751,17 +6402,9 @@
         runShortestPath(dFrom, dTo);
       });
     }
-
     if (btnClearPath) {
-      btnClearPath.addEventListener('click', function () {
-        state.pathNodeSet = null;
-        state.pathEdgeSet = null;
-        btnClearPath.hidden = true;
-        if (pathBox) pathBox.style.display = 'none';
-        buildGraph(presetSel.value, oblastSel ? oblastSel.value : '');
-      });
+      btnClearPath.addEventListener('click', clearActivePath);
     }
-
     chainPresetChips.forEach(function (chip) {
       chip.addEventListener('click', function () {
         var fromQ = chip.getAttribute('data-svet-path-from') || '';
@@ -4772,115 +6415,141 @@
       });
     });
 
-    function panToMinimapPoint(lx, ly) {
-      var mm = state.minimapMeta;
-      if (!mm || !mm.scale) return;
-      var rect = canvas.getBoundingClientRect();
-      var w = rect.width || 900;
-      var h = rect.height || 680;
-      var wx = (lx - mm.offX) / mm.scale;
-      var wy = (ly - mm.offY) / mm.scale;
-      state.panX = (w / 2 - wx) * state.scale;
-      state.panY = (h / 2 - wy) * state.scale;
-      requestRedraw();
+    // Dedicated Radar Minimap Click & Drag Panning
+    if (minimapCanvas) {
+      var panFromMinimapEvent = function (ev) {
+        var r = minimapCanvas.getBoundingClientRect();
+        var mx = ev.clientX - r.left;
+        var my = ev.clientY - r.top;
+        var mm = state.minimapMeta;
+        if (!mm || !mm.scale) return;
+        var wx = (mx - mm.ox) / mm.scale;
+        var wy = (my - mm.oy) / mm.scale;
+        state.camAnim = null;
+        state.camX = state.width / 2 - wx * state.zoom;
+        state.camY = state.height / 2 - wy * state.zoom;
+        updateTelemetryAndKpis();
+        requestRedraw();
+      };
+      minimapCanvas.addEventListener('mousedown', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        state.minimapPanning = true;
+        panFromMinimapEvent(ev);
+        startLoop();
+      });
+      window.addEventListener('mousemove', function (ev) {
+        if (state.minimapPanning) panFromMinimapEvent(ev);
+      });
+      window.addEventListener('mouseup', function () {
+        state.minimapPanning = false;
+      });
+    }
+
+    function hitTestNode(worldX, worldY) {
+      for (var i = state.allNodes.length - 1; i >= 0; i--) {
+        var n = state.allNodes[i];
+        if (!isNodeVisible(n)) continue;
+        var dx = n.x - worldX;
+        var dy = n.y - worldY;
+        var hitR = Math.max((n.radius || 10) + 5, 13 / state.zoom);
+        if (dx * dx + dy * dy <= hitR * hitR) return n;
+      }
+      return null;
     }
 
     canvas.addEventListener('mousedown', function (ev) {
+      if (ev.button !== 0) return;
       var rect = canvas.getBoundingClientRect();
-      var lx = ev.clientX - rect.left;
-      var ly = ev.clientY - rect.top;
-      var mm = state.minimapMeta;
-      state.downX = ev.clientX;
-      state.downY = ev.clientY;
+      var sx = ev.clientX - rect.left;
+      var sy = ev.clientY - rect.top;
+      var w = screenToWorld(sx, sy);
+      state.downX = sx;
+      state.downY = sy;
       state.dragMoved = false;
       state.camAnim = null;
-      if (mm && lx >= mm.x && lx <= mm.x + mm.w && ly >= mm.y && ly <= mm.y + mm.h) {
-        state.minimapPanning = true;
-        state.dragMoved = true;
-        panToMinimapPoint(lx, ly);
-        startLoop();
-        return;
-      }
-      var p = toWorld(ev.clientX, ev.clientY);
-      var hit = hitAt(p.x, p.y);
+
+      var hit = hitTestNode(w.x, w.y);
       if (hit) {
         state.dragging = hit;
+        canvas.style.cursor = 'grabbing';
+        if (tip) tip.hidden = true;
       } else {
         state.panning = true;
-        state.lastX = ev.clientX;
-        state.lastY = ev.clientY;
+        state.panOriginX = ev.clientX - state.camX;
+        state.panOriginY = ev.clientY - state.camY;
+        canvas.style.cursor = 'grabbing';
       }
       startLoop();
     });
 
     window.addEventListener('mousemove', function (ev) {
-      if (state.minimapPanning && state.minimapMeta) {
-        var rect = canvas.getBoundingClientRect();
-        panToMinimapPoint(ev.clientX - rect.left, ev.clientY - rect.top);
-      } else if (state.dragging) {
-        if (Math.hypot(ev.clientX - state.downX, ev.clientY - state.downY) >= 5) {
-          state.dragMoved = true;
-        }
-        var p = toWorld(ev.clientX, ev.clientY);
-        state.dragging.x = p.x;
-        state.dragging.y = p.y;
+      var rect = canvas.getBoundingClientRect();
+      var sx = ev.clientX - rect.left;
+      var sy = ev.clientY - rect.top;
+
+      if (state.dragging) {
+        if (Math.hypot(sx - state.downX, sy - state.downY) > 3) state.dragMoved = true;
+        var w = screenToWorld(sx, sy);
+        state.dragging.x = w.x;
+        state.dragging.y = w.y;
+        state.dragging.vx = 0;
+        state.dragging.vy = 0;
+        state.dragging.pinned = true;
+        if (state.layoutMode === 'cluster' && !state.physicsPaused) state.alpha = Math.max(state.alpha, 0.16);
         requestRedraw();
-      } else if (state.panning) {
-        if (Math.hypot(ev.clientX - state.downX, ev.clientY - state.downY) >= 5) {
-          state.dragMoved = true;
-        }
-        state.panX += ev.clientX - state.lastX;
-        state.panY += ev.clientY - state.lastY;
-        state.lastX = ev.clientX;
-        state.lastY = ev.clientY;
+        return;
+      }
+
+      if (state.panning) {
+        if (Math.hypot(sx - state.downX, sy - state.downY) > 3) state.dragMoved = true;
+        state.camX = ev.clientX - state.panOriginX;
+        state.camY = ev.clientY - state.panOriginY;
         requestRedraw();
-      } else if (ev.target === canvas && state.active) {
-        var rectH = canvas.getBoundingClientRect();
-        var lxh = ev.clientX - rectH.left;
-        var lyh = ev.clientY - rectH.top;
-        var mm = state.minimapMeta;
-        if (mm && lxh >= mm.x && lxh <= mm.x + mm.w && lyh >= mm.y && lyh <= mm.y + mm.h) {
-          canvas.style.cursor = 'crosshair';
-          return;
-        }
-        var hp = toWorld(ev.clientX, ev.clientY);
-        var hit = hitAt(hp.x, hp.y);
-        if (state.hovered !== hit) {
+        return;
+      }
+
+      if (ev.target === canvas && state.active) {
+        var hw = screenToWorld(sx, sy);
+        var hit = hitTestNode(hw.x, hw.y);
+        if (hit !== state.hovered) {
           state.hovered = hit;
           canvas.style.cursor = hit ? 'pointer' : 'grab';
-          if (hit) updateTooltip(hit);
-          else if (!state.selected) updateTooltip(null);
           requestRedraw();
         }
+        updateHoverTooltip(hit, ev.clientX, ev.clientY);
+      } else if (tip && !tip.hidden) {
+        tip.hidden = true;
       }
     });
 
     window.addEventListener('mouseup', function () {
-      state.dragging = null;
-      state.panning = false;
-      state.minimapPanning = false;
-    });
-
-    canvas.addEventListener('click', function (ev) {
-      if (state.dragMoved) return;
-      var p = toWorld(ev.clientX, ev.clientY);
-      var hit = hitAt(p.x, p.y);
-      if (hit) {
-        selectAndFocusNode(hit, false);
-      } else {
-        state.selected = null;
-        updateTooltip(null);
-        renderConnectivityExplorer(null);
-        renderNodeList();
+      if (state.dragging) {
+        var released = state.dragging;
+        state.dragging = null;
+        canvas.style.cursor = 'pointer';
+        if (!state.dragMoved) {
+          selectAndFocusNode(released, false);
+        }
         requestRedraw();
+      } else if (state.panning) {
+        state.panning = false;
+        canvas.style.cursor = 'grab';
       }
     });
 
     canvas.addEventListener('dblclick', function (ev) {
-      var p = toWorld(ev.clientX, ev.clientY);
-      var hit = hitAt(p.x, p.y);
+      var rect = canvas.getBoundingClientRect();
+      var w = screenToWorld(ev.clientX - rect.left, ev.clientY - rect.top);
+      var hit = hitTestNode(w.x, w.y);
       if (hit) {
+        if (hit.pinned) {
+          hit.pinned = false;
+          if (state.layoutMode === 'cluster') state.alpha = Math.max(state.alpha, 0.25);
+        }
         openNodeDossier(hit);
+      } else {
+        fitCamera(true);
       }
     });
 
@@ -4890,25 +6559,105 @@
         ev.preventDefault();
         state.camAnim = null;
         var rect = canvas.getBoundingClientRect();
-        var mx = ev.clientX - rect.left - rect.width / 2;
-        var my = ev.clientY - rect.top - rect.height / 2;
-        var prevScale = state.scale;
-        var nextScale = Math.max(0.22, Math.min(3.8, prevScale * (ev.deltaY < 0 ? 1.14 : 0.87)));
-        var k = nextScale / prevScale;
-        state.panX = mx - (mx - state.panX) * k;
-        state.panY = my - (my - state.panY) * k;
-        state.scale = nextScale;
+        var mx = ev.clientX - rect.left;
+        var my = ev.clientY - rect.top;
+        var factor = ev.deltaY < 0 ? 1.14 : 1 / 1.14;
+        var nextZoom = Math.max(0.18, Math.min(4.2, state.zoom * factor));
+        var ratio = nextZoom / state.zoom;
+        state.camX = mx - (mx - state.camX) * ratio;
+        state.camY = my - (my - state.camY) * ratio;
+        state.zoom = nextZoom;
+        updateTelemetryAndKpis();
         requestRedraw();
       },
       { passive: false }
     );
 
+    // Touch Support (Single-Finger Pan/Tap + Two-Finger Pinch Zoom)
+    var touchState = { mode: null, lastX: 0, lastY: 0, startX: 0, startY: 0, pinchDist: 0, moved: false };
+    canvas.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 1) {
+        var t = e.touches[0];
+        touchState = { mode: 'pan', lastX: t.clientX, lastY: t.clientY, startX: t.clientX, startY: t.clientY, pinchDist: 0, moved: false };
+        state.camAnim = null;
+      } else if (e.touches.length === 2) {
+        e.preventDefault();
+        var t0 = e.touches[0], t1 = e.touches[1];
+        touchState = {
+          mode: 'pinch',
+          lastX: (t0.clientX + t1.clientX) / 2,
+          lastY: (t0.clientY + t1.clientY) / 2,
+          startX: 0,
+          startY: 0,
+          pinchDist: Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY) || 1,
+          moved: true,
+        };
+        state.camAnim = null;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', function (e) {
+      if (touchState.mode === 'pan' && e.touches.length === 1) {
+        e.preventDefault();
+        var t = e.touches[0];
+        if (Math.hypot(t.clientX - touchState.startX, t.clientY - touchState.startY) > 6) touchState.moved = true;
+        state.camX += t.clientX - touchState.lastX;
+        state.camY += t.clientY - touchState.lastY;
+        touchState.lastX = t.clientX;
+        touchState.lastY = t.clientY;
+        requestRedraw();
+      } else if (touchState.mode === 'pinch' && e.touches.length === 2) {
+        e.preventDefault();
+        var t0 = e.touches[0], t1 = e.touches[1];
+        var dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY) || 1;
+        var rect = canvas.getBoundingClientRect();
+        var mx = (t0.clientX + t1.clientX) / 2 - rect.left;
+        var my = (t0.clientY + t1.clientY) / 2 - rect.top;
+        var nextZoom = Math.max(0.18, Math.min(4.2, state.zoom * (dist / touchState.pinchDist)));
+        var ratio = nextZoom / state.zoom;
+        state.camX = mx - (mx - state.camX) * ratio;
+        state.camY = my - (my - state.camY) * ratio;
+        state.zoom = nextZoom;
+        touchState.pinchDist = dist;
+        updateTelemetryAndKpis();
+        requestRedraw();
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', function (e) {
+      if (touchState.mode === 'pan' && !touchState.moved && e.changedTouches.length === 1) {
+        var t = e.changedTouches[0];
+        var rect = canvas.getBoundingClientRect();
+        var w = screenToWorld(t.clientX - rect.left, t.clientY - rect.top);
+        var hit = hitTestNode(w.x, w.y);
+        if (hit) selectAndFocusNode(hit, true);
+      }
+      if (e.touches.length === 0) touchState.mode = null;
+    });
+
     document.addEventListener('keydown', function (ev) {
-      if (!state.active) return;
+      if (!state.active || panel.hidden) return;
       var activeEl = document.activeElement;
       var tag = activeEl ? activeEl.tagName : '';
       var isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (activeEl && activeEl.isContentEditable);
-      if ((ev.key === 'f' || ev.key === 'F' || ev.code === 'KeyF') && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !isTyping) {
+      if (isTyping) return;
+
+      if (ev.key === '/' && nodeSearchInp) {
+        ev.preventDefault();
+        nodeSearchInp.focus();
+        return;
+      }
+      if (ev.key === '0') {
+        ev.preventDefault();
+        fitCamera(true);
+        return;
+      }
+      if (ev.key === ' ' && state.layoutMode === 'cluster' && panel.classList.contains('is-fullscreen')) {
+        ev.preventDefault();
+        if (btnTogglePhysics) btnTogglePhysics.click();
+        return;
+      }
+      if ((ev.key === 'f' || ev.key === 'F' || ev.code === 'KeyF') && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
         ev.preventDefault();
         toggleFullscreen();
         return;
@@ -4928,6 +6677,7 @@
 
     window.addEventListener('resize', function () {
       if (state.active) {
+        resizeCanvasDims();
         fitCamera(false);
         requestRedraw();
       }
@@ -5208,6 +6958,8 @@
         textEl.focus();
       }, 40);
     }
+
+    window.__svetOpenSignalModal = openSignalModal;
 
     function closeSignalModal() {
       backdrop.hidden = true;
